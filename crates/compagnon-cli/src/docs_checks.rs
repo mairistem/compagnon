@@ -684,6 +684,15 @@ pub fn jira_guide_problems(md: &str) -> Vec<String> {
     }
 }
 
+/// The request that archives a change, as each edition's build guide words
+/// it: English "archive it", French « archive-la ».
+const ARCHIVE_REQUESTS: [&str; 2] = ["archive it", "archive-la"];
+
+/// Stems of the verbs that would claim `CODEOWNERS` prevents a push, in
+/// English and French; a stem also matches its inflections ("stops",
+/// "blocked", « bloquent »).
+const BLOCKING_VERBS: [&str; 4] = ["block", "stop", "bloque", "empêche"];
+
 /// What is wrong with the build guide's Claude Ship section — the `## `
 /// section that names `/ship`: a name it must hold is missing, it has no
 /// archiving request, or `/ship` and `@claude stop` do not both come before
@@ -701,8 +710,10 @@ pub fn claude_ship_problems(md: &str) -> Vec<String> {
         .filter(|name| !body.contains(*name))
         .map(|name| format!("the Claude Ship section does not name {name}"))
         .collect();
+    // Matched on the lowercased body, so "Archive it" counts too; the first
+    // request in either language is the one the steps must precede.
     let lower = body.to_lowercase();
-    let archive = ["archive it", "archive-la"]
+    let archive = ARCHIVE_REQUESTS
         .iter()
         .filter_map(|request| lower.find(request))
         .min();
@@ -742,14 +753,14 @@ pub fn approval_rules_problems(md: &str) -> Vec<String> {
     .filter(|name| !body.contains(*name))
     .map(|name| format!("\"Who approves what\" does not name {name}"))
     .collect();
+    // A rough sentence split, enough for prose: lines are joined, then cut
+    // at ". ". Only the sentences naming `CODEOWNERS` are looked at.
     let joined = body.replace('\n', " ");
     for sentence in joined.split(". ") {
+        let names_codeowners = sentence.contains("CODEOWNERS");
         let lower = sentence.to_lowercase();
-        if sentence.contains("CODEOWNERS")
-            && ["block", "stop", "bloque", "empêche"]
-                .iter()
-                .any(|verb| lower.contains(verb))
-        {
+        let claims_blocking = BLOCKING_VERBS.iter().any(|verb| lower.contains(verb));
+        if names_codeowners && claims_blocking {
             problems.push(format!(
                 "says `CODEOWNERS` blocks or stops: {}",
                 sentence.trim()
@@ -2212,13 +2223,18 @@ mod tests {
         assert!(!jira_after_last("A B Jira C D", &names));
     }
 
+    /// A Claude Ship section holding every name, in the right order.
     const SHIP_GOOD: &str = "## Check\n\nRead it.\n\n## Ship\n\nSay `/ship`. \
         PR Steward fixes. Say `@claude stop`. Run `compagnon validate --strict`; \
         `review.md` stays. Then: archive it.\n\n## Archive\n\nArchive it.\n";
 
     #[test]
-    fn a_guide_that_archives_before_shipping_is_caught() {
+    fn a_complete_claude_ship_section_passes() {
         assert!(claude_ship_problems(SHIP_GOOD).is_empty());
+    }
+
+    #[test]
+    fn a_guide_that_archives_before_shipping_is_caught() {
         let bad = "## Ship\n\nArchive it. Say `/ship`. PR Steward, `@claude stop`, \
             `compagnon validate --strict`, `review.md`.\n";
         assert_eq!(
@@ -2228,6 +2244,10 @@ mod tests {
                 "the archiving request comes before @claude stop"
             ]
         );
+    }
+
+    #[test]
+    fn a_claude_ship_section_missing_names_is_caught() {
         let missing = "## Ship\n\nSay `/ship`, `@claude stop`, then archive it.\n";
         assert_eq!(
             claude_ship_problems(missing),
@@ -2237,6 +2257,10 @@ mod tests {
                 "the Claude Ship section does not name review.md"
             ]
         );
+    }
+
+    #[test]
+    fn a_guide_without_a_claude_ship_section_is_caught() {
         assert_eq!(
             claude_ship_problems("## Archive\n\nArchive it.\n"),
             ["no section names `/ship`"]
@@ -2245,60 +2269,82 @@ mod tests {
 
     #[test]
     fn a_guide_that_archives_without_stopping_pr_steward_is_caught() {
-        let bad = SHIP_GOOD.replace("Say `@claude stop`. ", "");
+        let without_stop = "## Ship\n\nSay `/ship`. PR Steward fixes. Run \
+            `compagnon validate --strict`; `review.md` stays. Then: archive it.\n";
         assert_eq!(
-            claude_ship_problems(&bad),
+            claude_ship_problems(without_stop),
             ["the Claude Ship section does not name @claude stop"]
         );
-        let late = SHIP_GOOD.replace("Then: archive it.", "Then: archive-la, `@claude stop`.");
-        let late = late.replace("Say `@claude stop`. ", "");
+        let stop_after_archiving = "## Ship\n\nSay `/ship`. PR Steward fixes. Run \
+            `compagnon validate --strict`; `review.md` stays. Then: archive it, \
+            `@claude stop`.\n";
         assert_eq!(
-            claude_ship_problems(&late),
+            claude_ship_problems(stop_after_archiving),
             ["the archiving request comes before @claude stop"]
         );
     }
 
     #[test]
+    fn the_french_archiving_request_is_recognised() {
+        let french = "## Enchaîner\n\nDites `/ship`. PR Steward corrige. Écrivez \
+            `@claude stop`. `compagnon validate --strict` passe ; `review.md` reste. \
+            « Archive-la ».\n";
+        assert!(claude_ship_problems(french).is_empty());
+    }
+
+    #[test]
     fn a_claude_ship_section_that_never_archives_is_caught() {
-        let bad = SHIP_GOOD.replace(" Then: archive it.", "");
+        let never_archives = "## Ship\n\nSay `/ship`. PR Steward fixes. Say \
+            `@claude stop`. Run `compagnon validate --strict`; `review.md` stays.\n";
         assert_eq!(
-            claude_ship_problems(&bad),
+            claude_ship_problems(never_archives),
             ["the Claude Ship section has no archiving request"]
         );
     }
 
+    /// A "Who approves what" section holding both Claude Ship rules.
+    const RULES_GOOD: &str = "## Who approves what\n\nClaude Approvals never approves \
+        `_compagnon/changes/` or `_compagnon/decisions/`. PR Steward never \
+        edits `review.md`. A `CODEOWNERS` file decides whose approval is \
+        required.\n\n## Next\n\nStop here.\n";
+
+    #[test]
+    fn a_rollout_guide_with_both_rules_passes() {
+        assert!(approval_rules_problems(RULES_GOOD).is_empty());
+    }
+
     #[test]
     fn a_rollout_guide_without_the_rules_is_caught() {
-        let good = "## Who approves what\n\nClaude Approvals never approves \
-            `_compagnon/changes/` or `_compagnon/decisions/`. PR Steward never \
-            edits `review.md`. A `CODEOWNERS` file decides whose approval is \
-            required.\n\n## Next\n\nStop here.\n";
-        assert!(approval_rules_problems(good).is_empty());
-        let no_approvals = good.replace("Claude Approvals never approves", "Nobody approves");
+        let without_approvals_rule =
+            RULES_GOOD.replace("Claude Approvals never approves", "Nobody approves");
         assert_eq!(
-            approval_rules_problems(&no_approvals),
+            approval_rules_problems(&without_approvals_rule),
             ["\"Who approves what\" does not name Claude Approvals"]
         );
-        let two = good
-            .replace("PR Steward never edits `review.md`", "Nobody edits it");
+        let without_steward_rule =
+            RULES_GOOD.replace("PR Steward never edits `review.md`", "Nobody edits it");
         assert_eq!(
-            approval_rules_problems(&two),
+            approval_rules_problems(&without_steward_rule),
             [
                 "\"Who approves what\" does not name PR Steward",
                 "\"Who approves what\" does not name review.md"
             ]
         );
-        let stops = good.replace(
+        assert_eq!(
+            approval_rules_problems("## Other\n\nText.\n"),
+            ["no \"Who approves what\" section"]
+        );
+    }
+
+    #[test]
+    fn a_rollout_guide_saying_codeowners_stops_a_push_is_caught() {
+        let claims_blocking = RULES_GOOD.replace(
             "A `CODEOWNERS` file decides whose approval is required.",
             "A `CODEOWNERS` file stops PR Steward's pushes.",
         );
         assert_eq!(
-            approval_rules_problems(&stops),
+            approval_rules_problems(&claims_blocking),
             ["says `CODEOWNERS` blocks or stops: A `CODEOWNERS` file stops PR Steward's pushes"]
-        );
-        assert_eq!(
-            approval_rules_problems("## Other\n\nText.\n"),
-            ["no \"Who approves what\" section"]
         );
     }
 

@@ -131,3 +131,101 @@ history:
   - status: fixed
     by: security
 ```
+
+## code.review
+
+Mode: isolated.
+
+### security
+
+No finding.
+
+### newcomer
+
+#### R-newcomer-1 Archiving-request phrases mix English and French with no hint why
+
+```yaml
+severity: low
+confidence: high
+location: "crates/compagnon-cli/src/docs_checks.rs:704-708"
+evidence: |
+      let lower = body.to_lowercase();
+      let archive = ["archive it", "archive-la"]
+          .iter()
+          .filter_map(|request| lower.find(request))
+          .min();
+recommendation: Name the phrases in a constant tying each one to an edition, and say the match runs on the lowercased body and keeps the first request in either language.
+history:
+  - status: open
+    by: newcomer
+  - status: fixed
+    by: developer
+    ref: "docs_checks.rs: ARCHIVE_REQUESTS constant naming each edition's request, and a comment on the lowercased match and the first request kept"
+  - status: fixed
+    by: newcomer
+```
+
+#### R-newcomer-2 Bilingual CODEOWNERS verb list is unnamed and matches substrings
+
+```yaml
+severity: low
+confidence: high
+location: "crates/compagnon-cli/src/docs_checks.rs:745-752"
+evidence: |
+      let joined = body.replace('\n', " ");
+      for sentence in joined.split(". ") {
+          let lower = sentence.to_lowercase();
+          if sentence.contains("CODEOWNERS")
+              && ["block", "stop", "bloque", "empêche"]
+                  .iter()
+                  .any(|verb| lower.contains(verb))
+recommendation: Name the list (English and French stems) and say in a comment that stems match their inflections, that the sentence split is rough, and that only sentences naming CODEOWNERS are checked.
+history:
+  - status: open
+    by: newcomer
+  - status: fixed
+    by: developer
+    ref: "docs_checks.rs: BLOCKING_VERBS constant documented as English and French stems; a comment on the rough sentence split; the condition split into names_codeowners and claims_blocking"
+  - status: fixed
+    by: newcomer
+```
+
+#### R-newcomer-3 Test names describe one case while each test checks several behaviors
+
+```yaml
+severity: low
+confidence: high
+location: "crates/compagnon-cli/src/docs_checks.rs:2220-2244"
+evidence: |
+      fn a_guide_that_archives_before_shipping_is_caught() {
+          assert!(claude_ship_problems(SHIP_GOOD).is_empty());
+recommendation: Split into one test per behavior, and name the rollout test's variables for what they remove.
+history:
+  - status: open
+    by: newcomer
+  - status: fixed
+    by: developer
+    ref: "docs_checks.rs tests: one test per behavior (passing section, missing names, missing section, passing rules, CODEOWNERS claim) and variables named for what they remove"
+  - status: fixed
+    by: newcomer
+```
+
+#### R-newcomer-4 The "late stop" test builds its input by chaining replaces and puts a French phrase in English text
+
+```yaml
+severity: low
+confidence: high
+location: "crates/compagnon-cli/src/docs_checks.rs:2253-2258"
+evidence: |
+          let late = SHIP_GOOD.replace("Then: archive it.", "Then: archive-la, `@claude stop`.");
+          let late = late.replace("Say `@claude stop`. ", "");
+recommendation: Write the input as a literal, and test the French archiving request in its own test.
+history:
+  - status: open
+    by: newcomer
+  - status: fixed
+    by: developer
+    ref: "docs_checks.rs tests: literal inputs instead of chained replaces, and the_french_archiving_request_is_recognised on its own"
+  - status: fixed
+    by: newcomer
+```
