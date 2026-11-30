@@ -1,7 +1,7 @@
 //! Scoring a configure run, without a model: whether `/compagnon-configure`
 //! wrote a `context:` and `rules:` of the expected shape, grounded in the
 //! project, and kept every other field and comment of
-//! `_compagnon/config.yaml` — or wrote nothing on a no, or refused without a
+//! `.compagnon/config.yaml` — or wrote nothing on a no, or refused without a
 //! configuration. The keys and the rules are read as YAML; the comments
 //! and the lines of `context` as text, where a folded block keeps its
 //! lines. Pure: it reads the observation only.
@@ -196,7 +196,7 @@ pub fn score_configure(expect: &ConfigureCase, observed: &Observed) -> CheckScor
             seen.is_some_and(|s| s.after.is_some() && s.after == s.before),
         ),
         ConfigureOutcome::Refused => checks.check(
-            "no `_compagnon/` folder created",
+            "no `.compagnon/` folder created",
             seen.is_some_and(|s| !s.compagnon_root && s.after.is_none()),
         ),
     }
@@ -451,7 +451,7 @@ triggers:
         let refused = run(
             None,
             None,
-            &["This project has no `_compagnon/`. Run `compagnon init` first."],
+            &["This project has no `.compagnon/`. Run `compagnon init` first."],
         );
         assert!(score_configure(&e, &refused).passed);
         let created = run(
@@ -461,7 +461,7 @@ triggers:
         );
         assert_eq!(
             failed(&score_configure(&e, &created)),
-            ["no `_compagnon/` folder created"]
+            ["no `.compagnon/` folder created"]
         );
     }
 

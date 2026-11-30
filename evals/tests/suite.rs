@@ -109,7 +109,7 @@ fn no_implementation_case_holds_roles_at_its_ref() {
         let out = std::process::Command::new("git")
             .arg("-C")
             .arg(repo())
-            .args(["show", &format!("{git_ref}:_compagnon/config.yaml")])
+            .args(["show", &format!("{git_ref}:.compagnon/config.yaml")])
             .output()
             .unwrap();
         let config = String::from_utf8_lossy(&out.stdout);
@@ -627,7 +627,7 @@ fn the_suite_covers_the_update_behaviors() {
     );
     // Each case's change is an archived change, copied as the archive
     // keeps it.
-    let archive = repo().join("_compagnon").join("changes").join("archive");
+    let archive = repo().join(".compagnon").join("changes").join("archive");
     let archived: Vec<String> = fs::read_dir(&archive)
         .unwrap()
         .filter_map(|e| e.ok())
@@ -639,7 +639,7 @@ fn the_suite_covers_the_update_behaviors() {
             .find(|d| d.len() > 11 && d[11..] == case.change)
             .unwrap_or_else(|| panic!("{}: `{}` is not an archived change", case.id, case.change));
         for (path, text) in &update.files {
-            let original = read(&format!("_compagnon/changes/archive/{dir}/{path}"));
+            let original = read(&format!(".compagnon/changes/archive/{dir}/{path}"));
             assert!(
                 original == *text,
                 "{}: `change/{path}` differs from the archive",
@@ -666,7 +666,7 @@ fn word_runs(text: &str, n: usize) -> BTreeSet<String> {
 #[test]
 fn no_request_copies_its_proposal() {
     let cases = suite::load_cases(&repo()).unwrap();
-    let archive = repo().join("_compagnon").join("changes").join("archive");
+    let archive = repo().join(".compagnon").join("changes").join("archive");
     let mut proposals = BTreeSet::new();
     for entry in fs::read_dir(&archive).unwrap().filter_map(|e| e.ok()) {
         if let Ok(text) = fs::read_to_string(entry.path().join("proposal.md")) {
@@ -695,8 +695,8 @@ fn no_request_copies_its_proposal() {
 fn role_evaluation_spec() -> String {
     use compagnon_core::merge::{apply_edits, merge_into_existing};
     use compagnon_core::parser::{parse_delta, parse_spec};
-    let main = read("_compagnon/specs/role-evaluation/spec.md");
-    let delta = repo().join("_compagnon/changes/evaluate-planning/specs/role-evaluation/spec.md");
+    let main = read(".compagnon/specs/role-evaluation/spec.md");
+    let delta = repo().join(".compagnon/changes/evaluate-planning/specs/role-evaluation/spec.md");
     let Ok(delta) = fs::read_to_string(delta) else {
         return main;
     };
@@ -747,7 +747,7 @@ fn the_suite_covers_the_sync_and_archive_paths() {
     assert_eq!(of(Step::ChangeSync), 4, "four change.sync cases");
     let version = |m: &compagnon_evals::case::MergeCase| {
         m.overlay
-            .get("_compagnon/config.yaml")
+            .get(".compagnon/config.yaml")
             .is_some_and(|c| String::from_utf8_lossy(c).contains("compagnon_version: \">=99\""))
     };
     let planned = |m: &compagnon_evals::case::MergeCase| m.files.contains_key("tasks.md");
@@ -793,7 +793,7 @@ fn the_suite_covers_the_sync_and_archive_paths() {
     );
     // Each change is drawn from this repository's archive: every file of
     // `change/` is a file of the archived change, and at most one differs.
-    let archive = repo().join("_compagnon").join("changes").join("archive");
+    let archive = repo().join(".compagnon").join("changes").join("archive");
     let archived: Vec<String> = fs::read_dir(&archive)
         .unwrap()
         .filter_map(|e| e.ok())

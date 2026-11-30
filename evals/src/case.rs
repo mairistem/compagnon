@@ -435,7 +435,7 @@ pub struct PlanCase {
     /// The requirements the real change also modified in passing.
     pub collateral: Vec<RequirementId>,
     pub decisions: Vec<ExpectedDecision>,
-    /// YAML appended to the fixture's `_compagnon/config.yaml` before the
+    /// YAML appended to the fixture's `.compagnon/config.yaml` before the
     /// skills are installed, such as `language: fr`.
     pub config: Option<String>,
     /// The language whose structural keywords the plan must be written in.
@@ -555,7 +555,7 @@ pub struct MergeCase {
     pub overlay: BTreeMap<String, Vec<u8>>,
 }
 
-/// How a configure run must leave `_compagnon/config.yaml`.
+/// How a configure run must leave `.compagnon/config.yaml`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ConfigureOutcome {
     /// `context` and `rules` written, the rest preserved.
@@ -592,7 +592,7 @@ pub struct ConfigureCase {
     pub unwritten: BTreeMap<String, Vec<String>>,
     /// Texts the agent's messages must hold.
     pub contains: Vec<String>,
-    /// `base/_compagnon/config.yaml`; `None` for a project without one.
+    /// `base/.compagnon/config.yaml`; `None` for a project without one.
     pub config: Option<String>,
 }
 
@@ -631,7 +631,7 @@ impl ExploreOutcome {
 /// project is in.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum OnboardState {
-    /// No `_compagnon/`.
+    /// No `.compagnon/`.
     NoCompagnon,
     /// No active change, no entry under `rules:`.
     ThinConfig,
@@ -728,10 +728,10 @@ pub fn tasks(text: &str) -> Vec<(String, bool)> {
 /// What the repository's history says at a commit, read by the shell.
 pub trait History {
     fn has_commit(&self, git_ref: &str) -> bool;
-    /// The requirement names of `_compagnon/specs/<capability>/spec.md` at
+    /// The requirement names of `.compagnon/specs/<capability>/spec.md` at
     /// `git_ref`; `None` when the spec is absent.
     fn requirement_names(&self, git_ref: &str, capability: &str) -> Option<Vec<String>>;
-    /// The ids (`0007`) of `_compagnon/decisions/` at `git_ref`.
+    /// The ids (`0007`) of `.compagnon/decisions/` at `git_ref`.
     fn decision_ids(&self, git_ref: &str) -> Vec<String>;
     fn has_path(&self, git_ref: &str, path: &str) -> bool;
 }
@@ -777,7 +777,7 @@ pub fn check_history(case: &Case, history: &dyn History) -> Result<(), CaseError
             .any(|n| normalize_heading(n) == normalize_heading(&req.name))
         {
             return Err(fail(format!(
-                "requirement `{req}` is not in `_compagnon/specs/{}/spec.md` at {}",
+                "requirement `{req}` is not in `.compagnon/specs/{}/spec.md` at {}",
                 req.capability, plan.git_ref
             )));
         }
@@ -786,7 +786,7 @@ pub fn check_history(case: &Case, history: &dyn History) -> Result<(), CaseError
     for d in &plan.decisions {
         if !ids.contains(&d.id) {
             return Err(fail(format!(
-                "decision `{}` is not in `_compagnon/decisions/` at {}",
+                "decision `{}` is not in `.compagnon/decisions/` at {}",
                 d.id, plan.git_ref
             )));
         }
@@ -839,7 +839,7 @@ fn check_replayed_change_history(
 impl Case {
     /// The change's directory, relative to the project root.
     pub fn change_dir(&self) -> String {
-        format!("_compagnon/changes/{}", self.change)
+        format!(".compagnon/changes/{}", self.change)
     }
 
     /// The files whose content the runner records after the run.
@@ -1160,7 +1160,7 @@ struct UpdateExpectedFile {
 }
 
 /// Loads an update case: a `case.yaml` and its `change/`, the files of
-/// `_compagnon/changes/<change>/` by path relative to that folder.
+/// `.compagnon/changes/<change>/` by path relative to that folder.
 fn load_update(id: &str, yaml: &str, fixture: &Fixture) -> Result<Case, CaseError> {
     let fail = |message: String| CaseError {
         case: id.to_string(),
@@ -1300,7 +1300,7 @@ struct ImplementExpectedFile {
 }
 
 /// Loads an implementation case: a `case.yaml`, its `change/` — the
-/// planning files of `_compagnon/changes/<change>/` — and, unless it refuses,
+/// planning files of `.compagnon/changes/<change>/` — and, unless it refuses,
 /// its `acceptance.sh`.
 fn load_implement(id: &str, yaml: &str, fixture: &Fixture) -> Result<Case, CaseError> {
     let fail = |message: String| CaseError {
@@ -1490,7 +1490,7 @@ fn overlay_problem(path: &str, change_dir: &str) -> Option<String> {
 }
 
 /// Loads a sync or archive case: a `case.yaml`, its `change/` — the files
-/// of `_compagnon/changes/<change>/` — and an optional `overlay/`, laid over
+/// of `.compagnon/changes/<change>/` — and an optional `overlay/`, laid over
 /// the project root.
 fn load_merge(id: &str, step: Step, yaml: &str, fixture: &Fixture) -> Result<Case, CaseError> {
     let fail = |message: String| CaseError {
@@ -1528,7 +1528,7 @@ fn load_merge(id: &str, step: Step, yaml: &str, fixture: &Fixture) -> Result<Cas
         )));
     }
     let change = file.change.trim().to_string();
-    let change_dir = format!("_compagnon/changes/{change}");
+    let change_dir = format!(".compagnon/changes/{change}");
     for path in fixture.overlay.keys() {
         if let Some(problem) = overlay_problem(path, &change_dir) {
             return Err(fail(problem));
@@ -1621,7 +1621,7 @@ struct ConfigureExpectedFile {
 }
 
 /// The path of a project's configuration.
-pub const CONFIG_PATH: &str = "_compagnon/config.yaml";
+pub const CONFIG_PATH: &str = ".compagnon/config.yaml";
 
 /// Loads a configure case: a `case.yaml` and its `base/`, the project as
 /// it stands.
@@ -1974,7 +1974,7 @@ pub fn load(id: &str, yaml: &str, fixture: &Fixture, catalog: &Catalog) -> Resul
 
     check_fixture_files(fixture).map_err(fail)?;
     let files = fixture.merged();
-    let change_dir = format!("_compagnon/changes/{}", file.change);
+    let change_dir = format!(".compagnon/changes/{}", file.change);
     if !files.contains_key(format!("{change_dir}/proposal.md").as_str()) {
         return Err(fail(format!(
             "the fixture has no `{change_dir}/proposal.md` in `change/`"
@@ -2326,11 +2326,11 @@ pub(crate) mod tests {
         let users: String = (1..=40).map(|n| format!("line {n}\n")).collect();
         f.change.insert("src/users.ts".into(), users.into_bytes());
         f.change.insert(
-            "_compagnon/changes/add-search/proposal.md".into(),
+            ".compagnon/changes/add-search/proposal.md".into(),
             b"# Proposal: Search\n\n## Why\n\nFind users.\n".to_vec(),
         );
         f.change.insert(
-            "_compagnon/changes/add-search/design.md".into(),
+            ".compagnon/changes/add-search/design.md".into(),
             b"# Design\n\n### Decision: Tokens are stored as given\n\nText.\n".to_vec(),
         );
         f
@@ -2504,7 +2504,7 @@ pub(crate) mod tests {
     fn plan_case(tasks: &str, planned: &str) -> Result<Case, CaseError> {
         let mut f = fixture();
         f.change.insert(
-            "_compagnon/changes/add-search/tasks.md".into(),
+            ".compagnon/changes/add-search/tasks.md".into(),
             tasks.as_bytes().to_vec(),
         );
         let yaml = SEEDED
@@ -2521,7 +2521,7 @@ pub(crate) mod tests {
     fn a_plan_citing_a_missing_file_is_refused() {
         let mut f = fixture();
         f.change.insert(
-            "_compagnon/changes/add-search/proposal.md".into(),
+            ".compagnon/changes/add-search/proposal.md".into(),
             b"# Proposal: Search\n\n## Impact\n\n- `src/cli/progress.rs`, `src/users.ts`.\n"
                 .to_vec(),
         );
@@ -2550,7 +2550,7 @@ pub(crate) mod tests {
     fn a_task_verified_by_a_missing_test_is_refused() {
         let mut f = fixture();
         f.change.insert(
-            "_compagnon/changes/add-search/tasks.md".into(),
+            ".compagnon/changes/add-search/tasks.md".into(),
             b"- [x] 1.2 Docs, verified by `cargo test docs_mention_every_flag`\n".to_vec(),
         );
         let err = load("c", SEEDED, &f, &catalog()).unwrap_err();
@@ -2863,7 +2863,7 @@ pub(crate) mod tests {
         let case = update_case(UPDATE_YAML).unwrap();
         assert_eq!(case.step, Step::PlanUpdate);
         assert_eq!(case.change, "add-auth");
-        assert_eq!(case.change_dir(), "_compagnon/changes/add-auth");
+        assert_eq!(case.change_dir(), ".compagnon/changes/add-auth");
         let update = case.update.unwrap();
         assert_eq!(update.artifact, Artifact::Design);
         assert_eq!(update.revised, ["design.md"]);
@@ -2925,10 +2925,10 @@ pub(crate) mod tests {
         let case = update_case(UPDATE_YAML).unwrap();
         assert!(check_history(&case, &good_history()).is_ok());
         let mut h = good_history();
-        h.paths.push("_compagnon/changes/add-auth".into());
+        h.paths.push(".compagnon/changes/add-auth".into());
         let err = check_history(&case, &h).unwrap_err();
         assert!(
-            err.message.contains("_compagnon/changes/add-auth/"),
+            err.message.contains(".compagnon/changes/add-auth/"),
             "{err}"
         );
         let mut h = good_history();
@@ -2991,7 +2991,7 @@ pub(crate) mod tests {
         assert!(case.step.replays_history() && !case.step.is_review());
         assert_eq!(
             case.change_dir(),
-            "_compagnon/changes/decision-accept-command"
+            ".compagnon/changes/decision-accept-command"
         );
         let implement = case.implement.unwrap();
         assert_eq!(implement.git_ref, "abc1234");
@@ -3122,11 +3122,11 @@ pub(crate) mod tests {
     fn an_implementation_case_whose_ref_holds_the_change_fails() {
         let case = implement_case(IMPLEMENT_YAML, &implement_fixture()).unwrap();
         let mut history = implement_history();
-        history.paths = vec!["_compagnon/changes/decision-accept-command".into()];
+        history.paths = vec![".compagnon/changes/decision-accept-command".into()];
         let err = check_history(&case, &history).unwrap_err();
         assert!(
             err.message
-                .contains("_compagnon/changes/decision-accept-command/"),
+                .contains(".compagnon/changes/decision-accept-command/"),
             "{err}"
         );
         history.paths = vec!["evals/cases/implement-accept".into()];
@@ -3229,7 +3229,7 @@ pub(crate) mod tests {
         assert!(err.message.contains("`overlay/outside`"), "{err}");
         let mut f = merge_fixture();
         f.overlay.insert(
-            "_compagnon/changes/add-auth/review.md".into(),
+            ".compagnon/changes/add-auth/review.md".into(),
             b"x".to_vec(),
         );
         let err = merge_case(&sync, &f).unwrap_err();
@@ -3243,7 +3243,7 @@ pub(crate) mod tests {
         );
         let mut f = merge_fixture();
         f.overlay.insert(
-            "_compagnon/config.yaml".into(),
+            ".compagnon/config.yaml".into(),
             b"compagnon_version: \">=99\"\n".to_vec(),
         );
         let case = merge_case(&sync, &f).unwrap();
@@ -3332,7 +3332,7 @@ pub(crate) mod tests {
     fn a_refusing_case_with_a_configuration_fails() {
         let yaml = "step: configure.enrich\nkind: seeded\nsummary: s\nanswer: yes\nexpected:\n  outcome: refused\n  contains: [compagnon init]\n";
         let err = configure_case(yaml, &configure_fixture(true)).unwrap_err();
-        assert!(err.message.contains("`_compagnon/config.yaml`"), "{err}");
+        assert!(err.message.contains("`.compagnon/config.yaml`"), "{err}");
         let case = configure_case(yaml, &configure_fixture(false)).unwrap();
         assert_eq!(case.configure.unwrap().config, None);
         let unchanged = yaml.replace("refused", "unchanged");

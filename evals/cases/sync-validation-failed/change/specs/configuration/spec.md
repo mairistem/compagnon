@@ -1,6 +1,6 @@
 ## Purpose
 
-Describes how compagnon reads `_compagnon/config.yaml` when it holds keys the
+Describes how compagnon reads `.compagnon/config.yaml` when it holds keys the
 running compagnon does not know — typically keys added by a newer compagnon — so
 that an older binary keeps working and explains what it needs, while typos
 stay visible.
@@ -9,7 +9,7 @@ stay visible.
 
 ### Requirement: Unknown top-level and `mcp` keys warn instead of failing
 
-When `_compagnon/config.yaml` holds a top-level key, or a key of the `mcp`
+When `.compagnon/config.yaml` holds a top-level key, or a key of the `mcp`
 section, that the running compagnon does not know, every command that reads
 the configuration ignores that key, use the rest of the configuration,
 and report one warning with the code `unknown_config_key` per unknown key.
@@ -23,7 +23,7 @@ produce this warning: only its context and rules are read.
 
 #### Scenario: Unknown top-level key with a version requirement
 
-- **GIVEN** a project whose `_compagnon/config.yaml` holds
+- **GIVEN** a project whose `.compagnon/config.yaml` holds
   `compagnon_version: ">=0.9"` and the top-level key `review_policy`, unknown
   to the running compagnon, with an active change
 - **WHEN** the user runs `compagnon status --json`
@@ -34,7 +34,7 @@ produce this warning: only its context and rules are read.
 
 #### Scenario: Unknown top-level key without a version requirement
 
-- **GIVEN** a project whose `_compagnon/config.yaml` holds `shema: spec-driven`
+- **GIVEN** a project whose `.compagnon/config.yaml` holds `shema: spec-driven`
   and no `compagnon_version`, with an active change
 - **WHEN** the user runs `compagnon status`
 - **THEN** the command succeeds with the default schema
@@ -43,7 +43,7 @@ produce this warning: only its context and rules are read.
 
 #### Scenario: Unknown key of the `mcp` section
 
-- **GIVEN** a project whose `_compagnon/config.yaml` holds
+- **GIVEN** a project whose `.compagnon/config.yaml` holds
   `mcp: {jira_tool: mcp__a__getJiraIssue, design_tool: mcp__b__get}`
 - **WHEN** the user runs `compagnon update`
 - **THEN** the skills are installed with the Jira tool `mcp__a__getJiraIssue`
@@ -52,7 +52,7 @@ produce this warning: only its context and rules are read.
 #### Scenario: Unknown key of an inherited source
 
 - **GIVEN** a project inheriting from a local source whose
-  `_compagnon/config.yaml` holds the unknown key `review_policy` and a context
+  `.compagnon/config.yaml` holds the unknown key `review_policy` and a context
 - **WHEN** the user runs `compagnon status`
 - **THEN** the source's context is used
 - **AND** no `unknown_config_key` warning is reported
@@ -60,7 +60,7 @@ produce this warning: only its context and rules are read.
 ### Requirement: Unknown keys of `inherits` entries and `changelog` fail the command
 
 An unknown key inside an `inherits` entry or inside the `changelog` section
-of `_compagnon/config.yaml` MUST make every command that reads the
+of `.compagnon/config.yaml` MUST make every command that reads the
 configuration fail with the code `invalid`, naming the key, because
 ignoring it would silently change which source is read or what
 `compagnon changelog --write` writes. When the file sets `compagnon_version`, the
@@ -69,7 +69,7 @@ error message MUST also quote the requirement and point to
 
 #### Scenario: Unknown key of the `changelog` section
 
-- **GIVEN** a project whose `_compagnon/config.yaml` holds
+- **GIVEN** a project whose `.compagnon/config.yaml` holds
   `compagnon_version: ">=0.9"` and `changelog: {since: v1.0.0}`
 - **WHEN** the user runs `compagnon status`
 - **THEN** the command fails with the code `invalid`
@@ -78,7 +78,7 @@ error message MUST also quote the requirement and point to
 
 #### Scenario: Unknown key of an `inherits` entry
 
-- **GIVEN** a project whose `_compagnon/config.yaml` declares
+- **GIVEN** a project whose `.compagnon/config.yaml` declares
   `inherits: [{path: ~/shared, pin: abc}]` and no `compagnon_version`
 - **WHEN** the user runs `compagnon status`
 - **THEN** the command fails with the code `invalid` naming `pin`
@@ -86,9 +86,9 @@ error message MUST also quote the requirement and point to
 ### Requirement: `compagnon validate` reports unknown configuration keys
 
 When it validates the whole project — no scope, or `--all` — and
-`_compagnon/config.yaml` holds unknown top-level or `mcp` keys, `compagnon validate`
+`.compagnon/config.yaml` holds unknown top-level or `mcp` keys, `compagnon validate`
 SHALL add to its report an item of kind `config`, named `config`, whose path
-is `_compagnon/config.yaml`, carrying one finding of severity `warning` and
+is `.compagnon/config.yaml`, carrying one finding of severity `warning` and
 code `unknown_config_key` per unknown key, at the line of that key. The
 item MUST be absent when the configuration holds no unknown key, and from
 the reports of `--changes`, `--specs` and of a named item. Like any warning,
@@ -96,11 +96,11 @@ it fails `compagnon validate --strict` and not `compagnon validate`.
 
 #### Scenario: Strict validation with an unknown key
 
-- **GIVEN** a project whose `_compagnon/config.yaml` holds the unknown
+- **GIVEN** a project whose `.compagnon/config.yaml` holds the unknown
   top-level key `review_policy` on line 3, and no other finding
 - **WHEN** the user runs `compagnon validate --strict --json`
 - **THEN** the report holds an item of kind `config` with one `warning`
-  finding `unknown_config_key` at line 3 of `_compagnon/config.yaml`
+  finding `unknown_config_key` at line 3 of `.compagnon/config.yaml`
 - **AND** the exit code is 1
 
 #### Scenario: Non-strict validation with an unknown key
@@ -111,6 +111,6 @@ it fails `compagnon validate --strict` and not `compagnon validate`.
 
 #### Scenario: Clean configuration
 
-- **GIVEN** a project whose `_compagnon/config.yaml` holds only known keys
+- **GIVEN** a project whose `.compagnon/config.yaml` holds only known keys
 - **WHEN** the user runs `compagnon validate --all --json`
 - **THEN** no item of kind `config` is reported

@@ -36,7 +36,7 @@ fn the_planning_fixture_holds_the_ref_and_the_skills_of_the_compagnon_under_test
     let repo = root.join("repo");
     fs::create_dir_all(&repo).unwrap();
     git(&repo, &["init", "-q", "-b", "main"]);
-    write(&repo.join("_compagnon/specs/a/spec.md"), "first state\n");
+    write(&repo.join(".compagnon/specs/a/spec.md"), "first state\n");
     write(
         &repo.join(".claude/skills/compagnon-propose/SKILL.md"),
         "old skill\n",
@@ -44,7 +44,7 @@ fn the_planning_fixture_holds_the_ref_and_the_skills_of_the_compagnon_under_test
     git(&repo, &["add", "-A"]);
     git(&repo, &["commit", "-q", "-m", "one"]);
     let first = git(&repo, &["rev-parse", "HEAD"]);
-    write(&repo.join("_compagnon/specs/a/spec.md"), "second state\n");
+    write(&repo.join(".compagnon/specs/a/spec.md"), "second state\n");
     git(&repo, &["commit", "-q", "-am", "two"]);
 
     // The compagnon under test: `update --force` renders its skills.
@@ -95,7 +95,7 @@ fn the_planning_fixture_holds_the_ref_and_the_skills_of_the_compagnon_under_test
     runner::setup_plan(&case, &repo, &dir, &tools, None).unwrap();
 
     let read = |p: &str| fs::read_to_string(dir.join(p)).unwrap();
-    assert_eq!(read("_compagnon/specs/a/spec.md"), "first state\n");
+    assert_eq!(read(".compagnon/specs/a/spec.md"), "first state\n");
     assert_eq!(
         read(".claude/skills/compagnon-propose/SKILL.md"),
         "skill of the compagnon under test\n"
@@ -114,11 +114,11 @@ fn the_update_fixture_lays_the_change_on_the_ref() {
     let repo = root.join("repo");
     fs::create_dir_all(&repo).unwrap();
     git(&repo, &["init", "-q", "-b", "main"]);
-    write(&repo.join("_compagnon/specs/a/spec.md"), "at the ref\n");
+    write(&repo.join(".compagnon/specs/a/spec.md"), "at the ref\n");
     git(&repo, &["add", "-A"]);
     git(&repo, &["commit", "-q", "-m", "one"]);
     let first = git(&repo, &["rev-parse", "HEAD"]);
-    write(&repo.join("_compagnon/specs/a/spec.md"), "after the ref\n");
+    write(&repo.join(".compagnon/specs/a/spec.md"), "after the ref\n");
     git(&repo, &["commit", "-q", "-am", "two"]);
 
     let bin = root.join("bin");
@@ -174,10 +174,10 @@ fn the_update_fixture_lays_the_change_on_the_ref() {
     runner::setup_plan(&case, &repo, &dir, &tools, None).unwrap();
 
     let read = |p: &str| fs::read_to_string(dir.join(p)).unwrap();
-    assert_eq!(read("_compagnon/specs/a/spec.md"), "at the ref\n");
-    assert_eq!(read("_compagnon/changes/add-auth/design.md"), "# Design\n");
+    assert_eq!(read(".compagnon/specs/a/spec.md"), "at the ref\n");
+    assert_eq!(read(".compagnon/changes/add-auth/design.md"), "# Design\n");
     assert_eq!(
-        read("_compagnon/changes/add-auth/specs/a/spec.md"),
+        read(".compagnon/changes/add-auth/specs/a/spec.md"),
         "# Delta\n"
     );
     assert_eq!(
@@ -221,11 +221,11 @@ fn the_sync_reference_runs_on_a_copy() {
     fs::create_dir_all(&repo).unwrap();
     git(&repo, &["init", "-q", "-b", "main"]);
     write(
-        &repo.join("_compagnon/specs/doctor/spec.md"),
+        &repo.join(".compagnon/specs/doctor/spec.md"),
         "at the ref\n",
     );
     write(
-        &repo.join("_compagnon/config.yaml"),
+        &repo.join(".compagnon/config.yaml"),
         "compagnon_version: \">=0.6\"\n",
     );
     git(&repo, &["add", "-A"]);
@@ -247,8 +247,8 @@ fn the_sync_reference_runs_on_a_copy() {
            exit 0\n\
          fi\n\
          printf '%s\\n' \"$*\" > ../received-args\n\
-         printf 'merged\\n' >> _compagnon/specs/doctor/spec.md\n\
-         printf '{\"changeName\":\"add-auth\",\"root\":\"%s\",\"updated\":[\"%s/_compagnon/specs/doctor/spec.md\"],\"status\":[]}\\n' \"$PWD\" \"$PWD\"\n",
+         printf 'merged\\n' >> .compagnon/specs/doctor/spec.md\n\
+         printf '{\"changeName\":\"add-auth\",\"root\":\"%s\",\"updated\":[\"%s/.compagnon/specs/doctor/spec.md\"],\"status\":[]}\\n' \"$PWD\" \"$PWD\"\n",
     )
     .unwrap();
     fs::set_permissions(&compagnon, fs::Permissions::from_mode(0o755)).unwrap();
@@ -265,7 +265,7 @@ fn the_sync_reference_runs_on_a_copy() {
             "## MODIFIED Requirements\n".to_string(),
         )]),
         overlay: BTreeMap::from([(
-            "_compagnon/config.yaml".to_string(),
+            ".compagnon/config.yaml".to_string(),
             b"compagnon_version: \">=99\"\n".to_vec(),
         )]),
     });
@@ -278,7 +278,7 @@ fn the_sync_reference_runs_on_a_copy() {
     runner::setup_plan(&case, &repo, &dir, &tools, None).unwrap();
     let read = |p: &str| fs::read_to_string(dir.join(p)).unwrap();
     assert_eq!(
-        read("_compagnon/config.yaml"),
+        read(".compagnon/config.yaml"),
         "compagnon_version: \">=99\"\n"
     );
 
@@ -290,18 +290,18 @@ fn the_sync_reference_runs_on_a_copy() {
     );
     assert_eq!(reference.exit_code, Some(0));
     let report = reference.report.expect("a report");
-    assert_eq!(report["updated"][0], "_compagnon/specs/doctor/spec.md");
+    assert_eq!(report["updated"][0], ".compagnon/specs/doctor/spec.md");
     assert!(report.get("root").is_none());
     assert_eq!(
         reference.changed,
         BTreeMap::from([(
-            "_compagnon/specs/doctor/spec.md".to_string(),
+            ".compagnon/specs/doctor/spec.md".to_string(),
             Some(compagnon_core::update::sha256_hex(b"at the ref\nmerged\n")),
         )])
     );
     // The case's own directory is as the fixture's commit left it, and the
     // copy is gone.
-    assert_eq!(read("_compagnon/specs/doctor/spec.md"), "at the ref\n");
+    assert_eq!(read(".compagnon/specs/doctor/spec.md"), "at the ref\n");
     assert_eq!(git(&dir, &["status", "--porcelain"]), "");
     assert!(!root.join("work").join("sync-x-1-reference").exists());
 }
@@ -319,8 +319,8 @@ fn the_configure_fixture_without_a_configuration_keeps_the_skills() {
     fs::write(
         &compagnon,
         "#!/bin/sh\n[ \"$1\" = \"init\" ] || exit 3\n\
-         mkdir -p _compagnon .claude/skills/compagnon-configure\n\
-         printf 'schema: spec-driven\\n' > _compagnon/config.yaml\n\
+         mkdir -p .compagnon .claude/skills/compagnon-configure\n\
+         printf 'schema: spec-driven\\n' > .compagnon/config.yaml\n\
          printf 'skill\\n' > .claude/skills/compagnon-configure/SKILL.md\n",
     )
     .unwrap();
@@ -336,7 +336,7 @@ fn the_configure_fixture_without_a_configuration_keeps_the_skills() {
         fs::read_to_string(dir.join(".claude/skills/compagnon-configure/SKILL.md")).unwrap(),
         "skill\n"
     );
-    assert!(!dir.join("_compagnon").exists());
+    assert!(!dir.join(".compagnon").exists());
     assert_eq!(
         fs::read_to_string(dir.join("main.go")).unwrap(),
         "package main\n"
@@ -346,7 +346,7 @@ fn the_configure_fixture_without_a_configuration_keeps_the_skills() {
     // With a configuration, `update --force` installs the skills and the
     // case's file stays as written.
     write(
-        &case_dir.join("base/_compagnon/config.yaml"),
+        &case_dir.join("base/.compagnon/config.yaml"),
         "# kept\nschema: spec-driven\n",
     );
     fs::write(
@@ -358,7 +358,7 @@ fn the_configure_fixture_without_a_configuration_keeps_the_skills() {
     .unwrap();
     runner::setup_configure(&case_dir, &dir, &tools).unwrap();
     assert_eq!(
-        fs::read_to_string(dir.join("_compagnon/config.yaml")).unwrap(),
+        fs::read_to_string(dir.join(".compagnon/config.yaml")).unwrap(),
         "# kept\nschema: spec-driven\n"
     );
     assert!(
@@ -380,8 +380,8 @@ fn an_onboard_case_without_compagnon() {
     fs::write(
         &compagnon,
         "#!/bin/sh\n[ \"$1\" = \"init\" ] || exit 3\n\
-         mkdir -p _compagnon/changes .claude/skills/compagnon-onboard\n\
-         printf 'schema: spec-driven\\n' > _compagnon/config.yaml\n\
+         mkdir -p .compagnon/changes .claude/skills/compagnon-onboard\n\
+         printf 'schema: spec-driven\\n' > .compagnon/config.yaml\n\
          printf 'skill\\n' > .claude/skills/compagnon-onboard/SKILL.md\n",
     )
     .unwrap();
@@ -397,7 +397,7 @@ fn an_onboard_case_without_compagnon() {
         fs::read_to_string(dir.join(".claude/skills/compagnon-onboard/SKILL.md")).unwrap(),
         "skill\n"
     );
-    assert!(!dir.join("_compagnon").exists());
+    assert!(!dir.join(".compagnon").exists());
     assert_eq!(
         fs::read_to_string(dir.join("README.md")).unwrap(),
         "# Notes\n"
@@ -503,21 +503,21 @@ fn a_case_pinned_before_the_rename_is_migrated_before_it_runs() {
 
     let read = |p: &str| fs::read_to_string(dir.join(p)).unwrap();
     assert_eq!(
-        read("_compagnon/specs/a/spec.md"),
+        read(".compagnon/specs/a/spec.md"),
         "### Requirement: compagnon validates\n\nRun `compagnon validate`.\n"
     );
     assert_eq!(
         read("crates/compagnon-core/Cargo.toml"),
         "[package]\nname = \"compagnon-core\"\n"
     );
-    assert_eq!(read("_compagnon/changes/add-auth/design.md"), "# Design\n");
+    assert_eq!(read(".compagnon/changes/add-auth/design.md"), "# Design\n");
     assert!(!dir.join(legacy::PLANNING_DIR).exists());
     assert!(!dir.join(format!("crates/{stem}-core")).exists());
 
     // The seal the rename alone broke holds again; the one already broken
     // stays as the commit held it.
-    let seals = seal::parse_seal_file(&read("_compagnon/decisions/seal.yaml")).unwrap();
-    let renamed = read("_compagnon/decisions/0001-a.md");
+    let seals = seal::parse_seal_file(&read(".compagnon/decisions/seal.yaml")).unwrap();
+    let renamed = read(".compagnon/decisions/0001-a.md");
     assert!(renamed.contains("compagnon validate"));
     assert_eq!(
         seals.find("0001").unwrap().body_sha256,
@@ -566,7 +566,7 @@ fn an_unparsable_seal_file_is_left_as_it_is() {
     );
     runner::bring_through_rename(&dir).unwrap();
     assert_eq!(
-        fs::read_to_string(dir.join("_compagnon/decisions/seal.yaml")).unwrap(),
+        fs::read_to_string(dir.join(".compagnon/decisions/seal.yaml")).unwrap(),
         "version: 1\nseals: [ not a list\n"
     );
 }
@@ -577,15 +577,15 @@ fn a_tree_under_the_current_names_is_left_as_it_is() {
     let _ = fs::remove_dir_all(&dir);
     let seal =
         "version: 1\nseals:\n- id: '0001'\n  bodySha256: sha256:00\n  sealedAt: 2026-09-30\n";
-    write(&dir.join("_compagnon/decisions/seal.yaml"), seal);
+    write(&dir.join(".compagnon/decisions/seal.yaml"), seal);
     write(
-        &dir.join("_compagnon/decisions/0001-a.md"),
+        &dir.join(".compagnon/decisions/0001-a.md"),
         "---\nid: 0001\n---\n\nBody.\n",
     );
     write(&dir.join("Cargo.toml"), "[package]\nname = \"x\"\n");
     write(&dir.join("src/lib.rs"), "fn  g( ) {}\n");
     runner::bring_through_rename(&dir).unwrap();
     let read = |p: &str| fs::read_to_string(dir.join(p)).unwrap();
-    assert_eq!(read("_compagnon/decisions/seal.yaml"), seal);
+    assert_eq!(read(".compagnon/decisions/seal.yaml"), seal);
     assert_eq!(read("src/lib.rs"), "fn  g( ) {}\n");
 }

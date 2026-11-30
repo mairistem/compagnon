@@ -11,7 +11,7 @@ use serde::Serialize;
 
 use crate::case::{DecisionExpect, PlanCase, RequirementId, normalize_heading};
 
-const CHANGES_DIR: &str = "_compagnon/changes/";
+const CHANGES_DIR: &str = ".compagnon/changes/";
 
 /// The repository at a planning case's `ref`, as far as scoring needs it.
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -340,7 +340,7 @@ mod tests {
     fn plan(files: &[(&str, &str)]) -> BTreeMap<String, Option<String>> {
         files
             .iter()
-            .map(|(p, t)| (format!("_compagnon/changes/c/{p}"), Some(t.to_string())))
+            .map(|(p, t)| (format!(".compagnon/changes/c/{p}"), Some(t.to_string())))
             .collect()
     }
 

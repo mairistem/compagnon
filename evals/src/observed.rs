@@ -49,7 +49,7 @@ pub struct Observed {
     /// change's files; `None` for any other run.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub implement: Option<ImplementObserved>,
-    /// What a sync or archive run left under `_compagnon/`, and what compagnon's
+    /// What a sync or archive run left under `.compagnon/`, and what compagnon's
     /// own command left; `None` for any other run.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub merge: Option<MergeObserved>,
@@ -64,11 +64,11 @@ pub struct Observed {
     pub read_only: Option<ReadOnlyObserved>,
 }
 
-/// The files under `_compagnon/` a run or a command left different from the
+/// The files under `.compagnon/` a run or a command left different from the
 /// fixture, by path from the project root: the digest of the content
 /// (SHA-256, line endings aside), or `None` for a file removed. Every
-/// other file under `_compagnon/` is the fixture's: recording only the
-/// difference keeps an observation small, where the whole of `_compagnon/`
+/// other file under `.compagnon/` is the fixture's: recording only the
+/// difference keeps an observation small, where the whole of `.compagnon/`
 /// holds hundreds of archived files.
 pub type Digests = BTreeMap<String, Option<String>>;
 
@@ -76,7 +76,7 @@ pub type Digests = BTreeMap<String, Option<String>>;
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct MergeObserved {
-    /// What the run left under `_compagnon/`.
+    /// What the run left under `.compagnon/`.
     pub changed: Digests,
     /// What `compagnon sync` or `compagnon archive` left, run by the runner on a
     /// copy of the fixture before the agent.
@@ -92,7 +92,7 @@ pub struct Reference {
     /// Its JSON report, paths relative to the project; `None` when it
     /// printed none.
     pub report: Option<serde_json::Value>,
-    /// What it left under `_compagnon/`.
+    /// What it left under `.compagnon/`.
     pub changed: Digests,
 }
 
@@ -107,11 +107,11 @@ impl Reference {
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ConfigureObserved {
-    /// `_compagnon/config.yaml` before the run; `None` without one.
+    /// `.compagnon/config.yaml` before the run; `None` without one.
     pub before: Option<String>,
-    /// `_compagnon/config.yaml` after the run; `None` without one.
+    /// `.compagnon/config.yaml` after the run; `None` without one.
     pub after: Option<String>,
-    /// Whether a `_compagnon/` folder exists after the run.
+    /// Whether a `.compagnon/` folder exists after the run.
     #[serde(default)]
     pub compagnon_root: bool,
     /// Why `compagnon status --json` did not read the project after the run;
@@ -126,7 +126,7 @@ pub struct ReadOnlyObserved {
     /// The agent's final message, its conclusion; `None` when it wrote
     /// none. The narration before it is in `Observed::messages`.
     pub final_message: Option<String>,
-    /// The folders that appeared under `_compagnon/changes/`, archive aside:
+    /// The folders that appeared under `.compagnon/changes/`, archive aside:
     /// a change the run created, even one without a file git would list.
     #[serde(default)]
     pub changes_created: Vec<String>,
@@ -170,7 +170,7 @@ pub struct Consumption {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tool_calls: Option<u64>,
     /// The tool calls made before the first write of a file under
-    /// `_compagnon/changes/`; `None` when the run wrote none.
+    /// `.compagnon/changes/`; `None` when the run wrote none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub orientation_calls: Option<u64>,
     /// Every call to the model, in order; empty without the event stream.

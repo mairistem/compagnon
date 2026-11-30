@@ -694,7 +694,7 @@ mod tests {
         let mut o = observed("findings", &[], serde_json::json!([]));
         o.review = None;
         o.files.insert(
-            "_compagnon/changes/c/proposal.md".into(),
+            ".compagnon/changes/c/proposal.md".into(),
             Some("# Proposal\n".into()),
         );
         o.consumption = Some(crate::observed::Consumption {
@@ -755,11 +755,11 @@ mod tests {
         o.review = None;
         o.files = BTreeMap::from([
             (
-                "_compagnon/changes/c/proposal.md".to_string(),
+                ".compagnon/changes/c/proposal.md".to_string(),
                 Some("# P, revised\n".to_string()),
             ),
             (
-                "_compagnon/changes/c/specs/doctor/spec.md".to_string(),
+                ".compagnon/changes/c/specs/doctor/spec.md".to_string(),
                 Some("# D\n".to_string()),
             ),
         ]);
@@ -845,11 +845,11 @@ mod tests {
         o.review = Some(json!({"steps": [{"step": "code.review", "recorded": true}]}));
         o.files = BTreeMap::from([
             (
-                "_compagnon/changes/c/tasks.md".to_string(),
+                ".compagnon/changes/c/tasks.md".to_string(),
                 Some("- [x] 1.1 A\n".to_string()),
             ),
             (
-                "_compagnon/changes/c/proposal.md".to_string(),
+                ".compagnon/changes/c/proposal.md".to_string(),
                 Some("# P\n".to_string()),
             ),
         ]);
@@ -909,7 +909,7 @@ mod tests {
         let mut o = observed("findings", &[], serde_json::json!([]));
         o.review = None;
         o.files.insert(
-            "_compagnon/changes/c/proposal.md".into(),
+            ".compagnon/changes/c/proposal.md".into(),
             Some("# Proposition : X\n\n## What Changes\n\n- x\n".into()),
         );
         let s = suite(
@@ -964,7 +964,7 @@ mod tests {
         assert!(md.contains("| 1 | 0.50 (0.00–1.00) |"), "{md}");
         assert!(
             md.contains(
-                "- Check files under `_compagnon/` as `compagnon archive` leaves them: **failed**"
+                "- Check files under `.compagnon/` as `compagnon archive` leaves them: **failed**"
             ),
             "{md}"
         );

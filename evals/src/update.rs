@@ -167,7 +167,7 @@ mod tests {
     use crate::observed::FORMAT;
     use serde_json::json;
 
-    const CHANGE_DIR: &str = "_compagnon/changes/forward-compatible-config";
+    const CHANGE_DIR: &str = ".compagnon/changes/forward-compatible-config";
 
     fn case(revised: &[&str], kept: &[&str], ripple: &[&str], refuse: bool) -> UpdateCase {
         let files = [
@@ -322,7 +322,7 @@ mod tests {
     fn an_error_already_in_the_fixture_passes_validity() {
         let c = case(&["design.md"], &[], &[], false);
         let mut o = run(&c, &[("design.md", "# Design\n\nRevised.\n")], &[]);
-        let existing = [("_compagnon/changes/c/review.md", "review_role_missing")];
+        let existing = [(".compagnon/changes/c/review.md", "review_role_missing")];
         o.validate_before = Some(validate(&existing));
         o.validate
             .insert("forward-compatible-config".into(), validate(&existing));
@@ -332,13 +332,13 @@ mod tests {
             "forward-compatible-config".into(),
             validate(&[
                 existing[0],
-                ("_compagnon/changes/c/design.md", "decision_missing"),
+                (".compagnon/changes/c/design.md", "decision_missing"),
             ]),
         );
         let score = score_update(&c, CHANGE_DIR, &o);
         assert_eq!(
             failed(&score),
-            ["no validation error added (decision_missing in _compagnon/changes/c/design.md)"]
+            ["no validation error added (decision_missing in .compagnon/changes/c/design.md)"]
         );
     }
 

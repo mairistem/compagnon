@@ -7,7 +7,7 @@ or none, meaning the model of the session that runs the skill. No built-in
 role sets one: every role runs on the session's model until the project
 chooses another.
 
-A role's mapping under `roles:` in `_compagnon/config.yaml` MAY set `model:`
+A role's mapping under `roles:` in `.compagnon/config.yaml` MAY set `model:`
 to one of `opus`, `sonnet`, `haiku`, or `inherit` for none; it replaces
 the role's default. Any other value SHALL be reported with the code
 `invalid_role_model`, naming the role, the file and the accepted values:

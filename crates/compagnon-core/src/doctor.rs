@@ -766,7 +766,10 @@ mod tests {
         assert_eq!(check.status, CheckStatus::Missing);
         assert_eq!(check.code, "planning_root_ignored");
         let fix = check.fix.unwrap();
-        assert!(fix.contains("!.compagnon/") && fix.contains("`.*`"), "{fix}");
+        assert!(
+            fix.contains("!.compagnon/") && fix.contains("`.*`"),
+            "{fix}"
+        );
     }
 
     #[test]

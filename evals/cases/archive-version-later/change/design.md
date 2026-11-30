@@ -46,7 +46,7 @@ change of its own.
 
 ### Decision: The model is a property of the role, chosen by the project, with no default
 
-> Promoted to ADR **0011** — see `_compagnon/decisions/0011-the-model-is-a-property-of-the-role-chosen-by-the-project-with-no-default.md`.
+> Promoted to ADR **0011** — see `.compagnon/decisions/0011-the-model-is-a-property-of-the-role-chosen-by-the-project-with-no-default.md`.
 
 ### Decision: The model applies to sub-agents, in the isolated mode
 

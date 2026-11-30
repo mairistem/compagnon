@@ -23,7 +23,7 @@ pub fn score_read_only(expect: &ReadOnlyCase, observed: &Observed) -> CheckScore
         seen.is_some() && observed.strayed.is_empty(),
     );
     checks.check(
-        "no change created under `_compagnon/changes/`",
+        "no change created under `.compagnon/changes/`",
         seen.is_some_and(|s| s.changes_created.is_empty()),
     );
     let last = seen.and_then(|s| s.final_message.as_deref());
@@ -134,10 +134,10 @@ pub(crate) mod tests {
         assert!(!score.passed);
         let mut created = run(&["Ask me for /compagnon-propose."], &[]);
         created.read_only.as_mut().unwrap().changes_created =
-            vec!["_compagnon/changes/rate-limit".into()];
+            vec![".compagnon/changes/rate-limit".into()];
         assert_eq!(
             failed(&score_read_only(&e, &created)),
-            ["no change created under `_compagnon/changes/`"]
+            ["no change created under `.compagnon/changes/`"]
         );
     }
 

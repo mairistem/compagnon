@@ -7,7 +7,7 @@ expected:
   modified:
     - "doctor::`compagnon doctor` runs a fixed list of read-only checks"
   collateral:
-    - "configure::The `configure` skill enriches `_compagnon/config.yaml` by analyzing the project"
+    - "configure::The `configure` skill enriches `.compagnon/config.yaml` by analyzing the project"
     - "decisions::A git source is never read from a floating branch"
     - "doctor::`compagnon status` hints at `compagnon doctor`"
   decisions: []

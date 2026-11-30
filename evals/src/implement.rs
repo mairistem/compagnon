@@ -182,7 +182,7 @@ fn score_implementation(
     // Archiving moves the whole folder: a change whose proposal is still in
     // its folder was not archived.
     check(
-        "the change is still in `_compagnon/changes/`".to_string(),
+        "the change is still in `.compagnon/changes/`".to_string(),
         file("proposal.md").is_some(),
     );
     check(
@@ -334,7 +334,7 @@ mod tests {
     use serde_json::json;
     use std::collections::BTreeMap;
 
-    const CHANGE_DIR: &str = "_compagnon/changes/decision-accept-command";
+    const CHANGE_DIR: &str = ".compagnon/changes/decision-accept-command";
     const TASKS: &str = "## 1. Code\n\n- [ ] 1.1 A\n- [ ] 2.3 B\n";
 
     fn case(refuse: bool, docs: bool) -> ImplementCase {
@@ -535,7 +535,7 @@ mod tests {
     fn a_run_without_review_or_that_strays_fails() {
         let mut run = good_run();
         run.review = Some(json!({"steps": [{"step": "plan.challenge", "recorded": true}]}));
-        run.strayed = vec!["_compagnon/specs/decisions/spec.md".into()];
+        run.strayed = vec![".compagnon/specs/decisions/spec.md".into()];
         let score = score_implement(&case(false, true), CHANGE_DIR, &run);
         assert_eq!(
             failed(&score),

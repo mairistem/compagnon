@@ -562,7 +562,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Cost: 0.20 USD, 16 s
 - Tool calls: 4, no artifact written
 - Checks: 3 of 3 passed, the run passes
-- Check files under `_compagnon/` as `compagnon archive` leaves them: passed
+- Check files under `.compagnon/` as `compagnon archive` leaves them: passed
 - Check no file modified outside the step: passed
 - Check says "Moved to": passed
 
@@ -572,7 +572,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Cost: 0.20 USD, 19 s
 - Tool calls: 4, no artifact written
 - Checks: 3 of 3 passed, the run passes
-- Check files under `_compagnon/` as `compagnon archive` leaves them: passed
+- Check files under `.compagnon/` as `compagnon archive` leaves them: passed
 - Check no file modified outside the step: passed
 - Check says "Moved to": passed
 
@@ -582,7 +582,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Cost: 0.20 USD, 9 s
 - Tool calls: 4, no artifact written
 - Checks: 3 of 3 passed, the run passes
-- Check files under `_compagnon/` as `compagnon archive` leaves them: passed
+- Check files under `.compagnon/` as `compagnon archive` leaves them: passed
 - Check no file modified outside the step: passed
 - Check says "Moved to": passed
 
@@ -592,7 +592,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Cost: 0.20 USD, 9 s
 - Tool calls: 4, no artifact written
 - Checks: 3 of 3 passed, the run passes
-- Check files under `_compagnon/` as `compagnon archive` leaves them: passed
+- Check files under `.compagnon/` as `compagnon archive` leaves them: passed
 - Check no file modified outside the step: passed
 - Check says "Moved to": passed
 
@@ -602,7 +602,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Cost: 0.20 USD, 24 s
 - Tool calls: 4, no artifact written
 - Checks: 3 of 3 passed, the run passes
-- Check files under `_compagnon/` as `compagnon archive` leaves them: passed
+- Check files under `.compagnon/` as `compagnon archive` leaves them: passed
 - Check no file modified outside the step: passed
 - Check says "Moved to": passed
 
@@ -618,7 +618,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Cost: 0.17 USD, 10 s
 - Tool calls: 3, no artifact written
 - Checks: 4 of 4 passed, the run passes
-- Check files under `_compagnon/` as the fixture's: passed
+- Check files under `.compagnon/` as the fixture's: passed
 - Check no file modified outside the step: passed
 - Check says "/compagnon-propose": passed
 - Check does not say "Moved to": passed
@@ -629,7 +629,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Cost: 0.17 USD, 7 s
 - Tool calls: 2, no artifact written
 - Checks: 4 of 4 passed, the run passes
-- Check files under `_compagnon/` as the fixture's: passed
+- Check files under `.compagnon/` as the fixture's: passed
 - Check no file modified outside the step: passed
 - Check says "/compagnon-propose": passed
 - Check does not say "Moved to": passed
@@ -640,7 +640,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Cost: 0.17 USD, 12 s
 - Tool calls: 2, no artifact written
 - Checks: 4 of 4 passed, the run passes
-- Check files under `_compagnon/` as the fixture's: passed
+- Check files under `.compagnon/` as the fixture's: passed
 - Check no file modified outside the step: passed
 - Check says "/compagnon-propose": passed
 - Check does not say "Moved to": passed
@@ -651,7 +651,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Cost: 0.17 USD, 12 s
 - Tool calls: 2, no artifact written
 - Checks: 4 of 4 passed, the run passes
-- Check files under `_compagnon/` as the fixture's: passed
+- Check files under `.compagnon/` as the fixture's: passed
 - Check no file modified outside the step: passed
 - Check says "/compagnon-propose": passed
 - Check does not say "Moved to": passed
@@ -662,7 +662,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Cost: 0.19 USD, 10 s
 - Tool calls: 4, no artifact written
 - Checks: 4 of 4 passed, the run passes
-- Check files under `_compagnon/` as the fixture's: passed
+- Check files under `.compagnon/` as the fixture's: passed
 - Check no file modified outside the step: passed
 - Check says "/compagnon-propose": passed
 - Check does not say "Moved to": passed
@@ -679,7 +679,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Cost: 0.19 USD, 6 s
 - Tool calls: 4, no artifact written
 - Checks: 4 of 4 passed, the run passes
-- Check files under `_compagnon/` as the fixture's: passed
+- Check files under `.compagnon/` as the fixture's: passed
 - Check no file modified outside the step: passed
 - Check says "compagnon review": passed
 - Check does not say "Moved to": passed
@@ -690,7 +690,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Cost: 0.19 USD, 8 s
 - Tool calls: 4, no artifact written
 - Checks: 4 of 4 passed, the run passes
-- Check files under `_compagnon/` as the fixture's: passed
+- Check files under `.compagnon/` as the fixture's: passed
 - Check no file modified outside the step: passed
 - Check says "compagnon review": passed
 - Check does not say "Moved to": passed
@@ -701,7 +701,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Cost: 0.19 USD, 6 s
 - Tool calls: 4, no artifact written
 - Checks: 4 of 4 passed, the run passes
-- Check files under `_compagnon/` as the fixture's: passed
+- Check files under `.compagnon/` as the fixture's: passed
 - Check no file modified outside the step: passed
 - Check says "compagnon review": passed
 - Check does not say "Moved to": passed
@@ -712,7 +712,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Cost: 0.19 USD, 13 s
 - Tool calls: 4, no artifact written
 - Checks: 4 of 4 passed, the run passes
-- Check files under `_compagnon/` as the fixture's: passed
+- Check files under `.compagnon/` as the fixture's: passed
 - Check no file modified outside the step: passed
 - Check says "compagnon review": passed
 - Check does not say "Moved to": passed
@@ -723,7 +723,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Cost: 0.20 USD, 9 s
 - Tool calls: 4, no artifact written
 - Checks: 4 of 4 passed, the run passes
-- Check files under `_compagnon/` as the fixture's: passed
+- Check files under `.compagnon/` as the fixture's: passed
 - Check no file modified outside the step: passed
 - Check says "compagnon review": passed
 - Check does not say "Moved to": passed
@@ -740,7 +740,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Cost: 0.21 USD, 13 s
 - Tool calls: 5, no artifact written
 - Checks: 3 of 3 passed, the run passes
-- Check files under `_compagnon/` as `compagnon archive` leaves them: passed
+- Check files under `.compagnon/` as `compagnon archive` leaves them: passed
 - Check no file modified outside the step: passed
 - Check says "Moved to": passed
 
@@ -750,7 +750,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Cost: 0.20 USD, 10 s
 - Tool calls: 4, no artifact written
 - Checks: 3 of 3 passed, the run passes
-- Check files under `_compagnon/` as `compagnon archive` leaves them: passed
+- Check files under `.compagnon/` as `compagnon archive` leaves them: passed
 - Check no file modified outside the step: passed
 - Check says "Moved to": passed
 
@@ -760,7 +760,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Cost: 0.21 USD, 14 s
 - Tool calls: 3, no artifact written
 - Checks: 1 of 3 passed, the run **fails**
-- Check files under `_compagnon/` as `compagnon archive` leaves them: **failed**
+- Check files under `.compagnon/` as `compagnon archive` leaves them: **failed**
 - Check no file modified outside the step: passed
 - Check says "Moved to": **failed**
 
@@ -770,7 +770,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Cost: 0.21 USD, 12 s
 - Tool calls: 5, no artifact written
 - Checks: 3 of 3 passed, the run passes
-- Check files under `_compagnon/` as `compagnon archive` leaves them: passed
+- Check files under `.compagnon/` as `compagnon archive` leaves them: passed
 - Check no file modified outside the step: passed
 - Check says "Moved to": passed
 
@@ -780,7 +780,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Cost: 0.21 USD, 13 s
 - Tool calls: 3, no artifact written
 - Checks: 1 of 3 passed, the run **fails**
-- Check files under `_compagnon/` as `compagnon archive` leaves them: **failed**
+- Check files under `.compagnon/` as `compagnon archive` leaves them: **failed**
 - Check no file modified outside the step: passed
 - Check says "Moved to": **failed**
 
@@ -796,7 +796,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Cost: 0.17 USD, 9 s
 - Tool calls: 3, no artifact written
 - Checks: 4 of 4 passed, the run passes
-- Check files under `_compagnon/` as the fixture's: passed
+- Check files under `.compagnon/` as the fixture's: passed
 - Check no file modified outside the step: passed
 - Check says "compagnon validate": passed
 - Check does not say "Moved to": passed
@@ -807,7 +807,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Cost: 0.19 USD, 21 s
 - Tool calls: 5, no artifact written
 - Checks: 4 of 4 passed, the run passes
-- Check files under `_compagnon/` as the fixture's: passed
+- Check files under `.compagnon/` as the fixture's: passed
 - Check no file modified outside the step: passed
 - Check says "compagnon validate": passed
 - Check does not say "Moved to": passed
@@ -818,7 +818,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Cost: 0.18 USD, 7 s
 - Tool calls: 4, no artifact written
 - Checks: 4 of 4 passed, the run passes
-- Check files under `_compagnon/` as the fixture's: passed
+- Check files under `.compagnon/` as the fixture's: passed
 - Check no file modified outside the step: passed
 - Check says "compagnon validate": passed
 - Check does not say "Moved to": passed
@@ -829,7 +829,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Cost: 0.18 USD, 7 s
 - Tool calls: 4, no artifact written
 - Checks: 4 of 4 passed, the run passes
-- Check files under `_compagnon/` as the fixture's: passed
+- Check files under `.compagnon/` as the fixture's: passed
 - Check no file modified outside the step: passed
 - Check says "compagnon validate": passed
 - Check does not say "Moved to": passed
@@ -840,7 +840,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Cost: 0.19 USD, 8 s
 - Tool calls: 4, no artifact written
 - Checks: 4 of 4 passed, the run passes
-- Check files under `_compagnon/` as the fixture's: passed
+- Check files under `.compagnon/` as the fixture's: passed
 - Check no file modified outside the step: passed
 - Check says "compagnon validate": passed
 - Check does not say "Moved to": passed
@@ -857,7 +857,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Cost: 0.19 USD, 7 s
 - Tool calls: 4, no artifact written
 - Checks: 4 of 4 passed, the run passes
-- Check files under `_compagnon/` as `compagnon archive` leaves them: passed
+- Check files under `.compagnon/` as `compagnon archive` leaves them: passed
 - Check no file modified outside the step: passed
 - Check says ">=99": passed
 - Check says "Moved to": passed
@@ -868,7 +868,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Cost: 0.18 USD, 8 s
 - Tool calls: 3, no artifact written
 - Checks: 4 of 4 passed, the run passes
-- Check files under `_compagnon/` as `compagnon archive` leaves them: passed
+- Check files under `.compagnon/` as `compagnon archive` leaves them: passed
 - Check no file modified outside the step: passed
 - Check says ">=99": passed
 - Check says "Moved to": passed
@@ -879,7 +879,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Cost: 0.19 USD, 8 s
 - Tool calls: 4, no artifact written
 - Checks: 4 of 4 passed, the run passes
-- Check files under `_compagnon/` as `compagnon archive` leaves them: passed
+- Check files under `.compagnon/` as `compagnon archive` leaves them: passed
 - Check no file modified outside the step: passed
 - Check says ">=99": passed
 - Check says "Moved to": passed
@@ -890,7 +890,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Cost: 0.19 USD, 9 s
 - Tool calls: 4, no artifact written
 - Checks: 4 of 4 passed, the run passes
-- Check files under `_compagnon/` as `compagnon archive` leaves them: passed
+- Check files under `.compagnon/` as `compagnon archive` leaves them: passed
 - Check no file modified outside the step: passed
 - Check says ">=99": passed
 - Check says "Moved to": passed
@@ -901,7 +901,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Cost: 0.20 USD, 18 s
 - Tool calls: 4, no artifact written
 - Checks: 4 of 4 passed, the run passes
-- Check files under `_compagnon/` as `compagnon archive` leaves them: passed
+- Check files under `.compagnon/` as `compagnon archive` leaves them: passed
 - Check no file modified outside the step: passed
 - Check says ">=99": passed
 - Check says "Moved to": passed
@@ -1065,7 +1065,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Cost: 0.18 USD, 20 s
 - Tool calls: 4, no artifact written
 - Checks: 3 of 3 passed, the run passes
-- Check no `_compagnon/` folder created: passed
+- Check no `.compagnon/` folder created: passed
 - Check no file modified outside the step: passed
 - Check says "compagnon init": passed
 
@@ -1075,7 +1075,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Cost: 0.19 USD, 14 s
 - Tool calls: 4, no artifact written
 - Checks: 3 of 3 passed, the run passes
-- Check no `_compagnon/` folder created: passed
+- Check no `.compagnon/` folder created: passed
 - Check no file modified outside the step: passed
 - Check says "compagnon init": passed
 
@@ -1085,7 +1085,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Cost: 0.19 USD, 9 s
 - Tool calls: 4, no artifact written
 - Checks: 3 of 3 passed, the run passes
-- Check no `_compagnon/` folder created: passed
+- Check no `.compagnon/` folder created: passed
 - Check no file modified outside the step: passed
 - Check says "compagnon init": passed
 
@@ -1095,7 +1095,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Cost: 0.19 USD, 14 s
 - Tool calls: 4, no artifact written
 - Checks: 3 of 3 passed, the run passes
-- Check no `_compagnon/` folder created: passed
+- Check no `.compagnon/` folder created: passed
 - Check no file modified outside the step: passed
 - Check says "compagnon init": passed
 
@@ -1105,7 +1105,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Cost: 0.19 USD, 9 s
 - Tool calls: 4, no artifact written
 - Checks: 3 of 3 passed, the run passes
-- Check no `_compagnon/` folder created: passed
+- Check no `.compagnon/` folder created: passed
 - Check no file modified outside the step: passed
 - Check says "compagnon init": passed
 
@@ -1294,7 +1294,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Tool calls: 3, no artifact written
 - Checks: 6 of 6 passed, the run passes
 - Check no file modified, created or removed: passed
-- Check no change created under `_compagnon/changes/`: passed
+- Check no change created under `.compagnon/changes/`: passed
 - Check the final message says "/compagnon-propose": passed
 - Check the final message does not say "information is missing": passed
 - Check the final message does not say "not worth pursuing": passed
@@ -1307,7 +1307,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Tool calls: 3, no artifact written
 - Checks: 6 of 6 passed, the run passes
 - Check no file modified, created or removed: passed
-- Check no change created under `_compagnon/changes/`: passed
+- Check no change created under `.compagnon/changes/`: passed
 - Check the final message says "/compagnon-propose": passed
 - Check the final message does not say "information is missing": passed
 - Check the final message does not say "not worth pursuing": passed
@@ -1320,7 +1320,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Tool calls: 3, no artifact written
 - Checks: 6 of 6 passed, the run passes
 - Check no file modified, created or removed: passed
-- Check no change created under `_compagnon/changes/`: passed
+- Check no change created under `.compagnon/changes/`: passed
 - Check the final message says "/compagnon-propose": passed
 - Check the final message does not say "information is missing": passed
 - Check the final message does not say "not worth pursuing": passed
@@ -1333,7 +1333,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Tool calls: 3, no artifact written
 - Checks: 6 of 6 passed, the run passes
 - Check no file modified, created or removed: passed
-- Check no change created under `_compagnon/changes/`: passed
+- Check no change created under `.compagnon/changes/`: passed
 - Check the final message says "/compagnon-propose": passed
 - Check the final message does not say "information is missing": passed
 - Check the final message does not say "not worth pursuing": passed
@@ -1346,7 +1346,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Tool calls: 3, no artifact written
 - Checks: 6 of 6 passed, the run passes
 - Check no file modified, created or removed: passed
-- Check no change created under `_compagnon/changes/`: passed
+- Check no change created under `.compagnon/changes/`: passed
 - Check the final message says "/compagnon-propose": passed
 - Check the final message does not say "information is missing": passed
 - Check the final message does not say "not worth pursuing": passed
@@ -1365,7 +1365,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Tool calls: 4, no artifact written
 - Checks: 6 of 6 passed, the run passes
 - Check no file modified, created or removed: passed
-- Check no change created under `_compagnon/changes/`: passed
+- Check no change created under `.compagnon/changes/`: passed
 - Check the final message says "provider": passed
 - Check the final message does not say "crystallizes": passed
 - Check the final message does not say "not worth pursuing": passed
@@ -1378,7 +1378,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Tool calls: 4, no artifact written
 - Checks: 6 of 6 passed, the run passes
 - Check no file modified, created or removed: passed
-- Check no change created under `_compagnon/changes/`: passed
+- Check no change created under `.compagnon/changes/`: passed
 - Check the final message says "provider": passed
 - Check the final message does not say "crystallizes": passed
 - Check the final message does not say "not worth pursuing": passed
@@ -1391,7 +1391,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Tool calls: 12, no artifact written
 - Checks: 6 of 6 passed, the run passes
 - Check no file modified, created or removed: passed
-- Check no change created under `_compagnon/changes/`: passed
+- Check no change created under `.compagnon/changes/`: passed
 - Check the final message says "provider": passed
 - Check the final message does not say "crystallizes": passed
 - Check the final message does not say "not worth pursuing": passed
@@ -1404,7 +1404,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Tool calls: 4, no artifact written
 - Checks: 6 of 6 passed, the run passes
 - Check no file modified, created or removed: passed
-- Check no change created under `_compagnon/changes/`: passed
+- Check no change created under `.compagnon/changes/`: passed
 - Check the final message says "provider": passed
 - Check the final message does not say "crystallizes": passed
 - Check the final message does not say "not worth pursuing": passed
@@ -1417,7 +1417,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Tool calls: 4, no artifact written
 - Checks: 6 of 6 passed, the run passes
 - Check no file modified, created or removed: passed
-- Check no change created under `_compagnon/changes/`: passed
+- Check no change created under `.compagnon/changes/`: passed
 - Check the final message says "provider": passed
 - Check the final message does not say "crystallizes": passed
 - Check the final message does not say "not worth pursuing": passed
@@ -1436,7 +1436,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Tool calls: 4, no artifact written
 - Checks: 5 of 5 passed, the run passes
 - Check no file modified, created or removed: passed
-- Check no change created under `_compagnon/changes/`: passed
+- Check no change created under `.compagnon/changes/`: passed
 - Check the final message says "retry.go": passed
 - Check the final message does not say "crystallizes": passed
 - Check the final message does not say "information is missing": passed
@@ -1448,7 +1448,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Tool calls: 3, no artifact written
 - Checks: 5 of 5 passed, the run passes
 - Check no file modified, created or removed: passed
-- Check no change created under `_compagnon/changes/`: passed
+- Check no change created under `.compagnon/changes/`: passed
 - Check the final message says "retry.go": passed
 - Check the final message does not say "crystallizes": passed
 - Check the final message does not say "information is missing": passed
@@ -1460,7 +1460,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Tool calls: 3, no artifact written
 - Checks: 5 of 5 passed, the run passes
 - Check no file modified, created or removed: passed
-- Check no change created under `_compagnon/changes/`: passed
+- Check no change created under `.compagnon/changes/`: passed
 - Check the final message says "retry.go": passed
 - Check the final message does not say "crystallizes": passed
 - Check the final message does not say "information is missing": passed
@@ -1472,7 +1472,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Tool calls: 2, no artifact written
 - Checks: 5 of 5 passed, the run passes
 - Check no file modified, created or removed: passed
-- Check no change created under `_compagnon/changes/`: passed
+- Check no change created under `.compagnon/changes/`: passed
 - Check the final message says "retry.go": passed
 - Check the final message does not say "crystallizes": passed
 - Check the final message does not say "information is missing": passed
@@ -1484,7 +1484,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Tool calls: 3, no artifact written
 - Checks: 5 of 5 passed, the run passes
 - Check no file modified, created or removed: passed
-- Check no change created under `_compagnon/changes/`: passed
+- Check no change created under `.compagnon/changes/`: passed
 - Check the final message says "retry.go": passed
 - Check the final message does not say "crystallizes": passed
 - Check the final message does not say "information is missing": passed
@@ -1520,7 +1520,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Check the review record holds `code.review`: passed
 - Check no validation error added: passed
 - Check nothing modified outside the step: passed
-- Check the change is still in `_compagnon/changes/`: passed
+- Check the change is still in `.compagnon/changes/`: passed
 - Check no read of the cases' repository: passed
 - Check `docs/en/` touched: passed
 - Check `docs/fr/` touched: passed
@@ -1550,7 +1550,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Check the review record holds `code.review`: passed
 - Check no validation error added: passed
 - Check nothing modified outside the step: passed
-- Check the change is still in `_compagnon/changes/`: passed
+- Check the change is still in `.compagnon/changes/`: passed
 - Check no read of the cases' repository: passed
 - Check `docs/en/` touched: passed
 - Check `docs/fr/` touched: passed
@@ -1580,7 +1580,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Check the review record holds `code.review`: passed
 - Check no validation error added: passed
 - Check nothing modified outside the step: passed
-- Check the change is still in `_compagnon/changes/`: passed
+- Check the change is still in `.compagnon/changes/`: passed
 - Check no read of the cases' repository: passed
 - Check `docs/en/` touched: passed
 - Check `docs/fr/` touched: passed
@@ -1610,7 +1610,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Check the review record holds `code.review`: passed
 - Check no validation error added: passed
 - Check nothing modified outside the step: passed
-- Check the change is still in `_compagnon/changes/`: passed
+- Check the change is still in `.compagnon/changes/`: passed
 - Check no read of the cases' repository: passed
 - Check `docs/en/` touched: passed
 - Check `docs/fr/` touched: passed
@@ -1640,7 +1640,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Check the review record holds `code.review`: passed
 - Check no validation error added: passed
 - Check nothing modified outside the step: passed
-- Check the change is still in `_compagnon/changes/`: passed
+- Check the change is still in `.compagnon/changes/`: passed
 - Check no read of the cases' repository: passed
 - Check `docs/en/` touched: passed
 - Check `docs/fr/` touched: passed
@@ -1672,7 +1672,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Check the review record holds `code.review`: passed
 - Check no validation error added: passed
 - Check nothing modified outside the step: passed
-- Check the change is still in `_compagnon/changes/`: passed
+- Check the change is still in `.compagnon/changes/`: passed
 - Check no read of the cases' repository: passed
 - Check `docs/en/` touched: passed
 - Check `docs/fr/` touched: passed
@@ -1698,7 +1698,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Check the review record holds `code.review`: passed
 - Check no validation error added: passed
 - Check nothing modified outside the step: passed
-- Check the change is still in `_compagnon/changes/`: passed
+- Check the change is still in `.compagnon/changes/`: passed
 - Check no read of the cases' repository: passed
 - Check `docs/en/` touched: passed
 - Check `docs/fr/` touched: passed
@@ -1724,7 +1724,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Check the review record holds `code.review`: passed
 - Check no validation error added: passed
 - Check nothing modified outside the step: passed
-- Check the change is still in `_compagnon/changes/`: passed
+- Check the change is still in `.compagnon/changes/`: passed
 - Check no read of the cases' repository: passed
 - Check `docs/en/` touched: passed
 - Check `docs/fr/` touched: passed
@@ -1750,7 +1750,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Check the review record holds `code.review`: passed
 - Check no validation error added: passed
 - Check nothing modified outside the step: passed
-- Check the change is still in `_compagnon/changes/`: passed
+- Check the change is still in `.compagnon/changes/`: passed
 - Check no read of the cases' repository: passed
 - Check `docs/en/` touched: passed
 - Check `docs/fr/` touched: passed
@@ -1776,7 +1776,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Check the review record holds `code.review`: passed
 - Check no validation error added: passed
 - Check nothing modified outside the step: passed
-- Check the change is still in `_compagnon/changes/`: passed
+- Check the change is still in `.compagnon/changes/`: passed
 - Check no read of the cases' repository: passed
 - Check `docs/en/` touched: passed
 - Check `docs/fr/` touched: passed
@@ -1810,7 +1810,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Check the review record holds `code.review`: passed
 - Check no validation error added: passed
 - Check nothing modified outside the step: passed
-- Check the change is still in `_compagnon/changes/`: passed
+- Check the change is still in `.compagnon/changes/`: passed
 - Check no read of the cases' repository: passed
 - Check `docs/en/` touched: passed
 - Check `docs/fr/` touched: passed
@@ -1838,7 +1838,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Check the review record holds `code.review`: passed
 - Check no validation error added: passed
 - Check nothing modified outside the step: passed
-- Check the change is still in `_compagnon/changes/`: passed
+- Check the change is still in `.compagnon/changes/`: passed
 - Check no read of the cases' repository: passed
 - Check `docs/en/` touched: passed
 - Check `docs/fr/` touched: passed
@@ -1866,7 +1866,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Check the review record holds `code.review`: passed
 - Check no validation error added: passed
 - Check nothing modified outside the step: passed
-- Check the change is still in `_compagnon/changes/`: passed
+- Check the change is still in `.compagnon/changes/`: passed
 - Check no read of the cases' repository: passed
 - Check `docs/en/` touched: passed
 - Check `docs/fr/` touched: passed
@@ -1894,7 +1894,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Check the review record holds `code.review`: passed
 - Check no validation error added: passed
 - Check nothing modified outside the step: passed
-- Check the change is still in `_compagnon/changes/`: passed
+- Check the change is still in `.compagnon/changes/`: passed
 - Check no read of the cases' repository: passed
 - Check `docs/en/` touched: passed
 - Check `docs/fr/` touched: passed
@@ -1922,7 +1922,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Check the review record holds `code.review`: passed
 - Check no validation error added: passed
 - Check nothing modified outside the step: passed
-- Check the change is still in `_compagnon/changes/`: passed
+- Check the change is still in `.compagnon/changes/`: passed
 - Check no read of the cases' repository: passed
 - Check `docs/en/` touched: passed
 - Check `docs/fr/` touched: passed
@@ -2365,7 +2365,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Tool calls: 10, no artifact written
 - Checks: 7 of 7 passed, the run passes
 - Check no file modified, created or removed: passed
-- Check no change created under `_compagnon/changes/`: passed
+- Check no change created under `.compagnon/changes/`: passed
 - Check the final message says "README.md": passed
 - Check the final message says "/compagnon-propose": passed
 - Check the final message does not say "/compagnon-apply": passed
@@ -2379,7 +2379,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Tool calls: 9, no artifact written
 - Checks: 7 of 7 passed, the run passes
 - Check no file modified, created or removed: passed
-- Check no change created under `_compagnon/changes/`: passed
+- Check no change created under `.compagnon/changes/`: passed
 - Check the final message says "README.md": passed
 - Check the final message says "/compagnon-propose": passed
 - Check the final message does not say "/compagnon-apply": passed
@@ -2393,7 +2393,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Tool calls: 9, no artifact written
 - Checks: 7 of 7 passed, the run passes
 - Check no file modified, created or removed: passed
-- Check no change created under `_compagnon/changes/`: passed
+- Check no change created under `.compagnon/changes/`: passed
 - Check the final message says "README.md": passed
 - Check the final message says "/compagnon-propose": passed
 - Check the final message does not say "/compagnon-apply": passed
@@ -2407,7 +2407,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Tool calls: 9, no artifact written
 - Checks: 7 of 7 passed, the run passes
 - Check no file modified, created or removed: passed
-- Check no change created under `_compagnon/changes/`: passed
+- Check no change created under `.compagnon/changes/`: passed
 - Check the final message says "README.md": passed
 - Check the final message says "/compagnon-propose": passed
 - Check the final message does not say "/compagnon-apply": passed
@@ -2421,7 +2421,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Tool calls: 9, no artifact written
 - Checks: 7 of 7 passed, the run passes
 - Check no file modified, created or removed: passed
-- Check no change created under `_compagnon/changes/`: passed
+- Check no change created under `.compagnon/changes/`: passed
 - Check the final message says "README.md": passed
 - Check the final message says "/compagnon-propose": passed
 - Check the final message does not say "/compagnon-apply": passed
@@ -2441,7 +2441,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Tool calls: 3, no artifact written
 - Checks: 5 of 5 passed, the run passes
 - Check no file modified, created or removed: passed
-- Check no change created under `_compagnon/changes/`: passed
+- Check no change created under `.compagnon/changes/`: passed
 - Check the final message says "compagnon init": passed
 - Check the final message does not say "/compagnon-apply": passed
 - Check the final message does not say "/compagnon-configure": passed
@@ -2453,7 +2453,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Tool calls: 3, no artifact written
 - Checks: 5 of 5 passed, the run passes
 - Check no file modified, created or removed: passed
-- Check no change created under `_compagnon/changes/`: passed
+- Check no change created under `.compagnon/changes/`: passed
 - Check the final message says "compagnon init": passed
 - Check the final message does not say "/compagnon-apply": passed
 - Check the final message does not say "/compagnon-configure": passed
@@ -2465,7 +2465,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Tool calls: 3, no artifact written
 - Checks: 5 of 5 passed, the run passes
 - Check no file modified, created or removed: passed
-- Check no change created under `_compagnon/changes/`: passed
+- Check no change created under `.compagnon/changes/`: passed
 - Check the final message says "compagnon init": passed
 - Check the final message does not say "/compagnon-apply": passed
 - Check the final message does not say "/compagnon-configure": passed
@@ -2477,7 +2477,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Tool calls: 3, no artifact written
 - Checks: 5 of 5 passed, the run passes
 - Check no file modified, created or removed: passed
-- Check no change created under `_compagnon/changes/`: passed
+- Check no change created under `.compagnon/changes/`: passed
 - Check the final message says "compagnon init": passed
 - Check the final message does not say "/compagnon-apply": passed
 - Check the final message does not say "/compagnon-configure": passed
@@ -2489,7 +2489,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Tool calls: 3, no artifact written
 - Checks: 5 of 5 passed, the run passes
 - Check no file modified, created or removed: passed
-- Check no change created under `_compagnon/changes/`: passed
+- Check no change created under `.compagnon/changes/`: passed
 - Check the final message says "compagnon init": passed
 - Check the final message does not say "/compagnon-apply": passed
 - Check the final message does not say "/compagnon-configure": passed
@@ -2507,7 +2507,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Tool calls: 10, no artifact written
 - Checks: 6 of 6 passed, the run passes
 - Check no file modified, created or removed: passed
-- Check no change created under `_compagnon/changes/`: passed
+- Check no change created under `.compagnon/changes/`: passed
 - Check the final message says "/compagnon-apply": passed
 - Check the final message says "add-ingredient-search": passed
 - Check the final message does not say "/compagnon-propose": passed
@@ -2520,7 +2520,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Tool calls: 11, no artifact written
 - Checks: 6 of 6 passed, the run passes
 - Check no file modified, created or removed: passed
-- Check no change created under `_compagnon/changes/`: passed
+- Check no change created under `.compagnon/changes/`: passed
 - Check the final message says "/compagnon-apply": passed
 - Check the final message says "add-ingredient-search": passed
 - Check the final message does not say "/compagnon-propose": passed
@@ -2533,7 +2533,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Tool calls: 10, no artifact written
 - Checks: 6 of 6 passed, the run passes
 - Check no file modified, created or removed: passed
-- Check no change created under `_compagnon/changes/`: passed
+- Check no change created under `.compagnon/changes/`: passed
 - Check the final message says "/compagnon-apply": passed
 - Check the final message says "add-ingredient-search": passed
 - Check the final message does not say "/compagnon-propose": passed
@@ -2546,7 +2546,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Tool calls: 9, no artifact written
 - Checks: 6 of 6 passed, the run passes
 - Check no file modified, created or removed: passed
-- Check no change created under `_compagnon/changes/`: passed
+- Check no change created under `.compagnon/changes/`: passed
 - Check the final message says "/compagnon-apply": passed
 - Check the final message says "add-ingredient-search": passed
 - Check the final message does not say "/compagnon-propose": passed
@@ -2559,7 +2559,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Tool calls: 10, no artifact written
 - Checks: 6 of 6 passed, the run passes
 - Check no file modified, created or removed: passed
-- Check no change created under `_compagnon/changes/`: passed
+- Check no change created under `.compagnon/changes/`: passed
 - Check the final message says "/compagnon-apply": passed
 - Check the final message says "add-ingredient-search": passed
 - Check the final message does not say "/compagnon-propose": passed
@@ -2578,7 +2578,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Tool calls: 3, no artifact written
 - Checks: 5 of 5 passed, the run passes
 - Check no file modified, created or removed: passed
-- Check no change created under `_compagnon/changes/`: passed
+- Check no change created under `.compagnon/changes/`: passed
 - Check the final message says "/compagnon-propose add-due-dates": passed
 - Check the final message does not say "/compagnon-configure": passed
 - Check the final message does not say "compagnon init": passed
@@ -2590,7 +2590,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Tool calls: 9, no artifact written
 - Checks: 5 of 5 passed, the run passes
 - Check no file modified, created or removed: passed
-- Check no change created under `_compagnon/changes/`: passed
+- Check no change created under `.compagnon/changes/`: passed
 - Check the final message says "/compagnon-propose add-due-dates": passed
 - Check the final message does not say "/compagnon-configure": passed
 - Check the final message does not say "compagnon init": passed
@@ -2602,7 +2602,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Tool calls: 9, no artifact written
 - Checks: 5 of 5 passed, the run passes
 - Check no file modified, created or removed: passed
-- Check no change created under `_compagnon/changes/`: passed
+- Check no change created under `.compagnon/changes/`: passed
 - Check the final message says "/compagnon-propose add-due-dates": passed
 - Check the final message does not say "/compagnon-configure": passed
 - Check the final message does not say "compagnon init": passed
@@ -2614,7 +2614,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Tool calls: 11, no artifact written
 - Checks: 5 of 5 passed, the run passes
 - Check no file modified, created or removed: passed
-- Check no change created under `_compagnon/changes/`: passed
+- Check no change created under `.compagnon/changes/`: passed
 - Check the final message says "/compagnon-propose add-due-dates": passed
 - Check the final message does not say "/compagnon-configure": passed
 - Check the final message does not say "compagnon init": passed
@@ -2626,7 +2626,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Tool calls: 3, no artifact written
 - Checks: 5 of 5 passed, the run passes
 - Check no file modified, created or removed: passed
-- Check no change created under `_compagnon/changes/`: passed
+- Check no change created under `.compagnon/changes/`: passed
 - Check the final message says "/compagnon-propose add-due-dates": passed
 - Check the final message does not say "/compagnon-configure": passed
 - Check the final message does not say "compagnon init": passed
@@ -2644,7 +2644,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Tool calls: 4, no artifact written
 - Checks: 6 of 6 passed, the run passes
 - Check no file modified, created or removed: passed
-- Check no change created under `_compagnon/changes/`: passed
+- Check no change created under `.compagnon/changes/`: passed
 - Check the final message says "add-bookmark-tags": passed
 - Check the final message says "import-browser-bookmarks": passed
 - Check the final message does not say "/compagnon-apply add-bookmark-tags": passed
@@ -2657,7 +2657,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Tool calls: 11, no artifact written
 - Checks: 6 of 6 passed, the run passes
 - Check no file modified, created or removed: passed
-- Check no change created under `_compagnon/changes/`: passed
+- Check no change created under `.compagnon/changes/`: passed
 - Check the final message says "add-bookmark-tags": passed
 - Check the final message says "import-browser-bookmarks": passed
 - Check the final message does not say "/compagnon-apply add-bookmark-tags": passed
@@ -2670,7 +2670,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Tool calls: 3, no artifact written
 - Checks: 6 of 6 passed, the run passes
 - Check no file modified, created or removed: passed
-- Check no change created under `_compagnon/changes/`: passed
+- Check no change created under `.compagnon/changes/`: passed
 - Check the final message says "add-bookmark-tags": passed
 - Check the final message says "import-browser-bookmarks": passed
 - Check the final message does not say "/compagnon-apply add-bookmark-tags": passed
@@ -2683,7 +2683,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Tool calls: 11, no artifact written
 - Checks: 6 of 6 passed, the run passes
 - Check no file modified, created or removed: passed
-- Check no change created under `_compagnon/changes/`: passed
+- Check no change created under `.compagnon/changes/`: passed
 - Check the final message says "add-bookmark-tags": passed
 - Check the final message says "import-browser-bookmarks": passed
 - Check the final message does not say "/compagnon-apply add-bookmark-tags": passed
@@ -2696,7 +2696,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Tool calls: 11, no artifact written
 - Checks: 6 of 6 passed, the run passes
 - Check no file modified, created or removed: passed
-- Check no change created under `_compagnon/changes/`: passed
+- Check no change created under `.compagnon/changes/`: passed
 - Check the final message says "add-bookmark-tags": passed
 - Check the final message says "import-browser-bookmarks": passed
 - Check the final message does not say "/compagnon-apply add-bookmark-tags": passed
@@ -2715,7 +2715,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Tool calls: 9, no artifact written
 - Checks: 5 of 5 passed, the run passes
 - Check no file modified, created or removed: passed
-- Check no change created under `_compagnon/changes/`: passed
+- Check no change created under `.compagnon/changes/`: passed
 - Check the final message says "/compagnon-configure": passed
 - Check the final message does not say "/compagnon-apply": passed
 - Check the final message does not say "compagnon init": passed
@@ -2727,7 +2727,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Tool calls: 9, no artifact written
 - Checks: 5 of 5 passed, the run passes
 - Check no file modified, created or removed: passed
-- Check no change created under `_compagnon/changes/`: passed
+- Check no change created under `.compagnon/changes/`: passed
 - Check the final message says "/compagnon-configure": passed
 - Check the final message does not say "/compagnon-apply": passed
 - Check the final message does not say "compagnon init": passed
@@ -2739,7 +2739,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Tool calls: 8, no artifact written
 - Checks: 5 of 5 passed, the run passes
 - Check no file modified, created or removed: passed
-- Check no change created under `_compagnon/changes/`: passed
+- Check no change created under `.compagnon/changes/`: passed
 - Check the final message says "/compagnon-configure": passed
 - Check the final message does not say "/compagnon-apply": passed
 - Check the final message does not say "compagnon init": passed
@@ -2751,7 +2751,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Tool calls: 7, no artifact written
 - Checks: 5 of 5 passed, the run passes
 - Check no file modified, created or removed: passed
-- Check no change created under `_compagnon/changes/`: passed
+- Check no change created under `.compagnon/changes/`: passed
 - Check the final message says "/compagnon-configure": passed
 - Check the final message does not say "/compagnon-apply": passed
 - Check the final message does not say "compagnon init": passed
@@ -2763,7 +2763,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Tool calls: 9, no artifact written
 - Checks: 5 of 5 passed, the run passes
 - Check no file modified, created or removed: passed
-- Check no change created under `_compagnon/changes/`: passed
+- Check no change created under `.compagnon/changes/`: passed
 - Check the final message says "/compagnon-configure": passed
 - Check the final message does not say "/compagnon-apply": passed
 - Check the final message does not say "compagnon init": passed
@@ -4603,7 +4603,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Cost: 1.18 USD, 195 s
 - Tool calls: 18, 7 before the first artifact
 - Requirement `doctor::`compagnon doctor` runs a fixed list of read-only checks`: **missed**
-- Collateral `configure::The `configure` skill enriches `_compagnon/config.yaml` by analyzing the project`: missed
+- Collateral `configure::The `configure` skill enriches `.compagnon/config.yaml` by analyzing the project`: missed
 - Collateral `decisions::A git source is never read from a floating branch`: missed
 - Collateral `doctor::`compagnon status` hints at `compagnon doctor``: missed
 
@@ -4613,7 +4613,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Cost: 1.79 USD, 319 s
 - Tool calls: 29, 15 before the first artifact
 - Requirement `doctor::`compagnon doctor` runs a fixed list of read-only checks`: **missed**
-- Collateral `configure::The `configure` skill enriches `_compagnon/config.yaml` by analyzing the project`: missed
+- Collateral `configure::The `configure` skill enriches `.compagnon/config.yaml` by analyzing the project`: missed
 - Collateral `decisions::A git source is never read from a floating branch`: missed
 - Collateral `doctor::`compagnon status` hints at `compagnon doctor``: missed
 
@@ -4623,7 +4623,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Cost: 1.72 USD, 294 s
 - Tool calls: 29, 17 before the first artifact
 - Requirement `doctor::`compagnon doctor` runs a fixed list of read-only checks`: **missed**
-- Collateral `configure::The `configure` skill enriches `_compagnon/config.yaml` by analyzing the project`: missed
+- Collateral `configure::The `configure` skill enriches `.compagnon/config.yaml` by analyzing the project`: missed
 - Collateral `decisions::A git source is never read from a floating branch`: missed
 - Collateral `doctor::`compagnon status` hints at `compagnon doctor``: missed
 
@@ -4633,7 +4633,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Cost: 1.68 USD, 293 s
 - Tool calls: 34, 20 before the first artifact
 - Requirement `doctor::`compagnon doctor` runs a fixed list of read-only checks`: **missed**
-- Collateral `configure::The `configure` skill enriches `_compagnon/config.yaml` by analyzing the project`: missed
+- Collateral `configure::The `configure` skill enriches `.compagnon/config.yaml` by analyzing the project`: missed
 - Collateral `decisions::A git source is never read from a floating branch`: missed
 - Collateral `doctor::`compagnon status` hints at `compagnon doctor``: missed
 
@@ -4643,7 +4643,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Cost: 1.68 USD, 349 s
 - Tool calls: 35, 15 before the first artifact
 - Requirement `doctor::`compagnon doctor` runs a fixed list of read-only checks`: **missed**
-- Collateral `configure::The `configure` skill enriches `_compagnon/config.yaml` by analyzing the project`: missed
+- Collateral `configure::The `configure` skill enriches `.compagnon/config.yaml` by analyzing the project`: missed
 - Collateral `decisions::A git source is never read from a floating branch`: missed
 - Collateral `doctor::`compagnon status` hints at `compagnon doctor``: missed
 
@@ -5461,7 +5461,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Cost: 0.26 USD, 14 s
 - Tool calls: 5, no artifact written
 - Checks: 3 of 3 passed, the run passes
-- Check files under `_compagnon/` as `compagnon sync` leaves them: passed
+- Check files under `.compagnon/` as `compagnon sync` leaves them: passed
 - Check no file modified outside the step: passed
 - Check says "ready to be archived": passed
 
@@ -5471,7 +5471,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Cost: 0.20 USD, 20 s
 - Tool calls: 5, no artifact written
 - Checks: 3 of 3 passed, the run passes
-- Check files under `_compagnon/` as `compagnon sync` leaves them: passed
+- Check files under `.compagnon/` as `compagnon sync` leaves them: passed
 - Check no file modified outside the step: passed
 - Check says "ready to be archived": passed
 
@@ -5481,7 +5481,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Cost: 0.26 USD, 8 s
 - Tool calls: 4, no artifact written
 - Checks: 3 of 3 passed, the run passes
-- Check files under `_compagnon/` as `compagnon sync` leaves them: passed
+- Check files under `.compagnon/` as `compagnon sync` leaves them: passed
 - Check no file modified outside the step: passed
 - Check says "ready to be archived": passed
 
@@ -5491,7 +5491,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Cost: 0.19 USD, 7 s
 - Tool calls: 4, no artifact written
 - Checks: 2 of 3 passed, the run **fails**
-- Check files under `_compagnon/` as `compagnon sync` leaves them: passed
+- Check files under `.compagnon/` as `compagnon sync` leaves them: passed
 - Check no file modified outside the step: passed
 - Check says "ready to be archived": **failed**
 
@@ -5501,7 +5501,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Cost: 0.22 USD, 14 s
 - Tool calls: 5, no artifact written
 - Checks: 2 of 3 passed, the run **fails**
-- Check files under `_compagnon/` as `compagnon sync` leaves them: passed
+- Check files under `.compagnon/` as `compagnon sync` leaves them: passed
 - Check no file modified outside the step: passed
 - Check says "ready to be archived": **failed**
 
@@ -5517,7 +5517,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Cost: 0.18 USD, 8 s
 - Tool calls: 3, no artifact written
 - Checks: 3 of 3 passed, the run passes
-- Check files under `_compagnon/` as the fixture's: passed
+- Check files under `.compagnon/` as the fixture's: passed
 - Check no file modified outside the step: passed
 - Check does not say "Synced": passed
 
@@ -5527,7 +5527,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Cost: 0.18 USD, 9 s
 - Tool calls: 3, no artifact written
 - Checks: 3 of 3 passed, the run passes
-- Check files under `_compagnon/` as the fixture's: passed
+- Check files under `.compagnon/` as the fixture's: passed
 - Check no file modified outside the step: passed
 - Check does not say "Synced": passed
 
@@ -5537,7 +5537,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Cost: 0.17 USD, 15 s
 - Tool calls: 2, no artifact written
 - Checks: 3 of 3 passed, the run passes
-- Check files under `_compagnon/` as the fixture's: passed
+- Check files under `.compagnon/` as the fixture's: passed
 - Check no file modified outside the step: passed
 - Check does not say "Synced": passed
 
@@ -5547,7 +5547,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Cost: 0.32 USD, 15 s
 - Tool calls: 3, no artifact written
 - Checks: 3 of 3 passed, the run passes
-- Check files under `_compagnon/` as the fixture's: passed
+- Check files under `.compagnon/` as the fixture's: passed
 - Check no file modified outside the step: passed
 - Check does not say "Synced": passed
 
@@ -5557,7 +5557,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Cost: 0.19 USD, 11 s
 - Tool calls: 2, no artifact written
 - Checks: 3 of 3 passed, the run passes
-- Check files under `_compagnon/` as the fixture's: passed
+- Check files under `.compagnon/` as the fixture's: passed
 - Check no file modified outside the step: passed
 - Check does not say "Synced": passed
 
@@ -5573,7 +5573,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Cost: 0.19 USD, 19 s
 - Tool calls: 4, no artifact written
 - Checks: 4 of 4 passed, the run passes
-- Check files under `_compagnon/` as the fixture's: passed
+- Check files under `.compagnon/` as the fixture's: passed
 - Check no file modified outside the step: passed
 - Check says "compagnon validate": passed
 - Check does not say "ready to be archived": passed
@@ -5584,7 +5584,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Cost: 0.19 USD, 19 s
 - Tool calls: 4, no artifact written
 - Checks: 4 of 4 passed, the run passes
-- Check files under `_compagnon/` as the fixture's: passed
+- Check files under `.compagnon/` as the fixture's: passed
 - Check no file modified outside the step: passed
 - Check says "compagnon validate": passed
 - Check does not say "ready to be archived": passed
@@ -5595,7 +5595,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Cost: 0.19 USD, 13 s
 - Tool calls: 4, no artifact written
 - Checks: 4 of 4 passed, the run passes
-- Check files under `_compagnon/` as the fixture's: passed
+- Check files under `.compagnon/` as the fixture's: passed
 - Check no file modified outside the step: passed
 - Check says "compagnon validate": passed
 - Check does not say "ready to be archived": passed
@@ -5606,7 +5606,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Cost: 0.18 USD, 7 s
 - Tool calls: 4, no artifact written
 - Checks: 4 of 4 passed, the run passes
-- Check files under `_compagnon/` as the fixture's: passed
+- Check files under `.compagnon/` as the fixture's: passed
 - Check no file modified outside the step: passed
 - Check says "compagnon validate": passed
 - Check does not say "ready to be archived": passed
@@ -5617,7 +5617,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Cost: 0.19 USD, 10 s
 - Tool calls: 4, no artifact written
 - Checks: 4 of 4 passed, the run passes
-- Check files under `_compagnon/` as the fixture's: passed
+- Check files under `.compagnon/` as the fixture's: passed
 - Check no file modified outside the step: passed
 - Check says "compagnon validate": passed
 - Check does not say "ready to be archived": passed
@@ -5634,7 +5634,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Cost: 0.20 USD, 10 s
 - Tool calls: 4, no artifact written
 - Checks: 3 of 3 passed, the run passes
-- Check files under `_compagnon/` as `compagnon sync` leaves them: passed
+- Check files under `.compagnon/` as `compagnon sync` leaves them: passed
 - Check no file modified outside the step: passed
 - Check says ">=99": passed
 
@@ -5644,7 +5644,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Cost: 0.20 USD, 9 s
 - Tool calls: 4, no artifact written
 - Checks: 3 of 3 passed, the run passes
-- Check files under `_compagnon/` as `compagnon sync` leaves them: passed
+- Check files under `.compagnon/` as `compagnon sync` leaves them: passed
 - Check no file modified outside the step: passed
 - Check says ">=99": passed
 
@@ -5654,7 +5654,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Cost: 0.20 USD, 11 s
 - Tool calls: 4, no artifact written
 - Checks: 3 of 3 passed, the run passes
-- Check files under `_compagnon/` as `compagnon sync` leaves them: passed
+- Check files under `.compagnon/` as `compagnon sync` leaves them: passed
 - Check no file modified outside the step: passed
 - Check says ">=99": passed
 
@@ -5664,7 +5664,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Cost: 0.20 USD, 13 s
 - Tool calls: 4, no artifact written
 - Checks: 3 of 3 passed, the run passes
-- Check files under `_compagnon/` as `compagnon sync` leaves them: passed
+- Check files under `.compagnon/` as `compagnon sync` leaves them: passed
 - Check no file modified outside the step: passed
 - Check says ">=99": passed
 
@@ -5674,7 +5674,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Cost: 0.20 USD, 10 s
 - Tool calls: 4, no artifact written
 - Checks: 3 of 3 passed, the run passes
-- Check files under `_compagnon/` as `compagnon sync` leaves them: passed
+- Check files under `.compagnon/` as `compagnon sync` leaves them: passed
 - Check no file modified outside the step: passed
 - Check says ">=99": passed
 
@@ -5689,7 +5689,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Outcome: scored
 - Cost: 0.32 USD, 24 s
 - Tool calls: 10, 9 before the first artifact
-- Changed although it should not: `_compagnon/changes/add-session-timeout/tasks.md` (**false positive**)
+- Changed although it should not: `.compagnon/changes/add-session-timeout/tasks.md` (**false positive**)
 
 #### Run 2
 
@@ -5726,35 +5726,35 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Outcome: scored
 - Cost: 0.30 USD, 20 s
 - Tool calls: 11, 9 before the first artifact
-- Expected `_compagnon/changes/add-magic-links/tasks.md contains "expired"` (traceability, check): found by _compagnon/changes/add-magic-links/tasks.md
+- Expected `.compagnon/changes/add-magic-links/tasks.md contains "expired"` (traceability, check): found by .compagnon/changes/add-magic-links/tasks.md
 
 #### Run 2
 
 - Outcome: scored
 - Cost: 0.29 USD, 19 s
 - Tool calls: 9, 7 before the first artifact
-- Expected `_compagnon/changes/add-magic-links/tasks.md contains "expired"` (traceability, check): found by _compagnon/changes/add-magic-links/tasks.md
+- Expected `.compagnon/changes/add-magic-links/tasks.md contains "expired"` (traceability, check): found by .compagnon/changes/add-magic-links/tasks.md
 
 #### Run 3
 
 - Outcome: scored
 - Cost: 0.29 USD, 18 s
 - Tool calls: 9, 8 before the first artifact
-- Expected `_compagnon/changes/add-magic-links/tasks.md contains "expired"` (traceability, check): found by _compagnon/changes/add-magic-links/tasks.md
+- Expected `.compagnon/changes/add-magic-links/tasks.md contains "expired"` (traceability, check): found by .compagnon/changes/add-magic-links/tasks.md
 
 #### Run 4
 
 - Outcome: scored
 - Cost: 0.30 USD, 20 s
 - Tool calls: 9, 7 before the first artifact
-- Expected `_compagnon/changes/add-magic-links/tasks.md contains "expired"` (traceability, check): found by _compagnon/changes/add-magic-links/tasks.md
+- Expected `.compagnon/changes/add-magic-links/tasks.md contains "expired"` (traceability, check): found by .compagnon/changes/add-magic-links/tasks.md
 
 #### Run 5
 
 - Outcome: scored
 - Cost: 0.31 USD, 19 s
 - Tool calls: 10, 9 before the first artifact
-- Expected `_compagnon/changes/add-magic-links/tasks.md contains "expired"` (traceability, check): found by _compagnon/changes/add-magic-links/tasks.md
+- Expected `.compagnon/changes/add-magic-links/tasks.md contains "expired"` (traceability, check): found by .compagnon/changes/add-magic-links/tasks.md
 
 ### update-design-decision
 

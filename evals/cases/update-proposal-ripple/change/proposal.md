@@ -2,7 +2,7 @@
 
 ## Why
 
-`_compagnon/config.yaml` is rejected as a whole as soon as it holds a key the
+`.compagnon/config.yaml` is rejected as a whole as soon as it holds a key the
 running compagnon does not know, so a teammate whose compagnon is older than the
 project's configuration gets a hard failure on every command — at the very
 moment compagnon should explain that a newer version is required (`compagnon_version`
@@ -12,7 +12,7 @@ refuses the implicit downgrade: the advertised fix does not work.
 
 ## What Changes
 
-- An unknown top-level key of `_compagnon/config.yaml` no longer fails the
+- An unknown top-level key of `.compagnon/config.yaml` no longer fails the
   command: it is ignored, the rest of the configuration is used, and a
   warning `unknown_config_key` names the key, says the project may need a
   newer compagnon — quoting the project's `compagnon_version` when set — and points
@@ -41,7 +41,7 @@ refuses the implicit downgrade: the advertised fix does not work.
 
 ### New Capabilities
 
-- `configuration` — how `_compagnon/config.yaml` treats keys the running compagnon
+- `configuration` — how `.compagnon/config.yaml` treats keys the running compagnon
   does not know, and where that is reported.
 
 ### Modified Capabilities
@@ -72,7 +72,7 @@ None.
 
 ## Release note
 
-- Changed: A key of `_compagnon/config.yaml` that your compagnon does not know —
+- Changed: A key of `.compagnon/config.yaml` that your compagnon does not know —
   typically one added by a newer compagnon — is now a warning `unknown_config_key`
   instead of an error, naming the key and the project's `compagnon_version`, and
   pointing to `compagnon self-update`; `compagnon validate --strict` and the new

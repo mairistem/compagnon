@@ -56,7 +56,7 @@ severity: low
 confidence: high
 location: "crates/compagnon-cli/src/commands.rs:1737"
 evidence: |
-    const PROPOSED_PATH: &str = "/p/_compagnon/decisions/0001-a-first-choice.md";
+    const PROPOSED_PATH: &str = "/p/.compagnon/decisions/0001-a-first-choice.md";
 recommendation: Rename it `ADR_0001_PATH`; `decision_accept_refuses_an_accepted_decision` reads an accepted decision through it, which a reader would misread as a proposed one.
 history:
   - status: open

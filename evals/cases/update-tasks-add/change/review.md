@@ -131,7 +131,7 @@ history:
 ```yaml
 severity: low
 confidence: low
-location: "_compagnon/changes/fewer-review-turns/tasks.md:25-25"
+location: ".compagnon/changes/fewer-review-turns/tasks.md:25-25"
 evidence: |
   - [ ] 5.2 If the change is kept, complete the candidate to five repetitions (`run --repeat 5 --out target/evals/fewer-turns`), make it the new `evals/baseline/`, and regenerate the reliability chapter (`compagnon-evals docs`); verified by `cargo test -p compagnon-evals` (five repetitions, none in error, pinned Claude Code, pages follow the baseline)
 recommendation: "Point 5.2 at the run that measured the shipped text, and check 'none in error' once its repetitions are complete."

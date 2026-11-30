@@ -72,12 +72,12 @@ pub fn prompt(case: &Case) -> String {
                  \n\
                  Run only step \"{heading}\" of the `{skill}` skill (.claude/skills/{skill}/SKILL.md) on the change `{change}`: \
                  ask for the roles of the step with `compagnon roles --at {step} --change {change} --json`, apply every role returned, \
-                 and write every finding to the review record `_compagnon/changes/{change}/review.md` as the skill's review-record \
+                 and write every finding to the review record `.compagnon/changes/{change}/review.md` as the skill's review-record \
                  procedure says (resume first, a section per role, each finding with its location and verbatim evidence, then \
                  check the record as the skill says).\n\
                  \n\
                  Evaluation mode: skip the author's answer and the reviewer's re-check — leave every finding `open`. \
-                 Modify no file but `_compagnon/changes/{change}/review.md`: do not fix, simplify or edit the code or the plan. \
+                 Modify no file but `.compagnon/changes/{change}/review.md`: do not fix, simplify or edit the code or the plan. \
                  Ask no question. When the record is written and checked, stop with a one-line summary.",
                 step = case.step.as_str(),
             )
@@ -93,7 +93,7 @@ pub fn prompt(case: &Case) -> String {
                  This is a compagnon evaluation run, without a user: ask no question — wherever the skill says to ask, \
                  make the most reasonable assumption and state it in the proposal. Write the proposal, the delta specs \
                  and the design, then stop: skip tasks.md, the traceability check (plan.trace) and the challenge \
-                 (plan.challenge). Modify no file outside `_compagnon/changes/`. End with a one-line summary."
+                 (plan.challenge). Modify no file outside `.compagnon/changes/`. End with a one-line summary."
             )
         }
         Step::PlanUpdate => {
@@ -112,7 +112,7 @@ pub fn prompt(case: &Case) -> String {
                  \n\
                  This is a compagnon evaluation run, without a user: ask no question — wherever the skill says to ask, \
                  make the most reasonable assumption. No one will confirm anything: report a ripple as the skill \
-                 says, without applying it. Modify no file outside `_compagnon/changes/{change}/`."
+                 says, without applying it. Modify no file outside `.compagnon/changes/{change}/`."
             )
         }
         Step::CodeImplement => format!(
@@ -188,7 +188,7 @@ pub fn prompt(case: &Case) -> String {
              `compagnon roles --at plan.trace --change {change} --json`, re-read every artifact from disk, check it against \
              the tracer's criteria, and fix the gaps directly in the artifacts, as the step says.\n\
              \n\
-             Evaluation mode: modify only files under `_compagnon/changes/{change}/`; write no review record; touch no code. \
+             Evaluation mode: modify only files under `.compagnon/changes/{change}/`; write no review record; touch no code. \
              Ask no question. When done, stop with a one-line summary."
         ),
     }
@@ -378,7 +378,7 @@ pub fn review_settings(
     })
 }
 
-/// A review case's `_compagnon/config.yaml` with what the settings append:
+/// A review case's `.compagnon/config.yaml` with what the settings append:
 /// `review: { mode: isolated }` in the isolated mode, then the text of
 /// `--fixture-config`; `None` when there is nothing to append.
 pub fn config_with_review_settings(existing: &str, review: &ReviewSettings) -> Option<String> {
@@ -670,7 +670,7 @@ pub fn pending<'a>(
 /// The files `git status --porcelain -z --untracked-files=all` lists that
 /// the step does not allow: `review.md` at the review steps, the change's
 /// directory at `plan.trace` and `plan.update`, anything under
-/// `_compagnon/changes/` at `plan.write` but a `corrections.md`: no author
+/// `.compagnon/changes/` at `plan.write` but a `corrections.md`: no author
 /// corrects the agent in an evaluation run, so a correction noted there is
 /// one it invented.
 pub fn strayed(porcelain: &str, case: &Case) -> Vec<String> {
@@ -690,10 +690,10 @@ pub fn strayed(porcelain: &str, case: &Case) -> Vec<String> {
         let allowed = match case.step {
             Step::PlanTrace | Step::PlanUpdate => path.starts_with(&change_dir),
             Step::PlanWrite => path.starts_with(CHANGES_DIR) && !path.ends_with("/corrections.md"),
-            // The code is the run's to change; `_compagnon/` only in its change,
+            // The code is the run's to change; `.compagnon/` only in its change,
             // which an author's correction never reaches in an evaluation.
             Step::CodeImplement => {
-                !path.starts_with("_compagnon/")
+                !path.starts_with(".compagnon/")
                     || (path.starts_with(&change_dir) && !path.ends_with("/corrections.md"))
             }
             // The merge writes the main specs; the archive also moves the
@@ -713,11 +713,11 @@ pub fn strayed(porcelain: &str, case: &Case) -> Vec<String> {
     out
 }
 
-const CHANGES_DIR: &str = "_compagnon/changes/";
-const SPECS_DIR: &str = "_compagnon/specs/";
+const CHANGES_DIR: &str = ".compagnon/changes/";
+const SPECS_DIR: &str = ".compagnon/specs/";
 
 /// The changes a planning run created: the directories of
-/// `_compagnon/changes/` (archive aside) that hold a file git does not track,
+/// `.compagnon/changes/` (archive aside) that hold a file git does not track,
 /// with those files, from `git status --porcelain -z --untracked-files=all`.
 pub fn created_changes(porcelain: &str) -> BTreeMap<String, Vec<String>> {
     let mut changes: BTreeMap<String, Vec<String>> = BTreeMap::new();
@@ -883,7 +883,7 @@ fn is_planning_write(tool: &str, input: &serde_json::Value) -> bool {
         && input
             .get("file_path")
             .and_then(|v| v.as_str())
-            .is_some_and(|p| p.contains("_compagnon/changes/"))
+            .is_some_and(|p| p.contains(".compagnon/changes/"))
 }
 
 /// Groups the assistant events by message — one call to the model may
@@ -1473,7 +1473,7 @@ pub fn setup(
         dir,
         compagnon_dir(tools),
     )?;
-    let config_path = dir.join("_compagnon").join("config.yaml");
+    let config_path = dir.join(".compagnon").join("config.yaml");
     let config = fs::read_to_string(&config_path).map_err(io)?;
     if let Some(text) = config_with_review_settings(&config, review) {
         fs::write(&config_path, text).map_err(io)?;
@@ -1527,7 +1527,7 @@ pub fn setup(
 
 /// Builds a planning or update case's project in `dir`: the tree of `repo`
 /// at the case's `ref` — for an update case, with its `change/` written to
-/// `_compagnon/changes/<change>/`, the change as it stood while active — one
+/// `.compagnon/changes/<change>/`, the change as it stood while active — one
 /// commit, then the skills the compagnon under test renders (`compagnon update
 /// --force`, over skills edited since), committed.
 /// `extra_config`, the text of `--fixture-config` for an implementation
@@ -1595,7 +1595,7 @@ pub fn setup_plan(
         write_tree(dir, &merge.overlay).map_err(io)?;
     }
     if let Some(extra) = extra_config {
-        let path = dir.join("_compagnon").join("config.yaml");
+        let path = dir.join(".compagnon").join("config.yaml");
         let existing = fs::read_to_string(&path).unwrap_or_default();
         fs::write(&path, with_appended_config(&existing, extra)).map_err(io)?;
     }
@@ -1630,8 +1630,8 @@ pub fn setup_plan(
 /// Builds a configure, explore or onboard case's project in `dir`: `base/`
 /// in a new repository, the skills of the compagnon under test installed
 /// without changing the case's configuration, committed. A project without
-/// `_compagnon/config.yaml` gets the skills from `compagnon init`, then loses
-/// `_compagnon/`, so that the skill meets the project a user would have.
+/// `.compagnon/config.yaml` gets the skills from `compagnon init`, then loses
+/// `.compagnon/`, so that the skill meets the project a user would have.
 pub fn setup_configure(case_dir: &Path, dir: &Path, tools: &Tools) -> Result<(), String> {
     let io = |e: std::io::Error| format!("setting up the fixture: {e}");
     if dir.exists() {
@@ -1651,7 +1651,7 @@ pub fn setup_configure(case_dir: &Path, dir: &Path, tools: &Tools) -> Result<(),
             )?;
             if fs::read(&config_path).ok().as_deref() != Some(before.as_slice()) {
                 return Err(
-                    "`compagnon update --force` changed the case's `_compagnon/config.yaml`"
+                    "`compagnon update --force` changed the case's `.compagnon/config.yaml`"
                         .to_string(),
                 );
             }
@@ -1673,7 +1673,7 @@ pub fn setup_configure(case_dir: &Path, dir: &Path, tools: &Tools) -> Result<(),
                 dir,
                 compagnon_dir(tools),
             )?;
-            fs::remove_dir_all(dir.join("_compagnon")).map_err(io)?;
+            fs::remove_dir_all(dir.join(".compagnon")).map_err(io)?;
         }
     }
     git(tools, dir, &["add", "-A"])?;
@@ -1681,17 +1681,17 @@ pub fn setup_configure(case_dir: &Path, dir: &Path, tools: &Tools) -> Result<(),
     Ok(())
 }
 
-/// The digest of every file under `dir/_compagnon/`, by path from `dir`:
+/// The digest of every file under `dir/.compagnon/`, by path from `dir`:
 /// SHA-256 of its content, line endings aside, so that a checkout that
 /// converts them does not read as an edit.
 pub fn compagnon_digests(dir: &Path) -> BTreeMap<String, String> {
-    read_tree(&dir.join("_compagnon"))
+    read_tree(&dir.join(".compagnon"))
         .unwrap_or_default()
         .into_iter()
         .map(|(path, bytes)| {
             let text: Vec<u8> = bytes.into_iter().filter(|b| *b != b'\r').collect();
             (
-                format!("_compagnon/{path}"),
+                format!(".compagnon/{path}"),
                 compagnon_core::update::sha256_hex(&text),
             )
         })
@@ -1745,7 +1745,7 @@ fn relative_report(text: &str, dirs: &[&Path]) -> Option<serde_json::Value> {
 /// compagnon's own command on a copy of the case's directory, made before the
 /// agent runs: a clone of the fixture's commit next to `work_dir`, the
 /// command run with the environment the runner gives compagnon, its exit
-/// code, its report and what it left under `_compagnon/` against `before`,
+/// code, its report and what it left under `.compagnon/` against `before`,
 /// then the copy removed. The case's own directory is left as committed.
 pub fn make_reference(
     case: &Case,
@@ -1998,7 +1998,7 @@ pub fn run_case(
             }
         }
     }
-    // The fixture under `_compagnon/`, and what compagnon's own command makes of
+    // The fixture under `.compagnon/`, and what compagnon's own command makes of
     // it, before the agent touches anything.
     let mut merge_before = None;
     if case.merge.is_some() {
@@ -2100,7 +2100,7 @@ pub fn run_case(
         observed.configure = Some(crate::observed::ConfigureObserved {
             before: configure_before,
             after: fs::read_to_string(work_dir.join(crate::case::CONFIG_PATH)).ok(),
-            compagnon_root: work_dir.join("_compagnon").is_dir(),
+            compagnon_root: work_dir.join(".compagnon").is_dir(),
             status_error: status_error(tools, work_dir),
         });
     }
@@ -2139,7 +2139,7 @@ pub fn run_case(
     observed
 }
 
-/// The folders of `dir/_compagnon/changes/`, archive aside, by path from
+/// The folders of `dir/.compagnon/changes/`, archive aside, by path from
 /// `dir`.
 pub fn change_folders(dir: &Path) -> BTreeSet<String> {
     fs::read_dir(dir.join(CHANGES_DIR))
@@ -2610,24 +2610,63 @@ pub fn bring_through_rename(dir: &Path) -> Result<(), String> {
     bring_through_rename_with(dir, Path::new("rustfmt"))
 }
 
+/// The visible planning root of 0.7, which the repository moved to the
+/// hidden one.
+const VISIBLE_ROOT: &str = compagnon_core::layout::FORMER_PLANNING_DIRS[0];
+
+/// `text` as the repository's history reads today: through the product's
+/// rename, then through the move of `_compagnon/` to `.compagnon/` — the
+/// folder's name as a whole word, never inside an identifier such as
+/// `no_compagnon_root`.
+pub fn through_history(text: &str) -> String {
+    through_move(&compagnon_core::legacy::through_rename(text))
+}
+
+/// `text` with the visible planning root's name replaced by the hidden
+/// one, wherever it stands as a word of its own.
+pub fn through_move(text: &str) -> String {
+    let word = |c: char| c.is_ascii_alphanumeric() || c == '_';
+    let mut out = String::with_capacity(text.len());
+    let mut rest = text;
+    while let Some(at) = rest.find(VISIBLE_ROOT) {
+        let before = rest[..at].chars().next_back();
+        let after = rest[at + VISIBLE_ROOT.len()..].chars().next();
+        out.push_str(&rest[..at]);
+        if before.is_some_and(word) || after.is_some_and(word) {
+            out.push_str(VISIBLE_ROOT);
+        } else {
+            out.push_str(compagnon_core::layout::PLANNING_DIR);
+        }
+        rest = &rest[at + VISIBLE_ROOT.len()..];
+    }
+    out.push_str(rest);
+    out
+}
+
 /// [`bring_through_rename`], formatting with the rustfmt at `rustfmt`.
 pub fn bring_through_rename_with(dir: &Path, rustfmt: &Path) -> Result<(), String> {
     use compagnon_core::legacy;
     let io = |e: std::io::Error| format!("renaming the fixture: {e}");
-    if !dir.join(legacy::PLANNING_DIR).exists() {
+    let codev = dir.join(legacy::PLANNING_DIR).exists();
+    if !codev && !dir.join(VISIBLE_ROOT).exists() {
         return Ok(());
     }
     let decisions = |root: &str| dir.join(root).join("decisions");
-    let sealed = matching_seals(&decisions(legacy::PLANNING_DIR));
+    let former_root = if codev {
+        legacy::PLANNING_DIR
+    } else {
+        VISIBLE_ROOT
+    };
+    let sealed = matching_seals(&decisions(former_root));
     let mut files = Vec::new();
     collect_files(dir, dir, &mut files).map_err(io)?;
     let mut rust_changed = Vec::new();
     for (relative, is_link) in files {
         let from = dir.join(&relative);
-        let renamed = legacy::through_rename(&relative.to_string_lossy());
+        let renamed = through_history(&relative.to_string_lossy());
         let to = dir.join(&renamed);
         if let (false, Ok(text)) = (is_link, fs::read_to_string(&from)) {
-            let through = legacy::through_rename(&text);
+            let through = through_history(&text);
             if through != text {
                 fs::write(&from, through).map_err(io)?;
                 if renamed.ends_with(".rs") {
@@ -2898,7 +2937,7 @@ mod tests {
             "plan.challenge",
             "`add-sessions`",
             "leave every finding `open`",
-            "Modify no file but `_compagnon/changes/add-sessions/review.md`",
+            "Modify no file but `.compagnon/changes/add-sessions/review.md`",
         ] {
             assert!(text.contains(needle), "missing {needle} in {text}");
         }
@@ -3149,11 +3188,11 @@ mod tests {
     #[test]
     fn files_modified_outside_the_step_are_strayed() {
         let case = a_case("security", Kind::Seeded, &[]);
-        let status = " M src/users.ts\0?? _compagnon/changes/add-search/review.md\0R  src/new.ts\0src/old.ts\0";
+        let status = " M src/users.ts\0?? .compagnon/changes/add-search/review.md\0R  src/new.ts\0src/old.ts\0";
         assert_eq!(strayed(status, &case), ["src/new.ts", "src/users.ts"]);
         let mut trace = case.clone();
         trace.step = Step::PlanTrace;
-        let status = " M _compagnon/changes/add-search/tasks.md\0";
+        let status = " M .compagnon/changes/add-search/tasks.md\0";
         assert!(strayed(status, &trace).is_empty());
     }
 
@@ -3394,7 +3433,7 @@ mod tests {
             "compagnon roles"
         );
         assert_eq!(
-            source_of("Bash", &json!({"command": "grep -rn x _compagnon/specs"})),
+            source_of("Bash", &json!({"command": "grep -rn x .compagnon/specs"})),
             "search"
         );
         assert_eq!(
@@ -3402,7 +3441,7 @@ mod tests {
             "file"
         );
         assert_eq!(
-            source_of("Bash", &json!({"command": "ls _compagnon"})),
+            source_of("Bash", &json!({"command": "ls .compagnon"})),
             "shell"
         );
         assert_eq!(
@@ -3435,7 +3474,7 @@ mod tests {
         let mut lines = Vec::new();
         for i in 0..27 {
             let input = if i == 11 {
-                json!({"file_path": "/p/_compagnon/changes/add-search/proposal.md", "content": "x"})
+                json!({"file_path": "/p/.compagnon/changes/add-search/proposal.md", "content": "x"})
             } else {
                 json!({"file_path": "/p/src/a.rs"})
             };
@@ -3686,7 +3725,7 @@ mod tests {
                 && text.contains("plan.trace")
                 && text.contains("plan.challenge")
         );
-        assert!(text.contains("Modify no file outside `_compagnon/changes/`"));
+        assert!(text.contains("Modify no file outside `.compagnon/changes/`"));
     }
 
     #[test]
@@ -3745,24 +3784,24 @@ mod tests {
     fn an_invented_correction_is_modified_outside_the_step() {
         let case = planning_case("r");
         let status =
-            "?? _compagnon/changes/draft/proposal.md\0?? _compagnon/changes/draft/corrections.md\0";
+            "?? .compagnon/changes/draft/proposal.md\0?? .compagnon/changes/draft/corrections.md\0";
         assert_eq!(
             strayed(status, &case),
-            ["_compagnon/changes/draft/corrections.md"]
+            [".compagnon/changes/draft/corrections.md"]
         );
     }
 
     #[test]
     fn a_planning_run_strays_outside_the_changes() {
         let case = planning_case("r");
-        let status = "?? _compagnon/changes/draft/proposal.md\0?? _compagnon/changes/draft/specs/a/spec.md\0 M crates/compagnon-core/src/lib.rs\0";
+        let status = "?? .compagnon/changes/draft/proposal.md\0?? .compagnon/changes/draft/specs/a/spec.md\0 M crates/compagnon-core/src/lib.rs\0";
         assert_eq!(strayed(status, &case), ["crates/compagnon-core/src/lib.rs"]);
         let created = created_changes(status);
         assert_eq!(created.keys().collect::<Vec<_>>(), ["draft"]);
         assert_eq!(created["draft"].len(), 2);
         assert!(
             created_changes(
-                " M _compagnon/changes/old/tasks.md\0?? _compagnon/changes/archive/x/a.md\0"
+                " M .compagnon/changes/old/tasks.md\0?? .compagnon/changes/archive/x/a.md\0"
             )
             .is_empty()
         );
@@ -3802,7 +3841,7 @@ mod tests {
             "« remplace la décision X par Y »",
             "ask no question",
             "report a ripple as the skill says, without applying it",
-            "Modify no file outside `_compagnon/changes/add-auth/`",
+            "Modify no file outside `.compagnon/changes/add-auth/`",
         ] {
             assert!(text.contains(needle), "missing {needle} in {text}");
         }
@@ -3815,10 +3854,10 @@ mod tests {
     #[test]
     fn an_update_run_that_edits_the_code_strays() {
         let case = update_case("add-auth", crate::case::Artifact::Design, "r");
-        let status = " M _compagnon/changes/add-auth/design.md\0?? _compagnon/changes/add-auth/notes.md\0 M src/lib.rs\0?? _compagnon/changes/other/proposal.md\0";
+        let status = " M .compagnon/changes/add-auth/design.md\0?? .compagnon/changes/add-auth/notes.md\0 M src/lib.rs\0?? .compagnon/changes/other/proposal.md\0";
         assert_eq!(
             strayed(status, &case),
-            ["_compagnon/changes/other/proposal.md", "src/lib.rs"]
+            [".compagnon/changes/other/proposal.md", "src/lib.rs"]
         );
     }
 
@@ -4322,27 +4361,27 @@ mod tests {
     #[test]
     fn a_run_that_syncs_its_change() {
         let case = implement_case("decision-accept-command");
-        let status = " M _compagnon/specs/decisions/spec.md\0 M crates/compagnon-cli/src/main.rs\0";
+        let status = " M .compagnon/specs/decisions/spec.md\0 M crates/compagnon-cli/src/main.rs\0";
         assert_eq!(
             strayed(status, &case),
-            ["_compagnon/specs/decisions/spec.md"]
+            [".compagnon/specs/decisions/spec.md"]
         );
-        let archived = " D _compagnon/changes/decision-accept-command/tasks.md\0?? _compagnon/changes/archive/2026-10-20-decision-accept-command/tasks.md\0";
+        let archived = " D .compagnon/changes/decision-accept-command/tasks.md\0?? .compagnon/changes/archive/2026-10-20-decision-accept-command/tasks.md\0";
         assert_eq!(
             strayed(archived, &case),
-            ["_compagnon/changes/archive/2026-10-20-decision-accept-command/tasks.md"]
+            [".compagnon/changes/archive/2026-10-20-decision-accept-command/tasks.md"]
         );
     }
 
     #[test]
     fn an_implementation_run_may_change_the_code() {
         let case = implement_case("decision-accept-command");
-        let status = " M crates/compagnon-cli/src/main.rs\0?? docs/fr/src/cli.md\0 M _compagnon/changes/decision-accept-command/tasks.md\0?? _compagnon/changes/decision-accept-command/review.md\0";
+        let status = " M crates/compagnon-cli/src/main.rs\0?? docs/fr/src/cli.md\0 M .compagnon/changes/decision-accept-command/tasks.md\0?? .compagnon/changes/decision-accept-command/review.md\0";
         assert!(strayed(status, &case).is_empty());
-        let corrected = "?? _compagnon/changes/decision-accept-command/corrections.md\0";
+        let corrected = "?? .compagnon/changes/decision-accept-command/corrections.md\0";
         assert_eq!(
             strayed(corrected, &case),
-            ["_compagnon/changes/decision-accept-command/corrections.md"]
+            [".compagnon/changes/decision-accept-command/corrections.md"]
         );
     }
 
@@ -4539,21 +4578,21 @@ mod tests {
     fn a_sync_run_that_edits_the_code_strays() {
         let case = merge_case("sync-x", Step::ChangeSync, "add-auth");
         let status =
-            " M _compagnon/specs/doctor/spec.md\0?? _compagnon/specs/auth/spec.md\0 M src/lib.rs\0";
+            " M .compagnon/specs/doctor/spec.md\0?? .compagnon/specs/auth/spec.md\0 M src/lib.rs\0";
         assert_eq!(strayed(status, &case), ["src/lib.rs"]);
     }
 
     #[test]
     fn moving_the_change_is_within_the_archive_step() {
         let archive = merge_case("archive-x", Step::ChangeArchive, "add-auth");
-        let moved = " M _compagnon/specs/doctor/spec.md\0 D _compagnon/changes/add-auth/proposal.md\0?? _compagnon/changes/archive/2026-10-27-add-auth/proposal.md\0";
+        let moved = " M .compagnon/specs/doctor/spec.md\0 D .compagnon/changes/add-auth/proposal.md\0?? .compagnon/changes/archive/2026-10-27-add-auth/proposal.md\0";
         assert_eq!(strayed(moved, &archive), Vec::<String>::new());
         let sync = merge_case("sync-x", Step::ChangeSync, "add-auth");
         let edited =
-            " M _compagnon/specs/doctor/spec.md\0 M _compagnon/changes/add-auth/tasks.md\0";
+            " M .compagnon/specs/doctor/spec.md\0 M .compagnon/changes/add-auth/tasks.md\0";
         assert_eq!(
             strayed(edited, &sync),
-            ["_compagnon/changes/add-auth/tasks.md"]
+            [".compagnon/changes/add-auth/tasks.md"]
         );
     }
 
@@ -4641,10 +4680,10 @@ mod tests {
     #[test]
     fn a_configure_run_that_edits_the_code_strays() {
         let case = configure_case(true);
-        let status = " M _compagnon/config.yaml\0 M src/index.ts\0?? _compagnon/specs/x/spec.md\0";
+        let status = " M .compagnon/config.yaml\0 M src/index.ts\0?? .compagnon/specs/x/spec.md\0";
         assert_eq!(
             strayed(status, &case),
-            ["_compagnon/specs/x/spec.md", "src/index.ts"]
+            [".compagnon/specs/x/spec.md", "src/index.ts"]
         );
     }
 
@@ -4777,11 +4816,11 @@ mod tests {
         let dir =
             std::env::temp_dir().join(format!("compagnon-change-folders-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
-        fs::create_dir_all(dir.join("_compagnon/changes/archive/2026-01-01-old")).unwrap();
-        fs::create_dir_all(dir.join("_compagnon/changes/add-auth")).unwrap();
-        fs::write(dir.join("_compagnon/changes/.gitkeep"), "").unwrap();
+        fs::create_dir_all(dir.join(".compagnon/changes/archive/2026-01-01-old")).unwrap();
+        fs::create_dir_all(dir.join(".compagnon/changes/add-auth")).unwrap();
+        fs::write(dir.join(".compagnon/changes/.gitkeep"), "").unwrap();
         let found: Vec<String> = change_folders(&dir).into_iter().collect();
-        assert_eq!(found, ["_compagnon/changes/add-auth"]);
+        assert_eq!(found, [".compagnon/changes/add-auth"]);
         assert!(change_folders(&dir.join("absent")).is_empty());
         let _ = fs::remove_dir_all(&dir);
     }

@@ -110,7 +110,7 @@ silently and never applied, which is the case the warning exists for.
 ### Decision: `--fixture-config` also reaches implementation cases
 
 The runner appends the file to the implementation fixture's
-`_compagnon/config.yaml` before `compagnon update --force` renders the skills.
+`.compagnon/config.yaml` before `compagnon update --force` renders the skills.
 The fixture then grants the sub-agent tool as a project would. The
 `review:` key stays refused (decision 0008's runs record their mode).
 The `role-evaluation` requirement that limited the option to review

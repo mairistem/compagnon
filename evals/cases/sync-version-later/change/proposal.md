@@ -53,7 +53,7 @@ is reported as unused (`role_model_unused`).
 - `assets/workflows/apply.md`, the source of the `/compagnon-apply` skill;
   installed skills change at the next `compagnon update`.
 - `evals/src/runner.rs` (`--fixture-config` on implementation cases).
-- `_compagnon/decisions/`: a new decision.
+- `.compagnon/decisions/`: a new decision.
 - Documentation: the Roles chapter, the Skills chapter (which skills
   request `Agent`, and when) and the configuration reference, in
   `docs/en` and `docs/fr`; `CONTRIBUTING.md` and `CONTRIBUTING.fr.md`

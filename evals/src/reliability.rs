@@ -1329,7 +1329,7 @@ fn checked_section(out: &mut String, step: Step, f: &CheckStepFigures, lang: Lan
         (Step::ChangeSync | Step::ChangeArchive, Lang::En) => format!(
             "{n} cases (`{step}`) lay a change of this repository's archive on the repository as \
              it was before it, and run `/compagnon-{skill}` on it. Each run is checked without a model\
-             : the files under `_compagnon/` are as `compagnon {skill}` itself leaves them on a copy — or \
+             : the files under `.compagnon/` are as `compagnon {skill}` itself leaves them on a copy — or \
              as they were, when the skill must stop —, no file outside the step is modified, and \
              the reply says what the case expects. When the skill asks whether to update compagnon, \
              the run answers **Later**.",
@@ -1338,7 +1338,7 @@ fn checked_section(out: &mut String, step: Step, f: &CheckStepFigures, lang: Lan
         (Step::ChangeSync | Step::ChangeArchive, Lang::Fr) => format!(
             "{n} cas (`{step}`) posent une modification de l'archive de ce dépôt sur le dépôt tel qu'il \
              était avant elle, et lancent `/compagnon-{skill}` dessus. Chaque exécution est vérifiée \
-             sans modèle{c}les fichiers sous `_compagnon/` sont ceux que `compagnon {skill}` laisse \
+             sans modèle{c}les fichiers sous `.compagnon/` sont ceux que `compagnon {skill}` laisse \
              lui-même sur une copie — ou tels qu'ils étaient, quand la compétence doit s'arrêter —, \
              aucun fichier hors de l'étape n'est modifié, et la réponse dit ce que le cas attend. \
              Quand la compétence demande s'il faut mettre compagnon à jour, l'exécution répond **Plus tard**.",
@@ -1365,7 +1365,7 @@ fn checked_section(out: &mut String, step: Step, f: &CheckStepFigures, lang: Lan
         ),
         (Step::ProjectOnboard, Lang::En) => format!(
             "{n} cases (`project.onboard`) run `/compagnon-onboard` on a small project, one per \
-             row of the skill's recommendation table — no `_compagnon/`, a thin configuration, a \
+             row of the skill's recommendation table — no `.compagnon/`, a thin configuration, a \
              configured project, an active change whose plan is incomplete, one ready to \
              implement, several active changes. Each run is checked without a model{c}no file is \
              modified, created or removed, no change is created, and the agent's final message \
@@ -1373,7 +1373,7 @@ fn checked_section(out: &mut String, step: Step, f: &CheckStepFigures, lang: Lan
         ),
         (Step::ProjectOnboard, Lang::Fr) => format!(
             "{n} cas (`project.onboard`) lancent `/compagnon-onboard` sur un petit projet, un par \
-             ligne du tableau de recommandations de la compétence — pas de `_compagnon/`, une \
+             ligne du tableau de recommandations de la compétence — pas de `.compagnon/`, une \
              configuration sommaire, un projet configuré, une modification active dont le plan \
              est incomplet, une modification prête à être implémentée, plusieurs modifications \
              actives. Chaque exécution est vérifiée sans modèle{c}aucun fichier n'est modifié, \

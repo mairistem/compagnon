@@ -5,7 +5,7 @@
 Two defects found while dogfooding compagnon. Archiving the change
 `measure-consumption` wrote its new requirement into the middle of a line
 of the last requirement it modified, cutting a scenario of
-`_compagnon/specs/role-evaluation/spec.md` in two — and `compagnon validate` let
+`.compagnon/specs/role-evaluation/spec.md` in two — and `compagnon validate` let
 it pass. And `compagnon update` left `compagnon-propose` and `compagnon-apply` stale,
 calling them "edited by hand", whenever the skills' text changed without
 a version change, as on every build from source: the fix needed `--force`,

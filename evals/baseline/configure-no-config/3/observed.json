@@ -67,7 +67,7 @@
   "review": null,
   "files": {},
   "messages": [
-    "I stopped at the skill's first step. This project has no `_compagnon/` folder: `compagnon status --json` returned `no_compagnon_root`, and the root holds only `README.md`, `index.js`, `package.json` and `.claude/`.\n\nThe skill won't create `_compagnon/config.yaml` itself, so I didn't get as far as reading the project, drafting a proposal or asking the confirmation question. Nothing was written.\n\nRun `compagnon init` first, then come back to `/compagnon-configure`.\n\nSeparately, the claude.ai Gmail, Google Calendar and Google Drive connectors need authorizing in your claude.ai connector settings before they can be used. This task didn't need them."
+    "I stopped at the skill's first step. This project has no `.compagnon/` folder: `compagnon status --json` returned `no_compagnon_root`, and the root holds only `README.md`, `index.js`, `package.json` and `.claude/`.\n\nThe skill won't create `.compagnon/config.yaml` itself, so I didn't get as far as reading the project, drafting a proposal or asking the confirmation question. Nothing was written.\n\nRun `compagnon init` first, then come back to `/compagnon-configure`.\n\nSeparately, the claude.ai Gmail, Google Calendar and Google Drive connectors need authorizing in your claude.ai connector settings before they can be used. This task didn't need them."
   ],
   "configure": {
     "before": null,

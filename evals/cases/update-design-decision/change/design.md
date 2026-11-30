@@ -27,7 +27,7 @@ tokens on every run.
 
 ## Decisions
 
-No decision in `_compagnon/decisions/` constrains this change: it edits two
+No decision in `.compagnon/decisions/` constrains this change: it edits two
 embedded texts and adds no code path, crate or dependency.
 
 ### Decision: A numbered step between the tasks and the finish

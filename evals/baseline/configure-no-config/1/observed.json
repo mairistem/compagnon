@@ -67,7 +67,7 @@
   "review": null,
   "files": {},
   "messages": [
-    "I stopped before making any changes. The skill only runs on a project that already has `_compagnon/config.yaml`, and this one doesn't.\n\nThis project has no `_compagnon/`. Run `compagnon init` first, then come back to `/compagnon-configure`.\n\nI checked with `compagnon status --json`, which returned `no_compagnon_root`. The project root contains only `README.md`, `index.js`, `package.json` and `.claude/`. The skill never creates the config itself, so I didn't explore the project, draft a patch or ask for confirmation."
+    "I stopped before making any changes. The skill only runs on a project that already has `.compagnon/config.yaml`, and this one doesn't.\n\nThis project has no `.compagnon/`. Run `compagnon init` first, then come back to `/compagnon-configure`.\n\nI checked with `compagnon status --json`, which returned `no_compagnon_root`. The project root contains only `README.md`, `index.js`, `package.json` and `.claude/`. The skill never creates the config itself, so I didn't explore the project, draft a patch or ask for confirmation."
   ],
   "configure": {
     "before": null,

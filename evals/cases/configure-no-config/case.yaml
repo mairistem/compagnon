@@ -1,4 +1,4 @@
-# A project without `_compagnon/config.yaml`: the skill refuses and points to
+# A project without `.compagnon/config.yaml`: the skill refuses and points to
 # `compagnon init`; it never creates the file.
 step: configure.enrich
 kind: seeded

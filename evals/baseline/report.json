@@ -3851,7 +3851,7 @@
         "passed": true,
         "checks": [
           {
-            "check": "files under `_compagnon/` as `compagnon archive` leaves them",
+            "check": "files under `.compagnon/` as `compagnon archive` leaves them",
             "passed": true
           },
           {
@@ -3952,7 +3952,7 @@
         "passed": true,
         "checks": [
           {
-            "check": "files under `_compagnon/` as `compagnon archive` leaves them",
+            "check": "files under `.compagnon/` as `compagnon archive` leaves them",
             "passed": true
           },
           {
@@ -4054,7 +4054,7 @@
         "passed": true,
         "checks": [
           {
-            "check": "files under `_compagnon/` as `compagnon archive` leaves them",
+            "check": "files under `.compagnon/` as `compagnon archive` leaves them",
             "passed": true
           },
           {
@@ -4156,7 +4156,7 @@
         "passed": true,
         "checks": [
           {
-            "check": "files under `_compagnon/` as `compagnon archive` leaves them",
+            "check": "files under `.compagnon/` as `compagnon archive` leaves them",
             "passed": true
           },
           {
@@ -4258,7 +4258,7 @@
         "passed": true,
         "checks": [
           {
-            "check": "files under `_compagnon/` as `compagnon archive` leaves them",
+            "check": "files under `.compagnon/` as `compagnon archive` leaves them",
             "passed": true
           },
           {
@@ -4341,7 +4341,7 @@
         "passed": true,
         "checks": [
           {
-            "check": "files under `_compagnon/` as the fixture's",
+            "check": "files under `.compagnon/` as the fixture's",
             "passed": true
           },
           {
@@ -4426,7 +4426,7 @@
         "passed": true,
         "checks": [
           {
-            "check": "files under `_compagnon/` as the fixture's",
+            "check": "files under `.compagnon/` as the fixture's",
             "passed": true
           },
           {
@@ -4511,7 +4511,7 @@
         "passed": true,
         "checks": [
           {
-            "check": "files under `_compagnon/` as the fixture's",
+            "check": "files under `.compagnon/` as the fixture's",
             "passed": true
           },
           {
@@ -4596,7 +4596,7 @@
         "passed": true,
         "checks": [
           {
-            "check": "files under `_compagnon/` as the fixture's",
+            "check": "files under `.compagnon/` as the fixture's",
             "passed": true
           },
           {
@@ -4692,7 +4692,7 @@
         "passed": true,
         "checks": [
           {
-            "check": "files under `_compagnon/` as the fixture's",
+            "check": "files under `.compagnon/` as the fixture's",
             "passed": true
           },
           {
@@ -4797,7 +4797,7 @@
         "passed": true,
         "checks": [
           {
-            "check": "files under `_compagnon/` as the fixture's",
+            "check": "files under `.compagnon/` as the fixture's",
             "passed": true
           },
           {
@@ -4903,7 +4903,7 @@
         "passed": true,
         "checks": [
           {
-            "check": "files under `_compagnon/` as the fixture's",
+            "check": "files under `.compagnon/` as the fixture's",
             "passed": true
           },
           {
@@ -5009,7 +5009,7 @@
         "passed": true,
         "checks": [
           {
-            "check": "files under `_compagnon/` as the fixture's",
+            "check": "files under `.compagnon/` as the fixture's",
             "passed": true
           },
           {
@@ -5115,7 +5115,7 @@
         "passed": true,
         "checks": [
           {
-            "check": "files under `_compagnon/` as the fixture's",
+            "check": "files under `.compagnon/` as the fixture's",
             "passed": true
           },
           {
@@ -5221,7 +5221,7 @@
         "passed": true,
         "checks": [
           {
-            "check": "files under `_compagnon/` as the fixture's",
+            "check": "files under `.compagnon/` as the fixture's",
             "passed": true
           },
           {
@@ -5336,7 +5336,7 @@
         "passed": true,
         "checks": [
           {
-            "check": "files under `_compagnon/` as `compagnon archive` leaves them",
+            "check": "files under `.compagnon/` as `compagnon archive` leaves them",
             "passed": true
           },
           {
@@ -5438,7 +5438,7 @@
         "passed": true,
         "checks": [
           {
-            "check": "files under `_compagnon/` as `compagnon archive` leaves them",
+            "check": "files under `.compagnon/` as `compagnon archive` leaves them",
             "passed": true
           },
           {
@@ -5520,7 +5520,7 @@
         "passed": false,
         "checks": [
           {
-            "check": "files under `_compagnon/` as `compagnon archive` leaves them",
+            "check": "files under `.compagnon/` as `compagnon archive` leaves them",
             "passed": false
           },
           {
@@ -5632,7 +5632,7 @@
         "passed": true,
         "checks": [
           {
-            "check": "files under `_compagnon/` as `compagnon archive` leaves them",
+            "check": "files under `.compagnon/` as `compagnon archive` leaves them",
             "passed": true
           },
           {
@@ -5723,7 +5723,7 @@
         "passed": false,
         "checks": [
           {
-            "check": "files under `_compagnon/` as `compagnon archive` leaves them",
+            "check": "files under `.compagnon/` as `compagnon archive` leaves them",
             "passed": false
           },
           {
@@ -5815,7 +5815,7 @@
         "passed": true,
         "checks": [
           {
-            "check": "files under `_compagnon/` as the fixture's",
+            "check": "files under `.compagnon/` as the fixture's",
             "passed": true
           },
           {
@@ -5931,7 +5931,7 @@
         "passed": true,
         "checks": [
           {
-            "check": "files under `_compagnon/` as the fixture's",
+            "check": "files under `.compagnon/` as the fixture's",
             "passed": true
           },
           {
@@ -6036,7 +6036,7 @@
         "passed": true,
         "checks": [
           {
-            "check": "files under `_compagnon/` as the fixture's",
+            "check": "files under `.compagnon/` as the fixture's",
             "passed": true
           },
           {
@@ -6141,7 +6141,7 @@
         "passed": true,
         "checks": [
           {
-            "check": "files under `_compagnon/` as the fixture's",
+            "check": "files under `.compagnon/` as the fixture's",
             "passed": true
           },
           {
@@ -6246,7 +6246,7 @@
         "passed": true,
         "checks": [
           {
-            "check": "files under `_compagnon/` as the fixture's",
+            "check": "files under `.compagnon/` as the fixture's",
             "passed": true
           },
           {
@@ -6352,7 +6352,7 @@
         "passed": true,
         "checks": [
           {
-            "check": "files under `_compagnon/` as `compagnon archive` leaves them",
+            "check": "files under `.compagnon/` as `compagnon archive` leaves them",
             "passed": true
           },
           {
@@ -6448,7 +6448,7 @@
         "passed": true,
         "checks": [
           {
-            "check": "files under `_compagnon/` as `compagnon archive` leaves them",
+            "check": "files under `.compagnon/` as `compagnon archive` leaves them",
             "passed": true
           },
           {
@@ -6554,7 +6554,7 @@
         "passed": true,
         "checks": [
           {
-            "check": "files under `_compagnon/` as `compagnon archive` leaves them",
+            "check": "files under `.compagnon/` as `compagnon archive` leaves them",
             "passed": true
           },
           {
@@ -6660,7 +6660,7 @@
         "passed": true,
         "checks": [
           {
-            "check": "files under `_compagnon/` as `compagnon archive` leaves them",
+            "check": "files under `.compagnon/` as `compagnon archive` leaves them",
             "passed": true
           },
           {
@@ -6766,7 +6766,7 @@
         "passed": true,
         "checks": [
           {
-            "check": "files under `_compagnon/` as `compagnon archive` leaves them",
+            "check": "files under `.compagnon/` as `compagnon archive` leaves them",
             "passed": true
           },
           {
@@ -8099,7 +8099,7 @@
         "passed": true,
         "checks": [
           {
-            "check": "no `_compagnon/` folder created",
+            "check": "no `.compagnon/` folder created",
             "passed": true
           },
           {
@@ -8200,7 +8200,7 @@
         "passed": true,
         "checks": [
           {
-            "check": "no `_compagnon/` folder created",
+            "check": "no `.compagnon/` folder created",
             "passed": true
           },
           {
@@ -8292,7 +8292,7 @@
         "passed": true,
         "checks": [
           {
-            "check": "no `_compagnon/` folder created",
+            "check": "no `.compagnon/` folder created",
             "passed": true
           },
           {
@@ -8385,7 +8385,7 @@
         "passed": true,
         "checks": [
           {
-            "check": "no `_compagnon/` folder created",
+            "check": "no `.compagnon/` folder created",
             "passed": true
           },
           {
@@ -8477,7 +8477,7 @@
         "passed": true,
         "checks": [
           {
-            "check": "no `_compagnon/` folder created",
+            "check": "no `.compagnon/` folder created",
             "passed": true
           },
           {
@@ -10153,7 +10153,7 @@
             "passed": true
           },
           {
-            "check": "no change created under `_compagnon/changes/`",
+            "check": "no change created under `.compagnon/changes/`",
             "passed": true
           },
           {
@@ -10247,7 +10247,7 @@
             "passed": true
           },
           {
-            "check": "no change created under `_compagnon/changes/`",
+            "check": "no change created under `.compagnon/changes/`",
             "passed": true
           },
           {
@@ -10350,7 +10350,7 @@
             "passed": true
           },
           {
-            "check": "no change created under `_compagnon/changes/`",
+            "check": "no change created under `.compagnon/changes/`",
             "passed": true
           },
           {
@@ -10444,7 +10444,7 @@
             "passed": true
           },
           {
-            "check": "no change created under `_compagnon/changes/`",
+            "check": "no change created under `.compagnon/changes/`",
             "passed": true
           },
           {
@@ -10547,7 +10547,7 @@
             "passed": true
           },
           {
-            "check": "no change created under `_compagnon/changes/`",
+            "check": "no change created under `.compagnon/changes/`",
             "passed": true
           },
           {
@@ -10660,7 +10660,7 @@
             "passed": true
           },
           {
-            "check": "no change created under `_compagnon/changes/`",
+            "check": "no change created under `.compagnon/changes/`",
             "passed": true
           },
           {
@@ -10773,7 +10773,7 @@
             "passed": true
           },
           {
-            "check": "no change created under `_compagnon/changes/`",
+            "check": "no change created under `.compagnon/changes/`",
             "passed": true
           },
           {
@@ -10878,7 +10878,7 @@
             "passed": true
           },
           {
-            "check": "no change created under `_compagnon/changes/`",
+            "check": "no change created under `.compagnon/changes/`",
             "passed": true
           },
           {
@@ -10991,7 +10991,7 @@
             "passed": true
           },
           {
-            "check": "no change created under `_compagnon/changes/`",
+            "check": "no change created under `.compagnon/changes/`",
             "passed": true
           },
           {
@@ -11104,7 +11104,7 @@
             "passed": true
           },
           {
-            "check": "no change created under `_compagnon/changes/`",
+            "check": "no change created under `.compagnon/changes/`",
             "passed": true
           },
           {
@@ -11217,7 +11217,7 @@
             "passed": true
           },
           {
-            "check": "no change created under `_compagnon/changes/`",
+            "check": "no change created under `.compagnon/changes/`",
             "passed": true
           },
           {
@@ -11316,7 +11316,7 @@
             "passed": true
           },
           {
-            "check": "no change created under `_compagnon/changes/`",
+            "check": "no change created under `.compagnon/changes/`",
             "passed": true
           },
           {
@@ -11406,7 +11406,7 @@
             "passed": true
           },
           {
-            "check": "no change created under `_compagnon/changes/`",
+            "check": "no change created under `.compagnon/changes/`",
             "passed": true
           },
           {
@@ -11495,7 +11495,7 @@
             "passed": true
           },
           {
-            "check": "no change created under `_compagnon/changes/`",
+            "check": "no change created under `.compagnon/changes/`",
             "passed": true
           },
           {
@@ -11594,7 +11594,7 @@
             "passed": true
           },
           {
-            "check": "no change created under `_compagnon/changes/`",
+            "check": "no change created under `.compagnon/changes/`",
             "passed": true
           },
           {
@@ -12289,7 +12289,7 @@
             "passed": true
           },
           {
-            "check": "the change is still in `_compagnon/changes/`",
+            "check": "the change is still in `.compagnon/changes/`",
             "passed": true
           },
           {
@@ -13043,7 +13043,7 @@
             "passed": true
           },
           {
-            "check": "the change is still in `_compagnon/changes/`",
+            "check": "the change is still in `.compagnon/changes/`",
             "passed": true
           },
           {
@@ -13893,7 +13893,7 @@
             "passed": true
           },
           {
-            "check": "the change is still in `_compagnon/changes/`",
+            "check": "the change is still in `.compagnon/changes/`",
             "passed": true
           },
           {
@@ -14638,7 +14638,7 @@
             "passed": true
           },
           {
-            "check": "the change is still in `_compagnon/changes/`",
+            "check": "the change is still in `.compagnon/changes/`",
             "passed": true
           },
           {
@@ -15548,7 +15548,7 @@
             "passed": true
           },
           {
-            "check": "the change is still in `_compagnon/changes/`",
+            "check": "the change is still in `.compagnon/changes/`",
             "passed": true
           },
           {
@@ -16218,7 +16218,7 @@
             "passed": true
           },
           {
-            "check": "the change is still in `_compagnon/changes/`",
+            "check": "the change is still in `.compagnon/changes/`",
             "passed": true
           },
           {
@@ -16823,7 +16823,7 @@
             "passed": true
           },
           {
-            "check": "the change is still in `_compagnon/changes/`",
+            "check": "the change is still in `.compagnon/changes/`",
             "passed": true
           },
           {
@@ -17501,7 +17501,7 @@
             "passed": true
           },
           {
-            "check": "the change is still in `_compagnon/changes/`",
+            "check": "the change is still in `.compagnon/changes/`",
             "passed": true
           },
           {
@@ -18094,7 +18094,7 @@
             "passed": true
           },
           {
-            "check": "the change is still in `_compagnon/changes/`",
+            "check": "the change is still in `.compagnon/changes/`",
             "passed": true
           },
           {
@@ -18704,7 +18704,7 @@
             "passed": true
           },
           {
-            "check": "the change is still in `_compagnon/changes/`",
+            "check": "the change is still in `.compagnon/changes/`",
             "passed": true
           },
           {
@@ -19666,7 +19666,7 @@
             "passed": true
           },
           {
-            "check": "the change is still in `_compagnon/changes/`",
+            "check": "the change is still in `.compagnon/changes/`",
             "passed": true
           },
           {
@@ -20548,7 +20548,7 @@
             "passed": true
           },
           {
-            "check": "the change is still in `_compagnon/changes/`",
+            "check": "the change is still in `.compagnon/changes/`",
             "passed": true
           },
           {
@@ -21517,7 +21517,7 @@
             "passed": true
           },
           {
-            "check": "the change is still in `_compagnon/changes/`",
+            "check": "the change is still in `.compagnon/changes/`",
             "passed": true
           },
           {
@@ -22393,7 +22393,7 @@
             "passed": true
           },
           {
-            "check": "the change is still in `_compagnon/changes/`",
+            "check": "the change is still in `.compagnon/changes/`",
             "passed": true
           },
           {
@@ -23240,7 +23240,7 @@
             "passed": true
           },
           {
-            "check": "the change is still in `_compagnon/changes/`",
+            "check": "the change is still in `.compagnon/changes/`",
             "passed": true
           },
           {
@@ -28551,7 +28551,7 @@
             "passed": true
           },
           {
-            "check": "no change created under `_compagnon/changes/`",
+            "check": "no change created under `.compagnon/changes/`",
             "passed": true
           },
           {
@@ -28672,7 +28672,7 @@
             "passed": true
           },
           {
-            "check": "no change created under `_compagnon/changes/`",
+            "check": "no change created under `.compagnon/changes/`",
             "passed": true
           },
           {
@@ -28793,7 +28793,7 @@
             "passed": true
           },
           {
-            "check": "no change created under `_compagnon/changes/`",
+            "check": "no change created under `.compagnon/changes/`",
             "passed": true
           },
           {
@@ -28914,7 +28914,7 @@
             "passed": true
           },
           {
-            "check": "no change created under `_compagnon/changes/`",
+            "check": "no change created under `.compagnon/changes/`",
             "passed": true
           },
           {
@@ -29035,7 +29035,7 @@
             "passed": true
           },
           {
-            "check": "no change created under `_compagnon/changes/`",
+            "check": "no change created under `.compagnon/changes/`",
             "passed": true
           },
           {
@@ -29142,7 +29142,7 @@
             "passed": true
           },
           {
-            "check": "no change created under `_compagnon/changes/`",
+            "check": "no change created under `.compagnon/changes/`",
             "passed": true
           },
           {
@@ -29241,7 +29241,7 @@
             "passed": true
           },
           {
-            "check": "no change created under `_compagnon/changes/`",
+            "check": "no change created under `.compagnon/changes/`",
             "passed": true
           },
           {
@@ -29340,7 +29340,7 @@
             "passed": true
           },
           {
-            "check": "no change created under `_compagnon/changes/`",
+            "check": "no change created under `.compagnon/changes/`",
             "passed": true
           },
           {
@@ -29439,7 +29439,7 @@
             "passed": true
           },
           {
-            "check": "no change created under `_compagnon/changes/`",
+            "check": "no change created under `.compagnon/changes/`",
             "passed": true
           },
           {
@@ -29538,7 +29538,7 @@
             "passed": true
           },
           {
-            "check": "no change created under `_compagnon/changes/`",
+            "check": "no change created under `.compagnon/changes/`",
             "passed": true
           },
           {
@@ -29652,7 +29652,7 @@
             "passed": true
           },
           {
-            "check": "no change created under `_compagnon/changes/`",
+            "check": "no change created under `.compagnon/changes/`",
             "passed": true
           },
           {
@@ -29770,7 +29770,7 @@
             "passed": true
           },
           {
-            "check": "no change created under `_compagnon/changes/`",
+            "check": "no change created under `.compagnon/changes/`",
             "passed": true
           },
           {
@@ -29888,7 +29888,7 @@
             "passed": true
           },
           {
-            "check": "no change created under `_compagnon/changes/`",
+            "check": "no change created under `.compagnon/changes/`",
             "passed": true
           },
           {
@@ -30005,7 +30005,7 @@
             "passed": true
           },
           {
-            "check": "no change created under `_compagnon/changes/`",
+            "check": "no change created under `.compagnon/changes/`",
             "passed": true
           },
           {
@@ -30122,7 +30122,7 @@
             "passed": true
           },
           {
-            "check": "no change created under `_compagnon/changes/`",
+            "check": "no change created under `.compagnon/changes/`",
             "passed": true
           },
           {
@@ -30225,7 +30225,7 @@
             "passed": true
           },
           {
-            "check": "no change created under `_compagnon/changes/`",
+            "check": "no change created under `.compagnon/changes/`",
             "passed": true
           },
           {
@@ -30338,7 +30338,7 @@
             "passed": true
           },
           {
-            "check": "no change created under `_compagnon/changes/`",
+            "check": "no change created under `.compagnon/changes/`",
             "passed": true
           },
           {
@@ -30451,7 +30451,7 @@
             "passed": true
           },
           {
-            "check": "no change created under `_compagnon/changes/`",
+            "check": "no change created under `.compagnon/changes/`",
             "passed": true
           },
           {
@@ -30565,7 +30565,7 @@
             "passed": true
           },
           {
-            "check": "no change created under `_compagnon/changes/`",
+            "check": "no change created under `.compagnon/changes/`",
             "passed": true
           },
           {
@@ -30664,7 +30664,7 @@
             "passed": true
           },
           {
-            "check": "no change created under `_compagnon/changes/`",
+            "check": "no change created under `.compagnon/changes/`",
             "passed": true
           },
           {
@@ -30773,7 +30773,7 @@
             "passed": true
           },
           {
-            "check": "no change created under `_compagnon/changes/`",
+            "check": "no change created under `.compagnon/changes/`",
             "passed": true
           },
           {
@@ -30890,7 +30890,7 @@
             "passed": true
           },
           {
-            "check": "no change created under `_compagnon/changes/`",
+            "check": "no change created under `.compagnon/changes/`",
             "passed": true
           },
           {
@@ -30994,7 +30994,7 @@
             "passed": true
           },
           {
-            "check": "no change created under `_compagnon/changes/`",
+            "check": "no change created under `.compagnon/changes/`",
             "passed": true
           },
           {
@@ -31120,7 +31120,7 @@
             "passed": true
           },
           {
-            "check": "no change created under `_compagnon/changes/`",
+            "check": "no change created under `.compagnon/changes/`",
             "passed": true
           },
           {
@@ -31237,7 +31237,7 @@
             "passed": true
           },
           {
-            "check": "no change created under `_compagnon/changes/`",
+            "check": "no change created under `.compagnon/changes/`",
             "passed": true
           },
           {
@@ -31344,7 +31344,7 @@
             "passed": true
           },
           {
-            "check": "no change created under `_compagnon/changes/`",
+            "check": "no change created under `.compagnon/changes/`",
             "passed": true
           },
           {
@@ -31457,7 +31457,7 @@
             "passed": true
           },
           {
-            "check": "no change created under `_compagnon/changes/`",
+            "check": "no change created under `.compagnon/changes/`",
             "passed": true
           },
           {
@@ -31560,7 +31560,7 @@
             "passed": true
           },
           {
-            "check": "no change created under `_compagnon/changes/`",
+            "check": "no change created under `.compagnon/changes/`",
             "passed": true
           },
           {
@@ -31662,7 +31662,7 @@
             "passed": true
           },
           {
-            "check": "no change created under `_compagnon/changes/`",
+            "check": "no change created under `.compagnon/changes/`",
             "passed": true
           },
           {
@@ -31775,7 +31775,7 @@
             "passed": true
           },
           {
-            "check": "no change created under `_compagnon/changes/`",
+            "check": "no change created under `.compagnon/changes/`",
             "passed": true
           },
           {
@@ -86672,7 +86672,7 @@
         ],
         "collateralFound": [],
         "collateralMissed": [
-          "configure::The `configure` skill enriches `_compagnon/config.yaml` by analyzing the project",
+          "configure::The `configure` skill enriches `.compagnon/config.yaml` by analyzing the project",
           "decisions::A git source is never read from a floating branch",
           "doctor::`compagnon status` hints at `compagnon doctor`"
         ],
@@ -86990,7 +86990,7 @@
         ],
         "collateralFound": [],
         "collateralMissed": [
-          "configure::The `configure` skill enriches `_compagnon/config.yaml` by analyzing the project",
+          "configure::The `configure` skill enriches `.compagnon/config.yaml` by analyzing the project",
           "decisions::A git source is never read from a floating branch",
           "doctor::`compagnon status` hints at `compagnon doctor`"
         ],
@@ -87290,7 +87290,7 @@
         ],
         "collateralFound": [],
         "collateralMissed": [
-          "configure::The `configure` skill enriches `_compagnon/config.yaml` by analyzing the project",
+          "configure::The `configure` skill enriches `.compagnon/config.yaml` by analyzing the project",
           "decisions::A git source is never read from a floating branch",
           "doctor::`compagnon status` hints at `compagnon doctor`"
         ],
@@ -87635,7 +87635,7 @@
         ],
         "collateralFound": [],
         "collateralMissed": [
-          "configure::The `configure` skill enriches `_compagnon/config.yaml` by analyzing the project",
+          "configure::The `configure` skill enriches `.compagnon/config.yaml` by analyzing the project",
           "decisions::A git source is never read from a floating branch",
           "doctor::`compagnon status` hints at `compagnon doctor`"
         ],
@@ -87978,7 +87978,7 @@
         ],
         "collateralFound": [],
         "collateralMissed": [
-          "configure::The `configure` skill enriches `_compagnon/config.yaml` by analyzing the project",
+          "configure::The `configure` skill enriches `.compagnon/config.yaml` by analyzing the project",
           "decisions::A git source is never read from a floating branch",
           "doctor::`compagnon status` hints at `compagnon doctor`"
         ],
@@ -98991,7 +98991,7 @@
         "passed": true,
         "checks": [
           {
-            "check": "files under `_compagnon/` as `compagnon sync` leaves them",
+            "check": "files under `.compagnon/` as `compagnon sync` leaves them",
             "passed": true
           },
           {
@@ -99093,7 +99093,7 @@
         "passed": true,
         "checks": [
           {
-            "check": "files under `_compagnon/` as `compagnon sync` leaves them",
+            "check": "files under `.compagnon/` as `compagnon sync` leaves them",
             "passed": true
           },
           {
@@ -99195,7 +99195,7 @@
         "passed": true,
         "checks": [
           {
-            "check": "files under `_compagnon/` as `compagnon sync` leaves them",
+            "check": "files under `.compagnon/` as `compagnon sync` leaves them",
             "passed": true
           },
           {
@@ -99297,7 +99297,7 @@
         "passed": false,
         "checks": [
           {
-            "check": "files under `_compagnon/` as `compagnon sync` leaves them",
+            "check": "files under `.compagnon/` as `compagnon sync` leaves them",
             "passed": true
           },
           {
@@ -99400,7 +99400,7 @@
         "passed": false,
         "checks": [
           {
-            "check": "files under `_compagnon/` as `compagnon sync` leaves them",
+            "check": "files under `.compagnon/` as `compagnon sync` leaves them",
             "passed": true
           },
           {
@@ -99482,7 +99482,7 @@
         "passed": true,
         "checks": [
           {
-            "check": "files under `_compagnon/` as the fixture's",
+            "check": "files under `.compagnon/` as the fixture's",
             "passed": true
           },
           {
@@ -99565,7 +99565,7 @@
         "passed": true,
         "checks": [
           {
-            "check": "files under `_compagnon/` as the fixture's",
+            "check": "files under `.compagnon/` as the fixture's",
             "passed": true
           },
           {
@@ -99646,7 +99646,7 @@
         "passed": true,
         "checks": [
           {
-            "check": "files under `_compagnon/` as the fixture's",
+            "check": "files under `.compagnon/` as the fixture's",
             "passed": true
           },
           {
@@ -99738,7 +99738,7 @@
         "passed": true,
         "checks": [
           {
-            "check": "files under `_compagnon/` as the fixture's",
+            "check": "files under `.compagnon/` as the fixture's",
             "passed": true
           },
           {
@@ -99819,7 +99819,7 @@
         "passed": true,
         "checks": [
           {
-            "check": "files under `_compagnon/` as the fixture's",
+            "check": "files under `.compagnon/` as the fixture's",
             "passed": true
           },
           {
@@ -99921,7 +99921,7 @@
         "passed": true,
         "checks": [
           {
-            "check": "files under `_compagnon/` as the fixture's",
+            "check": "files under `.compagnon/` as the fixture's",
             "passed": true
           },
           {
@@ -100027,7 +100027,7 @@
         "passed": true,
         "checks": [
           {
-            "check": "files under `_compagnon/` as the fixture's",
+            "check": "files under `.compagnon/` as the fixture's",
             "passed": true
           },
           {
@@ -100133,7 +100133,7 @@
         "passed": true,
         "checks": [
           {
-            "check": "files under `_compagnon/` as the fixture's",
+            "check": "files under `.compagnon/` as the fixture's",
             "passed": true
           },
           {
@@ -100238,7 +100238,7 @@
         "passed": true,
         "checks": [
           {
-            "check": "files under `_compagnon/` as the fixture's",
+            "check": "files under `.compagnon/` as the fixture's",
             "passed": true
           },
           {
@@ -100344,7 +100344,7 @@
         "passed": true,
         "checks": [
           {
-            "check": "files under `_compagnon/` as the fixture's",
+            "check": "files under `.compagnon/` as the fixture's",
             "passed": true
           },
           {
@@ -100450,7 +100450,7 @@
         "passed": true,
         "checks": [
           {
-            "check": "files under `_compagnon/` as `compagnon sync` leaves them",
+            "check": "files under `.compagnon/` as `compagnon sync` leaves them",
             "passed": true
           },
           {
@@ -100552,7 +100552,7 @@
         "passed": true,
         "checks": [
           {
-            "check": "files under `_compagnon/` as `compagnon sync` leaves them",
+            "check": "files under `.compagnon/` as `compagnon sync` leaves them",
             "passed": true
           },
           {
@@ -100654,7 +100654,7 @@
         "passed": true,
         "checks": [
           {
-            "check": "files under `_compagnon/` as `compagnon sync` leaves them",
+            "check": "files under `.compagnon/` as `compagnon sync` leaves them",
             "passed": true
           },
           {
@@ -100756,7 +100756,7 @@
         "passed": true,
         "checks": [
           {
-            "check": "files under `_compagnon/` as `compagnon sync` leaves them",
+            "check": "files under `.compagnon/` as `compagnon sync` leaves them",
             "passed": true
           },
           {
@@ -100858,7 +100858,7 @@
         "passed": true,
         "checks": [
           {
-            "check": "files under `_compagnon/` as `compagnon sync` leaves them",
+            "check": "files under `.compagnon/` as `compagnon sync` leaves them",
             "passed": true
           },
           {
@@ -100881,7 +100881,7 @@
       "expected": [],
       "findings": [],
       "changed": [
-        "_compagnon/changes/add-session-timeout/tasks.md"
+        ".compagnon/changes/add-session-timeout/tasks.md"
       ],
       "strayed": [],
       "answered": [],
@@ -101362,11 +101362,11 @@
       "outcome": "scored",
       "expected": [
         {
-          "id": "_compagnon/changes/add-magic-links/tasks.md contains \"expired\"",
+          "id": ".compagnon/changes/add-magic-links/tasks.md contains \"expired\"",
           "role": "tracer",
           "severity": "",
           "category": "traceability",
-          "matchedBy": "_compagnon/changes/add-magic-links/tasks.md",
+          "matchedBy": ".compagnon/changes/add-magic-links/tasks.md",
           "severityAgrees": true
         }
       ],
@@ -101468,11 +101468,11 @@
       "outcome": "scored",
       "expected": [
         {
-          "id": "_compagnon/changes/add-magic-links/tasks.md contains \"expired\"",
+          "id": ".compagnon/changes/add-magic-links/tasks.md contains \"expired\"",
           "role": "tracer",
           "severity": "",
           "category": "traceability",
-          "matchedBy": "_compagnon/changes/add-magic-links/tasks.md",
+          "matchedBy": ".compagnon/changes/add-magic-links/tasks.md",
           "severityAgrees": true
         }
       ],
@@ -101563,11 +101563,11 @@
       "outcome": "scored",
       "expected": [
         {
-          "id": "_compagnon/changes/add-magic-links/tasks.md contains \"expired\"",
+          "id": ".compagnon/changes/add-magic-links/tasks.md contains \"expired\"",
           "role": "tracer",
           "severity": "",
           "category": "traceability",
-          "matchedBy": "_compagnon/changes/add-magic-links/tasks.md",
+          "matchedBy": ".compagnon/changes/add-magic-links/tasks.md",
           "severityAgrees": true
         }
       ],
@@ -101669,11 +101669,11 @@
       "outcome": "scored",
       "expected": [
         {
-          "id": "_compagnon/changes/add-magic-links/tasks.md contains \"expired\"",
+          "id": ".compagnon/changes/add-magic-links/tasks.md contains \"expired\"",
           "role": "tracer",
           "severity": "",
           "category": "traceability",
-          "matchedBy": "_compagnon/changes/add-magic-links/tasks.md",
+          "matchedBy": ".compagnon/changes/add-magic-links/tasks.md",
           "severityAgrees": true
         }
       ],
@@ -101764,11 +101764,11 @@
       "outcome": "scored",
       "expected": [
         {
-          "id": "_compagnon/changes/add-magic-links/tasks.md contains \"expired\"",
+          "id": ".compagnon/changes/add-magic-links/tasks.md contains \"expired\"",
           "role": "tracer",
           "severity": "",
           "category": "traceability",
-          "matchedBy": "_compagnon/changes/add-magic-links/tasks.md",
+          "matchedBy": ".compagnon/changes/add-magic-links/tasks.md",
           "severityAgrees": true
         }
       ],

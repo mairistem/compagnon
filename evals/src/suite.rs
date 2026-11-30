@@ -104,8 +104,12 @@ impl GitHistory<'_> {
     /// name, and its text names the former product.
     pub fn show(&self, git_ref: &str, path: &str) -> Option<String> {
         self.git(&["show", &format!("{git_ref}:{path}")])
-            .or_else(|| self.git(&["show", &format!("{git_ref}:{}", former_path(path)?)]))
-            .map(|text| compagnon_core::legacy::through_rename(&text))
+            .or_else(|| {
+                former_paths(path)
+                    .iter()
+                    .find_map(|former| self.git(&["show", &format!("{git_ref}:{former}")]))
+            })
+            .map(|text| crate::runner::through_history(&text))
     }
 
     /// The titles of the decisions at `git_ref`, by id.
@@ -116,7 +120,7 @@ impl GitHistory<'_> {
                 continue;
             };
             let title = self
-                .show(git_ref, &format!("_compagnon/decisions/{file}"))
+                .show(git_ref, &format!(".compagnon/decisions/{file}"))
                 .map(|text| decision_title(&text))
                 .unwrap_or_default();
             titles.insert(id, title);
@@ -125,15 +129,11 @@ impl GitHistory<'_> {
     }
 
     fn decision_files(&self, git_ref: &str) -> Vec<String> {
-        self.git(&["ls-tree", "--name-only", git_ref, "_compagnon/decisions/"])
-            .filter(|out| !out.trim().is_empty())
-            .or_else(|| {
-                self.git(&[
-                    "ls-tree",
-                    "--name-only",
-                    git_ref,
-                    &former_path("_compagnon/decisions/")?,
-                ])
+        std::iter::once(".compagnon/decisions/".to_string())
+            .chain(former_paths(".compagnon/decisions/"))
+            .find_map(|path| {
+                self.git(&["ls-tree", "--name-only", git_ref, &path])
+                    .filter(|out| !out.trim().is_empty())
             })
             .map(|out| {
                 out.lines()
@@ -189,14 +189,14 @@ pub fn at_ref(case: &Case, history: &GitHistory) -> Result<AtRef, String> {
             let names = history
                 .requirement_names(&plan.git_ref, &id.capability)
                 .ok_or_else(|| {
-                    unreadable(&format!("`_compagnon/specs/{}/spec.md`", id.capability))
+                    unreadable(&format!("`.compagnon/specs/{}/spec.md`", id.capability))
                 })?;
             requirements.insert(id.capability.clone(), names);
         }
     }
     let decision_titles = history.decision_titles(&plan.git_ref);
     if !plan.decisions.is_empty() && decision_titles.is_empty() {
-        return Err(unreadable("`_compagnon/decisions/`"));
+        return Err(unreadable("`.compagnon/decisions/`"));
     }
     Ok(AtRef {
         requirements,
@@ -204,11 +204,16 @@ pub fn at_ref(case: &Case, history: &GitHistory) -> Result<AtRef, String> {
     })
 }
 
-/// `path` under the former planning root, when it lies under the current
-/// one.
-fn former_path(path: &str) -> Option<String> {
-    let rest = path.strip_prefix(compagnon_core::layout::PLANNING_DIR)?;
-    Some(format!("{}{rest}", compagnon_core::legacy::PLANNING_DIR))
+/// `path` under each former planning root, newest first, when it lies
+/// under the current one.
+fn former_paths(path: &str) -> Vec<String> {
+    let Some(rest) = path.strip_prefix(compagnon_core::layout::PLANNING_DIR) else {
+        return Vec::new();
+    };
+    compagnon_core::layout::FORMER_PLANNING_DIRS
+        .iter()
+        .map(|former| format!("{former}{rest}"))
+        .collect()
 }
 
 /// `0007` from `0007-the-skills-dispatch.md`.
@@ -224,7 +229,7 @@ impl case::History for GitHistory<'_> {
     }
 
     fn requirement_names(&self, git_ref: &str, capability: &str) -> Option<Vec<String>> {
-        let text = self.show(git_ref, &format!("_compagnon/specs/{capability}/spec.md"))?;
+        let text = self.show(git_ref, &format!(".compagnon/specs/{capability}/spec.md"))?;
         let spec = compagnon_core::parser::parse_spec(&text);
         Some(
             spec.value
@@ -421,7 +426,7 @@ expected:\n  modified: [\"decisions::Creating a decision through the CLI\"]\n";
             "{err}"
         );
         assert!(
-            err.contains("_compagnon/specs/decisions/spec.md") && err.contains("--repo"),
+            err.contains(".compagnon/specs/decisions/spec.md") && err.contains("--repo"),
             "{err}"
         );
         let _ = fs::remove_dir_all(&nowhere);
