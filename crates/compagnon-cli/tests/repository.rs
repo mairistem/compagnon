@@ -238,6 +238,179 @@ fn a_mark_outside_the_palette_is_rejected() {
     assert_eq!(colors, ["#123456", "#ff5331"]);
 }
 
+/// The value of `name="…"` in an SVG tag.
+fn svg_attr<'a>(tag: &'a str, name: &str) -> Option<&'a str> {
+    let key = format!(" {name}=\"");
+    let start = tag.find(&key)? + key.len();
+    tag[start..].split('"').next()
+}
+
+/// The center of the C's circle on the mark's 250 grid.
+const C_CENTER: (f64, f64) = (134.0, 125.0);
+
+/// Where the master's stroke may end, in degrees on the C's circle: at the
+/// upper left, leaving room for the three dots before the opening.
+const STROKE_END_DEGREES: std::ops::RangeInclusive<f64> = 230.0..=250.0;
+
+/// Past this angle a dot no longer continues the stroke: it stands in the
+/// opening of the C, which runs on to the stroke's start at 40°.
+const OPENING_STARTS_AT_DEGREES: f64 = 325.0;
+
+/// Where a point of the mark's 250 grid sits on the C's circle, in degrees,
+/// clockwise from the right as SVG draws: 0 to 360.
+fn angle_on_the_c(x: f64, y: f64) -> f64 {
+    (y - C_CENTER.1)
+        .atan2(x - C_CENTER.0)
+        .to_degrees()
+        .rem_euclid(360.0)
+}
+
+/// What keeps a mark from reading as a C: the master's stroke runs from the
+/// lower right through the bottom and the left, and the three compagnons —
+/// coral, yellow, green — continue it up to the top right. A dot past that
+/// stands in the opening, and the sign reads as an O.
+fn opening_problems(svg: &str) -> Vec<String> {
+    let mut problems = Vec::new();
+    let stroke_path = svg
+        .find("<path ")
+        .and_then(|i| svg_attr(&svg[i..], "d"))
+        .unwrap_or("");
+    // `M x0,y0 A82,82 0 1 1 x1,y1`: the stroke's end is its last pair.
+    let end: Vec<f64> = stroke_path
+        .rsplit(' ')
+        .next()
+        .unwrap_or("")
+        .split(',')
+        .filter_map(|n| n.parse().ok())
+        .collect();
+    let [end_x, end_y] = end[..] else {
+        return vec![format!("no stroke end in `{stroke_path}`")];
+    };
+    let stroke_end = angle_on_the_c(end_x, end_y);
+    if !STROKE_END_DEGREES.contains(&stroke_end) {
+        problems.push(format!(
+            "the stroke ends at {stroke_end:.1}°, not at the upper left"
+        ));
+    }
+    let mut previous = stroke_end;
+    let dots = svg.match_indices("<circle ").map(|(i, _)| &svg[i..]);
+    for (tag, color) in dots.zip(["#ff5331", "#ffab03", "#00c39b"]) {
+        let at = |name| svg_attr(tag, name).and_then(|v| v.parse::<f64>().ok());
+        let (Some(x), Some(y)) = (at("cx"), at("cy")) else {
+            problems.push(format!("the {color} dot has no center"));
+            continue;
+        };
+        let angle = angle_on_the_c(x, y);
+        if svg_attr(tag, "fill") != Some(color) {
+            problems.push(format!("the dot at {angle:.1}° is not {color}"));
+        }
+        if angle > OPENING_STARTS_AT_DEGREES {
+            problems.push(format!(
+                "the {color} dot at {angle:.1}° stands in the opening of the C"
+            ));
+        } else if angle <= previous {
+            problems.push(format!(
+                "the {color} dot at {angle:.1}° does not follow the stroke and the dots before it"
+            ));
+        }
+        previous = angle;
+    }
+    if svg.matches("<circle ").count() != 3 {
+        problems.push("the mark holds other than three dots".into());
+    }
+    problems
+}
+
+#[test]
+fn the_mark_leaves_the_opening_of_the_c_free() {
+    let problems = opening_problems(&read("docs/assets/compagnon-mark.svg"));
+    assert!(problems.is_empty(), "{problems:?}");
+}
+
+#[test]
+fn a_mark_with_a_dot_in_the_opening_is_caught() {
+    // The drawing before the C ended in its dots: its dots stood in the
+    // opening and closed it. Its stroke is written in two halves so that the
+    // former path is found nowhere in the product, archives aside.
+    let stroke = ["M180.82,177.71", "A82,82 0 1 1 180.82,72.29"].join(" ");
+    let old = format!(
+        r##"<svg><path d="{stroke}"/><circle cx="214" cy="88" r="16" fill="#ff5331"/><circle cx="222" cy="125" r="16" fill="#ffab03"/><circle cx="214" cy="162" r="16" fill="#00c39b"/></svg>"##
+    );
+    let problems = opening_problems(&old);
+    assert!(
+        problems.iter().any(|p| p.contains("stands in the opening")),
+        "{problems:?}"
+    );
+}
+
+/// The tag that starts at `start` in `svg`, up to its closing `/>`.
+fn svg_tag_at(svg: &str, start: usize) -> &str {
+    let end = svg[start..].find("/>").expect("a closed tag") + 2;
+    &svg[start..start + end]
+}
+
+/// What a copy of the mark lacks of the reference drawing
+/// (`docs/assets/compagnon-mark.svg`). Each copy of the mark is one stroke
+/// and its three dots, and a file may hold several copies (a mark and a
+/// logo): every stroke must be the reference's, and every reference dot must
+/// appear once per stroke. Rust sources hold the SVG with escaped quotes,
+/// read back plain.
+fn mark_copy_problems(text: &str, file: &str, reference: &str) -> Vec<String> {
+    let text = text.replace("\\\"", "\"");
+    let mut problems = Vec::new();
+    let path = reference
+        .find("<path ")
+        .expect("the reference has a stroke");
+    let reference_path = svg_attr(&reference[path..], "d").expect("the stroke has a path");
+    // The mark's stroke is the only one 34 wide in these files: counting
+    // them counts the copies of the mark.
+    let mark_copies = text.matches("stroke-width=\"34\"").count();
+    let reference_strokes = text.matches(&format!("d=\"{reference_path}\"")).count();
+    if mark_copies == 0 || reference_strokes != mark_copies {
+        problems.push(format!(
+            "{file}: {reference_strokes} of its {mark_copies} strokes draw the reference `{reference_path}`"
+        ));
+    }
+    for (i, _) in reference.match_indices("<circle ") {
+        let dot = svg_tag_at(reference, i);
+        if text.matches(dot).count() != mark_copies {
+            problems.push(format!("{file}: lacks the reference dot `{dot}`"));
+        }
+    }
+    problems
+}
+
+#[test]
+fn every_copy_of_the_mark_draws_the_reference_shapes() {
+    let reference = read("docs/assets/compagnon-mark.svg");
+    for file in [
+        "docs/assets/compagnon-mark-dark.svg",
+        "docs/assets/compagnon-logo.svg",
+        "docs/assets/compagnon-logo-dark.svg",
+        "docs/theme/favicon.svg",
+        "docs/theme/header.hbs",
+        "docs/site/index.html",
+        "docs/site/fr.html",
+        "crates/compagnon-cli/src/docs.rs",
+    ] {
+        let problems = mark_copy_problems(&read(file), file, &reference);
+        assert!(problems.is_empty(), "{problems:?}");
+    }
+}
+
+#[test]
+fn a_copy_of_the_mark_with_another_stroke_is_caught() {
+    let reference = read("docs/assets/compagnon-mark.svg");
+    let altered = reference.replace("A82,82 0 1 1 92.56,54.24", "A82,82 0 1 1 134,43");
+    let problems = mark_copy_problems(&altered, "docs/site/index.html", &reference);
+    assert!(
+        problems
+            .iter()
+            .any(|p| p.starts_with("docs/site/index.html: 0 of its 1 strokes")),
+        "{problems:?}"
+    );
+}
+
 #[test]
 fn both_readmes_show_the_light_and_dark_mark() {
     for readme in ["README.md", "README.fr.md"] {

@@ -31,6 +31,7 @@ Detailed notes for each version are on the corresponding GitHub Release.
 - The documentation reads as one guided path in five steps — discover, get started, every day, understand, for your team — each page ending with the next step and, where some readers can skip it, a button saying where to go; the reference, the glossary and the FAQ move to appendices.
 - The documentation names GitHub only.
 - The documentation and its home page follow the Mairistem design system: each page shows its step and progress, its examples look like a Claude Code session.
+- The Compagnon mark is redrawn: the C's stroke now ends in the three dots, which leave the opening of the C free, so the sign no longer reads as an O. The logo, the favicon, the documentation and the manual written by `compagnon docs` show the new mark.
 
 ### Removed
 

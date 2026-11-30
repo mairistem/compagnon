@@ -840,7 +840,7 @@ html.sidebar-visible .mx-menu-book {
   display: block;
   height: 30px;
   width: auto;
-  aspect-ratio: 1188 / 250;
+  aspect-ratio: 1140 / 250;
   max-width: 100%;
 }
 
@@ -1945,7 +1945,7 @@ figure.diagram .mono {
 @media (max-width: 480px) {
   .mx-bar-brand .cp-logo {
     height: 28px;
-    min-width: 133px;
+    min-width: 128px;
   }
 
   #mdbook-menu-bar .menu-title {
