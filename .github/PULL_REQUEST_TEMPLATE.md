@@ -7,7 +7,7 @@ Closes #
 <!-- compagnon:begin — managed by compagnon; `compagnon update` rewrites this block, edit outside it -->
 ## compagnon
 
-- compagnon change: <!-- folder under `_compagnon/changes/`, or "trivial fix, no change" -->
+- compagnon change: <!-- folder under `.compagnon/changes/`, or "trivial fix, no change" -->
 - [ ] `compagnon validate --strict` passes.
 <!-- compagnon:end -->
 

@@ -1,15 +1,15 @@
 ---
 name: compagnon-configure
-description: "Enrich a project's `_compagnon/config.yaml` by analyzing its code: read README, CONTRIBUTING, docs and a sample of sources, then propose a detailed `context:` and per-artifact `rules:`. Shows a diff, writes only on confirmation. Never touches the workflows, the MCPs or the schema."
+description: "Enrich a project's `.compagnon/config.yaml` by analyzing its code: read README, CONTRIBUTING, docs and a sample of sources, then propose a detailed `context:` and per-artifact `rules:`. Shows a diff, writes only on confirmation. Never touches the workflows, the MCPs or the schema. Use for requests like \"configure Compagnon for this project\", \"suggest rules for the plans\", « configure Compagnon pour ce projet », « propose des règles pour les plans »."
 allowed-tools: "Bash(compagnon:*), Read, Write, Edit, Glob, Grep"
 license: MIT
 metadata:
   generator: compagnon
-  version: "0.7.0"
-  checksum: "f36e857166e1bd306ec9683ed7c1025ee94da8d0f63b311c7221f384c66df6ab"
+  version: "0.8.0"
+  checksum: "6051748b884ced0438193c53204efed8ae082a934f559a6c7bbc05d2c7a1d26c"
 ---
 
-Enrich `_compagnon/config.yaml` by analyzing the project — propose a detailed
+Enrich `.compagnon/config.yaml` by analyzing the project — propose a detailed
 `context:` and per-artifact `rules:`, without ever touching the
 workflows, the MCPs or the schema.
 
@@ -17,16 +17,35 @@ workflows, the MCPs or the schema.
 
 - Reads the project at surface level, within a **budget** defined below.
 - Modifies **only** the `context` and `rules` fields of
-  `_compagnon/config.yaml`.
+  `.compagnon/config.yaml`.
 - **Preserves** `schema`, `language`, `workflows`, `mcp`, `inherits`,
   `compagnon_version` and every existing comment — the `compagnon init` probe filled those fields; they
   are not replayed.
 - **Writes nothing without confirmation** — show the diff, ask, write.
 
-It **refuses to act** if `_compagnon/config.yaml` is missing: in that case,
+It **refuses to act** if `.compagnon/config.yaml` is missing: in that case,
 point the user to `compagnon init` and stop.
 
 ---
+
+## Suggesting the next step
+
+Whenever you tell the user what to do next — the step after this one, the
+way out of a refusal, the fix for a problem you report — give first the
+words to say to you, in plain language and in the language the user writes
+in, then the command in parentheses as a shortcut: say “archive it”
+(shortcut: `/compagnon-archive`). The quoted requests below are written in
+English: say them in the user's language. In French, use French words:
+« modification » (not change), « compétence » (not skill), « spécification »
+(not spec), « déroulé » (not workflow) — say « réalise la modification »,
+not « applique le change ». Never present a command as the
+only way, and never drop the command a reply below names: it stays, as the
+shortcut.
+
+When your reply ends with a next step, end it on that step alone: the last
+line holds one quoted request with its shortcut — one request, never a
+list of options — so that the user can send it as it is. Name any other
+choice before that last line.
 
 ## Input
 
@@ -35,7 +54,7 @@ writing until the final confirmation.
 
 ## Steps
 
-### 1. Check that `_compagnon/config.yaml` exists
+### 1. Check that `.compagnon/config.yaml` exists
 
 ```bash
 compagnon status --json
@@ -43,15 +62,15 @@ compagnon status --json
 
 If the command fails with `no_compagnon_root`, say:
 
-> This project has no `_compagnon/`. Run `compagnon init` first, then
-> come back to `/compagnon-configure`.
+> This project has no `.compagnon/`. Run `compagnon init` first, then say
+> “configure Compagnon for this project” (shortcut: `/compagnon-configure`).
 
 Then stop.
 
 Otherwise, read the file:
 
 ```
-Read _compagnon/config.yaml
+Read .compagnon/config.yaml
 ```
 
 Note the current value of `context:` and `rules:` — it is the baseline
@@ -74,7 +93,7 @@ for comparison.
 - **At most 3 existing test files**, found with `Glob` on the language's
   test naming, plus the manifest's test scripts and dev-dependencies and the
   CI workflow — they ground the testing rules.
-- `ls _compagnon/` and `ls src/` (or equivalent for the stack) — **one
+- `ls .compagnon/` and `ls src/` (or equivalent for the stack) — **one
   level only**, just to grasp the structure.
 
 **Do not**:
@@ -135,7 +154,7 @@ file (`en` when absent): the team reads and maintains them.
 Expected format:
 
 ```
-Here is the proposed patch for _compagnon/config.yaml:
+Here is the proposed patch for .compagnon/config.yaml:
 
 --- context: (current) ---
 Rust project, 2024.
@@ -152,7 +171,7 @@ in English; they explain the why.
 specs:
   - Describe observable behavior, never an implementation.
 design:
-  - Cite a decision from _compagnon/decisions/ that constrains the choice.
+  - Cite a decision from .compagnon/decisions/ that constrains the choice.
 tasks:
   - Each task states how to verify that it is done.
   - "Unit tests in #[cfg(test)] mod tests next to the code, integration
@@ -163,23 +182,24 @@ tasks:
 
 Exact question:
 
-> Apply this patch to `_compagnon/config.yaml`? [yes/no]
+> Apply this patch to `.compagnon/config.yaml`? [yes/no]
 
 If `yes`:
 
-- **Edit** `_compagnon/config.yaml` — replace only the `context:` and
+- **Edit** `.compagnon/config.yaml` — replace only the `context:` and
   `rules:` sections. **Preserve** `schema`, `language`, `workflows`,
   `mcp`, `inherits`, `compagnon_version`, and **every comment**.
 - Add a comment above `context:`:
   `# written by /compagnon-configure`. If there was already one
   (e.g. "detected from Cargo.toml"), replace it with the new one.
-- Confirm: "✓ `_compagnon/config.yaml` enriched."
+- Confirm: "✓ `.compagnon/config.yaml` enriched."
 
 If `no`:
 
 - Write nothing.
-- Say: "No changes made. Run `/compagnon-configure` again whenever you
-  want to retry."
+- Begin the reply with "No changes made." word for word.
+- Then, alone on the last line, the way to retry: say “configure
+  Compagnon” (shortcut: `/compagnon-configure`).
 
 ## Output
 
@@ -193,7 +213,7 @@ answer: a write acknowledgment or a polite refusal.
 - **Strictly preserved fields**: `schema`, `workflows`, `mcp`,
   `inherits`, `compagnon_version`. If the patch touched anything else, that is a bug in the
   skill: stop and report it to the user.
-- **Refuse if `_compagnon/config.yaml` is missing** — this skill never
+- **Refuse if `.compagnon/config.yaml` is missing** — this skill never
   creates it from scratch.
 - **Respect the reading budget** — at most 5 docs, 8 source files and
   3 test files, a single level of `ls`. A bigger project does not deserve more

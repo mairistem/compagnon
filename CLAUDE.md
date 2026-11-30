@@ -3,8 +3,8 @@
 
 This repository follows spec-driven development with compagnon.
 
-- `_compagnon/specs/` describes the current behavior and is authoritative.
-- `_compagnon/decisions/` holds accepted architecture decisions: follow them, do not re-debate them.
+- `.compagnon/specs/` describes the current behavior and is authoritative.
+- `.compagnon/decisions/` holds accepted architecture decisions: follow them, do not re-debate them.
 - For any change of behavior, start with `/compagnon-propose`, then implement it with `/compagnon-apply`. Do not modify behavior without a compagnon change.
 - Trivial fixes (typos, documentation wording) are exempt.
 - Run `compagnon validate` before committing.
