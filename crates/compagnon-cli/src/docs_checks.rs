@@ -684,6 +684,81 @@ pub fn jira_guide_problems(md: &str) -> Vec<String> {
     }
 }
 
+/// What is wrong with the build guide's Claude Ship section — the `## `
+/// section that names `/ship`: a name it must hold is missing, it has no
+/// archiving request, or `/ship` and `@claude stop` do not both come before
+/// that request. Archiving last keeps the specs and the review record in
+/// step with what PR Steward pushed.
+pub fn claude_ship_problems(md: &str) -> Vec<String> {
+    let Some((_, body)) = sections(md, "## ")
+        .into_iter()
+        .find(|(_, body)| body.contains("/ship"))
+    else {
+        return vec!["no section names `/ship`".to_string()];
+    };
+    let mut problems: Vec<String> = ["compagnon validate --strict", "PR Steward", "review.md"]
+        .iter()
+        .filter(|name| !body.contains(*name))
+        .map(|name| format!("the Claude Ship section does not name {name}"))
+        .collect();
+    let lower = body.to_lowercase();
+    let archive = ["archive it", "archive-la"]
+        .iter()
+        .filter_map(|request| lower.find(request))
+        .min();
+    let Some(archive) = archive else {
+        problems.push("the Claude Ship section has no archiving request".to_string());
+        return problems;
+    };
+    for step in ["/ship", "@claude stop"] {
+        match lower.find(step) {
+            Some(at) if at < archive => {}
+            Some(_) => problems.push(format!("the archiving request comes before {step}")),
+            None => problems.push(format!("the Claude Ship section does not name {step}")),
+        }
+    }
+    problems
+}
+
+/// What is wrong with the rollout guide's "Who approves what" section: a
+/// name the Claude Ship rules need is missing, or a sentence says that
+/// `CODEOWNERS` blocks or stops something — it only decides whose approval
+/// a pull request needs, not who may push.
+pub fn approval_rules_problems(md: &str) -> Vec<String> {
+    let Some((_, body)) = sections(md, "## ")
+        .into_iter()
+        .find(|(h, _)| h == "Who approves what" || h == "Qui approuve quoi")
+    else {
+        return vec!["no \"Who approves what\" section".to_string()];
+    };
+    let mut problems: Vec<String> = [
+        "Claude Approvals",
+        "PR Steward",
+        "_compagnon/changes/",
+        "_compagnon/decisions/",
+        "review.md",
+    ]
+    .iter()
+    .filter(|name| !body.contains(*name))
+    .map(|name| format!("\"Who approves what\" does not name {name}"))
+    .collect();
+    let joined = body.replace('\n', " ");
+    for sentence in joined.split(". ") {
+        let lower = sentence.to_lowercase();
+        if sentence.contains("CODEOWNERS")
+            && ["block", "stop", "bloque", "empêche"]
+                .iter()
+                .any(|verb| lower.contains(verb))
+        {
+            problems.push(format!(
+                "says `CODEOWNERS` blocks or stops: {}",
+                sentence.trim()
+            ));
+        }
+    }
+    problems
+}
+
 /// The error codes still headed in the FAQ, and those `codes` the errors
 /// chapter does not head with `### \`code\``.
 pub fn faq_code_problems(faq: &str, errors: &str, codes: &[&str]) -> Vec<String> {
@@ -2137,6 +2212,96 @@ mod tests {
         assert!(!jira_after_last("A B Jira C D", &names));
     }
 
+    const SHIP_GOOD: &str = "## Check\n\nRead it.\n\n## Ship\n\nSay `/ship`. \
+        PR Steward fixes. Say `@claude stop`. Run `compagnon validate --strict`; \
+        `review.md` stays. Then: archive it.\n\n## Archive\n\nArchive it.\n";
+
+    #[test]
+    fn a_guide_that_archives_before_shipping_is_caught() {
+        assert!(claude_ship_problems(SHIP_GOOD).is_empty());
+        let bad = "## Ship\n\nArchive it. Say `/ship`. PR Steward, `@claude stop`, \
+            `compagnon validate --strict`, `review.md`.\n";
+        assert_eq!(
+            claude_ship_problems(bad),
+            [
+                "the archiving request comes before /ship",
+                "the archiving request comes before @claude stop"
+            ]
+        );
+        let missing = "## Ship\n\nSay `/ship`, `@claude stop`, then archive it.\n";
+        assert_eq!(
+            claude_ship_problems(missing),
+            [
+                "the Claude Ship section does not name compagnon validate --strict",
+                "the Claude Ship section does not name PR Steward",
+                "the Claude Ship section does not name review.md"
+            ]
+        );
+        assert_eq!(
+            claude_ship_problems("## Archive\n\nArchive it.\n"),
+            ["no section names `/ship`"]
+        );
+    }
+
+    #[test]
+    fn a_guide_that_archives_without_stopping_pr_steward_is_caught() {
+        let bad = SHIP_GOOD.replace("Say `@claude stop`. ", "");
+        assert_eq!(
+            claude_ship_problems(&bad),
+            ["the Claude Ship section does not name @claude stop"]
+        );
+        let late = SHIP_GOOD.replace("Then: archive it.", "Then: archive-la, `@claude stop`.");
+        let late = late.replace("Say `@claude stop`. ", "");
+        assert_eq!(
+            claude_ship_problems(&late),
+            ["the archiving request comes before @claude stop"]
+        );
+    }
+
+    #[test]
+    fn a_claude_ship_section_that_never_archives_is_caught() {
+        let bad = SHIP_GOOD.replace(" Then: archive it.", "");
+        assert_eq!(
+            claude_ship_problems(&bad),
+            ["the Claude Ship section has no archiving request"]
+        );
+    }
+
+    #[test]
+    fn a_rollout_guide_without_the_rules_is_caught() {
+        let good = "## Who approves what\n\nClaude Approvals never approves \
+            `_compagnon/changes/` or `_compagnon/decisions/`. PR Steward never \
+            edits `review.md`. A `CODEOWNERS` file decides whose approval is \
+            required.\n\n## Next\n\nStop here.\n";
+        assert!(approval_rules_problems(good).is_empty());
+        let no_approvals = good.replace("Claude Approvals never approves", "Nobody approves");
+        assert_eq!(
+            approval_rules_problems(&no_approvals),
+            ["\"Who approves what\" does not name Claude Approvals"]
+        );
+        let two = good
+            .replace("PR Steward never edits `review.md`", "Nobody edits it");
+        assert_eq!(
+            approval_rules_problems(&two),
+            [
+                "\"Who approves what\" does not name PR Steward",
+                "\"Who approves what\" does not name review.md"
+            ]
+        );
+        let stops = good.replace(
+            "A `CODEOWNERS` file decides whose approval is required.",
+            "A `CODEOWNERS` file stops PR Steward's pushes.",
+        );
+        assert_eq!(
+            approval_rules_problems(&stops),
+            ["says `CODEOWNERS` blocks or stops: A `CODEOWNERS` file stops PR Steward's pushes"]
+        );
+        assert_eq!(
+            approval_rules_problems("## Other\n\nText.\n"),
+            ["no \"Who approves what\" section"]
+        );
+    }
+
     #[test]
     fn a_guide_that_configures_before_it_shows_is_caught() {
         let good = "# Start\n\nSay it.\n\n<figure class=\"diagram\">…</figure>\n\n## Set it up\n";
@@ -2451,6 +2616,20 @@ mod chapter_tests {
             }
         }
         assert!(found.is_empty(), "{found:#?}");
+    }
+
+    #[test]
+    fn both_editions_keep_the_claude_ship_guidance() {
+        let mut problems = Vec::new();
+        for lang in [Lang::En, Lang::Fr] {
+            for p in claude_ship_problems(chapter(lang, "guides/build-and-file.md")) {
+                problems.push(format!("{} build-and-file: {p}", lang.tag()));
+            }
+            for p in approval_rules_problems(chapter(lang, "guides/team-rollout.md")) {
+                problems.push(format!("{} team-rollout: {p}", lang.tag()));
+            }
+        }
+        assert!(problems.is_empty(), "{problems:#?}");
     }
 
     #[test]

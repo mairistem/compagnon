@@ -120,6 +120,58 @@ seul pouvez trancher. Essayez le résultat, ou demandez à Claude comment le
 faire. Si quelque chose ne va pas, dites-le avec vos mots ; Claude le
 corrige avant que vous ne rangiez quoi que ce soit.
 
+## Enchaîner avec Claude Ship
+
+Claude Ship est une bêta d'Anthropic, sur GitHub, pour les offres Team et
+Enterprise, facturée au nombre de jetons. Sa commande `/ship` ouvre la
+demande de fusion. Ensuite, la relecture automatique de Claude (Claude
+Code Review) la relit ; l'agent qui corrige la demande de fusion (PR
+Steward) pousse des corrections pour les commentaires et les
+vérifications en échec ; Claude Approvals peut l'approuver. Compagnon agit
+avant le code et après lui : les deux s'enchaînent, dans cet ordre.
+
+1. Une personne approuve le plan.
+2. « Réalise-le » : Claude réalise, et Compagnon relit le code.
+3. `/ship` : Claude ouvre la demande de fusion, et PR Steward corrige ce
+   que la relecture et les vérifications signalent.
+4. Quand PR Steward a fini, écrivez `@claude stop` dans la demande de
+   fusion.
+5. La vérification `compagnon validate --strict` passe de nouveau.
+6. « Archive-la », puis envoyez : la vérification passe aussi sur cet
+   envoi.
+7. Une personne fusionne.
+
+Rangez en dernier : PR Steward modifie le code après la relecture de
+Compagnon, et des spécifications rangées plus tôt ne décriraient pas ces
+modifications.
+
+Si la vérification de Compagnon échoue après les envois de PR Steward,
+redites « réalise-le ». Toutes les tâches étant faites, Claude passe
+directement à sa relecture, lit le code tel qu'il est devenu, et remet à
+jour le compte rendu de relecture. Ne laissez jamais PR Steward modifier
+`review.md`, le plan ou les spécifications : ce que dit un constat, et
+chaque risque, restent décidés par une personne.
+
+<details>
+<summary>Sous le capot : pourquoi la vérification échoue après les envois de PR Steward</summary>
+
+Le [compte rendu de relecture](review-record.md), `review.md`, cite le code
+de chaque constat encore ouvert, contesté, accepté comme risque ou
+reporté. `compagnon validate` vérifie que chaque citation se trouve encore
+dans son fichier, près des lignes indiquées : une citation disparue est
+l'erreur `review_evidence_not_found`, une citation déplacée l'avertissement
+`review_evidence_moved`, sur lequel `--strict` échoue aussi. Au second
+passage, `/compagnon-apply` ne trouve plus de tâche et passe à sa
+relecture : il relit les différences de la modification, et corrige les
+emplacements et les citations du compte rendu, jamais ce que dit un
+constat.
+
+L'envoi qui suit l'archivage peut déclencher une nouvelle relecture
+automatique de Claude, facturée. Arrêter PR Steward d'abord l'empêche de
+pousser une correction que les spécifications rangées ignoreraient.
+
+</details>
+
 ## Archiver
 
 Quand le résultat vous convient :

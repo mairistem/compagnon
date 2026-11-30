@@ -92,6 +92,19 @@ rules — required approvals, a `CODEOWNERS` file naming who must approve
 The [roles page](../roles.md#where-you-decide) lists every point where
 Compagnon hands over.
 
+If your team uses Claude Ship, two rules keep these approvals with people:
+
+- **Claude Approvals never approves a change to `_compagnon/changes/` or
+  `_compagnon/decisions/`**: a person approves the plan and the decisions.
+  This holds only when branch protection requires a code owner's approval,
+  dismisses stale approvals when new commits are pushed, and the Claude
+  app is not a code owner of those paths.
+- **PR Steward never edits a change's `review.md`, the plan or the specs.**
+  Nothing on GitHub enforces this: `CODEOWNERS` decides whose approval a
+  pull request needs, not who may push to it. A person therefore checks
+  every PR Steward push that touches `_compagnon/`. The order to follow is
+  in [Building and filing away](build-and-file.md#following-with-claude-ship).
+
 ## The review roles
 
 Before a person reads the plan or the code, Compagnon's reviewing roles
