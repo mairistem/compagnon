@@ -1,5 +1,5 @@
 Close a compagnon change: merge its deltas into the main specs and move the
-folder to `_compagnon/changes/archive/<date>-<name>/`.
+folder to `.compagnon/changes/archive/<date>-<name>/`.
 
 **When to use it.** After a successful `compagnon-apply`, when every task in
 `tasks.md` is checked and the change is ready to be filed away.

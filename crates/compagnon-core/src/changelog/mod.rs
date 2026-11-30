@@ -2,7 +2,7 @@
 //! rendered how, and written where in `CHANGELOG.md`.
 //!
 //! Everything here is a decision, so everything here is pure
-//! (`_compagnon/decisions/0001-functional-core-imperative-shell.md`): the engine
+//! (`.compagnon/decisions/0001-functional-core-imperative-shell.md`): the engine
 //! reads the archive and asks git which changes are in range, this module
 //! turns them into text, and the shell writes it through a plan.
 
@@ -220,7 +220,7 @@ mod tests {
         }
         ChangeInput {
             name: name.into(),
-            archive_path: format!("_compagnon/changes/archive/{name}"),
+            archive_path: format!(".compagnon/changes/archive/{name}"),
             proposal,
             removes_requirements: false,
         }
@@ -243,7 +243,7 @@ mod tests {
         assert_eq!(collected.entries[0].change, "2026-01-03-feature");
         assert_eq!(
             collected.entries[0].archive_path,
-            "_compagnon/changes/archive/2026-01-03-feature"
+            ".compagnon/changes/archive/2026-01-03-feature"
         );
     }
 

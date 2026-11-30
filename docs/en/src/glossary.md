@@ -13,7 +13,7 @@ own part of the work.
 
 The last step of a change. Once the work is done and checked, archiving
 merges the change's specs into the project's specs and moves the change's
-folder to `_compagnon/changes/archive/`, dated. Nothing is lost: the plan
+folder to `.compagnon/changes/archive/`, dated. Nothing is lost: the plan
 stays readable as a record.
 
 ## Artifact
@@ -26,12 +26,12 @@ as the four parts of the plan.
 
 One area of what the product does, such as "login" or "invoices". The
 project's specs are organized by capability, each in its own folder under
-`_compagnon/specs/`.
+`.compagnon/specs/`.
 
 ## Change
 
 One piece of work, from the request to its archive: a feature, a fix, a
-refactor. Each change has its own folder under `_compagnon/changes/`,
+refactor. Each change has its own folder under `.compagnon/changes/`,
 holding its plan.
 
 ## CI
@@ -55,7 +55,7 @@ for you.
 ## Decision
 
 A choice the team made once for all changes, such as "prices are always
-shown with tax". Decisions live in `_compagnon/decisions/`; Claude follows them instead
+shown with tax". Decisions live in `.compagnon/decisions/`; Claude follows them instead
 of reopening them.
 
 ## Delta
@@ -120,7 +120,7 @@ the code usually come together in one.
 
 The folder that holds a project's files and their whole history, usually
 shared on GitHub. Compagnon keeps its plans in it, in the
-`_compagnon/` folder.
+`.compagnon/` folder.
 
 ## Requirement
 
@@ -166,7 +166,7 @@ the right one when your request matches; see [How to ask](skills.md#how-to-ask).
 ## Spec
 
 A description of what the product does, as requirements and scenarios. The
-project's specs, in `_compagnon/specs/`, describe the current behavior and
+project's specs, in `.compagnon/specs/`, describe the current behavior and
 are the reference.
 
 ## Sub-agent

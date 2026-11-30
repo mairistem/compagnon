@@ -8,7 +8,7 @@
 //! builds it from these constants, never from a literal. The repository's
 //! audit (`rg -i codev`) relies on it.
 //!
-//! See `_compagnon/decisions/0014-the-product-is-named-compagnon.md`.
+//! See `.compagnon/decisions/0014-the-product-is-named-compagnon.md`.
 
 /// The former planning root, refused by every command but `migrate`.
 pub const PLANNING_DIR: &str = "_codev";

@@ -22,7 +22,7 @@ ajoute un mode sombre à une application ; prenez votre propre idée.
 > Ajoute un mode sombre qui suit le réglage du système
 ⏺ Bash(compagnon new change add-dark-mode)
   ⎿ Change `add-dark-mode` created
-⏺ Le plan est prêt dans _compagnon/changes/add-dark-mode/. Lisez d'abord proposal.md.
+⏺ Le plan est prêt dans .compagnon/changes/add-dark-mode/. Lisez d'abord proposal.md.
 > Le plan me va, réalise-le
 ⏺ Update(src/theme.ts)
   ⎿ Updated src/theme.ts with 18 additions and 2 removals
@@ -31,7 +31,7 @@ ajoute un mode sombre à une application ; prenez votre propre idée.
 ⏺ 7 tâches sur 7 faites · 2 remarques de relecture, rien à trancher.
 > La modification est terminée, archive-la
 ⏺ Bash(compagnon archive --change add-dark-mode)
-  ⎿ ✓ Archived · moved to _compagnon/changes/archive/2026-11-27-add-dark-mode
+  ⎿ ✓ Archived · moved to .compagnon/changes/archive/2026-11-27-add-dark-mode
 ```
 
 Trois phrases de votre part ; les étapes ci-dessous les prennent une à une.
@@ -68,7 +68,7 @@ compagnon instructions proposal --change add-dark-mode
 
 ```text
 Artifact: proposal (change `add-dark-mode`, schema spec-driven)
-Write to: /home/you/acme-app/_compagnon/changes/add-dark-mode/proposal.md
+Write to: /home/you/acme-app/.compagnon/changes/add-dark-mode/proposal.md
 Language: fr — prose and structural keywords in fr
 ```
 
@@ -76,7 +76,7 @@ Language: fr — prose and structural keywords in fr
 
 ## 2. Relire le plan
 
-Le plan se trouve dans `_compagnon/changes/add-dark-mode/`, en quatre
+Le plan se trouve dans `.compagnon/changes/add-dark-mode/`, en quatre
 fichiers courts : la **proposition** (pourquoi), les **spécifications** (ce qui sera
 vrai ensuite), la **conception** (comment) et les **tâches** (les étapes).
 Lisez-les comme la proposition d'un collègue. Pour changer quelque chose,
@@ -123,14 +123,14 @@ add-dark-mode`. Enregistrez ensuite le résultat dans l'historique du projet
 
 <figure class="diagram">
 <div class="scroll">
-<svg viewBox="0 0 760 220" role="img" aria-label="Le dossier d'une modification : _compagnon/changes/&lt;nom&gt;/ contient la proposition, les spécifications, la conception et les tâches ; l'archivage le déplace vers _compagnon/changes/archive/&lt;date&gt;-&lt;nom&gt;/ et met à jour les spécifications du projet.">
+<svg viewBox="0 0 760 220" role="img" aria-label="Le dossier d'une modification : .compagnon/changes/&lt;nom&gt;/ contient la proposition, les spécifications, la conception et les tâches ; l'archivage le déplace vers .compagnon/changes/archive/&lt;date&gt;-&lt;nom&gt;/ et met à jour les spécifications du projet.">
 <g stroke-width="2" style="fill:var(--dg-file)">
 <rect x="8" y="20" width="300" height="180" rx="12" style="stroke:var(--dg-claude)"/><rect x="420" y="20" width="332" height="80" rx="12" style="stroke:var(--dg-line)" stroke-dasharray="5 4"/><rect x="420" y="120" width="332" height="80" rx="12" style="stroke:var(--dg-line)"/>
 </g>
 <path d="M312,110h60M372,110V60h42m-6,-5l6,5l-6,5M372,110V160h42m-6,-5l6,5l-6,5" fill="none" stroke-width="2" style="stroke:var(--dg-line)"/>
 <g class="mono" font-size="13" style="fill:var(--dg-ink)">
-<text x="24" y="48" font-weight="600">_compagnon/changes/&lt;nom&gt;/</text><text x="40" y="84">proposal.md</text><text x="40" y="112">specs/…/spec.md</text><text x="40" y="140">design.md</text><text x="40" y="168">tasks.md</text>
-<text x="436" y="48" font-weight="600">_compagnon/changes/archive/</text><text x="436" y="70">&lt;date&gt;-&lt;nom&gt;/</text><text x="436" y="148" font-weight="600">_compagnon/specs/…/spec.md</text>
+<text x="24" y="48" font-weight="600">.compagnon/changes/&lt;nom&gt;/</text><text x="40" y="84">proposal.md</text><text x="40" y="112">specs/…/spec.md</text><text x="40" y="140">design.md</text><text x="40" y="168">tasks.md</text>
+<text x="436" y="48" font-weight="600">.compagnon/changes/archive/</text><text x="436" y="70">&lt;date&gt;-&lt;nom&gt;/</text><text x="436" y="148" font-weight="600">.compagnon/specs/…/spec.md</text>
 </g>
 <g font-size="13" style="fill:var(--dg-muted)">
 <text x="316" y="102" font-size="12">archiver</text><text x="436" y="90">conservé tel quel</text><text x="436" y="176">mis à jour par le plan</text>
@@ -151,9 +151,9 @@ compagnon archive --change add-dark-mode
 Archived change `add-dark-mode`
 
 Created:
-  /home/you/acme-app/_compagnon/specs/ui/theme/spec.md
+  /home/you/acme-app/.compagnon/specs/ui/theme/spec.md
 
-Moved to: /home/you/acme-app/_compagnon/changes/archive/2026-09-30-add-dark-mode
+Moved to: /home/you/acme-app/.compagnon/changes/archive/2026-09-30-add-dark-mode
 ```
 
 </details>

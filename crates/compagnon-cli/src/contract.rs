@@ -1947,7 +1947,7 @@ apply:
         let v1 = StatusV1::new(
             &status,
             std::path::Path::new("/p"),
-            std::path::Path::new("/p/_compagnon/changes/add-auth"),
+            std::path::Path::new("/p/.compagnon/changes/add-auth"),
             &[Warning::new("inherit_unresolved", "missing source")],
         );
         serde_json::to_value(v1).unwrap()
@@ -1997,14 +1997,14 @@ apply:
         let json = serde_json::to_value(StatusV1::new(
             &status,
             std::path::Path::new(WINDOWS_ROOT),
-            &windows("_compagnon/changes/add-auth"),
+            &windows(".compagnon/changes/add-auth"),
             &[],
         ))
         .unwrap();
         assert_eq!(json["planningHome"], "C:/work/acme");
         assert_eq!(
             json["changeRoot"],
-            "C:/work/acme/_compagnon/changes/add-auth"
+            "C:/work/acme/.compagnon/changes/add-auth"
         );
     }
 
@@ -2016,7 +2016,7 @@ apply:
             schema_name: "spec-driven".into(),
             artifact_id: "specs".into(),
             description: None,
-            resolved_output_path: windows("_compagnon/changes/add-auth/specs/**/*.md"),
+            resolved_output_path: windows(".compagnon/changes/add-auth/specs/**/*.md"),
             instruction: None,
             template: None,
             language: "en".into(),
@@ -2025,7 +2025,7 @@ apply:
             rules: Vec::new(),
             dependencies: vec![Dependency {
                 id: "proposal".into(),
-                path: windows("_compagnon/changes/add-auth/proposal.md"),
+                path: windows(".compagnon/changes/add-auth/proposal.md"),
                 done: true,
             }],
             unlocks: Vec::new(),
@@ -2035,7 +2035,7 @@ apply:
                 title: "Foundation".into(),
                 status: "accepted".into(),
                 tags: vec![],
-                path: PathBuf::from("_compagnon\\decisions\\0001-foundation.md"),
+                path: PathBuf::from(".compagnon\\decisions\\0001-foundation.md"),
                 origin: "project".into(),
             }],
             related: Vec::new(),
@@ -2046,15 +2046,15 @@ apply:
         let json = serde_json::to_value(InstructionsV1::from(&instructions)).unwrap();
         assert_eq!(
             json["resolvedOutputPath"],
-            "C:/work/acme/_compagnon/changes/add-auth/specs/**/*.md"
+            "C:/work/acme/.compagnon/changes/add-auth/specs/**/*.md"
         );
         assert_eq!(
             json["dependencies"][0]["path"],
-            "C:/work/acme/_compagnon/changes/add-auth/proposal.md"
+            "C:/work/acme/.compagnon/changes/add-auth/proposal.md"
         );
         assert_eq!(
             json["decisions"][0]["path"],
-            "_compagnon/decisions/0001-foundation.md"
+            ".compagnon/decisions/0001-foundation.md"
         );
     }
 
@@ -2086,14 +2086,14 @@ apply:
         let outcome = crate::commands::ReviewOutcome {
             change: ChangeId::parse("add-auth").unwrap(),
             check: compagnon_engine::review::ReviewCheck {
-                path: "_compagnon/changes/add-auth/review.md".into(),
+                path: ".compagnon/changes/add-auth/review.md".into(),
                 record: None,
                 findings: Vec::new(),
                 steps: Vec::new(),
                 blockers: Vec::new(),
             },
             corrections: compagnon_engine::corrections::CorrectionsCheck {
-                path: "_compagnon/changes/add-auth/corrections.md".into(),
+                path: ".compagnon/changes/add-auth/corrections.md".into(),
                 corrections: parsed.value,
                 findings: parsed.findings,
             },
@@ -2107,7 +2107,7 @@ apply:
         assert_eq!(json["correctionsIssues"][0]["code"], "corrections_invalid");
         assert_eq!(
             json["correctionsIssues"][0]["path"],
-            "_compagnon/changes/add-auth/corrections.md"
+            ".compagnon/changes/add-auth/corrections.md"
         );
         assert_eq!(json["issues"], serde_json::json!([]));
     }
@@ -2121,7 +2121,7 @@ apply:
         let outcome = crate::commands::ReviewOutcome {
             change: ChangeId::parse("add-auth").unwrap(),
             check: compagnon_engine::review::ReviewCheck {
-                path: "_compagnon/changes/add-auth/review.md".into(),
+                path: ".compagnon/changes/add-auth/review.md".into(),
                 record: Some(record),
                 findings: Vec::new(),
                 steps: vec![compagnon_core::review::StepRoles {
@@ -2420,7 +2420,7 @@ apply:
             schema_name: "spec-driven".into(),
             artifact_id: "specs".into(),
             description: None,
-            resolved_output_path: PathBuf::from("/p/_compagnon/changes/add-auth/specs/**/*.md"),
+            resolved_output_path: PathBuf::from("/p/.compagnon/changes/add-auth/specs/**/*.md"),
             instruction: None,
             template: None,
             language: "en".into(),
@@ -2442,18 +2442,18 @@ apply:
         let outcome = crate::commands::NewChangeOutcome {
             change: ChangeId::parse("fix-bug").unwrap(),
             schema_name: "spec-driven".into(),
-            change_root: windows("_compagnon/changes/fix-bug"),
-            created: vec![windows("_compagnon/changes/fix-bug/change.yaml")],
+            change_root: windows(".compagnon/changes/fix-bug"),
+            created: vec![windows(".compagnon/changes/fix-bug/change.yaml")],
             warnings: Vec::new(),
         };
         let json = serde_json::to_value(NewChangeV1::from(&outcome)).unwrap();
         assert_eq!(
             json["changeRoot"],
-            "C:/work/acme/_compagnon/changes/fix-bug"
+            "C:/work/acme/.compagnon/changes/fix-bug"
         );
         assert_eq!(
             json["created"],
-            serde_json::json!(["C:/work/acme/_compagnon/changes/fix-bug/change.yaml"])
+            serde_json::json!(["C:/work/acme/.compagnon/changes/fix-bug/change.yaml"])
         );
     }
 
@@ -2465,14 +2465,14 @@ apply:
         let json = serde_json::to_value(StatusV1::new(
             &status,
             std::path::Path::new("/home/you/acme"),
-            std::path::Path::new("/home/you/acme/_compagnon/changes/add-auth"),
+            std::path::Path::new("/home/you/acme/.compagnon/changes/add-auth"),
             &[],
         ))
         .unwrap();
         assert_eq!(json["planningHome"], "/home/you/acme");
         assert_eq!(
             json["changeRoot"],
-            "/home/you/acme/_compagnon/changes/add-auth"
+            "/home/you/acme/.compagnon/changes/add-auth"
         );
     }
 
@@ -2515,9 +2515,9 @@ apply:
         let item = ItemReport {
             kind: ItemKind::Config,
             name: "config".into(),
-            path: PathBuf::from("_compagnon").join("config.yaml"),
+            path: PathBuf::from(".compagnon").join("config.yaml"),
             findings: vec![LocatedFinding {
-                path: PathBuf::from("_compagnon").join("config.yaml"),
+                path: PathBuf::from(".compagnon").join("config.yaml"),
                 finding: Finding {
                     severity: Severity::Warning,
                     code: "unknown_config_key",
@@ -2532,7 +2532,7 @@ apply:
         };
         let json = serde_json::to_value(ValidateReportV1::from(&report)).unwrap();
         assert_eq!(json["items"][0]["kind"], "config");
-        assert_eq!(json["items"][0]["path"], "_compagnon/config.yaml");
+        assert_eq!(json["items"][0]["path"], ".compagnon/config.yaml");
         assert_eq!(json["items"][0]["findings"][0]["severity"], "warning");
         assert_eq!(json["hasWarnings"], true);
     }
@@ -2548,10 +2548,10 @@ apply:
         let item = ItemReport {
             kind: ItemKind::Change,
             name: "add-auth".into(),
-            path: PathBuf::from("_compagnon/changes/add-auth"),
+            path: PathBuf::from(".compagnon/changes/add-auth"),
             findings: vec![LocatedFinding::from_finding(
                 finding,
-                PathBuf::from("_compagnon/changes/add-auth/specs/user-auth/spec.md"),
+                PathBuf::from(".compagnon/changes/add-auth/specs/user-auth/spec.md"),
             )],
         };
         let report = ValidateReport {
@@ -2574,7 +2574,7 @@ apply:
             );
         }
         assert_eq!(item_json["kind"], "change");
-        assert_eq!(item_json["path"], "_compagnon/changes/add-auth");
+        assert_eq!(item_json["path"], ".compagnon/changes/add-auth");
         // Finding.
         let finding_json = &item_json["findings"][0];
         assert_eq!(finding_json["severity"], "error");
@@ -2582,7 +2582,7 @@ apply:
         assert_eq!(finding_json["line"], 12);
         assert_eq!(
             finding_json["path"],
-            "_compagnon/changes/add-auth/specs/user-auth/spec.md"
+            ".compagnon/changes/add-auth/specs/user-auth/spec.md"
         );
         assert_eq!(finding_json["message"], "missing SHALL");
     }
@@ -2602,8 +2602,8 @@ apply:
         let outcome = SyncOutcome {
             change: "add-auth".into(),
             root: PathBuf::from("/p"),
-            updated: vec![PathBuf::from("_compagnon/specs/a/spec.md")],
-            created: vec![PathBuf::from("_compagnon/specs/b/spec.md")],
+            updated: vec![PathBuf::from(".compagnon/specs/a/spec.md")],
+            created: vec![PathBuf::from(".compagnon/specs/b/spec.md")],
             unchanged: vec![],
             deleted: vec![],
         };
@@ -2619,7 +2619,7 @@ apply:
             assert!(json.get(field).is_some(), "sync: missing `{field}`");
         }
         assert_eq!(json["changeName"], "add-auth");
-        assert_eq!(json["updated"][0], "_compagnon/specs/a/spec.md");
+        assert_eq!(json["updated"][0], ".compagnon/specs/a/spec.md");
     }
 
     #[test]
@@ -2627,7 +2627,7 @@ apply:
         let report = DecisionAcceptedV1 {
             root: "/p".into(),
             decision: None,
-            path: Some("/p/_compagnon/decisions/0007-x.md".into()),
+            path: Some("/p/.compagnon/decisions/0007-x.md".into()),
             body_sha256: Some("sha256:abc".into()),
             superseded: Vec::new(),
             status: Vec::new(),
@@ -2652,12 +2652,12 @@ apply:
         let report = DecisionAcceptedV1 {
             root: "/p".into(),
             decision: None,
-            path: Some("/p/_compagnon/decisions/0007-x.md".into()),
+            path: Some("/p/.compagnon/decisions/0007-x.md".into()),
             body_sha256: Some("sha256:abc".into()),
             superseded: vec![SupersededDecisionV1 {
                 id: "0003".into(),
                 qualified_id: "project/0003".into(),
-                path: "/p/_compagnon/decisions/0003-old.md".into(),
+                path: "/p/.compagnon/decisions/0003-old.md".into(),
             }],
             status: Vec::new(),
         };
@@ -2667,7 +2667,7 @@ apply:
             serde_json::json!([{
                 "id": "0003",
                 "qualifiedId": "project/0003",
-                "path": "/p/_compagnon/decisions/0003-old.md",
+                "path": "/p/.compagnon/decisions/0003-old.md",
             }])
         );
     }
@@ -2678,7 +2678,7 @@ apply:
         let deviated = serde_json::to_value(DecisionDeviatedV1 {
             root: "/p".into(),
             decision: None,
-            path: Some("/p/_compagnon/decisions/0001-x.md".into()),
+            path: Some("/p/.compagnon/decisions/0001-x.md".into()),
             target_qualified_id: Some("path:~/shared/0100".into()),
             status: Vec::new(),
         })
@@ -2686,9 +2686,9 @@ apply:
         let promoted = serde_json::to_value(DecisionPromotedV1 {
             root: "/p".into(),
             decision: None,
-            path: Some("/p/_compagnon/decisions/0001-x.md".into()),
+            path: Some("/p/.compagnon/decisions/0001-x.md".into()),
             source_change: Some("add-auth".into()),
-            design_path: Some("/p/_compagnon/changes/add-auth/design.md".into()),
+            design_path: Some("/p/.compagnon/changes/add-auth/design.md".into()),
             status: Vec::new(),
         })
         .unwrap();
@@ -2705,10 +2705,10 @@ apply:
             change: "add-auth".into(),
             root: PathBuf::from("/p"),
             updated: vec![],
-            created: vec![PathBuf::from("_compagnon/specs/user-auth/spec.md")],
+            created: vec![PathBuf::from(".compagnon/specs/user-auth/spec.md")],
             unchanged: vec![],
             deleted: vec![],
-            moved_to: PathBuf::from("_compagnon/changes/archive/2026-09-08-add-auth"),
+            moved_to: PathBuf::from(".compagnon/changes/archive/2026-09-08-add-auth"),
         };
         let json = serde_json::to_value(ArchiveReportV1::from(&outcome)).unwrap();
         for field in [
@@ -2724,7 +2724,7 @@ apply:
         }
         assert_eq!(
             json["movedTo"],
-            "_compagnon/changes/archive/2026-09-08-add-auth"
+            ".compagnon/changes/archive/2026-09-08-add-auth"
         );
     }
 
@@ -2894,17 +2894,17 @@ apply:
         let json = serde_json::to_value(NewChangeV1 {
             change_name: "add-auth".into(),
             schema_name: "spec-driven".into(),
-            change_root: "/p/_compagnon/changes/add-auth".into(),
-            created: vec!["/p/_compagnon/changes/add-auth/change.yaml".into()],
+            change_root: "/p/.compagnon/changes/add-auth".into(),
+            created: vec!["/p/.compagnon/changes/add-auth/change.yaml".into()],
             status: Vec::new(),
         })
         .unwrap();
         assert_eq!(json["changeName"], "add-auth");
         assert_eq!(json["schemaName"], "spec-driven");
-        assert_eq!(json["changeRoot"], "/p/_compagnon/changes/add-auth");
+        assert_eq!(json["changeRoot"], "/p/.compagnon/changes/add-auth");
         assert_eq!(
             json["created"],
-            json!(["/p/_compagnon/changes/add-auth/change.yaml"])
+            json!(["/p/.compagnon/changes/add-auth/change.yaml"])
         );
         assert_eq!(json["status"], json!([]));
     }

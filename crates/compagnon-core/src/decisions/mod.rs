@@ -2,9 +2,9 @@
 //!
 //! No I/O — the index and the merging of inherited sources live in
 //! `compagnon-engine::decisions`. Follows decisions
-//! [0001](../../../_compagnon/decisions/0001-functional-core-imperative-shell.md)
+//! [0001](../../../.compagnon/decisions/0001-functional-core-imperative-shell.md)
 //! and
-//! [0002](../../../_compagnon/decisions/0002-crate-graph-as-dependency-rule.md).
+//! [0002](../../../.compagnon/decisions/0002-crate-graph-as-dependency-rule.md).
 
 pub mod ast;
 pub mod parser;

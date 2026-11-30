@@ -1,6 +1,6 @@
 # Configuration
 
-Un projet Compagnon se configure dans `_compagnon/config.yaml`. Toutes les clés sont
+Un projet Compagnon se configure dans `.compagnon/config.yaml`. Toutes les clés sont
 facultatives : un projet peut même fonctionner sans ce fichier. Une clé que
 Compagnon ne connaît pas est signalée, par un avertissement au premier niveau,
 dans `mcp`, dans `review` et dans la table d'un rôle, par une erreur dans une
@@ -37,7 +37,7 @@ rules:
   specs:
     - Describe observable behavior, never implementation.
   design:
-    - Cite the decisions in _compagnon/decisions/ that constrain the approach.
+    - Cite the decisions in .compagnon/decisions/ that constrain the approach.
   tasks:
     - "Each task states how to verify it: a named test, a command, or an observable behavior."
 
@@ -74,7 +74,7 @@ review:
 
 Le schéma de déroulé utilisé par les nouvelles modifications. Valeur par défaut :
 `spec-driven`, le schéma embarqué dans Compagnon. Le nom d'un schéma défini sous
-`_compagnon/schemas/` est également accepté. Une modification enregistre son schéma dans
+`.compagnon/schemas/` est également accepté. Une modification enregistre son schéma dans
 son propre `change.yaml` : modifier cette clé n'affecte donc pas les modifications
 en cours. Voir [Schémas personnalisés](../guides/custom-schemas.md).
 
@@ -164,7 +164,7 @@ soit un dossier local, soit un dépôt git :
 
 Une entrée déclare exactement une clé parmi `path` et `git` ; `ref` et
 `subpath` sont rejetées sur une entrée `path`. Les sources git sont épinglées
-dans `_compagnon/compagnon.lock` par `compagnon sources update`. Voir
+dans `.compagnon/compagnon.lock` par `compagnon sources update`. Voir
 [Sources héritées](../guides/inherited-sources.md).
 
 `compagnon init --inherit <SOURCE>` écrit cette clé pour vous lorsqu'il crée la
@@ -447,7 +447,7 @@ avec son propre code, pour que vous sachiez quel fichier ouvrir :
 Une *valeur* que Compagnon ne connaît pas — un `review.mode`, une activation de
 rôle, un `status` d'ADR — reste une erreur : on ne peut pas l'ignorer sans
 deviner ce que vous vouliez dire. Les fichiers que Compagnon écrit lui-même
-portent leur format : un `_compagnon/decisions/seal.yaml` d'une `version` plus
+portent leur format : un `.compagnon/decisions/seal.yaml` d'une `version` plus
 récente est refusé avec `seal_version_unsupported`, qui renvoie à
 `compagnon self-update`. Cette politique est la décision 0013 du dépôt de Compagnon.
 

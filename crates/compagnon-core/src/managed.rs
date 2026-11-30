@@ -5,7 +5,7 @@
 //! markdown is rendered — and never touches a byte outside them. The
 //! decision is pure: [`splice`] receives the current content and returns
 //! the new one; the shell writes it through a plan
-//! (`_compagnon/decisions/0001-functional-core-imperative-shell.md`).
+//! (`.compagnon/decisions/0001-functional-core-imperative-shell.md`).
 //!
 //! A file compagnon owns entirely (the generated CI workflow) uses a simpler
 //! convention: a first line starting with [`MANAGED_YAML_MARKER`]. Without

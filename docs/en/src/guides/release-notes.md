@@ -54,7 +54,7 @@ compagnon changelog
 ```
 
 The range is decided by git: the changes whose folder is in
-`_compagnon/changes/archive/` now and was not at the latest `v*` tag. Use
+`.compagnon/changes/archive/` now and was not at the latest `v*` tag. Use
 `--since <ref>` and `--until <ref>` for another range — for instance the
 notes of a past release:
 
@@ -134,7 +134,7 @@ compagnon changelog --until "$GITHUB_REF_NAME" --format markdown > release-notes
 ## Adopting it in an existing project
 
 If your `CHANGELOG.md` already describes changes that were archived without a
-release note, list them under `changelog.exclude` in `_compagnon/config.yaml`, so
+release note, list them under `changelog.exclude` in `.compagnon/config.yaml`, so
 they are not listed a second time:
 
 ```yaml

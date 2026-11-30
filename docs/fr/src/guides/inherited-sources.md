@@ -8,7 +8,7 @@ reçoit — sans rien copier.
 
 <figure class="diagram">
 <div class="scroll">
-<svg viewBox="0 0 760 270" role="img" aria-label="Sources héritées : un dépôt ou un dossier partagé, acme-standards, contient un contexte, des règles et des décisions, en lecture seule. Deux projets, acme-api et acme-web, le lisent chacun à la version épinglée dans leur propre _compagnon/compagnon.lock. Seul compagnon sources update déplace un épinglage.">
+<svg viewBox="0 0 760 270" role="img" aria-label="Sources héritées : un dépôt ou un dossier partagé, acme-standards, contient un contexte, des règles et des décisions, en lecture seule. Deux projets, acme-api et acme-web, le lisent chacun à la version épinglée dans leur propre .compagnon/compagnon.lock. Seul compagnon sources update déplace un épinglage.">
 <defs><marker id="dg-inherited-sources-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--dg-line)"/></marker></defs>
 <rect x="8" y="40" width="236" height="176" rx="12" style="fill:var(--dg-box);stroke:var(--dg-line)" stroke-width="2"/>
 <text x="24" y="68" font-size="14" font-weight="600" style="fill:var(--dg-ink)">Dépôt ou dossier partagé</text>
@@ -23,12 +23,12 @@ reçoit — sans rien copier.
 <rect x="470" y="20" width="282" height="100" rx="12" style="fill:var(--dg-box);stroke:var(--dg-claude)" stroke-width="2"/>
 <text x="486" y="46" font-size="14" font-weight="600" style="fill:var(--dg-ink)">Projet acme-api</text>
 <rect x="486" y="58" width="250" height="48" rx="8" style="fill:var(--dg-file);stroke:var(--dg-line)" stroke-width="1"/>
-<text x="498" y="77" class="mono" font-size="12" style="fill:var(--dg-ink)">_compagnon/compagnon.lock</text>
+<text x="498" y="77" class="mono" font-size="12" style="fill:var(--dg-ink)">.compagnon/compagnon.lock</text>
 <text x="498" y="96" font-size="12" style="fill:var(--dg-muted)">épinglé sur 12958274…</text>
 <rect x="470" y="144" width="282" height="100" rx="12" style="fill:var(--dg-box);stroke:var(--dg-claude)" stroke-width="2"/>
 <text x="486" y="170" font-size="14" font-weight="600" style="fill:var(--dg-ink)">Projet acme-web</text>
 <rect x="486" y="182" width="250" height="48" rx="8" style="fill:var(--dg-file);stroke:var(--dg-line)" stroke-width="1"/>
-<text x="498" y="201" class="mono" font-size="12" style="fill:var(--dg-ink)">_compagnon/compagnon.lock</text>
+<text x="498" y="201" class="mono" font-size="12" style="fill:var(--dg-ink)">.compagnon/compagnon.lock</text>
 <text x="498" y="220" font-size="12" style="fill:var(--dg-muted)">épinglé sur 12958274…</text>
 <line x1="246" y1="104" x2="466" y2="70" style="stroke:var(--dg-line)" stroke-width="2" marker-end="url(#dg-inherited-sources-arrow)"/>
 <line x1="246" y1="152" x2="466" y2="194" style="stroke:var(--dg-line)" stroke-width="2" marker-end="url(#dg-inherited-sources-arrow)"/>
@@ -43,12 +43,12 @@ reçoit — sans rien copier.
 ## Ce qu'apporte une source
 
 Une source héritée est un autre projet Compagnon, doté de son propre
-`_compagnon/config.yaml`. Votre projet y lit trois choses :
+`.compagnon/config.yaml`. Votre projet y lit trois choses :
 
 - son **`context:`**, placé avant votre propre contexte dans les
   instructions de chaque artefact ;
 - ses **`rules:`**, placées avant vos propres règles pour le même artefact ;
-- ses **décisions**, issues de son dossier `_compagnon/decisions/`, qui sont
+- ses **décisions**, issues de son dossier `.compagnon/decisions/`, qui sont
   transmises à l'agent avec les vôtres lorsqu'il rédige un `design.md`.
 
 Les sources sont en lecture seule. Compagnon n'y écrit jamais, et n'y lit que des
@@ -76,13 +76,13 @@ compagnon init --yes --inherit /home/you/acme-standards.git@main
 ```text
 compagnon initialized in /home/you/acme-api
 
-  Structure   _compagnon/ — specs, decisions, changes, schemas
+  Structure   .compagnon/ — specs, decisions, changes, schemas
   Skills      compagnon-propose, compagnon-explore, compagnon-onboard, compagnon-apply, compagnon-sync, compagnon-archive, compagnon-update, compagnon-configure → .claude/skills/
   Inherits    /home/you/acme-standards.git @main → pinned 8dc995327621
 …
 ```
 
-`compagnon init` les écrit sous `inherits:` dans le nouveau `_compagnon/config.yaml` :
+`compagnon init` les écrit sous `inherits:` dans le nouveau `.compagnon/config.yaml` :
 
 ```yaml
 # set with compagnon init --inherit
@@ -121,7 +121,7 @@ Une source `path:` est un dossier de votre machine — en général un clone du
 dépôt partagé de votre équipe :
 
 ```yaml
-# _compagnon/config.yaml
+# .compagnon/config.yaml
 inherits:
   - path: ~/src/acme-standards
 ```
@@ -166,7 +166,7 @@ compagnon.lock updated.
 ```
 
 Cette commande résout chaque `ref` en enregistrement avec `git ls-remote`,
-récupère cet enregistrement dans un cache local et l'enregistre dans `_compagnon/compagnon.lock` :
+récupère cet enregistrement dans un cache local et l'enregistre dans `.compagnon/compagnon.lock` :
 
 ```toml
 version = 1
@@ -211,8 +211,8 @@ Chaque source se trouve dans l'un des états suivants :
 
 | État | Signification |
 |---|---|
-| `resolved` | Source `path:` trouvée, avec un `_compagnon/config.yaml` |
-| `unreadable` | Source `path:` introuvable, ou dépourvue de `_compagnon/config.yaml` |
+| `resolved` | Source `path:` trouvée, avec un `.compagnon/config.yaml` |
+| `unreadable` | Source `path:` introuvable, ou dépourvue de `.compagnon/config.yaml` |
 | `unlocked` | Source `git:` pas encore présente dans `compagnon.lock` — lancez `compagnon sources update` |
 | `locked` | Source `git:` épinglée et présente dans le cache |
 | `needs_update` | Source `git:` épinglée mais absente du cache — lancez `compagnon sources update` |

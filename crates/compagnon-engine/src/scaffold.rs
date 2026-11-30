@@ -2,7 +2,7 @@ use compagnon_core::{ChangeId, Layout, Plan, WriteMode};
 
 use crate::metadata::ChangeMetadata;
 
-/// Fallback template for `_compagnon/config.yaml`.
+/// Fallback template for `.compagnon/config.yaml`.
 ///
 /// **Residual role** — since the `init-interactive-with-detection` batch,
 /// `compagnon init` itself generates a `config.yaml` prefilled from the probe
@@ -37,7 +37,7 @@ schema: spec-driven
 #   specs:
 #     - Describe observable behavior, never an implementation.
 #   design:
-#     - Cite the decisions in _compagnon/decisions/ that constrain the approach.
+#     - Cite the decisions in .compagnon/decisions/ that constrain the approach.
 
 # Inherited sources, read-only, from the most general to the most specific.
 # inherits:
@@ -61,7 +61,7 @@ const KEEP_FILE: &str = ".gitkeep";
 const KEEP_CONTENT: &str =
     "# This file keeps the directory in git while it is empty. Delete it once it no longer is.\n";
 
-/// The `compagnon init` plan: the `_compagnon/` structure and its configuration.
+/// The `compagnon init` plan: the `.compagnon/` structure and its configuration.
 ///
 /// Skills are not part of it — `compagnon-agents` plans them, and the CLI
 /// combines both plans. One crate, one responsibility.
@@ -111,12 +111,12 @@ mod tests {
         let plan = plan_init(&Layout::new("/p"));
 
         for expected in [
-            "/p/_compagnon",
-            "/p/_compagnon/specs",
-            "/p/_compagnon/decisions",
-            "/p/_compagnon/changes",
-            "/p/_compagnon/changes/archive",
-            "/p/_compagnon/schemas",
+            "/p/.compagnon",
+            "/p/.compagnon/specs",
+            "/p/.compagnon/decisions",
+            "/p/.compagnon/changes",
+            "/p/.compagnon/changes/archive",
+            "/p/.compagnon/schemas",
         ] {
             assert!(
                 plan.dirs.contains(&PathBuf::from(expected)),
@@ -126,7 +126,7 @@ mod tests {
         assert!(
             plan.writes
                 .iter()
-                .any(|w| w.path == Path::new("/p/_compagnon/config.yaml"))
+                .any(|w| w.path == Path::new("/p/.compagnon/config.yaml"))
         );
     }
 
@@ -143,7 +143,7 @@ mod tests {
     fn default_config_is_valid_and_readable() {
         // The file we write must pass our own reader, otherwise the first
         // `compagnon status` after an `init` would fail.
-        let fs = MemoryFileSystem::new().with_file("/p/_compagnon/config.yaml", DEFAULT_CONFIG);
+        let fs = MemoryFileSystem::new().with_file("/p/.compagnon/config.yaml", DEFAULT_CONFIG);
         let mut env = FixedEnv::at("/p");
         env.vars.insert("HOME".into(), "/home".into());
         let resolved = config::resolve(&fs, &env, &Layout::new("/p")).unwrap();
@@ -157,12 +157,12 @@ mod tests {
         let metadata = ChangeMetadata::new("spec-driven", "2026-09-08");
         let plan = plan_new_change(&Layout::new("/p"), &change, &metadata);
 
-        assert_eq!(plan.dirs, [PathBuf::from("/p/_compagnon/changes/add-auth")]);
+        assert_eq!(plan.dirs, [PathBuf::from("/p/.compagnon/changes/add-auth")]);
         assert_eq!(plan.writes.len(), 1);
         let write = &plan.writes[0];
         assert_eq!(
             write.path,
-            PathBuf::from("/p/_compagnon/changes/add-auth/change.yaml")
+            PathBuf::from("/p/.compagnon/changes/add-auth/change.yaml")
         );
         assert!(write.contents.contains("schema: spec-driven"));
         assert_eq!(write.mode, WriteMode::CreateOnly);

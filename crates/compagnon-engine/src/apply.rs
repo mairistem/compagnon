@@ -127,8 +127,8 @@ mod tests {
     fn creates_what_is_missing() {
         let fs = MemoryFileSystem::new();
         let mut plan = Plan::new();
-        plan.dir("/p/_compagnon").write(
-            "/p/_compagnon/config.yaml",
+        plan.dir("/p/.compagnon").write(
+            "/p/.compagnon/config.yaml",
             "schema: spec-driven",
             WriteMode::CreateOnly,
         );
@@ -137,21 +137,21 @@ mod tests {
 
         assert_eq!(
             applied.created,
-            [PathBuf::from("/p/_compagnon/config.yaml")]
+            [PathBuf::from("/p/.compagnon/config.yaml")]
         );
         assert!(applied.untouched.is_empty());
         assert_eq!(
-            fs.read("/p/_compagnon/config.yaml").as_deref(),
+            fs.read("/p/.compagnon/config.yaml").as_deref(),
             Some("schema: spec-driven")
         );
     }
 
     #[test]
     fn create_only_protects_the_users_work() {
-        let fs = MemoryFileSystem::new().with_file("/p/_compagnon/config.yaml", "my own config");
+        let fs = MemoryFileSystem::new().with_file("/p/.compagnon/config.yaml", "my own config");
         let mut plan = Plan::new();
         plan.write(
-            "/p/_compagnon/config.yaml",
+            "/p/.compagnon/config.yaml",
             "generated config",
             WriteMode::CreateOnly,
         );
@@ -160,11 +160,11 @@ mod tests {
 
         assert_eq!(
             applied.untouched,
-            [PathBuf::from("/p/_compagnon/config.yaml")]
+            [PathBuf::from("/p/.compagnon/config.yaml")]
         );
         assert!(!applied.changed_anything());
         assert_eq!(
-            fs.read("/p/_compagnon/config.yaml").as_deref(),
+            fs.read("/p/.compagnon/config.yaml").as_deref(),
             Some("my own config"),
             "existing content must be left intact"
         );

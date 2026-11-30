@@ -1,7 +1,7 @@
 # Contributing to Compagnon
 
 Compagnon is developed with Compagnon: its own specs, decisions and changes
-are in the `_compagnon/` folder of its
+are in the `.compagnon/` folder of its
 [repository](glossary.md#repository). This page summarises how to
 contribute; the full guide is
 [CONTRIBUTING.md](https://github.com/mairistem/compagnon/blob/main/CONTRIBUTING.md),
@@ -14,7 +14,7 @@ and [Architecture](architecture.md) explains how the code is organized.
   [test](glossary.md#test): open the pull request directly, no Compagnon
   change needed.
 - **Everything else: a Compagnon change.** A new feature, a behavior change,
-  a new flag or a refactor starts as a change under `_compagnon/changes/`,
+  a new flag or a refactor starts as a change under `.compagnon/changes/`,
   reviewed together with the code.
 
 If you are not sure which applies, open the pull request anyway and ask.
@@ -48,7 +48,7 @@ cargo test --workspace --locked
 cargo run --locked --quiet --bin compagnon -- validate --strict
 ```
 
-The last one validates Compagnon's own `_compagnon/` tree: its specs,
+The last one validates Compagnon's own `.compagnon/` tree: its specs,
 active changes and decision seals must stay valid. CI also runs the tests
 on Linux, macOS and Windows, checks that the workspace builds with Rust
 1.89 (`cargo check --workspace --locked`), and audits the dependencies with
@@ -68,17 +68,17 @@ documentation wording — are exempt.
 3. Implement it, with `/compagnon-apply` or by hand, checking off
    `tasks.md`.
 4. Once the work is done, archive it with `compagnon archive --change
-   <name>`, so that `_compagnon/specs/` describes the new behavior.
+   <name>`, so that `.compagnon/specs/` describes the new behavior.
 5. Open a pull request holding the archived change and the code.
 
-Follow the accepted decisions of `_compagnon/decisions/` rather than
+Follow the accepted decisions of `.compagnon/decisions/` rather than
 debating them again; to change one, a change proposes to supersede it.
 
 ## Evaluating a change to the skills
 
 The roles and skills are prompts: their effect is measured, not guessed.
 Accepted
-[decision 0008](https://github.com/mairistem/compagnon/blob/main/_compagnon/decisions/0008-every-change-to-the-workflow-is-evaluated-per-call-for-quality-and-tokens.md)
+[decision 0008](https://github.com/mairistem/compagnon/blob/main/.compagnon/decisions/0008-every-change-to-the-workflow-is-evaluated-per-call-for-quality-and-tokens.md)
 makes this the rule: a pull request that changes a role (`assets/roles/`),
 a skill's workflow (`assets/workflows/`) or the JSON a skill reads
 (`crates/compagnon-cli/src/contract.rs`) runs the evaluation suite,

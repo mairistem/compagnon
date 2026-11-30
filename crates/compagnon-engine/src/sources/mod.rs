@@ -3,13 +3,13 @@
 //! Three layers:
 //!
 //! - `cache`: on-disk layout and URL hash, pure;
-//! - `lockfile`: reading/writing `_compagnon/compagnon.lock` as TOML;
+//! - `lockfile`: reading/writing `.compagnon/compagnon.lock` as TOML;
 //! - `update`: plan + execution of `compagnon sources update`.
 //!
 //! No everyday command (`status`, `instructions`, `validate`, `sync`,
 //! `archive`, `doctor`) ever goes down here. `compagnon sources update` does,
 //! and so does `compagnon init --inherit`, but only to *add* the first pins of a
-//! project that has no `_compagnon/compagnon.lock` yet: moving a pin stays the job
+//! project that has no `.compagnon/compagnon.lock` yet: moving a pin stays the job
 //! of `compagnon sources update` alone, as decision 0005 requires.
 
 pub mod cache;
@@ -135,7 +135,7 @@ fn status_of(
 ) -> SourceStatus {
     if let Some(raw_path) = &source.path {
         let resolved = crate::config::expand_tilde(raw_path, env);
-        let state = if fs.exists(&resolved.join("_compagnon").join("config.yaml")) {
+        let state = if fs.exists(&resolved.join(".compagnon").join("config.yaml")) {
             SourceState::Resolved
         } else {
             SourceState::Unreadable

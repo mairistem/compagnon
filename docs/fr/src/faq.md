@@ -51,14 +51,14 @@ la vérifier, la synchroniser et l'archiver. Ce que vous perdez, ce sont les
 compétences (skills) : elles rédigent à votre place, et ne fonctionnent que
 dans Claude Code.
 
-### Faut-il enregistrer `_compagnon/` et `.claude/skills/` dans git ?
+### Faut-il enregistrer `.compagnon/` et `.claude/skills/` dans git ?
 
 Oui, les deux. Un [enregistrement](glossary.md#enregistrement) (commit)
 garde une version des fichiers du projet dans son historique, tenu par
-[git](glossary.md#git). `_compagnon/` est la mémoire de vos
+[git](glossary.md#git). `.compagnon/` est la mémoire de vos
 spécifications, de vos décisions et de vos modifications : enregistrez-le
-en entier, y compris `_compagnon/decisions/seal.yaml` et
-`_compagnon/compagnon.lock`. Quand `.claude/skills/` est enregistré, toute
+en entier, y compris `.compagnon/decisions/seal.yaml` et
+`.compagnon/compagnon.lock`. Quand `.claude/skills/` est enregistré, toute
 l'équipe a les mêmes compétences, sans avoir à lancer `compagnon init`.
 
 ### Une petite correction exige-t-elle une modification complète ?

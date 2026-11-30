@@ -1968,7 +1968,7 @@ mod tests {
     #[test]
     fn the_english_word_in_parentheses_code_or_path_is_allowed() {
         let md = "Une compétence (skill) se lance avec `/compagnon-apply`, \
-                  dans `_compagnon/changes/` ; voir [le guide](guides/review-a-plan.md).\n";
+                  dans `.compagnon/changes/` ; voir [le guide](guides/review-a-plan.md).\n";
         assert!(anglicisms(md).is_empty(), "{:?}", anglicisms(md));
         assert!(anglicisms("Spec Kit vous conviendra mieux.\n").is_empty());
     }
@@ -2893,7 +2893,7 @@ mod chapter_tests {
                 lang.tag(),
                 shell_blocks(approve)
             );
-            for name in ["GitHub", "_compagnon/changes/"] {
+            for name in ["GitHub", ".compagnon/changes/"] {
                 assert!(
                     approve.contains(name),
                     "{}: the approving page lacks {name}",

@@ -2,7 +2,7 @@
 (reading-tunnel, version 3: the Mairistem design system).
 
 Run from the repository root:
-    python3 _compagnon/changes/archive/2026-11-27-reading-tunnel/site/build_home.py
+    python3 .compagnon/changes/archive/2026-11-27-reading-tunnel/site/build_home.py
 
 It keeps from the current pages what is theirs (the head up to the styles,
 the sprites, the copy script) and takes the diagrams from the chapters that
@@ -366,9 +366,9 @@ T = {
         "session": cc("Claude Code session: a plan for a dark mode", "An example exchange in Claude Code: you ask, Claude writes the plan and waits for you.", [
             ("user", "Add a dark mode that follows the system setting"),
             ("say", "I will write a plan first; nothing is built before you approve it."),
-            ("tool", "Write", "_compagnon/changes/dark-mode/proposal.md", ["Wrote 41 lines to _compagnon/changes/dark-mode/proposal.md"]),
-            ("tool", "Write", "_compagnon/changes/dark-mode/tasks.md", ["Wrote 7 tasks, each with its test"]),
-            ("say", "The plan is ready in <code>_compagnon/changes/dark-mode/</code>. Read <code>proposal.md</code> first, then tell me to implement it."),
+            ("tool", "Write", ".compagnon/changes/dark-mode/proposal.md", ["Wrote 41 lines to .compagnon/changes/dark-mode/proposal.md"]),
+            ("tool", "Write", ".compagnon/changes/dark-mode/tasks.md", ["Wrote 7 tasks, each with its test"]),
+            ("say", "The plan is ready in <code>.compagnon/changes/dark-mode/</code>. Read <code>proposal.md</code> first, then tell me to implement it."),
         ], "The plan is good, implement it"),
         "stats_label": "In figures",
         "stats": [("5", "reading steps"), ("4", "short files per plan"), ("0", "lines of code before your approval")],
@@ -428,7 +428,7 @@ T = {
             ("Your team’s language", "Plans are written in the language your team sets; their structure stays machine-readable."),
             ("Measured, not assumed", "Every change to the skills is evaluated for quality and cost before it ships."),
         ],
-        "why_links": '<a href="en/workflow.html">How it works <span aria-hidden="true">→</span></a><a href="en/roles.html">Roles <span aria-hidden="true">→</span></a><a href="en/reliability.html">Reliability of the roles <span aria-hidden="true">→</span></a><a href="https://github.com/mairistem/compagnon/tree/main/_compagnon">Compagnon is developed with Compagnon <span aria-hidden="true">→</span></a>',
+        "why_links": '<a href="en/workflow.html">How it works <span aria-hidden="true">→</span></a><a href="en/roles.html">Roles <span aria-hidden="true">→</span></a><a href="en/reliability.html">Reliability of the roles <span aria-hidden="true">→</span></a><a href="https://github.com/mairistem/compagnon/tree/main/.compagnon">Compagnon is developed with Compagnon <span aria-hidden="true">→</span></a>',
         "footer_logo": "Mairistem by JVS",
         "footer_text": 'Compagnon — an open-source project by <a href="https://www.jvs-mairistem.fr/">Mairistem</a> · <a href="https://github.com/mairistem/compagnon/blob/main/LICENSE">MIT License</a>',
         "footer_links": '<li><a href="en/">Documentation</a></li><li><a href="fr.html" hreflang="fr" lang="fr">Accueil en français</a></li><li><a href="https://github.com/mairistem/compagnon/releases/latest">Releases</a></li><li><a href="https://github.com/mairistem/compagnon">GitHub</a></li>',
@@ -452,9 +452,9 @@ T = {
         "session": cc("Session Claude Code : un plan pour un mode sombre", "Un exemple d’échange dans Claude Code : vous demandez, Claude rédige le plan et attend votre accord.", [
             ("user", "Ajoute un mode sombre qui suit le réglage du système"),
             ("say", "J’écris d’abord un plan ; rien n’est construit avant votre accord."),
-            ("tool", "Write", "_compagnon/changes/mode-sombre/proposal.md", ["Wrote 41 lines to _compagnon/changes/mode-sombre/proposal.md"]),
-            ("tool", "Write", "_compagnon/changes/mode-sombre/tasks.md", ["Wrote 7 tasks, each with its test"]),
-            ("say", "Le plan est prêt dans <code>_compagnon/changes/mode-sombre/</code>. Lisez d’abord <code>proposal.md</code>, puis dites-moi de le réaliser."),
+            ("tool", "Write", ".compagnon/changes/mode-sombre/proposal.md", ["Wrote 41 lines to .compagnon/changes/mode-sombre/proposal.md"]),
+            ("tool", "Write", ".compagnon/changes/mode-sombre/tasks.md", ["Wrote 7 tasks, each with its test"]),
+            ("say", "Le plan est prêt dans <code>.compagnon/changes/mode-sombre/</code>. Lisez d’abord <code>proposal.md</code>, puis dites-moi de le réaliser."),
         ], "Le plan me va, réalise-le"),
         "stats_label": "En chiffres",
         "stats": [("5", "étapes de lecture"), ("4", "fichiers courts par plan"), ("0", "ligne de code avant votre accord")],
@@ -514,7 +514,7 @@ T = {
             ("La langue de votre équipe", "Les plans sont écrits dans la langue choisie par votre équipe ; leur structure reste lisible par les outils."),
             ("Mesuré, pas supposé", "Chaque modification des compétences est évaluée en qualité et en coût avant d’être publiée."),
         ],
-        "why_links": '<a href="fr/workflow.html">Comment ça marche <span aria-hidden="true">→</span></a><a href="fr/roles.html">Rôles <span aria-hidden="true">→</span></a><a href="fr/reliability.html">Fiabilité des rôles <span aria-hidden="true">→</span></a><a href="https://github.com/mairistem/compagnon/tree/main/_compagnon">Compagnon est développé avec Compagnon <span aria-hidden="true">→</span></a>',
+        "why_links": '<a href="fr/workflow.html">Comment ça marche <span aria-hidden="true">→</span></a><a href="fr/roles.html">Rôles <span aria-hidden="true">→</span></a><a href="fr/reliability.html">Fiabilité des rôles <span aria-hidden="true">→</span></a><a href="https://github.com/mairistem/compagnon/tree/main/.compagnon">Compagnon est développé avec Compagnon <span aria-hidden="true">→</span></a>',
         "footer_logo": "Mairistem par JVS",
         "footer_text": 'Compagnon — un projet libre de <a href="https://www.jvs-mairistem.fr/">Mairistem</a> · <a href="https://github.com/mairistem/compagnon/blob/main/LICENSE">Licence MIT</a>',
         "footer_links": '<li><a href="fr/">Documentation</a></li><li><a href="./" hreflang="en" lang="en">Home in English</a></li><li><a href="https://github.com/mairistem/compagnon/releases/latest">Versions publiées</a></li><li><a href="https://github.com/mairistem/compagnon">GitHub</a></li>',

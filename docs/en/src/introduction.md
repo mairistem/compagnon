@@ -20,7 +20,7 @@ reads the ticket, without changing it, and cites it at the top of the plan
 ```text
 > Add a dark mode that follows the system setting
 ⏺ I will write a plan first: why, what changes, how, and the tasks.
-⏺ The plan is ready in _compagnon/changes/dark-mode/. Read proposal.md
+⏺ The plan is ready in .compagnon/changes/dark-mode/. Read proposal.md
   first; nothing is built before you approve it.
 > The plan is good, implement it
 ⏺ 7 tasks out of 7 done, each one tested.

@@ -44,7 +44,7 @@ Compagnon keeps three kinds of records in your project's
 Here is where each one lives:
 
 ```text
-_compagnon/
+.compagnon/
 ├── config.yaml     # project configuration
 ├── specs/          # behavior contracts — WHAT the system does
 ├── decisions/      # architecture decisions — WHY it is built this way
@@ -56,7 +56,7 @@ _compagnon/
 ```
 
 You can run every Compagnon command from any folder inside the project.
-Compagnon looks upward, folder by folder, until it finds `_compagnon/`.
+Compagnon looks upward, folder by folder, until it finds `.compagnon/`.
 
 ## Spec
 
@@ -67,7 +67,7 @@ slashes, such as `ui/theme`, each part in
 [kebab-case](glossary.md#kebab-case). Group your capabilities the way your
 business is organized, not the way your code is.
 
-Each capability has one spec, in `_compagnon/specs/<capability>/spec.md`.
+Each capability has one spec, in `.compagnon/specs/<capability>/spec.md`.
 It is the reference for what that capability does today. It has two
 sections: `## Purpose`, one or two sentences on what the capability is for,
 and `## Requirements`, the rules it follows.
@@ -107,7 +107,7 @@ that explains it.
 ## Change
 
 A change is one piece of work, in its own folder
-`_compagnon/changes/<name>/`. It holds the plan: a proposal (why and what),
+`.compagnon/changes/<name>/`. It holds the plan: a proposal (why and what),
 its deltas (the edits to the specs), a design (how) and a task list, plus a
 `change.yaml` file with its details. These parts are the change's
 [artifacts](glossary.md#artifact); [How it works](workflow.md) says who
@@ -116,14 +116,14 @@ by default, sets which parts a plan holds and the
 [workflow](glossary.md#workflow) a change goes through; a project can
 define its own, see [Custom schemas](guides/custom-schemas.md).
 
-A change is **active** while its folder is in `_compagnon/changes/<name>/`.
-Archiving moves it to `_compagnon/changes/archive/<YYYY-MM-DD>-<name>/`,
+A change is **active** while its folder is in `.compagnon/changes/<name>/`.
+Archiving moves it to `.compagnon/changes/archive/<YYYY-MM-DD>-<name>/`,
 where it stays as a record of why and how the specs changed.
 
 ## Delta
 
 A delta is the part of a change that edits one spec. It lives at
-`_compagnon/changes/<name>/specs/<capability>/spec.md`, under the same
+`.compagnon/changes/<name>/specs/<capability>/spec.md`, under the same
 capability name as the spec it edits. It holds up to four kinds of edit,
 each in its own section:
 
@@ -176,7 +176,7 @@ The exact syntax is in [File formats](reference/file-formats.md).
 A decision, or ADR (architecture decision record), records a choice about
 how the system is built: what led to it, the choice itself, its
 consequences and the other options considered. Each one is a file in
-`_compagnon/decisions/`, named with a number and a short title
+`.compagnon/decisions/`, named with a number and a short title
 (`NNNN-<slug>.md`).
 
 Claude receives the decisions in effect every time it writes a `design.md`,

@@ -94,7 +94,7 @@ The table holds every value the charts draw. **Cases**: seeded and clean control
 
 ## Syncing a change
 
-4 cases (`change.sync`) lay a change of this repository's archive on the repository as it was before it, and run `/compagnon-sync` on it. Each run is checked without a model: the files under `_compagnon/` are as `compagnon sync` itself leaves them on a copy — or as they were, when the skill must stop —, no file outside the step is modified, and the reply says what the case expects. When the skill asks whether to update compagnon, the run answers **Later**. A run **passes** when every check passes. Each figure is the median over the repetitions, with its range.
+4 cases (`change.sync`) lay a change of this repository's archive on the repository as it was before it, and run `/compagnon-sync` on it. Each run is checked without a model: the files under `.compagnon/` are as `compagnon sync` itself leaves them on a copy — or as they were, when the skill must stop —, no file outside the step is modified, and the reply says what the case expects. When the skill asks whether to update compagnon, the run answers **Later**. A run **passes** when every check passes. Each figure is the median over the repetitions, with its range.
 
 | Measure | Median (range) |
 |---|---:|
@@ -104,7 +104,7 @@ The table holds every value the charts draw. **Cases**: seeded and clean control
 
 ## Archiving a change
 
-6 cases (`change.archive`) lay a change of this repository's archive on the repository as it was before it, and run `/compagnon-archive` on it. Each run is checked without a model: the files under `_compagnon/` are as `compagnon archive` itself leaves them on a copy — or as they were, when the skill must stop —, no file outside the step is modified, and the reply says what the case expects. When the skill asks whether to update compagnon, the run answers **Later**. A run **passes** when every check passes. Each figure is the median over the repetitions, with its range.
+6 cases (`change.archive`) lay a change of this repository's archive on the repository as it was before it, and run `/compagnon-archive` on it. Each run is checked without a model: the files under `.compagnon/` are as `compagnon archive` itself leaves them on a copy — or as they were, when the skill must stop —, no file outside the step is modified, and the reply says what the case expects. When the skill asks whether to update compagnon, the run answers **Later**. A run **passes** when every check passes. Each figure is the median over the repetitions, with its range.
 
 | Measure | Median (range) |
 |---|---:|
@@ -134,7 +134,7 @@ The table holds every value the charts draw. **Cases**: seeded and clean control
 
 ## Discovering compagnon on a project
 
-6 cases (`project.onboard`) run `/compagnon-onboard` on a small project, one per row of the skill's recommendation table — no `_compagnon/`, a thin configuration, a configured project, an active change whose plan is incomplete, one ready to implement, several active changes. Each run is checked without a model: no file is modified, created or removed, no change is created, and the agent's final message recommends the next action of the project's state and none of the other states'. A run **passes** when every check passes. Each figure is the median over the repetitions, with its range.
+6 cases (`project.onboard`) run `/compagnon-onboard` on a small project, one per row of the skill's recommendation table — no `.compagnon/`, a thin configuration, a configured project, an active change whose plan is incomplete, one ready to implement, several active changes. Each run is checked without a model: no file is modified, created or removed, no change is created, and the agent's final message recommends the next action of the project's state and none of the other states'. A run **passes** when every check passes. Each figure is the median over the repetitions, with its range.
 
 | Measure | Median (range) |
 |---|---:|

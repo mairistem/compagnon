@@ -20,7 +20,7 @@ Exactly three sentences, displayed as markdown:
 
 > **Compagnon** is a versioned planning tool for software projects: every
 > change goes through a **propose → apply → archive** cycle documented
-> in `_compagnon/`. You move through the steps by asking Claude in your
+> in `.compagnon/`. You move through the steps by asking Claude in your
 > own words — the `/compagnon-<step>` commands are only shortcuts — and the
 > `compagnon` CLI does the atomic work underneath. Your planning lives in
 > the repository, alongside the code.
@@ -36,7 +36,7 @@ compagnon list
 This command lists the active changes. Three cases:
 
 - **Success** → the repository is initialized. Continue.
-- **Failure with code `no_compagnon_root`** → no `_compagnon/` under the
+- **Failure with code `no_compagnon_root`** → no `.compagnon/` under the
   current folder. Go straight to step 3, "`compagnon init`" branch.
 - **Other failure** → relay the message as is and stop.
 
@@ -45,11 +45,11 @@ If the repository is initialized, complete the picture:
 ```bash
 compagnon list --specs           # capabilities already specified
 compagnon decision list          # local and inherited decisions
-ls _compagnon/changes/archive/   # number of archived changes (optional)
+ls .compagnon/changes/archive/   # number of archived changes (optional)
 ```
 
 Count the entries of the form `<date>-<name>/` in
-`_compagnon/changes/archive/` (ignore `.gitkeep` and hidden files).
+`.compagnon/changes/archive/` (ignore `.gitkeep` and hidden files).
 
 Display a compact summary — **count, do not list exhaustively**:
 
@@ -97,14 +97,14 @@ Ordered resolution, from the most constraining to the most general.
 
 | State | Recommendation |
 |---|---|
-| `_compagnon/` missing | Say in plain words that Compagnon is not set up in this project yet and that one command sets it up, then give it, on the last line, as a command to type in a terminal, in the project folder: `compagnon init` — you never run it yourself |
+| `.compagnon/` missing | Say in plain words that Compagnon is not set up in this project yet and that one command sets it up, then give it, on the last line, as a command to type in a terminal, in the project folder: `compagnon init` — you never run it yourself |
 | No active change AND thin config (no entry under `rules:`) | **Configure first** — Claude will enrich the config from the project: say “configure Compagnon for this project” (shortcut: `/compagnon-configure`), on the last line; name before it the first change that comes next, say “plan a change” (shortcut: `/compagnon-propose`) |
 | No active change, non-thin config | **Read `README.md`** to get a feel for the project, then say “I want to plan a change” (shortcut: `/compagnon-propose`), on the last line — Claude then asks for the idea; name before it the alternative, say “let's explore an idea” (shortcut: `/compagnon-explore`) |
 | A single active change, planning incomplete | Say “finish the plan of <that-name>” (shortcut: `/compagnon-propose <that-name>`) |
 | A single active change, planning complete | Say “implement <that-name>” (shortcut: `/compagnon-apply <that-name>`) |
 | Several active changes | List them, each with its request and shortcut as in the two rows above; the last line asks which one to continue, in plain words, without a shortcut |
 
-To assess whether the config is "thin", read `_compagnon/config.yaml` and
+To assess whether the config is "thin", read `.compagnon/config.yaml` and
 look at the `rules:` key:
 
 - **`rules:` missing or empty** → thin. Configuring really has
@@ -134,7 +134,7 @@ step it names comes before. A useful example on a new project whose
 config is thin:
 
 > **What's next**: your config is sparse. Claude can read the project
-> (README, docs, a sample of the code) and enrich `_compagnon/config.yaml`.
+> (README, docs, a sample of the code) and enrich `.compagnon/config.yaml`.
 > Once that is done, you will plan your first change — say “plan a change” (shortcut: `/compagnon-propose`).
 > For now, say “configure Compagnon for this project” (shortcut: `/compagnon-configure`).
 
@@ -175,7 +175,7 @@ by a blank line. No introduction ("Here is…"), no conclusion ("I hope
 that…"). The reader wants the map of the terrain, not a guided tour.
 The last line is the one recommended request with its shortcut — or,
 with several active changes, the question of which one; or, without
-`_compagnon/`, the `compagnon init` command for the user to type, after
+`.compagnon/`, the `compagnon init` command for the user to type, after
 plain words saying what it does: you never run it, so it is not a request
 to you.
 

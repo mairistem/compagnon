@@ -43,7 +43,7 @@ impl AsRef<str> for ChangeId {
     }
 }
 
-/// The folder of `_compagnon/changes/` that holds the archived changes. A
+/// The folder of `.compagnon/changes/` that holds the archived changes. A
 /// change of that name would be indistinguishable from the archive itself —
 /// listed, inferred or loaded as a change — so the name is refused, by every
 /// command, with the change-name rule.

@@ -37,7 +37,7 @@ pub enum ItemKind {
     /// findings point to the ADR or to `seal.yaml`, depending on the
     /// case.
     Decisions,
-    /// `_compagnon/config.yaml`, reported only when it holds keys this compagnon
+    /// `.compagnon/config.yaml`, reported only when it holds keys this compagnon
     /// ignores.
     Config,
 }
@@ -107,11 +107,11 @@ mod tests {
             line: 42,
             message: "a message".into(),
         };
-        let located = LocatedFinding::from_finding(finding, PathBuf::from("_compagnon/x.md"));
+        let located = LocatedFinding::from_finding(finding, PathBuf::from(".compagnon/x.md"));
         assert!(located.is_error());
         assert_eq!(located.finding.code, "some_code");
         assert_eq!(located.finding.line, 42);
-        assert_eq!(located.path, PathBuf::from("_compagnon/x.md"));
+        assert_eq!(located.path, PathBuf::from(".compagnon/x.md"));
     }
 
     #[test]
@@ -171,7 +171,7 @@ mod tests {
         let report = ItemReport {
             kind: ItemKind::Change,
             name: "add-auth".into(),
-            path: PathBuf::from("_compagnon/changes/add-auth"),
+            path: PathBuf::from(".compagnon/changes/add-auth"),
             findings: vec![LocatedFinding::from_finding(finding, PathBuf::from("x"))],
         };
         assert!(report.has_errors());

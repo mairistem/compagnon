@@ -19,7 +19,7 @@ voir [Approuver un plan sur GitHub](approve-a-plan.md).
 
 ## Une seule version pour tous
 
-Indiquez les versions que l'équipe accepte dans `_compagnon/config.yaml` :
+Indiquez les versions que l'équipe accepte dans `.compagnon/config.yaml` :
 
 ```yaml
 compagnon_version: ">=0.6, <0.8"
@@ -49,7 +49,7 @@ qu'il a écrit :
 
 | Chemin | Pourquoi |
 |---|---|
-| `_compagnon/` | les spécifications, les décisions, les modifications et la configuration, y compris `_compagnon/decisions/seal.yaml` et `_compagnon/compagnon.lock` |
+| `.compagnon/` | les spécifications, les décisions, les modifications et la configuration, y compris `.compagnon/decisions/seal.yaml` et `.compagnon/compagnon.lock` |
 | `.claude/skills/` | chacun reçoit les mêmes compétences sans lancer `compagnon init` |
 | `CLAUDE.md` | demande à Claude Code, à chaque session, de planifier avant de changer un comportement |
 | `.github/workflows/compagnon.yml` | la vérification à chaque envoi et à chaque demande de fusion (GitHub) |
@@ -58,8 +58,8 @@ qu'il a écrit :
 Après une mise à jour de Compagnon, `compagnon update` rafraîchit les
 compétences, les sections gérées et la version fixée dans l'intégration
 continue : enregistrez aussi le résultat. Voir
-[Faut-il enregistrer `_compagnon/` et `.claude/skills/` dans
-git ?](../faq.md#faut-il-enregistrer-_compagnon-et-claudeskills-dans-git-) dans la FAQ.
+[Faut-il enregistrer `.compagnon/` et `.claude/skills/` dans
+git ?](../faq.md#faut-il-enregistrer-compagnon-et-claudeskills-dans-git-) dans la FAQ.
 
 ## La vérification qui bloque une demande de fusion
 
@@ -98,8 +98,8 @@ dans votre équipe, doit être cette personne. Une règle qui fonctionne :
 
 C'est une suggestion, pas une règle que Compagnon impose : ce sont les
 règles de votre site — approbations obligatoires, un fichier `CODEOWNERS`
-qui désigne qui doit approuver `_compagnon/changes/` ou
-`_compagnon/decisions/` — qui la rendent contraignante. La page
+qui désigne qui doit approuver `.compagnon/changes/` ou
+`.compagnon/decisions/` — qui la rendent contraignante. La page
 [Rôles](../roles.md#là-où-vous-décidez) liste chaque moment où Compagnon
 passe la main.
 
@@ -109,7 +109,7 @@ Avant qu'une personne lise le plan ou le code, les rôles de relecture de
 Compagnon l'ont mis à l'épreuve, et leurs constats sont dans le fichier
 `review.md` de la modification. Quels rôles s'exécutent, avec quels
 critères et dans quel mode, se règle pour toute l'équipe dans
-`_compagnon/config.yaml` — voir [Rôles](../roles.md).
+`.compagnon/config.yaml` — voir [Rôles](../roles.md).
 
 ## Ce qu'écrit compagnon init
 
@@ -125,8 +125,8 @@ sans modification Compagnon :
 
 This repository follows spec-driven development with compagnon.
 
-- `_compagnon/specs/` describes the current behavior and is authoritative.
-- `_compagnon/decisions/` holds accepted architecture decisions: follow them, do not re-debate them.
+- `.compagnon/specs/` describes the current behavior and is authoritative.
+- `.compagnon/decisions/` holds accepted architecture decisions: follow them, do not re-debate them.
 - For any change of behavior, start with `/compagnon-propose`, then implement it with `/compagnon-apply`. Do not modify behavior without a compagnon change.
 - Trivial fixes (typos, documentation wording) are exempt.
 - Run `compagnon validate` before committing.
@@ -191,7 +191,7 @@ projet ou dans `docs/`, quelle que soit la casse — ou crée
 <!-- compagnon:begin — managed by compagnon; `compagnon update` rewrites this block, edit outside it -->
 ## compagnon
 
-- compagnon change: <!-- folder under `_compagnon/changes/`, or "trivial fix, no change" -->
+- compagnon change: <!-- folder under `.compagnon/changes/`, or "trivial fix, no change" -->
 - [ ] `compagnon validate --strict` passes.
 <!-- compagnon:end -->
 ```
@@ -253,17 +253,17 @@ compagnon doctor
 compagnon doctor — /home/you/acme-app
 
 Configuration
-  ✗ config.rules     no rules: in _compagnon/config.yaml
+  ✗ config.rules     no rules: in .compagnon/config.yaml
       fix: /compagnon-configure
   ✓ config.language  language: is set
-  ✓ config.keys      no unknown key in _compagnon/config.yaml
+  ✓ config.keys      no unknown key in .compagnon/config.yaml
   ✓ config.roles     active roles: analyst, investigator, product, qa, architect, lead, tracer, skeptic, developer, newcomer; on domain: security (security), privacy (personal-data), accessibility (user-interface), performance (performance), ops (operations), migration (migration); disabled: none
   ✓ skills           8 skill(s) installed and current
   ✓ sources          no inherited git source
   ✓ compagnon_version    no newer compagnon release known
 
 Planning
-  ✗ specs            no main spec in _compagnon/specs/
+  ✗ specs            no main spec in .compagnon/specs/
       fix: /compagnon-propose <a change> — documenting existing behavior is planned work too
   ! decisions        no accepted decision (not every project needs one)
       fix: compagnon decision new "<title>"
@@ -290,7 +290,7 @@ devient un avertissement lorsque le cache de vérification connaît une version 
 plus récente ; la correction est `compagnon self-update`, ou
 `compagnon self-update --version <X.Y.Z>` lorsque le Compagnon en cours est plus récent
 que ce que l'exigence autorise. La vérification `config.keys` signale les clés
-de `_compagnon/config.yaml` que ce Compagnon ne connaît pas — voir
+de `.compagnon/config.yaml` que ce Compagnon ne connaît pas — voir
 [Clés inconnues](../reference/configuration.md#clés-inconnues). La liste complète des
 vérifications se trouve dans la
 [référence de la CLI](../reference/cli.md#compagnon-doctor).

@@ -195,7 +195,7 @@ mod tests {
 
     #[test]
     fn plan_material_skips_change_yaml_review_md_and_corrections_md() {
-        let dir = "/p/_compagnon/changes/add-auth";
+        let dir = "/p/.compagnon/changes/add-auth";
         let fs = MemoryFileSystem::new()
             .with_file(format!("{dir}/proposal.md"), "p".repeat(10))
             .with_file(format!("{dir}/design.md"), "d".repeat(20))
@@ -222,10 +222,10 @@ mod tests {
         assert_eq!(
             paths(&material),
             [
-                "_compagnon/changes/add-auth/design.md",
-                "_compagnon/changes/add-auth/proposal.md",
-                "_compagnon/changes/add-auth/specs/auth/spec.md",
-                "_compagnon/changes/add-auth/tasks.md",
+                ".compagnon/changes/add-auth/design.md",
+                ".compagnon/changes/add-auth/proposal.md",
+                ".compagnon/changes/add-auth/specs/auth/spec.md",
+                ".compagnon/changes/add-auth/tasks.md",
             ]
         );
         assert_eq!(material.total_bytes, 36);
@@ -250,7 +250,7 @@ mod tests {
             .with_file("/p/src/lib.rs", "x".repeat(1200))
             .with_file("/p/Cargo.lock", "lock")
             .with_file("/p/logo.png", "png")
-            .with_file("/p/_compagnon/changes/add-auth/tasks.md", "t");
+            .with_file("/p/.compagnon/changes/add-auth/tasks.md", "t");
         let material = measure(
             &fs,
             &Layout::new("/p"),
@@ -258,7 +258,7 @@ mod tests {
             "code.review",
             &diff(&[
                 ("Cargo.lock", false),
-                ("_compagnon/changes/add-auth/tasks.md", false),
+                (".compagnon/changes/add-auth/tasks.md", false),
                 ("logo.png", true),
                 ("src/lib.rs", false),
             ]),

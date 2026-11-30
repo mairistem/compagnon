@@ -137,7 +137,7 @@ enum Command {
         /// (repeatable). A git URL (`git@…`, `https://…`, `ssh://…`,
         /// `file://…`, or ending in `.git`), optionally suffixed with
         /// `@<ref>` (default `main`), or a local folder. Git sources are
-        /// pinned in `_compagnon/compagnon.lock` right away
+        /// pinned in `.compagnon/compagnon.lock` right away
         #[arg(long, value_name = "SOURCE")]
         inherit: Vec<String>,
         /// Do not write compagnon's section in `CLAUDE.md`
@@ -169,7 +169,7 @@ enum Command {
 
     /// Convert a project set up before the rename to Compagnon
     ///
-    /// Moves the former planning root to `_compagnon/`, renames its lock
+    /// Moves the former planning root to `.compagnon/`, renames its lock
     /// file and version key, rewrites the review and correction markers and
     /// the managed sections' markers, replaces the generated skills and CI
     /// workflow, then refreshes everything as `compagnon update` does. Keeps
@@ -347,7 +347,7 @@ enum Command {
 
     /// Show a change's review record and what is left to decide
     ///
-    /// Reads `_compagnon/changes/<name>/review.md`: per step and per role, the
+    /// Reads `.compagnon/changes/<name>/review.md`: per step and per role, the
     /// findings with their severity, status and location, and who must act
     /// next (author, reviewer or human). Lists the record's defects, as
     /// `compagnon validate` does, and whether the review lets the change be
@@ -433,11 +433,11 @@ enum Command {
     /// folder. Typical setups:
     ///
     /// - bash: `compagnon completions bash > ~/.local/share/bash-completion/completions/compagnon`
-    /// - zsh: `compagnon completions zsh > "${fpath[1]}/_compagnon"`, then `compinit`
+    /// - zsh: `compagnon completions zsh > "${fpath[1]}/.compagnon"`, then `compinit`
     /// - fish: `compagnon completions fish > ~/.config/fish/completions/compagnon.fish`
     /// - powershell: `compagnon completions powershell | Out-String | Invoke-Expression`
     ///
-    /// The command touches no file; it does not read `_compagnon/` either and
+    /// The command touches no file; it does not read `.compagnon/` either and
     /// works in any directory.
     Completions {
         /// Target shell: bash, zsh, fish, powershell, elvish
@@ -473,7 +473,7 @@ enum SourcesCommand {
         #[arg(long)]
         json: bool,
     },
-    /// Resolve refs, download, and update `_compagnon/compagnon.lock`
+    /// Resolve refs, download, and update `.compagnon/compagnon.lock`
     Update {
         #[arg(long)]
         json: bool,
@@ -1605,7 +1605,7 @@ fn emit<T: Serialize>(json: bool, payload: T, human: impl FnOnce() -> String) {
     }
 }
 
-/// Silently looks at the current project's `_compagnon/config.yaml` and tells
+/// Silently looks at the current project's `.compagnon/config.yaml` and tells
 /// whether it is thin (no `rules:` entry). Returns `false` if the project is
 /// not initialized or if the config is unreadable — the hint is only shown
 /// when we are sure to be facing a real, under-configured compagnon project.
@@ -1821,11 +1821,11 @@ mod doctor_tests {
         let path = |p: &str| std::path::PathBuf::from(p);
         let outcome = crate::commands::SetupOutcome {
             root: path("C:\\work\\acme"),
-            created: vec![path("C:\\work\\acme\\_compagnon\\config.yaml")],
+            created: vec![path("C:\\work\\acme\\.compagnon\\config.yaml")],
             updated: vec![path(
                 "C:\\work\\acme\\.claude\\skills\\compagnon-apply\\SKILL.md",
             )],
-            untouched: vec![path("C:\\work\\acme\\_compagnon\\specs")],
+            untouched: vec![path("C:\\work\\acme\\.compagnon\\specs")],
             preserved: vec![path(
                 "C:\\work\\acme\\.claude\\skills\\compagnon-sync\\SKILL.md",
             )],
@@ -1838,12 +1838,12 @@ mod doctor_tests {
         };
         let json = serde_json::to_value(super::setup_v1(&outcome)).unwrap();
         assert_eq!(json["root"], "C:/work/acme");
-        assert_eq!(json["created"][0], "C:/work/acme/_compagnon/config.yaml");
+        assert_eq!(json["created"][0], "C:/work/acme/.compagnon/config.yaml");
         assert_eq!(
             json["updated"][0],
             "C:/work/acme/.claude/skills/compagnon-apply/SKILL.md"
         );
-        assert_eq!(json["untouched"][0], "C:/work/acme/_compagnon/specs");
+        assert_eq!(json["untouched"][0], "C:/work/acme/.compagnon/specs");
         assert_eq!(
             json["preserved"][0],
             "C:/work/acme/.claude/skills/compagnon-sync/SKILL.md"

@@ -19,7 +19,7 @@ plan in the pull request, on GitHub — see
 
 ## One version for everyone
 
-Set the versions the team accepts in `_compagnon/config.yaml`:
+Set the versions the team accepts in `.compagnon/config.yaml`:
 
 ```yaml
 compagnon_version: ">=0.6, <0.8"
@@ -44,7 +44,7 @@ Run `compagnon init` once, on one machine, and commit what it wrote:
 
 | Path | Why |
 |---|---|
-| `_compagnon/` | the specs, the decisions, the changes and the configuration, including `_compagnon/decisions/seal.yaml` and `_compagnon/compagnon.lock` |
+| `.compagnon/` | the specs, the decisions, the changes and the configuration, including `.compagnon/decisions/seal.yaml` and `.compagnon/compagnon.lock` |
 | `.claude/skills/` | everyone gets the same skills without running `compagnon init` |
 | `CLAUDE.md` | tells Claude Code, in every session, to plan before changing behavior |
 | `.github/workflows/compagnon.yml` | the check on every push and pull request (GitHub) |
@@ -52,8 +52,8 @@ Run `compagnon init` once, on one machine, and commit what it wrote:
 
 After upgrading Compagnon, `compagnon update` refreshes the skills, the
 managed sections and the workflow's pinned version: commit the result too.
-See [Should I save `_compagnon/` and `.claude/skills/` in the project's
-history?](../faq.md#should-i-save-_compagnon-and-claudeskills-in-the-projects-history-commit-them) in the FAQ.
+See [Should I save `.compagnon/` and `.claude/skills/` in the project's
+history?](../faq.md#should-i-save-compagnon-and-claudeskills-in-the-projects-history-commit-them) in the FAQ.
 
 ## The check that blocks a pull request
 
@@ -88,7 +88,7 @@ in your team that person should be. A policy that works:
 
 This is a suggestion, not something Compagnon enforces: it is your site's
 rules — required approvals, a `CODEOWNERS` file naming who must approve
-`_compagnon/changes/` or `_compagnon/decisions/` — that make it binding.
+`.compagnon/changes/` or `.compagnon/decisions/` — that make it binding.
 The [roles page](../roles.md#where-you-decide) lists every point where
 Compagnon hands over.
 
@@ -97,7 +97,7 @@ Compagnon hands over.
 Before a person reads the plan or the code, Compagnon's reviewing roles
 have challenged it, and their findings are in the change's `review.md`.
 Which roles run, with which criteria and in which mode, is set for the
-whole team in `_compagnon/config.yaml` — see [Roles](../roles.md).
+whole team in `.compagnon/config.yaml` — see [Roles](../roles.md).
 
 ## What compagnon init writes
 
@@ -113,8 +113,8 @@ behavior without a compagnon change:
 
 This repository follows spec-driven development with compagnon.
 
-- `_compagnon/specs/` describes the current behavior and is authoritative.
-- `_compagnon/decisions/` holds accepted architecture decisions: follow them, do not re-debate them.
+- `.compagnon/specs/` describes the current behavior and is authoritative.
+- `.compagnon/decisions/` holds accepted architecture decisions: follow them, do not re-debate them.
 - For any change of behavior, start with `/compagnon-propose`, then implement it with `/compagnon-apply`. Do not modify behavior without a compagnon change.
 - Trivial fixes (typos, documentation wording) are exempt.
 - Run `compagnon validate` before committing.
@@ -177,7 +177,7 @@ first `pull_request_template.md` found in `.github/`, the project root or
 <!-- compagnon:begin — managed by compagnon; `compagnon update` rewrites this block, edit outside it -->
 ## compagnon
 
-- compagnon change: <!-- folder under `_compagnon/changes/`, or "trivial fix, no change" -->
+- compagnon change: <!-- folder under `.compagnon/changes/`, or "trivial fix, no change" -->
 - [ ] `compagnon validate --strict` passes.
 <!-- compagnon:end -->
 ```
@@ -236,17 +236,17 @@ compagnon doctor
 compagnon doctor — /home/you/acme-app
 
 Configuration
-  ✗ config.rules     no rules: in _compagnon/config.yaml
+  ✗ config.rules     no rules: in .compagnon/config.yaml
       fix: /compagnon-configure
   ✓ config.language  language: is set
-  ✓ config.keys      no unknown key in _compagnon/config.yaml
+  ✓ config.keys      no unknown key in .compagnon/config.yaml
   ✓ config.roles     active roles: analyst, investigator, product, qa, architect, lead, tracer, skeptic, developer, newcomer; on domain: security (security), privacy (personal-data), accessibility (user-interface), performance (performance), ops (operations), migration (migration); disabled: none
   ✓ skills           8 skill(s) installed and current
   ✓ sources          no inherited git source
   ✓ compagnon_version    no newer compagnon release known
 
 Planning
-  ✗ specs            no main spec in _compagnon/specs/
+  ✗ specs            no main spec in .compagnon/specs/
       fix: /compagnon-propose <a change> — documenting existing behavior is planned work too
   ! decisions        no accepted decision (not every project needs one)
       fix: compagnon decision new "<title>"
@@ -272,7 +272,7 @@ the running Compagnon does not satisfy the project's
 warning when the update cache knows a newer release; the fix is
 `compagnon self-update`, or `compagnon self-update --version <X.Y.Z>` when the running
 Compagnon is newer than the requirement allows. The `config.keys` check warns
-about keys of `_compagnon/config.yaml` this Compagnon does not know — see
+about keys of `.compagnon/config.yaml` this Compagnon does not know — see
 [Unknown keys](../reference/configuration.md#unknown-keys). The full list of checks is in the
 [CLI reference](../reference/cli.md#compagnon-doctor).
 

@@ -1,6 +1,6 @@
 # Configuration
 
-A Compagnon project is configured by `_compagnon/config.yaml`. Every key is optional:
+A Compagnon project is configured by `.compagnon/config.yaml`. Every key is optional:
 a project can even run without the file. A key Compagnon does not know is
 reported — as a warning at the top level, in `mcp`, in `review` and inside
 a role's mapping, as an error in an `inherits` entry and in `changelog` —
@@ -36,7 +36,7 @@ rules:
   specs:
     - Describe observable behavior, never implementation.
   design:
-    - Cite the decisions in _compagnon/decisions/ that constrain the approach.
+    - Cite the decisions in .compagnon/decisions/ that constrain the approach.
   tasks:
     - "Each task states how to verify it: a named test, a command, or an observable behavior."
 
@@ -72,7 +72,7 @@ review:
 ## schema
 
 The workflow schema used by new changes. Default: `spec-driven`, the schema
-embedded in Compagnon. The name of a schema defined under `_compagnon/schemas/` is
+embedded in Compagnon. The name of a schema defined under `.compagnon/schemas/` is
 also accepted. A change records its schema in its own `change.yaml`, so
 changing this key does not affect changes in progress. See
 [Custom schemas](../guides/custom-schemas.md).
@@ -157,7 +157,7 @@ a git repository:
 | `subpath` | git | Folder of the repository that contains the Compagnon project |
 
 An entry declares exactly one of `path` and `git`; `ref` and `subpath` are
-rejected on a `path` entry. Git sources are pinned in `_compagnon/compagnon.lock` by
+rejected on a `path` entry. Git sources are pinned in `.compagnon/compagnon.lock` by
 `compagnon sources update`. See [Inherited sources](../guides/inherited-sources.md).
 
 `compagnon init --inherit <SOURCE>` writes this key for you when it creates the
@@ -418,7 +418,7 @@ code, so you know which file to open:
 A *value* Compagnon does not know — a `review.mode`, a role activation, an ADR
 `status` — stays an error: it cannot be ignored without guessing what you
 meant. Files Compagnon writes itself carry their format: a
-`_compagnon/decisions/seal.yaml` of a newer `version` is refused with
+`.compagnon/decisions/seal.yaml` of a newer `version` is refused with
 `seal_version_unsupported`, which points to `compagnon self-update`. The policy
 is decision 0013 of Compagnon's repository.
 

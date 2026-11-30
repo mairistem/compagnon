@@ -17,10 +17,10 @@ use crate::workflows::Workflow;
 /// automatically **and** can be invoked by the user by typing `/<name>`. That
 /// is why compagnon does not generate separate command files: they would be two
 /// files to keep consistent for a single workflow.
-/// See `_compagnon/decisions/0004-single-identity-for-skill-and-command.md`.
+/// See `.compagnon/decisions/0004-single-identity-for-skill-and-command.md`.
 ///
 /// The instance carries a `RenderCtx`: the CLI feeds it from the project
-/// config (`_compagnon/config.yaml.mcp.jira_tool`, …), and it feeds placeholder
+/// config (`.compagnon/config.yaml.mcp.jira_tool`, …), and it feeds placeholder
 /// substitution at rendering time.
 #[derive(Debug, Default)]
 pub struct ClaudeCode {
@@ -52,9 +52,9 @@ impl ClaudeCode {
 #[derive(Debug, Clone, Default)]
 pub struct RenderCtx {
     /// Name of the Jira MCP tool to inject into the skills. Fed by
-    /// `_compagnon/config.yaml.mcp.jira_tool`.
+    /// `.compagnon/config.yaml.mcp.jira_tool`.
     pub jira_mcp_tool: Option<String>,
-    /// The project's review mode, `_compagnon/config.yaml.review.mode`:
+    /// The project's review mode, `.compagnon/config.yaml.review.mode`:
     /// `isolated` adds the sub-agent tool to the reviewing skills.
     pub review_mode: ReviewMode,
     /// Whether the project gives the `developer` a model: the `apply`
@@ -309,10 +309,10 @@ impl ClaudeCode {
         let mut body = String::from("## Spec-driven development with compagnon\n\n");
         body.push_str("This repository follows spec-driven development with compagnon.\n\n");
         body.push_str(
-            "- `_compagnon/specs/` describes the current behavior and is authoritative.\n",
+            "- `.compagnon/specs/` describes the current behavior and is authoritative.\n",
         );
         body.push_str(
-            "- `_compagnon/decisions/` holds accepted architecture decisions: follow them, do not re-debate them.\n",
+            "- `.compagnon/decisions/` holds accepted architecture decisions: follow them, do not re-debate them.\n",
         );
         body.push_str(&format!(
             "- For any change of behavior, {propose}, {implement}. Do not modify behavior without a compagnon change.\n"
@@ -1022,10 +1022,10 @@ mod tests {
         ]));
         assert!(
             body.contains(
-                "`_compagnon/specs/` describes the current behavior and is authoritative"
+                "`.compagnon/specs/` describes the current behavior and is authoritative"
             )
         );
-        assert!(body.contains("`_compagnon/decisions/`"));
+        assert!(body.contains("`.compagnon/decisions/`"));
         assert!(body.contains(
             "start with `/compagnon-propose`, then implement it with `/compagnon-apply`"
         ));

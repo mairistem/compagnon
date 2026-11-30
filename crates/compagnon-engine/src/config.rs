@@ -13,7 +13,7 @@ use crate::ports::{Env, FileSystem};
 
 pub const DEFAULT_SCHEMA: &str = "spec-driven";
 
-/// The top-level keys of `_compagnon/config.yaml` this compagnon knows. Any other
+/// The top-level keys of `.compagnon/config.yaml` this compagnon knows. Any other
 /// key is ignored with an `unknown_config_key` warning: it may come from a
 /// newer compagnon, and failing on it would leave an older one unable to say
 /// so. Keep it in sync with [`ProjectConfig`] —
@@ -34,13 +34,13 @@ pub const PROJECT_KEYS: &[&str] = &[
 ];
 
 /// The keys of the `review:` section this compagnon knows. Each file applies
-/// its own policy to the others: `_compagnon/config.yaml` warns, like `mcp` —
+/// its own policy to the others: `.compagnon/config.yaml` warns, like `mcp` —
 /// a newer compagnon may add a review setting, and an older one should say so
 /// rather than refuse the project — while a change's `change.yaml` refuses
 /// them, like any unknown key of that file.
 pub const REVIEW_KEYS: &[&str] = &["mode"];
 
-/// The sections of `_compagnon/config.yaml` whose unknown keys warn, with the
+/// The sections of `.compagnon/config.yaml` whose unknown keys warn, with the
 /// keys this compagnon knows in each.
 const SECTION_KEYS: &[(&str, &[&str])] = &[("mcp", MCP_KEYS), ("review", REVIEW_KEYS)];
 
@@ -53,11 +53,11 @@ pub const MCP_KEYS: &[&str] = &["jira_tool"];
 /// check) for a key this compagnon ignores.
 pub const UNKNOWN_CONFIG_KEY: &str = "unknown_config_key";
 
-/// A key of `_compagnon/config.yaml` this compagnon does not know — `mcp.<key>`
+/// A key of `.compagnon/config.yaml` this compagnon does not know — `mcp.<key>`
 /// inside `mcp`, `roles.<id>.<key>` inside a role's mapping.
 pub use compagnon_core::yaml_lines::UnknownKey;
 
-/// The `_compagnon/config.yaml` as written on disk.
+/// The `.compagnon/config.yaml` as written on disk.
 ///
 /// No `deny_unknown_fields` here nor on [`McpConfig`]: unknown keys are
 /// collected into `unknown_keys` instead. `inherits` entries and
@@ -131,7 +131,7 @@ pub struct ProjectConfig {
     pub triggers_line: usize,
 }
 
-/// The `changelog:` block of `_compagnon/config.yaml`.
+/// The `changelog:` block of `.compagnon/config.yaml`.
 #[derive(Debug, Clone, Default, Deserialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
 pub struct ChangelogConfig {
@@ -466,7 +466,7 @@ fn with_requirement_hint(reason: String, raw: &str) -> String {
 }
 
 /// The file named by an `unknown_config_key` warning.
-pub const CONFIG_FILE: &str = "_compagnon/config.yaml";
+pub const CONFIG_FILE: &str = ".compagnon/config.yaml";
 
 /// The message of a warning or finding about a key this compagnon ignores in a
 /// hand-written `file` — `unknown_config_key`, `change_unknown_key`,
@@ -492,20 +492,27 @@ fn refuse_former_layout(
     address: &str,
     kind: crate::sources::SourceKind,
 ) -> Result<()> {
-    if !fs.exists(&source.config_file())
-        && fs.exists(
-            &source
-                .project_root()
-                .join(compagnon_core::legacy::PLANNING_DIR)
-                .join(compagnon_core::layout::CONFIG_FILE),
-        )
-    {
-        return Err(EngineError::LegacySource {
-            source_name: address.to_string(),
-            kind,
-        });
+    if fs.exists(&source.config_file()) {
+        return Ok(());
     }
-    Ok(())
+    let former = compagnon_core::layout::FORMER_PLANNING_DIRS
+        .into_iter()
+        .find(|former| {
+            fs.exists(
+                &source
+                    .project_root()
+                    .join(former)
+                    .join(compagnon_core::layout::CONFIG_FILE),
+            )
+        });
+    match former {
+        Some(former) => Err(EngineError::LegacySource {
+            source_name: address.to_string(),
+            former,
+            kind,
+        }),
+        None => Ok(()),
+    }
 }
 
 /// Resolves the project's effective configuration, inherited sources included.
@@ -778,8 +785,8 @@ mod tests {
     }
 
     fn load_str(yaml: &str) -> Result<Option<ProjectConfig>> {
-        let fs = MemoryFileSystem::new().with_file("/p/_compagnon/config.yaml", yaml);
-        load(&fs, Path::new("/p/_compagnon/config.yaml"))
+        let fs = MemoryFileSystem::new().with_file("/p/.compagnon/config.yaml", yaml);
+        load(&fs, Path::new("/p/.compagnon/config.yaml"))
     }
 
     #[test]
@@ -879,7 +886,7 @@ mod tests {
     #[test]
     fn an_unknown_top_level_key_warns_and_quotes_compagnon_version() {
         let fs = MemoryFileSystem::new().with_file(
-            "/p/_compagnon/config.yaml",
+            "/p/.compagnon/config.yaml",
             "compagnon_version: \">=0.9\"\nreview_policy: strict\n",
         );
         let resolved = resolve(&fs, &env_with_home(), &Layout::new("/p")).unwrap();
@@ -903,13 +910,13 @@ mod tests {
     #[test]
     fn unknown_key_message_names_the_file_and_the_requirement() {
         let message = unknown_key_message(
-            "_compagnon/changes/add-auth/change.yaml",
+            ".compagnon/changes/add-auth/change.yaml",
             "ticket",
             Some(">=0.6"),
         );
         assert_eq!(
             message,
-            "_compagnon/changes/add-auth/change.yaml: `ticket` is not a key this compagnon knows \
+            ".compagnon/changes/add-auth/change.yaml: `ticket` is not a key this compagnon knows \
              and is ignored; the project may need a newer compagnon (it requires \
              compagnon_version: \">=0.6\") — run `compagnon self-update`, or correct the key \
              if it is a typo"
@@ -920,7 +927,7 @@ mod tests {
     #[test]
     fn an_unknown_top_level_key_without_requirement_warns() {
         let fs =
-            MemoryFileSystem::new().with_file("/p/_compagnon/config.yaml", "shema: spec-driven\n");
+            MemoryFileSystem::new().with_file("/p/.compagnon/config.yaml", "shema: spec-driven\n");
         let resolved = resolve(&fs, &env_with_home(), &Layout::new("/p")).unwrap();
         assert_eq!(
             resolved.schema, DEFAULT_SCHEMA,
@@ -945,11 +952,11 @@ mod tests {
     fn an_inherited_source_unknown_key_is_ignored_silently() {
         let fs = MemoryFileSystem::new()
             .with_file(
-                "/Users/me/shared/_compagnon/config.yaml",
+                "/Users/me/shared/.compagnon/config.yaml",
                 "review_policy: strict\ncontext: |\n  Shared context\n",
             )
             .with_file(
-                "/p/_compagnon/config.yaml",
+                "/p/.compagnon/config.yaml",
                 "inherits:\n  - path: ~/shared\n",
             );
         let resolved = resolve(&fs, &env_with_home(), &Layout::new("/p")).unwrap();
@@ -961,7 +968,7 @@ mod tests {
     #[test]
     fn roles_is_a_known_key() {
         let fs = MemoryFileSystem::new()
-            .with_file("/p/_compagnon/config.yaml", "roles:\n  newcomer: never\n");
+            .with_file("/p/.compagnon/config.yaml", "roles:\n  newcomer: never\n");
         let config = resolve(&fs, &env_with_home(), &Layout::new("/p")).unwrap();
         assert!(config.warnings.is_empty(), "{:?}", config.warnings);
         assert_eq!(config.roles["newcomer"].when.as_deref(), Some("never"));
@@ -970,7 +977,7 @@ mod tests {
     #[test]
     fn role_settings_accept_the_short_and_the_long_form() {
         let fs = MemoryFileSystem::new().with_file(
-            "/p/_compagnon/config.yaml",
+            "/p/.compagnon/config.yaml",
             "language: en\nroles:\n  newcomer: never\n  skeptic:\n    when: always\n    done_when:\n      - The rollback plan is stated\n",
         );
         let config = resolve(&fs, &env_with_home(), &Layout::new("/p")).unwrap();
@@ -984,7 +991,7 @@ mod tests {
     #[test]
     fn unknown_key_inside_a_role_warns_and_keeps_the_model() {
         let fs = MemoryFileSystem::new().with_file(
-            "/p/_compagnon/config.yaml",
+            "/p/.compagnon/config.yaml",
             "compagnon_version: \">=0.6\"\nroles:\n  skeptic:\n    cadence: weekly\n    model: sonnet\n",
         );
         let config = resolve(&fs, &env_with_home(), &Layout::new("/p")).unwrap();
@@ -1010,11 +1017,11 @@ mod tests {
     fn inherited_roles_are_ignored() {
         let fs = MemoryFileSystem::new()
             .with_file(
-                "/p/_compagnon/config.yaml",
+                "/p/.compagnon/config.yaml",
                 "inherits:\n  - path: /shared\n",
             )
             .with_file(
-                "/shared/_compagnon/config.yaml",
+                "/shared/.compagnon/config.yaml",
                 "context: shared\nroles:\n  skeptic: never\n",
             );
         let config = resolve(&fs, &env_with_home(), &Layout::new("/p")).unwrap();
@@ -1025,9 +1032,9 @@ mod tests {
     #[test]
     fn a_source_s_unknown_role_key_keeps_its_rules() {
         let fs = MemoryFileSystem::new()
-            .with_file("/p/_compagnon/config.yaml", "inherits:\n  - path: /shared\n")
+            .with_file("/p/.compagnon/config.yaml", "inherits:\n  - path: /shared\n")
             .with_file(
-                "/shared/_compagnon/config.yaml",
+                "/shared/.compagnon/config.yaml",
                 "context: Shared context\nrules:\n  specs: [r]\nroles:\n  skeptic:\n    cadence: weekly\n  ghost: [1, 2]\n",
             );
         let config = resolve(&fs, &env_with_home(), &Layout::new("/p")).unwrap();
@@ -1050,7 +1057,7 @@ mod tests {
     #[test]
     fn review_mode_is_read_from_the_project() {
         let fs = MemoryFileSystem::new()
-            .with_file("/p/_compagnon/config.yaml", "review:\n  mode: isolated\n");
+            .with_file("/p/.compagnon/config.yaml", "review:\n  mode: isolated\n");
         let config = resolve(&fs, &env_with_home(), &Layout::new("/p")).unwrap();
         assert_eq!(config.review_mode, Some(ReviewMode::Isolated));
         assert!(config.warnings.is_empty(), "{:?}", config.warnings);
@@ -1083,7 +1090,7 @@ mod tests {
     #[test]
     fn an_unknown_review_key_warns() {
         let fs = MemoryFileSystem::new().with_file(
-            "/p/_compagnon/config.yaml",
+            "/p/.compagnon/config.yaml",
             "compagnon_version: \">=0.6\"\nreview:\n  mode: inline\n  budget: 3\n",
         );
         let config = resolve(&fs, &env_with_home(), &Layout::new("/p")).unwrap();
@@ -1104,11 +1111,11 @@ mod tests {
     fn inherited_review_mode_is_ignored() {
         let fs = MemoryFileSystem::new()
             .with_file(
-                "/p/_compagnon/config.yaml",
+                "/p/.compagnon/config.yaml",
                 "inherits:\n  - path: /shared\n",
             )
             .with_file(
-                "/shared/_compagnon/config.yaml",
+                "/shared/.compagnon/config.yaml",
                 "context: shared\nreview:\n  mode: isolated\n",
             );
         let config = resolve(&fs, &env_with_home(), &Layout::new("/p")).unwrap();
@@ -1120,11 +1127,11 @@ mod tests {
     fn an_inherited_source_with_an_unknown_mode_still_gives_its_rules() {
         let fs = MemoryFileSystem::new()
             .with_file(
-                "/p/_compagnon/config.yaml",
+                "/p/.compagnon/config.yaml",
                 "inherits:\n  - path: /shared\n",
             )
             .with_file(
-                "/shared/_compagnon/config.yaml",
+                "/shared/.compagnon/config.yaml",
                 "context: shared\nrules:\n  specs: [r]\nreview:\n  mode: panel\n",
             );
         let config = resolve(&fs, &env_with_home(), &Layout::new("/p")).unwrap();
@@ -1137,7 +1144,7 @@ mod tests {
     #[test]
     fn triggers_is_a_known_key() {
         let fs = MemoryFileSystem::new().with_file(
-            "/p/_compagnon/config.yaml",
+            "/p/.compagnon/config.yaml",
             "schema: spec-driven\ntriggers:\n  - domain: personal-data\n    paths: [\"src/billing/**\"]\n",
         );
         let config = resolve(&fs, &env_with_home(), &Layout::new("/p")).unwrap();
@@ -1152,11 +1159,11 @@ mod tests {
     fn triggers_of_an_inherited_source_are_ignored() {
         let fs = MemoryFileSystem::new()
             .with_file(
-                "/p/_compagnon/config.yaml",
+                "/p/.compagnon/config.yaml",
                 "inherits:\n  - path: /shared\n",
             )
             .with_file(
-                "/shared/_compagnon/config.yaml",
+                "/shared/.compagnon/config.yaml",
                 "context: shared\ntriggers:\n  - domain: operations\n    paths: [\"**\"]\n",
             );
         let config = resolve(&fs, &env_with_home(), &Layout::new("/p")).unwrap();
@@ -1167,15 +1174,15 @@ mod tests {
     #[test]
     fn changelog_exclude_is_read() {
         let fs = MemoryFileSystem::new().with_file(
-            "/p/_compagnon/config.yaml",
+            "/p/.compagnon/config.yaml",
             "changelog:\n  exclude:\n    - 2026-01-01-by-hand\n",
         );
-        let config = load(&fs, Path::new("/p/_compagnon/config.yaml"))
+        let config = load(&fs, Path::new("/p/.compagnon/config.yaml"))
             .unwrap()
             .unwrap();
         assert_eq!(config.changelog.exclude, ["2026-01-01-by-hand"]);
-        let fs = MemoryFileSystem::new().with_file("/p/_compagnon/config.yaml", "schema: x\n");
-        let config = load(&fs, Path::new("/p/_compagnon/config.yaml"))
+        let fs = MemoryFileSystem::new().with_file("/p/.compagnon/config.yaml", "schema: x\n");
+        let config = load(&fs, Path::new("/p/.compagnon/config.yaml"))
             .unwrap()
             .unwrap();
         assert!(config.changelog.exclude.is_empty());
@@ -1183,7 +1190,7 @@ mod tests {
 
     #[test]
     fn a_project_without_config_uses_defaults() {
-        let fs = MemoryFileSystem::new().with_file("/p/_compagnon/specs/.gitkeep", "");
+        let fs = MemoryFileSystem::new().with_file("/p/.compagnon/specs/.gitkeep", "");
         let resolved = resolve(&fs, &env_with_home(), &Layout::new("/p")).unwrap();
         assert_eq!(resolved.schema, DEFAULT_SCHEMA);
         assert!(resolved.workflows.is_none());
@@ -1195,11 +1202,11 @@ mod tests {
     fn the_project_comes_after_its_sources() {
         let fs = MemoryFileSystem::new()
             .with_file(
-                "/Users/me/shared/_compagnon/config.yaml",
+                "/Users/me/shared/.compagnon/config.yaml",
                 "context: |\n  House convention\nrules:\n  specs:\n    - Shared rule\n",
             )
             .with_file(
-                "/p/_compagnon/config.yaml",
+                "/p/.compagnon/config.yaml",
                 "inherits:\n  - path: ~/shared\ncontext: |\n  Project-specific\nrules:\n  specs:\n    - Local rule\n",
             );
 
@@ -1231,7 +1238,7 @@ mod tests {
     #[test]
     fn a_missing_source_warns_without_failing() {
         let fs = MemoryFileSystem::new().with_file(
-            "/p/_compagnon/config.yaml",
+            "/p/.compagnon/config.yaml",
             "inherits:\n  - path: /nowhere\n",
         );
         let resolved = resolve(&fs, &env_with_home(), &Layout::new("/p")).unwrap();
@@ -1246,7 +1253,7 @@ mod tests {
         // `git_source_unlocked` — the source is recognized, the user is just
         // asked to lock it.
         let fs = MemoryFileSystem::new().with_file(
-            "/p/_compagnon/config.yaml",
+            "/p/.compagnon/config.yaml",
             "inherits:\n  - git: git@github.com:o/r.git\n    ref: main\n",
         );
         let resolved = resolve(&fs, &env_with_home(), &Layout::new("/p")).unwrap();
@@ -1272,13 +1279,13 @@ mod tests {
         let lock = "version = 1\n\n[[source]]\ngit = \"url\"\nref = \"main\"\ncommit = \"deadbeef\"\nresolved_at = \"2026-09-08\"\n";
         let fs = MemoryFileSystem::new()
             .with_file(
-                "/p/_compagnon/config.yaml",
+                "/p/.compagnon/config.yaml",
                 "inherits:\n  - git: url\n    ref: main\n",
             )
-            .with_file("/p/_compagnon/compagnon.lock", lock)
+            .with_file("/p/.compagnon/compagnon.lock", lock)
             // Cache content: a well-formed inherited config.
             .with_file(
-                "/Users/me/.cache/compagnon/content/deadbeef/_compagnon/config.yaml",
+                "/Users/me/.cache/compagnon/content/deadbeef/.compagnon/config.yaml",
                 "context: |\n  Context inherited via git\n",
             );
         let resolved = resolve(&fs, &env_with_home(), &Layout::new("/p")).unwrap();
@@ -1302,7 +1309,7 @@ mod tests {
     fn a_source_laid_out_for_codev_is_refused_and_left_untouched() {
         let fs = MemoryFileSystem::new()
             .with_file(
-                "/p/_compagnon/config.yaml",
+                "/p/.compagnon/config.yaml",
                 "inherits:\n  - path: /standards\n",
             )
             .with_file(former_config("/standards"), "context: |\n  Old rules\n");
@@ -1323,11 +1330,11 @@ mod tests {
     fn a_migrated_source_with_a_leftover_codev_folder_is_read_from_compagnon() {
         let fs = MemoryFileSystem::new()
             .with_file(
-                "/p/_compagnon/config.yaml",
+                "/p/.compagnon/config.yaml",
                 "inherits:\n  - path: /standards\n",
             )
             .with_file(
-                "/standards/_compagnon/config.yaml",
+                "/standards/.compagnon/config.yaml",
                 "context: |\n  New rules\n",
             )
             .with_file(former_config("/standards"), "context: |\n  Old rules\n");
@@ -1352,10 +1359,10 @@ mod tests {
         let lock = "version = 1\n\n[[source]]\ngit = \"url\"\nref = \"main\"\ncommit = \"deadbeef\"\nresolved_at = \"2026-09-08\"\n";
         let fs = MemoryFileSystem::new()
             .with_file(
-                "/p/_compagnon/config.yaml",
+                "/p/.compagnon/config.yaml",
                 "inherits:\n  - git: url\n    ref: main\n",
             )
-            .with_file("/p/_compagnon/compagnon.lock", lock)
+            .with_file("/p/.compagnon/compagnon.lock", lock)
             .with_file(
                 former_config("/Users/me/.cache/compagnon/content/deadbeef"),
                 "context: |\n  Old rules\n",
@@ -1373,10 +1380,10 @@ mod tests {
         let lock = "version = 1\n\n[[source]]\ngit = \"url\"\nref = \"main\"\ncommit = \"deadbeef\"\nresolved_at = \"2026-09-08\"\n";
         let fs = MemoryFileSystem::new()
             .with_file(
-                "/p/_compagnon/config.yaml",
+                "/p/.compagnon/config.yaml",
                 "inherits:\n  - git: url\n    ref: main\n",
             )
-            .with_file("/p/_compagnon/compagnon.lock", lock);
+            .with_file("/p/.compagnon/compagnon.lock", lock);
         // No content in the cache.
         let resolved = resolve(&fs, &env_with_home(), &Layout::new("/p")).unwrap();
         assert!(
@@ -1390,7 +1397,7 @@ mod tests {
     #[test]
     fn a_git_source_without_ref_is_rejected() {
         let fs = MemoryFileSystem::new()
-            .with_file("/p/_compagnon/config.yaml", "inherits:\n  - git: url\n");
+            .with_file("/p/.compagnon/config.yaml", "inherits:\n  - git: url\n");
         let err = resolve(&fs, &env_with_home(), &Layout::new("/p")).unwrap_err();
         assert_eq!(err.code(), "invalid");
         assert!(err.to_string().contains("`ref`"), "{err}");
@@ -1400,14 +1407,14 @@ mod tests {
     fn inheritance_is_not_transitive_and_says_so() {
         let fs = MemoryFileSystem::new()
             .with_file(
-                "/Users/me/a/_compagnon/config.yaml",
+                "/Users/me/a/.compagnon/config.yaml",
                 "inherits:\n  - path: ~/b\ncontext: |\n  From A\n",
             )
             .with_file(
-                "/Users/me/b/_compagnon/config.yaml",
+                "/Users/me/b/.compagnon/config.yaml",
                 "context: |\n  From B\n",
             )
-            .with_file("/p/_compagnon/config.yaml", "inherits:\n  - path: ~/a\n");
+            .with_file("/p/.compagnon/config.yaml", "inherits:\n  - path: ~/a\n");
 
         let resolved = resolve(&fs, &env_with_home(), &Layout::new("/p")).unwrap();
 
@@ -1419,7 +1426,7 @@ mod tests {
     #[test]
     fn rejects_an_ambiguous_source() {
         let fs = MemoryFileSystem::new().with_file(
-            "/p/_compagnon/config.yaml",
+            "/p/.compagnon/config.yaml",
             "inherits:\n  - path: /a\n    git: git@github.com:o/r.git\n",
         );
         let err = resolve(&fs, &env_with_home(), &Layout::new("/p")).unwrap_err();
@@ -1430,7 +1437,7 @@ mod tests {
     #[test]
     fn rejects_ref_on_a_local_source() {
         let fs = MemoryFileSystem::new().with_file(
-            "/p/_compagnon/config.yaml",
+            "/p/.compagnon/config.yaml",
             "inherits:\n  - path: /a\n    ref: main\n",
         );
         let err = resolve(&fs, &env_with_home(), &Layout::new("/p")).unwrap_err();
@@ -1480,7 +1487,7 @@ mod tests {
     #[test]
     fn resolve_propagates_the_project_mcp() {
         let fs = MemoryFileSystem::new().with_file(
-            "/p/_compagnon/config.yaml",
+            "/p/.compagnon/config.yaml",
             "mcp:\n  jira_tool: mcp__bar__get\n",
         );
         let resolved = resolve(&fs, &env_with_home(), &Layout::new("/p")).unwrap();
@@ -1490,14 +1497,14 @@ mod tests {
     #[test]
     fn language_defaults_to_english() {
         let fs =
-            MemoryFileSystem::new().with_file("/p/_compagnon/config.yaml", "schema: spec-driven\n");
+            MemoryFileSystem::new().with_file("/p/.compagnon/config.yaml", "schema: spec-driven\n");
         let config = resolve(&fs, &env_with_home(), &Layout::new("/p")).unwrap();
         assert_eq!(config.language, "en");
     }
 
     #[test]
     fn language_is_read_from_the_project() {
-        let fs = MemoryFileSystem::new().with_file("/p/_compagnon/config.yaml", "language: fr\n");
+        let fs = MemoryFileSystem::new().with_file("/p/.compagnon/config.yaml", "language: fr\n");
         let config = resolve(&fs, &env_with_home(), &Layout::new("/p")).unwrap();
         assert_eq!(config.language, "fr");
     }
@@ -1505,7 +1512,7 @@ mod tests {
     #[test]
     fn an_invalid_language_is_rejected_with_a_hint() {
         let fs =
-            MemoryFileSystem::new().with_file("/p/_compagnon/config.yaml", "language: French\n");
+            MemoryFileSystem::new().with_file("/p/.compagnon/config.yaml", "language: French\n");
         let err = resolve(&fs, &env_with_home(), &Layout::new("/p"))
             .unwrap_err()
             .to_string();
@@ -1516,13 +1523,13 @@ mod tests {
     #[test]
     fn compagnon_version_is_read_from_the_project_config() {
         let fs = MemoryFileSystem::new().with_file(
-            "/p/_compagnon/config.yaml",
+            "/p/.compagnon/config.yaml",
             "compagnon_version: \">=0.5\"\n",
         );
         let config = resolve(&fs, &env_with_home(), &Layout::new("/p")).unwrap();
         assert_eq!(config.compagnon_version.as_deref(), Some(">=0.5"));
         let fs =
-            MemoryFileSystem::new().with_file("/p/_compagnon/config.yaml", "schema: spec-driven\n");
+            MemoryFileSystem::new().with_file("/p/.compagnon/config.yaml", "schema: spec-driven\n");
         let config = resolve(&fs, &env_with_home(), &Layout::new("/p")).unwrap();
         assert!(config.compagnon_version.is_none());
     }
@@ -1530,7 +1537,7 @@ mod tests {
     #[test]
     fn an_invalid_compagnon_version_fails_with_its_code() {
         let fs = MemoryFileSystem::new()
-            .with_file("/p/_compagnon/config.yaml", "compagnon_version: latest\n");
+            .with_file("/p/.compagnon/config.yaml", "compagnon_version: latest\n");
         let err = resolve(&fs, &env_with_home(), &Layout::new("/p")).unwrap_err();
         assert_eq!(err.code(), "invalid_compagnon_version");
         assert!(err.to_string().contains("latest"), "{err}");

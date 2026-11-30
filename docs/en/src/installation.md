@@ -106,7 +106,7 @@ It may ask which [skills](glossary.md#skill) to give Claude: the proposed
 choice is fine. It then asks for a few words about your project: always
 type one sentence about it, because an empty answer opens an awkward text
 editor (if that happens, call the person helping you). It adds a
-`_compagnon/` folder, where your plans will be kept. You can close the
+`.compagnon/` folder, where your plans will be kept. You can close the
 terminal now: from here on, you talk to Claude.
 
 <details>
@@ -119,7 +119,7 @@ claude
 ```
 
 Start it after `compagnon init`, or restart it, so that it sees the skills.
-What `compagnon init` writes besides `_compagnon/` is described in
+What `compagnon init` writes besides `.compagnon/` is described in
 [Deploying Compagnon for a team](guides/team-rollout.md).
 
 </details>
@@ -134,7 +134,7 @@ compagnon init --yes --language en
 ```text
 compagnon initialized in /home/you/acme-app
 
-  Structure   _compagnon/ — specs, decisions, changes, schemas
+  Structure   .compagnon/ — specs, decisions, changes, schemas
   Skills      compagnon-propose, compagnon-explore, compagnon-onboard, compagnon-apply, compagnon-sync, compagnon-archive, compagnon-update, compagnon-configure → .claude/skills/
 
   Repository integration
@@ -166,7 +166,7 @@ want, and ask for a plan first:
 
 ```text
 > Prepare a plan for a sign-up form for an event
-⏺ I will write the plan in _compagnon/changes/event-signup/: why, what
+⏺ I will write the plan in .compagnon/changes/event-signup/: why, what
   changes, how, and the tasks.
 ⏺ The plan is ready. Read proposal.md first; nothing is built before
   you approve it.
@@ -304,7 +304,7 @@ The binary is installed to `~/.cargo/bin/compagnon`.
 compagnon completions bash > ~/.local/share/bash-completion/completions/compagnon
 
 # zsh — then run `compinit`
-compagnon completions zsh > "${fpath[1]}/_compagnon"
+compagnon completions zsh > "${fpath[1]}/.compagnon"
 
 # fish
 compagnon completions fish > ~/.config/fish/completions/compagnon.fish

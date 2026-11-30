@@ -2,7 +2,7 @@ Implement the tasks of a compagnon change — work through each `- [ ]` box in
 `tasks.md` in order, check them off as you go, stop at the first blocker.
 
 **Implementation boundary.** This workflow **writes project code**: it is
-the only Compagnon workflow that touches anything outside the `_compagnon/` folder.
+the only Compagnon workflow that touches anything outside the `.compagnon/` folder.
 In return, it is strictly confined to the named change: it modifies no other
 change, it does not archive, it does not sync. Those are explicit next
 steps, for the user to request.
@@ -62,7 +62,7 @@ Implement nothing.
 ### 2. Read the tasks
 
 ```
-Read _compagnon/changes/<name>/tasks.md
+Read .compagnon/changes/<name>/tasks.md
 ```
 
 The expected format is strict:

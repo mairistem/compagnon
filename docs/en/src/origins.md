@@ -35,7 +35,7 @@ own choices on top.
 
 - **A Rust binary instead of a Node.js package.** One prebuilt executable, no
   runtime.
-- **A visible `_compagnon/` folder.** Planning artifacts are first-class source
+- **A visible `.compagnon/` folder.** Planning artifacts are first-class source
   files: you read them, diff them and review them. The leading underscore keeps
   the folder visible to tools such as ripgrep and fd, which skip hidden
   directories by default.
@@ -49,7 +49,7 @@ own choices on top.
 
 - Sealed architecture decisions, with supersession, local deviations from
   inherited decisions, and promotion of a design decision into an ADR.
-- Read-only inherited sources pinned by git commit in `_compagnon/compagnon.lock`.
+- Read-only inherited sources pinned by git commit in `.compagnon/compagnon.lock`.
 - Skill-side MCP integration: `/compagnon-propose` detects a ticket identifier
   such as `PROJ-123` and fetches the ticket through the Jira MCP server
   configured for the project.
@@ -65,15 +65,15 @@ Claude agents are your compagnons.
 ## Built with Compagnon
 
 Compagnon is developed with Compagnon: every change to its repository is planned,
-reviewed and archived with the tool itself. Its `_compagnon/` folder is a
+reviewed and archived with the tool itself. Its `.compagnon/` folder is a
 real-world example you can browse:
 
-- [the living specs](https://github.com/mairistem/compagnon/tree/main/_compagnon/specs) describing what Compagnon does today;
-- [the archived changes](https://github.com/mairistem/compagnon/tree/main/_compagnon/changes/archive), each with its proposal,
+- [the living specs](https://github.com/mairistem/compagnon/tree/main/.compagnon/specs) describing what Compagnon does today;
+- [the archived changes](https://github.com/mairistem/compagnon/tree/main/.compagnon/changes/archive), each with its proposal,
   spec deltas, design and tasks;
-- [a review record](https://github.com/mairistem/compagnon/blob/main/_compagnon/changes/archive/2026-10-13-review-record/review.md), with findings, evidence, the author's answers and
+- [a review record](https://github.com/mairistem/compagnon/blob/main/.compagnon/changes/archive/2026-10-13-review-record/review.md), with findings, evidence, the author's answers and
   how each was settled;
-- [the architecture decisions](https://github.com/mairistem/compagnon/tree/main/_compagnon/decisions), sealed.
+- [the architecture decisions](https://github.com/mairistem/compagnon/tree/main/.compagnon/decisions), sealed.
 
 ## Contributing
 

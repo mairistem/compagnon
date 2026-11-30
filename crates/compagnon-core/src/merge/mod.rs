@@ -115,7 +115,7 @@ impl std::error::Error for MergeError {}
 /// Builds the plan for merging a delta into an existing main spec.
 ///
 /// Does not touch the disk. No write happens if the function returns
-/// `Err` — the atomicity promised in `_compagnon/decisions/0001` depends on it.
+/// `Err` — the atomicity promised in `.compagnon/decisions/0001` depends on it.
 pub fn merge_into_existing(
     spec_source: &str,
     spec: &Spec,

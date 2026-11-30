@@ -36,7 +36,7 @@ Rust et fait ses propres choix par-dessus.
 
 - **Un binaire Rust plutôt qu'un paquet Node.js.** Un exécutable précompilé,
   sans environnement d'exécution.
-- **Un dossier `_compagnon/` visible.** Les artefacts de planification sont des
+- **Un dossier `.compagnon/` visible.** Les artefacts de planification sont des
   fichiers sources à part entière : vous les lisez, les comparez et les
   relisez. Le tiret bas initial laisse le dossier visible pour des outils comme
   ripgrep et fd, qui ignorent par défaut les répertoires cachés.
@@ -52,7 +52,7 @@ Rust et fait ses propres choix par-dessus.
   rapport aux décisions héritées, et promotion d'une décision de conception en décision
   d'architecture.
 - Des sources héritées en lecture seule, épinglées par enregistrement git dans
-  `_compagnon/compagnon.lock`.
+  `.compagnon/compagnon.lock`.
 - Une intégration MCP côté compétences : `/compagnon-propose` détecte un identifiant de
   ticket comme `PROJ-123` et récupère le ticket via le serveur MCP Jira
   configuré pour le projet.
@@ -68,16 +68,16 @@ vous êtes le maître et les agents Claude sont vos compagnons.
 ## Développé avec Compagnon
 
 Compagnon est développé avec Compagnon : chaque évolution de son dépôt est planifiée,
-relue et archivée avec l'outil lui-même. Son dossier `_compagnon/` est un exemple
+relue et archivée avec l'outil lui-même. Son dossier `.compagnon/` est un exemple
 réel que vous pouvez parcourir :
 
-- [les spécifications vivantes](https://github.com/mairistem/compagnon/tree/main/_compagnon/specs), qui décrivent ce que fait Compagnon
+- [les spécifications vivantes](https://github.com/mairistem/compagnon/tree/main/.compagnon/specs), qui décrivent ce que fait Compagnon
   aujourd'hui ;
-- [les modifications archivées](https://github.com/mairistem/compagnon/tree/main/_compagnon/changes/archive), chacune avec sa proposition,
+- [les modifications archivées](https://github.com/mairistem/compagnon/tree/main/.compagnon/changes/archive), chacune avec sa proposition,
   ses deltas de spécification, sa conception et ses tâches ;
-- [un compte rendu de relecture](https://github.com/mairistem/compagnon/blob/main/_compagnon/changes/archive/2026-10-13-review-record/review.md), avec les remarques, leurs preuves, les
+- [un compte rendu de relecture](https://github.com/mairistem/compagnon/blob/main/.compagnon/changes/archive/2026-10-13-review-record/review.md), avec les remarques, leurs preuves, les
   réponses de l'auteur et la façon dont chacune a été tranchée ;
-- [les décisions d'architecture](https://github.com/mairistem/compagnon/tree/main/_compagnon/decisions), scellées.
+- [les décisions d'architecture](https://github.com/mairistem/compagnon/tree/main/.compagnon/decisions), scellées.
 
 ## Contribuer
 

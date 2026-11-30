@@ -48,13 +48,13 @@ yourself following `compagnon instructions`, then check, sync and archive
 it. What you lose are the skills: they do the writing for you, and they
 work only in Claude Code.
 
-### Should I save `_compagnon/` and `.claude/skills/` in the project's history (commit them)?
+### Should I save `.compagnon/` and `.claude/skills/` in the project's history (commit them)?
 
 Yes, both. Saving a version of the project's files in its history (kept by
 [git](glossary.md#git)) is called a [commit](glossary.md#commit).
-`_compagnon/` is the record of your specs, decisions and changes: commit
-all of it, including `_compagnon/decisions/seal.yaml` and
-`_compagnon/compagnon.lock`. When `.claude/skills/` is committed, everyone
+`.compagnon/` is the record of your specs, decisions and changes: commit
+all of it, including `.compagnon/decisions/seal.yaml` and
+`.compagnon/compagnon.lock`. When `.claude/skills/` is committed, everyone
 on the team gets the same skills without running `compagnon init`.
 
 ### Does a small fix need a full change?

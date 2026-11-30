@@ -1,7 +1,7 @@
 # Contribuer à Compagnon
 
 Compagnon est développé avec Compagnon : ses propres spécifications,
-décisions et modifications sont dans le dossier `_compagnon/` de son
+décisions et modifications sont dans le dossier `.compagnon/` de son
 [dépôt](glossary.md#dépôt). Cette page résume comment contribuer ; le guide
 complet est
 [CONTRIBUTING.fr.md](https://github.com/mairistem/compagnon/blob/main/CONTRIBUTING.fr.md),
@@ -16,7 +16,7 @@ et [Architecture](architecture.md) explique comment le code est organisé.
   fusion, sans modification Compagnon.
 - **Tout le reste : une modification Compagnon.** Une nouvelle
   fonctionnalité, un changement de comportement, une nouvelle option ou une
-  refactorisation commence par une modification sous `_compagnon/changes/`,
+  refactorisation commence par une modification sous `.compagnon/changes/`,
   relue en même temps que le code.
 
 En cas de doute, ouvrez quand même la demande de fusion et posez la
@@ -53,7 +53,7 @@ cargo test --workspace --locked
 cargo run --locked --quiet --bin compagnon -- validate --strict
 ```
 
-La dernière valide l'arborescence `_compagnon/` de Compagnon lui-même : ses
+La dernière valide l'arborescence `.compagnon/` de Compagnon lui-même : ses
 spécifications, ses modifications en cours et les sceaux de ses décisions
 doivent rester valides. L'intégration continue lance aussi les tests sous
 Linux, macOS et Windows, vérifie que l'espace de travail compile avec Rust
@@ -77,12 +77,12 @@ en sont dispensées.
 3. Réalisez-la, avec `/compagnon-apply` ou à la main, en cochant les
    tâches de `tasks.md`.
 4. Une fois le travail terminé, archivez-la avec
-   `compagnon archive --change <nom>`, pour que `_compagnon/specs/`
+   `compagnon archive --change <nom>`, pour que `.compagnon/specs/`
    décrive le nouveau comportement.
 5. Ouvrez une demande de fusion qui contient la modification archivée et
    le code.
 
-Suivez les décisions acceptées de `_compagnon/decisions/` au lieu d'en
+Suivez les décisions acceptées de `.compagnon/decisions/` au lieu d'en
 débattre à nouveau ; pour en changer une, une modification propose de la
 remplacer.
 
@@ -90,7 +90,7 @@ remplacer.
 
 Les rôles et les compétences sont des consignes données au modèle : leur
 effet se mesure, il ne se devine pas. La
-[décision 0008](https://github.com/mairistem/compagnon/blob/main/_compagnon/decisions/0008-every-change-to-the-workflow-is-evaluated-per-call-for-quality-and-tokens.md),
+[décision 0008](https://github.com/mairistem/compagnon/blob/main/.compagnon/decisions/0008-every-change-to-the-workflow-is-evaluated-per-call-for-quality-and-tokens.md),
 acceptée, en fait la règle : une demande de fusion qui modifie un rôle
 (`assets/roles/`), le déroulé d'une compétence (`assets/workflows/`) ou le
 JSON que lit une compétence (`crates/compagnon-cli/src/contract.rs`) lance

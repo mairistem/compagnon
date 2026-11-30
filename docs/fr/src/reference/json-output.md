@@ -53,7 +53,7 @@ Codes d'erreur courants :
 
 | Code | Signification |
 |---|---|
-| `no_compagnon_root` | Aucun `_compagnon/` dans le répertoire courant ni dans ses parents |
+| `no_compagnon_root` | Aucun `.compagnon/` dans le répertoire courant ni dans ses parents |
 | `no_active_change` | Le projet n'a aucune modification active |
 | `ambiguous_change` | Plusieurs modifications actives et aucun `--change` |
 | `unknown_change` | La modification désignée n'existe pas |
@@ -66,9 +66,9 @@ Codes d'erreur courants :
 | `template_not_found` | Un schéma fait référence à un modèle manquant |
 | `validation_failed` | `sync` ou `archive` a refusé une modification dont la validation signale des erreurs |
 | `review_blocked` | `archive` a refusé une modification dont le compte rendu de relecture manque pour une étape relue, contient un constat de gravité haute encore ouvert ou contesté, ou vient d'un Compagnon plus récent ; le message nomme chaque raison |
-| `invalid_review_mode` | `review.mode`, dans `_compagnon/config.yaml` ou le `change.yaml` d'une modification, n'est ni `inline` ni `isolated` ; le message nomme le fichier et les valeurs admises |
+| `invalid_review_mode` | `review.mode`, dans `.compagnon/config.yaml` ou le `change.yaml` d'une modification, n'est ni `inline` ni `isolated` ; le message nomme le fichier et les valeurs admises |
 | `compagnon_version_unsatisfied` | `validate`, `sync` ou `archive` a refusé de s'exécuter : le Compagnon en cours ne satisfait pas le `compagnon_version` du projet ; le message nomme l'exigence, la version en cours et la correction |
-| `seal_version_unsupported` | `_compagnon/decisions/seal.yaml` a une `version` que ce Compagnon ne lit pas : il a été écrit par un Compagnon plus récent ; le message renvoie à `compagnon self-update` |
+| `seal_version_unsupported` | `.compagnon/decisions/seal.yaml` a une `version` que ce Compagnon ne lit pas : il a été écrit par un Compagnon plus récent ; le message renvoie à `compagnon self-update` |
 | `invalid` | Un fichier invalide, ou un delta qui ne peut pas être fusionné dans sa spécification principale |
 | `unreadable` | Un fichier n'a pas pu être lu |
 | `write_failed` | Un fichier n'a pas pu être écrit |
@@ -143,7 +143,7 @@ le fichier reste intact). Une valeur `--inherit` invalide échoue avec
       "group": "configuration",
       "status": "missing",
       "code": "rules_missing",
-      "message": "no rules: in _compagnon/config.yaml",
+      "message": "no rules: in .compagnon/config.yaml",
       "fix": "/compagnon-configure"
     },
     {
@@ -205,7 +205,7 @@ tableau ci-dessous ; `pr_template` n'apparaît que pour un dépôt GitHub.
       "text": "`--format json` pour `compagnon export`.",
       "breaking": false,
       "change": "2026-10-02-export-json",
-      "archivePath": "_compagnon/changes/archive/2026-10-02-export-json",
+      "archivePath": ".compagnon/changes/archive/2026-10-02-export-json",
       "source": "release_note"
     }
   ],
@@ -239,9 +239,9 @@ Avertissements dans `status` : `release_note_missing`,
 {
   "changeName": "add-audit-log",
   "schemaName": "spec-driven",
-  "changeRoot": "/home/you/acme-app/_compagnon/changes/add-audit-log",
+  "changeRoot": "/home/you/acme-app/.compagnon/changes/add-audit-log",
   "created": [
-    "/home/you/acme-app/_compagnon/changes/add-audit-log/change.yaml"
+    "/home/you/acme-app/.compagnon/changes/add-audit-log/change.yaml"
   ],
   "status": []
 }
@@ -275,7 +275,7 @@ capacités.
       "id": "decisions::Body seal recorded by the CLI",
       "capability": "decisions",
       "requirement": "Body seal recorded by the CLI",
-      "excerpt": "The CLI SHALL maintain a `_compagnon/decisions/seal.yaml` file…"
+      "excerpt": "The CLI SHALL maintain a `.compagnon/decisions/seal.yaml` file…"
     },
     {
       "kind": "decision",
@@ -328,7 +328,7 @@ son code dans `status`.
   "changeName": "add-audit-log",
   "schemaName": "spec-driven",
   "planningHome": "/home/you/acme-app",
-  "changeRoot": "/home/you/acme-app/_compagnon/changes/add-audit-log",
+  "changeRoot": "/home/you/acme-app/.compagnon/changes/add-audit-log",
   "applyRequires": ["tasks"],
   "isPlanningComplete": false,
   "artifacts": [
@@ -371,7 +371,7 @@ supposer le répertoire courant.
 page, `available` indique si `latest` est plus récente, et `snoozed` si
 `compagnon self-update --snooze` l'a mise en sourdine. Il est absent lorsque la
 vérification est désactivée (`CI`, `COMPAGNON_NO_UPDATE_CHECK=1`) ou n'a encore
-jamais réussi. `versionRequirement` est présent lorsque `_compagnon/config.yaml`
+jamais réussi. `versionRequirement` est présent lorsque `.compagnon/config.yaml`
 définit `compagnon_version` : `requirement` est sa valeur, `satisfied` indique si
 la version en cours la respecte. Ces deux objets s'ajoutent sans rien
 changer : un consommateur qui les ignore lit le document comme avant.
@@ -409,7 +409,7 @@ portent leur code dans `status` — voir les [codes](cli.md#compagnon-self-updat
   "schemaName": "spec-driven",
   "artifact": "design",
   "description": "Technical approach and decisions",
-  "resolvedOutputPath": "/home/you/acme-app/_compagnon/changes/add-dark-mode/design.md",
+  "resolvedOutputPath": "/home/you/acme-app/.compagnon/changes/add-dark-mode/design.md",
   "instruction": "Write the document that explains HOW to implement the change.\n…",
   "template": "# Design: <change title>\n…",
   "language": "en",
@@ -423,7 +423,7 @@ portent leur code dans `status` — voir les [codes](cli.md#compagnon-self-updat
     { "origin": "project", "text": "Cite the decisions that constrain the approach." }
   ],
   "dependencies": [
-    { "id": "proposal", "path": "/home/you/acme-app/_compagnon/changes/add-dark-mode/proposal.md", "done": true }
+    { "id": "proposal", "path": "/home/you/acme-app/.compagnon/changes/add-dark-mode/proposal.md", "done": true }
   ],
   "unlocks": ["tasks"],
   "decisions": [
@@ -433,7 +433,7 @@ portent leur code dans `status` — voir les [codes](cli.md#compagnon-self-updat
       "title": "Use SQLite for persistence",
       "status": "accepted",
       "tags": [],
-      "path": "_compagnon/decisions/0003-use-sqlite-for-persistence.md",
+      "path": ".compagnon/decisions/0003-use-sqlite-for-persistence.md",
       "origin": "project"
     }
   ],
@@ -499,10 +499,10 @@ lorsque la configuration ne peut pas être lue — et les autres champs à
     {
       "kind": "change",
       "name": "add-audit-log",
-      "path": "_compagnon/changes/add-audit-log",
+      "path": ".compagnon/changes/add-audit-log",
       "findings": [
         {
-          "path": "_compagnon/changes/add-audit-log/change.yaml",
+          "path": ".compagnon/changes/add-audit-log/change.yaml",
           "line": 1,
           "severity": "error",
           "code": "zero_delta_without_marker",
@@ -517,7 +517,7 @@ lorsque la configuration ne peut pas être lue — et les autres champs à
 ```
 
 `kind` vaut `change`, `spec`, `decisions` ou `config` — ce dernier seulement
-lorsque `_compagnon/config.yaml` ou un schéma de projet a un constat, comme une
+lorsque `.compagnon/config.yaml` ou un schéma de projet a un constat, comme une
 clé que ce Compagnon ne connaît pas (voir
 [Clés inconnues](configuration.md#clés-inconnues)). Une clé d'un schéma de
 projet est un constat `schema_unknown_key` de l'élément `config`, dont le
@@ -535,10 +535,10 @@ elle-même. Voir [Codes de validation](file-formats.md#codes-de-validation).
   "changeName": "add-dark-mode",
   "root": "/home/you/acme-app",
   "updated": [],
-  "created": ["/home/you/acme-app/_compagnon/specs/ui/theme/spec.md"],
+  "created": ["/home/you/acme-app/.compagnon/specs/ui/theme/spec.md"],
   "unchanged": [],
   "deleted": [],
-  "movedTo": "/home/you/acme-app/_compagnon/changes/archive/2026-09-30-add-dark-mode",
+  "movedTo": "/home/you/acme-app/.compagnon/changes/archive/2026-09-30-add-dark-mode",
   "status": []
 }
 ```
@@ -551,7 +551,7 @@ les spécifications principales supprimées par une modification qui retire une 
 ```json
 {
   "changeName": "add-sessions",
-  "path": "_compagnon/changes/add-sessions/review.md",
+  "path": ".compagnon/changes/add-sessions/review.md",
   "exists": true,
   "format": 1,
   "steps": [
@@ -728,7 +728,7 @@ champs que le fichier omet ou rend invalides valent `null`.
       "totalBytes": 18342,
       "summarized": false,
       "files": [
-        { "path": "_compagnon/changes/add-dark-mode/design.md", "bytes": 6120, "treatment": "full" },
+        { "path": ".compagnon/changes/add-dark-mode/design.md", "bytes": 6120, "treatment": "full" },
         "…"
       ]
     }
@@ -804,7 +804,7 @@ présente ainsi :
   "tags": [],
   "supersedes": [],
   "deviatesFrom": [],
-  "path": "…/_compagnon/decisions/0001-use-postgresql-for-persistence.md",
+  "path": "…/.compagnon/decisions/0001-use-postgresql-for-persistence.md",
   "origin": "project",
   "inEffect": false,
   "supersededBy": "project/0003"
@@ -852,18 +852,18 @@ Par exemple, `compagnon decision accept 0002 --json` pour une décision créée 
       "0001"
     ],
     "deviatesFrom": [],
-    "path": "_compagnon/decisions/0002-use-sqlite.md",
+    "path": ".compagnon/decisions/0002-use-sqlite.md",
     "origin": "project",
     "inEffect": true,
     "supersededBy": null
   },
-  "path": "/home/you/acme-app/_compagnon/decisions/0002-use-sqlite.md",
+  "path": "/home/you/acme-app/.compagnon/decisions/0002-use-sqlite.md",
   "bodySha256": "sha256:c8873b83c178dbf8434045f43a722911b9d9913ee9f13915ccda893539b788c1",
   "superseded": [
     {
       "id": "0001",
       "qualifiedId": "project/0001",
-      "path": "/home/you/acme-app/_compagnon/decisions/0001-use-postgresql.md"
+      "path": "/home/you/acme-app/.compagnon/decisions/0001-use-postgresql.md"
     }
   ],
   "status": []

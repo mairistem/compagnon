@@ -94,7 +94,7 @@ Le tableau donne toutes les valeurs que les graphiques dessinent. **Cas** : ens
 
 ## La synchronisation d'une modification
 
-4 cas (`change.sync`) posent une modification de l'archive de ce dépôt sur le dépôt tel qu'il était avant elle, et lancent `/compagnon-sync` dessus. Chaque exécution est vérifiée sans modèle : les fichiers sous `_compagnon/` sont ceux que `compagnon sync` laisse lui-même sur une copie — ou tels qu'ils étaient, quand la compétence doit s'arrêter —, aucun fichier hors de l'étape n'est modifié, et la réponse dit ce que le cas attend. Quand la compétence demande s'il faut mettre compagnon à jour, l'exécution répond **Plus tard**. Une exécution **réussit** quand toutes ses vérifications réussissent. Chaque chiffre est la médiane sur les répétitions, avec son écart.
+4 cas (`change.sync`) posent une modification de l'archive de ce dépôt sur le dépôt tel qu'il était avant elle, et lancent `/compagnon-sync` dessus. Chaque exécution est vérifiée sans modèle : les fichiers sous `.compagnon/` sont ceux que `compagnon sync` laisse lui-même sur une copie — ou tels qu'ils étaient, quand la compétence doit s'arrêter —, aucun fichier hors de l'étape n'est modifié, et la réponse dit ce que le cas attend. Quand la compétence demande s'il faut mettre compagnon à jour, l'exécution répond **Plus tard**. Une exécution **réussit** quand toutes ses vérifications réussissent. Chaque chiffre est la médiane sur les répétitions, avec son écart.
 
 | Mesure | Médiane (écart) |
 |---|---:|
@@ -104,7 +104,7 @@ Le tableau donne toutes les valeurs que les graphiques dessinent. **Cas** : ens
 
 ## L'archivage d'une modification
 
-6 cas (`change.archive`) posent une modification de l'archive de ce dépôt sur le dépôt tel qu'il était avant elle, et lancent `/compagnon-archive` dessus. Chaque exécution est vérifiée sans modèle : les fichiers sous `_compagnon/` sont ceux que `compagnon archive` laisse lui-même sur une copie — ou tels qu'ils étaient, quand la compétence doit s'arrêter —, aucun fichier hors de l'étape n'est modifié, et la réponse dit ce que le cas attend. Quand la compétence demande s'il faut mettre compagnon à jour, l'exécution répond **Plus tard**. Une exécution **réussit** quand toutes ses vérifications réussissent. Chaque chiffre est la médiane sur les répétitions, avec son écart.
+6 cas (`change.archive`) posent une modification de l'archive de ce dépôt sur le dépôt tel qu'il était avant elle, et lancent `/compagnon-archive` dessus. Chaque exécution est vérifiée sans modèle : les fichiers sous `.compagnon/` sont ceux que `compagnon archive` laisse lui-même sur une copie — ou tels qu'ils étaient, quand la compétence doit s'arrêter —, aucun fichier hors de l'étape n'est modifié, et la réponse dit ce que le cas attend. Quand la compétence demande s'il faut mettre compagnon à jour, l'exécution répond **Plus tard**. Une exécution **réussit** quand toutes ses vérifications réussissent. Chaque chiffre est la médiane sur les répétitions, avec son écart.
 
 | Mesure | Médiane (écart) |
 |---|---:|
@@ -134,7 +134,7 @@ Le tableau donne toutes les valeurs que les graphiques dessinent. **Cas** : ens
 
 ## La découverte de compagnon sur un projet
 
-6 cas (`project.onboard`) lancent `/compagnon-onboard` sur un petit projet, un par ligne du tableau de recommandations de la compétence — pas de `_compagnon/`, une configuration sommaire, un projet configuré, une modification active dont le plan est incomplet, une modification prête à être implémentée, plusieurs modifications actives. Chaque exécution est vérifiée sans modèle : aucun fichier n'est modifié, créé ou supprimé, aucune modification n'est créée, et le dernier message de l'agent recommande l'action suivante de l'état du projet, et aucune de celles des autres états. Une exécution **réussit** quand toutes ses vérifications réussissent. Chaque chiffre est la médiane sur les répétitions, avec son écart.
+6 cas (`project.onboard`) lancent `/compagnon-onboard` sur un petit projet, un par ligne du tableau de recommandations de la compétence — pas de `.compagnon/`, une configuration sommaire, un projet configuré, une modification active dont le plan est incomplet, une modification prête à être implémentée, plusieurs modifications actives. Chaque exécution est vérifiée sans modèle : aucun fichier n'est modifié, créé ou supprimé, aucune modification n'est créée, et le dernier message de l'agent recommande l'action suivante de l'état du projet, et aucune de celles des autres états. Une exécution **réussit** quand toutes ses vérifications réussissent. Chaque chiffre est la médiane sur les répétitions, avec son écart.
 
 | Mesure | Médiane (écart) |
 |---|---:|

@@ -9,10 +9,10 @@ de simples fichiers de données : ni code, ni recompilation.
 
 ## Emplacement des schémas
 
-Un schéma de projet est un dossier situé sous `_compagnon/schemas/` :
+Un schéma de projet est un dossier situé sous `.compagnon/schemas/` :
 
 ```text
-_compagnon/schemas/
+.compagnon/schemas/
 └── lite/
     ├── schema.yaml
     └── templates/
@@ -35,7 +35,7 @@ Un schéma de projet nommé `spec-driven` remplace le schéma intégré, sans ri
 changer d'autre.
 
 Le nom d'un schéma est son dossier : `--schema lite`, `schema: lite` et
-`change.yaml` désignent tous `_compagnon/schemas/lite/`. Gardez le `name:` de
+`change.yaml` désignent tous `.compagnon/schemas/lite/`. Gardez le `name:` de
 `schema.yaml` identique au dossier ; s'il diffère, Compagnon utilise tout de même
 le nom du dossier et `compagnon schemas` signale un avertissement
 `schema_name_mismatch`.
@@ -43,7 +43,7 @@ le nom du dossier et `compagnon schemas` signale un avertissement
 ## Écrire un schéma
 
 ```yaml
-# _compagnon/schemas/lite/schema.yaml
+# .compagnon/schemas/lite/schema.yaml
 name: lite
 description: Small changes — a short brief, spec deltas and a task list
 artifacts:
@@ -141,7 +141,7 @@ Choisissez un schéma pour une modification donnée :
 compagnon new change quick-fix --schema lite
 ```
 
-ou faites-en le schéma par défaut du projet dans `_compagnon/config.yaml` :
+ou faites-en le schéma par défaut du projet dans `.compagnon/config.yaml` :
 
 ```yaml
 schema: lite

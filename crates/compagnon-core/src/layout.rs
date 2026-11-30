@@ -5,11 +5,16 @@ use crate::id::ChangeId;
 /// Name of the planning directory.
 ///
 /// A single project-wide constant: changing it costs a recompile, not a
-/// refactor. The `_` prefix keeps it **visible** — search tools
-/// (`ripgrep`, `fd`, and therefore Claude Code's) ignore hidden directories
-/// by default, and a source of truth the agent cannot find is
-/// useless. See `_compagnon/decisions/0003-compagnon-planning-root.md`.
-pub const PLANNING_DIR: &str = "_compagnon";
+/// refactor. It is hidden, beside `.claude/` and `.github/`: Claude Code's
+/// search tools list hidden directories. See
+/// `.compagnon/decisions/0015-the-planning-root-is-compagnon-hidden.md`.
+pub const PLANNING_DIR: &str = ".compagnon";
+
+/// The former planning roots, in the order they are looked for: the
+/// visible `_compagnon/` of 0.7, then the product's former name. Every
+/// command refuses them with `legacy_root`; `compagnon migrate` converts
+/// them.
+pub const FORMER_PLANNING_DIRS: [&str; 2] = ["_compagnon", crate::legacy::PLANNING_DIR];
 
 pub const CONFIG_FILE: &str = "config.yaml";
 pub const LOCK_FILE: &str = "compagnon.lock";
@@ -49,7 +54,7 @@ pub struct Layout {
 }
 
 impl Layout {
-    /// `project_root` is the directory **containing** `_compagnon/`, not `_compagnon/`
+    /// `project_root` is the directory **containing** `.compagnon/`, not `.compagnon/`
     /// itself.
     pub fn new(project_root: impl Into<PathBuf>) -> Self {
         Self {
@@ -148,8 +153,8 @@ mod tests {
             "relative/sub/file.md"
         );
         assert_eq!(
-            slashed(Path::new("C:\\work\\acme\\_compagnon")),
-            "C:/work/acme/_compagnon"
+            slashed(Path::new("C:\\work\\acme\\.compagnon")),
+            "C:/work/acme/.compagnon"
         );
     }
 
@@ -158,26 +163,26 @@ mod tests {
         let layout = Layout::new("/tmp/project");
         let change = ChangeId::parse("add-auth").unwrap();
 
-        assert_eq!(layout.planning_dir(), Path::new("/tmp/project/_compagnon"));
+        assert_eq!(layout.planning_dir(), Path::new("/tmp/project/.compagnon"));
         assert_eq!(
             layout.config_file(),
-            Path::new("/tmp/project/_compagnon/config.yaml")
+            Path::new("/tmp/project/.compagnon/config.yaml")
         );
         assert_eq!(
             layout.change_dir(&change),
-            Path::new("/tmp/project/_compagnon/changes/add-auth")
+            Path::new("/tmp/project/.compagnon/changes/add-auth")
         );
         assert_eq!(
             layout.change_metadata(&change),
-            Path::new("/tmp/project/_compagnon/changes/add-auth/change.yaml")
+            Path::new("/tmp/project/.compagnon/changes/add-auth/change.yaml")
         );
         assert_eq!(
             layout.archived_change_dir(&change, "2026-09-08"),
-            Path::new("/tmp/project/_compagnon/changes/archive/2026-09-08-add-auth")
+            Path::new("/tmp/project/.compagnon/changes/archive/2026-09-08-add-auth")
         );
         assert_eq!(
             layout.spec_file("identity/user-auth"),
-            Path::new("/tmp/project/_compagnon/specs/identity/user-auth/spec.md")
+            Path::new("/tmp/project/.compagnon/specs/identity/user-auth/spec.md")
         );
     }
 }

@@ -53,7 +53,7 @@ et vous donne un résumé court.
 ⏺ 7 tâches sur 7 faites · 2 remarques de relecture, rien à trancher.
 > La modification est terminée, archive-la
 ⏺ Bash(compagnon archive --change add-dark-mode)
-  ⎿ ✓ Archived · moved to _compagnon/changes/archive/2026-11-27-add-dark-mode
+  ⎿ ✓ Archived · moved to .compagnon/changes/archive/2026-11-27-add-dark-mode
 ```
 
 Deux phrases : Claude réalise et relit, puis range le plan.
@@ -152,7 +152,7 @@ compagnon archive --change <name>
 3. Elle recopie les deltas dans les spécifications du projet, comme la
    synchronisation.
 4. Elle déplace le dossier de la modification dans
-   `_compagnon/changes/archive/<YYYY-MM-DD>-<name>/`.
+   `.compagnon/changes/archive/<YYYY-MM-DD>-<name>/`.
 
 Rien ne change sur le disque tant que toute la mise à jour n'a pas été
 vérifiée. Ensuite, les spécifications du projet décrivent ce que vous
@@ -188,7 +188,7 @@ compagnon sync --change <name>
 ```
 
 `/compagnon-sync` recopie les deltas de la modification dans les
-spécifications du projet, sous `_compagnon/specs/`, **sans** déplacer la
+spécifications du projet, sous `.compagnon/specs/`, **sans** déplacer la
 modification. Elle sert quand une autre modification en cours a besoin de
 voir une nouvelle capacité, ou pour vérifier le résultat avant
 l'archivage. Elle vous dit quelles spécifications ont été créées, mises à

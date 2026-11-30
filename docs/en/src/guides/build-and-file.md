@@ -52,7 +52,7 @@ fresh eyes, fixes what is clear-cut, and gives you a short summary.
 ⏺ 7 tasks out of 7 done · 2 review notes, nothing to decide.
 > The change is done, archive it
 ⏺ Bash(compagnon archive --change add-dark-mode)
-  ⎿ ✓ Archived · moved to _compagnon/changes/archive/2026-11-27-add-dark-mode
+  ⎿ ✓ Archived · moved to .compagnon/changes/archive/2026-11-27-add-dark-mode
 ```
 
 Two sentences: Claude builds and reviews, then files the plan away.
@@ -142,7 +142,7 @@ compagnon archive --change <name>
    shows what is left. Claude never records a decision in your place.
 3. It copies the deltas into the project's specs, as sync does.
 4. It moves the change's folder to
-   `_compagnon/changes/archive/<YYYY-MM-DD>-<name>/`.
+   `.compagnon/changes/archive/<YYYY-MM-DD>-<name>/`.
 
 Nothing on disk changes until the whole update has been checked.
 Afterwards, the project's specs describe what you shipped, and the
@@ -175,7 +175,7 @@ compagnon sync --change <name>
 ```
 
 `/compagnon-sync` copies the change's deltas into the project's specs, in
-`_compagnon/specs/`, **without** moving the change. Use it when another
+`.compagnon/specs/`, **without** moving the change. Use it when another
 change in progress needs to see a new capability, or to check the result
 before archiving. It tells you which specs were created, updated or left
 unchanged. Usually you skip it: archiving syncs for you.

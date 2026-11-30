@@ -246,7 +246,7 @@ The built-in patterns favour precision: `access_token` rather than `token`
 (a lexer has tokens), `street_address` rather than `address` (a socket
 has one). What they miss for your project, add with
 [`triggers:`](reference/configuration.md#triggers) in
-`_compagnon/config.yaml`.
+`.compagnon/config.yaml`.
 
 **The diff.** Compagnon asks git, locally, for what the branch changed since it
 left the default branch — `origin/HEAD`, else `main`, else `master` —
@@ -261,7 +261,7 @@ Outside git, without a commit or a default branch — or in a shallow CI
 clone without the merge-base; use `fetch-depth: 0` there — there is no
 diff.
 
-Some files are left out of every trigger: the planning folder `_compagnon/`
+Some files are left out of every trigger: the planning folder `.compagnon/`
 and the Compagnon skills (`planning`), vendored dependencies — `node_modules`,
 `vendor`, `third_party` (`vendored`) —, lock files such as `Cargo.lock` or
 `package-lock.json` (`lockfile`), and generated files such as `*.min.js`
@@ -312,7 +312,7 @@ serves keeps those languages only. `compagnon roles --json` says which in
 
 What the reviewing roles find — the skeptic and the experts at
 `plan.challenge`, the newcomer and the experts at `code.review` — is
-written to the change's **review record**, `_compagnon/changes/<name>/review.md`,
+written to the change's **review record**, `.compagnon/changes/<name>/review.md`,
 before anything is fixed or reported. Each finding quotes its evidence
 verbatim at a location Compagnon can check, and carries a severity and a
 confidence on one shared scale:
@@ -449,7 +449,7 @@ summary then run on Sonnet too. Planning stays on the strongest model.
 
 ## Configuring roles
 
-Every role is active by default. In `_compagnon/config.yaml`, `roles:` maps a
+Every role is active by default. In `.compagnon/config.yaml`, `roles:` maps a
 role id to its setting:
 
 ```yaml
@@ -571,9 +571,9 @@ configured. What each skill does is in [Asking Claude](skills.md).
 |---|---|---|---|
 | `/compagnon-explore` | [Thinking partner](#thinking-partner-compagnon-explore) | Is this worth building, and how? | Nothing |
 | `/compagnon-sync`, `/compagnon-archive` | [Maintainer of the living specs](#maintainer-of-the-living-specs-compagnon-sync-compagnon-archive) | Do the main specs describe what was planned and shipped? | Through the CLI only |
-| `/compagnon-update` | [Editor](#editor-compagnon-update) | Is the revised artifact still consistent with the others? | `_compagnon/changes/<name>/` only |
+| `/compagnon-update` | [Editor](#editor-compagnon-update) | Is the revised artifact still consistent with the others? | `.compagnon/changes/<name>/` only |
 | `/compagnon-onboard` | [Guide](#guide-compagnon-onboard) | Where does this project stand, and what comes next? | Nothing |
-| `/compagnon-configure` | [Project setup analyst](#project-setup-analyst-compagnon-configure) | What must an agent know about this project before writing? | `_compagnon/config.yaml`, after confirmation |
+| `/compagnon-configure` | [Project setup analyst](#project-setup-analyst-compagnon-configure) | What must an agent know about this project before writing? | `.compagnon/config.yaml`, after confirmation |
 
 <details>
 <summary>Under the hood: each stance's criteria</summary>
@@ -601,9 +601,9 @@ asked.
 
 ### Maintainer of the living specs (`/compagnon-sync`, `/compagnon-archive`)
 
-Keeps `_compagnon/specs/` describing the system. `/compagnon-sync` merges a change's
+Keeps `.compagnon/specs/` describing the system. `/compagnon-sync` merges a change's
 deltas without moving it; `/compagnon-archive` merges them and moves the change
-to `_compagnon/changes/archive/<date>-<name>/`. Done when:
+to `.compagnon/changes/archive/<date>-<name>/`. Done when:
 
 - planning is complete — otherwise nothing is run;
 - the merge goes through `compagnon sync` or `compagnon archive`, never through a
@@ -645,7 +645,7 @@ fix, not even `compagnon init`.
 
 ### Project setup analyst (`/compagnon-configure`)
 
-Proposes the `context:` and per-artifact `rules:` of `_compagnon/config.yaml`
+Proposes the `context:` and per-artifact `rules:` of `.compagnon/config.yaml`
 from the project itself. Done when:
 
 - the reading stays within its budget — README and CONTRIBUTING in full, at
@@ -657,7 +657,7 @@ from the project itself. Done when:
 - the diff is shown and you are asked before anything is written.
 
 It writes only on your yes, changes only `context:` and `rules:`, keeps
-every other field and comment, and refuses if `_compagnon/config.yaml` does not
+every other field and comment, and refuses if `.compagnon/config.yaml` does not
 exist.
 
 </details>

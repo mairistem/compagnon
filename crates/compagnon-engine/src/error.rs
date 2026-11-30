@@ -11,27 +11,28 @@ pub enum EngineError {
     #[error("no compagnon project found from {from} — run `compagnon init` at the project root")]
     NoRoot { from: PathBuf },
 
-    /// A project still laid out under the product's former name: refused,
-    /// never read, until `compagnon migrate` converts it.
+    /// A project still on a former planning root: refused, never read,
+    /// until `compagnon migrate` converts it.
     #[error(
-        "{dir} holds a project set up before the rename ({former}/) — run `compagnon migrate` there to convert it",
-        former = compagnon_core::legacy::PLANNING_DIR
+        "{dir} holds a project in the former folder {former}/ — run `compagnon migrate` there to move it to {current}/",
+        current = compagnon_core::layout::PLANNING_DIR
     )]
-    LegacyRoot { dir: PathBuf },
+    LegacyRoot { dir: PathBuf, former: &'static str },
 
     /// An inherited source still laid out under the product's former
     /// name: never read, never modified. For a git source, the pin may also
     /// predate the source's migration.
-    #[error("{}", legacy_source_message(source_name, kind))]
+    #[error("{}", legacy_source_message(source_name, former, kind))]
     LegacySource {
         source_name: String,
+        former: &'static str,
         kind: crate::sources::SourceKind,
     },
 
     /// Both planning roots exist: which one holds the truth is the user's
     /// decision, never `compagnon migrate`'s.
     #[error(
-        "{dir} holds both {former}/ and _compagnon/ — keep the one that holds your project, \
+        "{dir} holds both {former}/ and .compagnon/ — keep the one that holds your project, \
          remove or move the other, then run `compagnon migrate` again",
         former = compagnon_core::legacy::PLANNING_DIR
     )]
@@ -89,7 +90,7 @@ pub enum EngineError {
     #[error("{path} is invalid: {reason}")]
     InvalidCompagnonVersion { path: PathBuf, reason: String },
 
-    /// `review.mode` is not a review mode, in `_compagnon/config.yaml` or a
+    /// `review.mode` is not a review mode, in `.compagnon/config.yaml` or a
     /// change's `change.yaml`. A code of its own, like
     /// `InvalidCompagnonVersion`: a skill tests the code, not the message.
     #[error("{path} is invalid: {reason}")]
@@ -169,11 +170,14 @@ pub enum EngineError {
     Core(#[from] CoreError),
 }
 
-fn legacy_source_message(source: &str, kind: &crate::sources::SourceKind) -> String {
+fn legacy_source_message(
+    source: &str,
+    former: &str,
+    kind: &crate::sources::SourceKind,
+) -> String {
     let mut message = format!(
-        "inherited source `{source}` is laid out under the former name ({}/) and is not read: \
-         its maintainers must run `compagnon migrate` in it",
-        compagnon_core::legacy::PLANNING_DIR
+        "inherited source `{source}` is in the former folder {former}/ and is not read: \
+         its maintainers must run `compagnon migrate` in it"
     );
     if *kind == crate::sources::SourceKind::Git {
         message.push_str(

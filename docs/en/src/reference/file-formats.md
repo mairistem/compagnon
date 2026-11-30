@@ -11,9 +11,9 @@ parsers, so templates can carry guidance in `<!-- … -->` comments.
 
 ## Main spec
 
-Path: `_compagnon/specs/<capability>/spec.md`, where `<capability>` is one or more
+Path: `.compagnon/specs/<capability>/spec.md`, where `<capability>` is one or more
 kebab-case segments (`ui/theme`). Only a file named exactly `spec.md` is a
-main spec: other files under `_compagnon/specs/`, such as a `README.md`, are
+main spec: other files under `.compagnon/specs/`, such as a `README.md`, are
 ignored by `compagnon list --specs` and `compagnon validate`.
 
 ```markdown
@@ -54,7 +54,7 @@ the delta's `## Purpose`.
 
 ## Spec delta
 
-Path: `_compagnon/changes/<name>/specs/<capability>/spec.md`, with the same
+Path: `.compagnon/changes/<name>/specs/<capability>/spec.md`, with the same
 capability path as the main spec it modifies.
 
 ```markdown
@@ -263,7 +263,7 @@ verify it.
 
 ## change.yaml
 
-Path: `_compagnon/changes/<name>/change.yaml`. Written by `compagnon new change`.
+Path: `.compagnon/changes/<name>/change.yaml`. Written by `compagnon new change`.
 `<name>` is never `archive`, the folder of archived changes.
 
 ```yaml
@@ -274,7 +274,7 @@ goal: Let users switch the UI to a dark theme
 
 | Key | Type | Meaning |
 |---|---|---|
-| `schema` | string, required | Schema of the change: `spec-driven`, or the folder name of a project schema under `_compagnon/schemas/` |
+| `schema` | string, required | Schema of the change: `spec-driven`, or the folder name of a project schema under `.compagnon/schemas/` |
 | `created` | date | Creation date, `YYYY-MM-DD` |
 | `goal` | string | The goal given with `--goal` |
 | `skip_specs` | boolean | The change intentionally has no spec delta: the artifacts writing under `specs/` are skipped, and validation accepts zero deltas |
@@ -304,7 +304,7 @@ with a `schema_unknown_key` warning naming the key and its line.
 
 ## review.md
 
-Path: `_compagnon/changes/<name>/review.md`. The change's
+Path: `.compagnon/changes/<name>/review.md`. The change's
 [review record](../guides/review-record.md), written by `/compagnon-propose`
 (`plan.challenge`) and `/compagnon-apply` (`code.review`), or by hand. It is
 not a planning artifact: `compagnon status` ignores it, `compagnon sync` leaves
@@ -386,7 +386,7 @@ instead, which an older Compagnon refuses to check. The transitions and the chec
 
 ## corrections.md
 
-Path: `_compagnon/changes/<name>/corrections.md`. The instructions the author
+Path: `.compagnon/changes/<name>/corrections.md`. The instructions the author
 gave the agent about how the project does things, noted by
 `/compagnon-propose`, `/compagnon-apply` and `/compagnon-update` — see
 [the author's corrections](../skills.md#the-authors-corrections). Like
@@ -432,7 +432,7 @@ changes again — and rewrite the history if the commit was already pushed.
 
 ## Decision (ADR)
 
-Path: `_compagnon/decisions/NNNN-<slug>.md`. Every `.md` file in this folder is
+Path: `.compagnon/decisions/NNNN-<slug>.md`. Every `.md` file in this folder is
 parsed as a decision.
 
 ```markdown
@@ -485,7 +485,7 @@ the body byte for byte as it was, so the seal stays valid.
 
 ## seal.yaml
 
-Path: `_compagnon/decisions/seal.yaml`. Maintained by Compagnon; do not edit it by
+Path: `.compagnon/decisions/seal.yaml`. Maintained by Compagnon; do not edit it by
 hand.
 
 ```yaml
@@ -510,7 +510,7 @@ field in a file of a known version is a corruption, reported as
 
 ## compagnon.lock
 
-Path: `_compagnon/compagnon.lock`. Written only by `compagnon sources update`, in TOML.
+Path: `.compagnon/compagnon.lock`. Written only by `compagnon sources update`, in TOML.
 
 ```toml
 version = 1
@@ -581,7 +581,7 @@ may be reworded between versions; codes are not.
 | `modified_uses_old_name` | error | `MODIFIED` uses the old name of a renamed requirement |
 | `zero_delta_without_marker` | error | A change has no delta and does not declare `skip_specs: true` |
 | `skip_specs_conflict` | error | A change declares `skip_specs: true` but has deltas |
-| `decision_missing_frontmatter` | error | A file in `_compagnon/decisions/` has no frontmatter |
+| `decision_missing_frontmatter` | error | A file in `.compagnon/decisions/` has no frontmatter |
 | `decision_missing_field` | error | A decision lacks a required field, or has an unknown one |
 | `decision_unknown_status` | error | A decision has an unknown status |
 | `decision_field_type_mismatch` | error | A frontmatter field has the wrong shape |
@@ -593,7 +593,7 @@ may be reworded between versions; codes are not.
 | `domains_invalid` | error | The proposal's `## Domains` has a line that is neither an item nor `None`, or `None` next to a ticked domain |
 | `domains_missing` | warning | An active change's proposal has no `## Domains` section |
 | `domain_suggested` | warning | The change's diff suggests a domain the proposal neither ticks nor keeps unticked with a reason |
-| `invalid_trigger` | error | A group of `triggers:` in `_compagnon/config.yaml` has no known domain, no trigger, or a glob or expression that does not compile (a warning for a key Compagnon does not know) |
+| `invalid_trigger` | error | A group of `triggers:` in `.compagnon/config.yaml` has no known domain, no trigger, or a glob or expression that does not compile (a warning for a key Compagnon does not know) |
 | `review_invalid` | error | The review record's layout, a finding's field, id or location, a status or a transition is wrong |
 | `review_decision_incomplete` | error | A history entry lacks its `ref`, `note` or `to`, or a risk is accepted, or a high finding deferred, by someone other than a human |
 | `review_location_missing` | error | A finding cites a file, a line or a heading that does not exist |
@@ -610,7 +610,7 @@ may be reworded between versions; codes are not.
 | `corrections_format_unsupported` | warning | `corrections.md` comes from a newer Compagnon; nothing in it is checked |
 | `delta_section_empty` | warning | A delta section has no entry, so nothing of it is merged |
 | `decision_unsealed` | warning | An accepted or superseded local decision has no seal |
-| `unknown_config_key` | warning | `_compagnon/config.yaml` holds a top-level or `mcp` key this Compagnon does not know — see [Unknown keys](configuration.md#unknown-keys) |
+| `unknown_config_key` | warning | `.compagnon/config.yaml` holds a top-level or `mcp` key this Compagnon does not know — see [Unknown keys](configuration.md#unknown-keys) |
 | `decision_orphan_seal` | warning | A seal has no matching decision |
 | `decision_supersedes_unknown` | warning | `supersedes` names an unknown decision |
 | `decision_id_collision` | warning | A local and an inherited decision share an id |

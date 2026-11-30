@@ -7,7 +7,7 @@ prose and structure alike.
 
 ## Setting the language
 
-The `language:` key of `_compagnon/config.yaml` sets the language of the
+The `language:` key of `.compagnon/config.yaml` sets the language of the
 artifacts, as an ISO 639 code:
 
 ```yaml
@@ -45,7 +45,7 @@ Detection keeps only the language part of the locale — `fr_FR.UTF-8` gives
 `zh-Hans`. Pass `--language` to record any other region. `--no-detect` disables locale detection along with the rest
 of the environment probe.
 
-On a project that already has a `_compagnon/config.yaml`, `compagnon init` does not
+On a project that already has a `.compagnon/config.yaml`, `compagnon init` does not
 touch the file. To change the language later, edit the key.
 
 ## What is translated, and what is not
@@ -140,7 +140,7 @@ follow, both valid, since Compagnon reads both languages in one document:
 
 > **Warning**
 > A Compagnon release older than this catalog rejects French keywords. Before
-> your team writes them, raise `compagnon_version` in `_compagnon/config.yaml` to
+> your team writes them, raise `compagnon_version` in `.compagnon/config.yaml` to
 > the first release whose changelog announces them, so that every
 > contributor runs a Compagnon that reads them. A heading in a language Compagnon
 > does not know, such as `### Requisito:`, is reported in a delta section

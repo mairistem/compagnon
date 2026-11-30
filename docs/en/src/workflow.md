@@ -71,7 +71,7 @@ This page says what the main four do: propose, apply, sync and archive.
 
 ## The plan's files
 
-A change lives in its own folder, `_compagnon/changes/<name>/`. Each file
+A change lives in its own folder, `.compagnon/changes/<name>/`. Each file
 in it is an [artifact](glossary.md#artifact), and each has one author:
 
 | File | What it says | Who writes it |
@@ -227,7 +227,7 @@ raised it, and the finding's id and status. With none, the summary says
 - `/compagnon-onboard` gives a tour, lists up to five missing setup items
   from `compagnon doctor`, and suggests one next step. It changes nothing.
 - `/compagnon-configure` reads your project and drafts the `context:` and
-  `rules:` of `_compagnon/config.yaml`, testing rules included, and writes
+  `rules:` of `.compagnon/config.yaml`, testing rules included, and writes
   only after you confirm. `compagnon init` and `compagnon status` suggest
   it while there are no `rules:`.
 

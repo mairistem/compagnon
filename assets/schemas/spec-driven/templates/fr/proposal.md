@@ -19,12 +19,12 @@
 ### Capacités modifiées
 
 <!-- Une ligne par capacité dont les EXIGENCES changent, avec son chemin exact
-     sous `_compagnon/specs/`. Laissez vide s'il n'y en a pas. -->
+     sous `.compagnon/specs/`. Laissez vide s'il n'y en a pas. -->
 
 ### Capacités supprimées
 
 <!-- Une ligne par capacité que ce change supprime entièrement. Chaque entrée est
-     le chemin exact sous `_compagnon/specs/`. Demande `retire_capabilities: true`
+     le chemin exact sous `.compagnon/specs/`. Demande `retire_capabilities: true`
      dans `change.yaml` et une section `## Exigences SUPPRIMÉES` qui vide la
      spec. Sans ce marqueur, sync et archive refusent plutôt que d'effectuer une
      opération irréversible. Laissez vide s'il n'y en a pas. -->

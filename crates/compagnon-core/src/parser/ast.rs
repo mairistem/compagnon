@@ -133,7 +133,7 @@ impl DeltaSection {
     }
 }
 
-/// A main spec read from `_compagnon/specs/<capability>/spec.md`.
+/// A main spec read from `.compagnon/specs/<capability>/spec.md`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Spec {
     pub purpose: Option<PurposeBlock>,
@@ -151,7 +151,7 @@ pub struct Spec {
     pub lang: Lang,
 }
 
-/// A delta read from `_compagnon/changes/<name>/specs/<capability>/spec.md`.
+/// A delta read from `.compagnon/changes/<name>/specs/<capability>/spec.md`.
 ///
 /// `purpose` only makes sense for a new capability — a delta for an
 /// existing capability that carries one must be reported by the validator

@@ -555,7 +555,7 @@ mod tests {
         fn new(http: MemoryHttp, exe: MemoryExecutable) -> Self {
             Self {
                 fs: MemoryFileSystem::new()
-                    .with_file("/p/_compagnon/config.yaml", "schema: spec-driven\n"),
+                    .with_file("/p/.compagnon/config.yaml", "schema: spec-driven\n"),
                 env: env_at("/p"),
                 clock: FixedClock("2026-10-12".into()),
                 http,

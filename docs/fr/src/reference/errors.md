@@ -22,7 +22,7 @@ installé : son dossier n'est pas dans votre `PATH`. Voir
 error: no compagnon project found from /home/you — run `compagnon init` at the project root
 ```
 
-Compagnon cherche un dossier `_compagnon/` dans le dossier courant, puis dans
+Compagnon cherche un dossier `.compagnon/` dans le dossier courant, puis dans
 chaque dossier au-dessus. Il n'en a trouvé aucun. Lancez la commande depuis
 votre projet, ou mettez le projet en place avec `compagnon init`. Avec
 `--json`, le code est `no_compagnon_root`.
@@ -114,7 +114,7 @@ rédigez la nouvelle décision, puis acceptez-la. Voir
 [Décisions](../guides/decisions.md#remplacée).
 
 Pour tenir les outils de mise en forme à l'écart des décisions, excluez
-`_compagnon/decisions/` dans leurs réglages.
+`.compagnon/decisions/` dans leurs réglages.
 
 ### `decision_unsealed`
 
@@ -139,7 +139,7 @@ refuse avec le même code une décision qui n'est pas `accepted`.
 
 ### `decision_missing_frontmatter`
 
-Compagnon lit chaque fichier `.md` de `_compagnon/decisions/` comme une
+Compagnon lit chaque fichier `.md` de `.compagnon/decisions/` comme une
 décision. Sortez de ce dossier les autres fichiers Markdown, un README par
 exemple.
 
@@ -202,7 +202,7 @@ Il y a deux causes probables.
 1. L'outil Jira n'était pas défini lors de la génération des compétences.
    Dans `.claude/skills/compagnon-propose/SKILL.md`, vous lisez alors
    « (Jira MCP not configured) » à la place du nom de l'outil. Ajoutez la
-   clé `mcp.jira_tool` à `_compagnon/config.yaml`, puis lancez
+   clé `mcp.jira_tool` à `.compagnon/config.yaml`, puis lancez
    `compagnon update --force`.
 2. L'outil est défini, mais indisponible dans la session Claude Code en
    cours : nom erroné, serveur non connecté ou connexion expirée. La
@@ -226,7 +226,7 @@ celles-ci :
   `main` : un dépôt dont la branche par défaut est `master` demande
   `…/repo.git@master`.
 
-Corrigez la cause, ou la `ref:` dans `_compagnon/config.yaml`, puis lancez
+Corrigez la cause, ou la `ref:` dans `.compagnon/config.yaml`, puis lancez
 `compagnon sources update`.
 
 ### `managed_section_malformed`
@@ -254,7 +254,7 @@ ordinateur. C'est typique sur une machine neuve. Lancez
 
 Un fichier que Compagnon refuse de lire. Le cas le plus fréquent : le
 Compagnon d'un collègue échoue sur votre configuration, parce qu'il est plus
-ancien que votre `_compagnon/config.yaml` et que le fichier contient un
+ancien que votre `.compagnon/config.yaml` et que le fichier contient un
 réglage que sa version ne connaît pas.
 
 - **Compagnon 0.5 et les versions antérieures** rejettent toute clé
@@ -279,7 +279,7 @@ dans une entrée de `inherits` ou dans `changelog` échoue toujours avec
 
 ### `unknown_config_key`
 
-`_compagnon/config.yaml` contient une clé que ce Compagnon ne connaît pas.
+`.compagnon/config.yaml` contient une clé que ce Compagnon ne connaît pas.
 Cette clé est ignorée ; le reste de la configuration s'applique. Il y a deux
 raisons possibles :
 
@@ -310,7 +310,7 @@ D'ici là, `compagnon validate --strict` échoue.
 ### `schema_unknown_key`
 
 Un [schéma](../glossary.md#schéma) de votre projet,
-`_compagnon/schemas/<nom>/schema.yaml`, contient une clé que ce Compagnon ne
+`.compagnon/schemas/<nom>/schema.yaml`, contient une clé que ce Compagnon ne
 connaît pas. L'avertissement nomme la clé et sa ligne. La clé est ignorée,
 et le schéma reste utilisable.
 

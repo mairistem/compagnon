@@ -7,7 +7,7 @@ that inherits from it receives them — without copying anything.
 
 <figure class="diagram">
 <div class="scroll">
-<svg viewBox="0 0 760 270" role="img" aria-label="Inherited sources: a shared repository or folder, acme-standards, holds context, rules and decisions, and is read-only. Two projects, acme-api and acme-web, each read it at the commit pinned in their own _compagnon/compagnon.lock. Only compagnon sources update moves a pin.">
+<svg viewBox="0 0 760 270" role="img" aria-label="Inherited sources: a shared repository or folder, acme-standards, holds context, rules and decisions, and is read-only. Two projects, acme-api and acme-web, each read it at the commit pinned in their own .compagnon/compagnon.lock. Only compagnon sources update moves a pin.">
 <defs><marker id="dg-inherited-sources-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--dg-line)"/></marker></defs>
 <rect x="8" y="40" width="236" height="176" rx="12" style="fill:var(--dg-box);stroke:var(--dg-line)" stroke-width="2"/>
 <text x="24" y="68" font-size="14" font-weight="600" style="fill:var(--dg-ink)">Shared repository or folder</text>
@@ -22,12 +22,12 @@ that inherits from it receives them — without copying anything.
 <rect x="470" y="20" width="282" height="100" rx="12" style="fill:var(--dg-box);stroke:var(--dg-claude)" stroke-width="2"/>
 <text x="486" y="46" font-size="14" font-weight="600" style="fill:var(--dg-ink)">Project acme-api</text>
 <rect x="486" y="58" width="250" height="48" rx="8" style="fill:var(--dg-file);stroke:var(--dg-line)" stroke-width="1"/>
-<text x="498" y="77" class="mono" font-size="12" style="fill:var(--dg-ink)">_compagnon/compagnon.lock</text>
+<text x="498" y="77" class="mono" font-size="12" style="fill:var(--dg-ink)">.compagnon/compagnon.lock</text>
 <text x="498" y="96" class="mono" font-size="12" style="fill:var(--dg-muted)">commit = "12958274…"</text>
 <rect x="470" y="144" width="282" height="100" rx="12" style="fill:var(--dg-box);stroke:var(--dg-claude)" stroke-width="2"/>
 <text x="486" y="170" font-size="14" font-weight="600" style="fill:var(--dg-ink)">Project acme-web</text>
 <rect x="486" y="182" width="250" height="48" rx="8" style="fill:var(--dg-file);stroke:var(--dg-line)" stroke-width="1"/>
-<text x="498" y="201" class="mono" font-size="12" style="fill:var(--dg-ink)">_compagnon/compagnon.lock</text>
+<text x="498" y="201" class="mono" font-size="12" style="fill:var(--dg-ink)">.compagnon/compagnon.lock</text>
 <text x="498" y="220" class="mono" font-size="12" style="fill:var(--dg-muted)">commit = "12958274…"</text>
 <line x1="246" y1="104" x2="466" y2="70" style="stroke:var(--dg-line)" stroke-width="2" marker-end="url(#dg-inherited-sources-arrow)"/>
 <line x1="246" y1="152" x2="466" y2="194" style="stroke:var(--dg-line)" stroke-width="2" marker-end="url(#dg-inherited-sources-arrow)"/>
@@ -42,12 +42,12 @@ that inherits from it receives them — without copying anything.
 ## What a source provides
 
 An inherited source is another Compagnon project, one that has its own
-`_compagnon/config.yaml`. Your project reads three things from it:
+`.compagnon/config.yaml`. Your project reads three things from it:
 
 - its **`context:`**, prepended to your own context in every artifact's
   instructions;
 - its **`rules:`**, prepended to your own rules for the same artifact;
-- its **decisions**, from its `_compagnon/decisions/` folder, which are handed to
+- its **decisions**, from its `.compagnon/decisions/` folder, which are handed to
   the agent with yours when it writes a `design.md`.
 
 Sources are read-only. Compagnon never writes to them, and it only ever reads
@@ -75,13 +75,13 @@ compagnon init --yes --inherit /home/you/acme-standards.git@main
 ```text
 compagnon initialized in /home/you/acme-api
 
-  Structure   _compagnon/ — specs, decisions, changes, schemas
+  Structure   .compagnon/ — specs, decisions, changes, schemas
   Skills      compagnon-propose, compagnon-explore, compagnon-onboard, compagnon-apply, compagnon-sync, compagnon-archive, compagnon-update, compagnon-configure → .claude/skills/
   Inherits    /home/you/acme-standards.git @main → pinned 8dc995327621
 …
 ```
 
-`compagnon init` writes them under `inherits:` in the new `_compagnon/config.yaml`:
+`compagnon init` writes them under `inherits:` in the new `.compagnon/config.yaml`:
 
 ```yaml
 # set with compagnon init --inherit
@@ -119,7 +119,7 @@ A `path:` source is a folder on your machine — typically a clone of your
 team's shared repository:
 
 ```yaml
-# _compagnon/config.yaml
+# .compagnon/config.yaml
 inherits:
   - path: ~/src/acme-standards
 ```
@@ -162,7 +162,7 @@ compagnon.lock updated.
 ```
 
 This resolves each `ref` to a commit with `git ls-remote`, fetches that
-commit into a local cache, and records it in `_compagnon/compagnon.lock`:
+commit into a local cache, and records it in `.compagnon/compagnon.lock`:
 
 ```toml
 version = 1
@@ -205,8 +205,8 @@ Each source is in one of these states:
 
 | State | Meaning |
 |---|---|
-| `resolved` | `path:` source found, with a `_compagnon/config.yaml` |
-| `unreadable` | `path:` source missing, or without a `_compagnon/config.yaml` |
+| `resolved` | `path:` source found, with a `.compagnon/config.yaml` |
+| `unreadable` | `path:` source missing, or without a `.compagnon/config.yaml` |
 | `unlocked` | `git:` source not in `compagnon.lock` yet — run `compagnon sources update` |
 | `locked` | `git:` source pinned and present in the cache |
 | `needs_update` | `git:` source pinned but missing from the cache — run `compagnon sources update` |

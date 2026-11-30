@@ -6,7 +6,7 @@ chapitre explique comment une décision est proposée, acceptée, remplacée et,
 si besoin, contournée.
 
 Une [décision](../glossary.md#décision), ou ADR (*architecture decision
-record*), est un fichier rangé dans `_compagnon/decisions/`, nommé d'un
+record*), est un fichier rangé dans `.compagnon/decisions/`, nommé d'un
 numéro et d'un titre court (`NNNN-<nom-court>.md`). Elle contient le
 contexte qui a mené au choix, le choix lui-même, ses conséquences et les
 autres options envisagées. Claude reçoit les décisions **en vigueur**
@@ -117,7 +117,7 @@ compagnon decision seal 0001 --force   # enregistre le nouveau texte d'une déci
 
 Lorsqu'une décision devient acceptée par une commande `compagnon decision` —
 `accept`, ou `new --status accepted` — Compagnon enregistre une empreinte
-SHA-256 du contenu de la décision dans `_compagnon/decisions/seal.yaml`.
+SHA-256 du contenu de la décision dans `.compagnon/decisions/seal.yaml`.
 `compagnon decision seal` fait de même pour une décision que vous avez
 acceptée à la main. `compagnon validate` compare le contenu de chaque
 décision locale `accepted` ou `superseded` à son empreinte, et signale une

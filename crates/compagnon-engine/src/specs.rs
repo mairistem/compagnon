@@ -38,9 +38,9 @@ mod tests {
     #[test]
     fn lists_capabilities_including_nested_ones() {
         let fs = MemoryFileSystem::new()
-            .with_file("/p/_compagnon/specs/user-auth/spec.md", "x")
-            .with_file("/p/_compagnon/specs/identity/sso/spec.md", "x")
-            .with_file("/p/_compagnon/specs/.gitkeep", "");
+            .with_file("/p/.compagnon/specs/user-auth/spec.md", "x")
+            .with_file("/p/.compagnon/specs/identity/sso/spec.md", "x")
+            .with_file("/p/.compagnon/specs/.gitkeep", "");
 
         assert_eq!(list(&fs, &Layout::new("/p")), ["identity/sso", "user-auth"]);
     }
@@ -48,8 +48,8 @@ mod tests {
     #[test]
     fn ignores_what_is_not_a_spec() {
         let fs = MemoryFileSystem::new()
-            .with_file("/p/_compagnon/specs/notes.md", "x")
-            .with_file("/p/_compagnon/specs/user-auth/README.md", "x");
+            .with_file("/p/.compagnon/specs/notes.md", "x")
+            .with_file("/p/.compagnon/specs/user-auth/README.md", "x");
         assert!(list(&fs, &Layout::new("/p")).is_empty());
     }
 
@@ -58,9 +58,9 @@ mod tests {
         // `notes/myspec.md` used to become the capability `notes/my`, whose
         // `spec.md` does not exist — and `validate` then failed reading it.
         let fs = MemoryFileSystem::new()
-            .with_file("/p/_compagnon/specs/user-auth/spec.md", "x")
-            .with_file("/p/_compagnon/specs/notes/myspec.md", "x")
-            .with_file("/p/_compagnon/specs/draftspec.md", "x");
+            .with_file("/p/.compagnon/specs/user-auth/spec.md", "x")
+            .with_file("/p/.compagnon/specs/notes/myspec.md", "x")
+            .with_file("/p/.compagnon/specs/draftspec.md", "x");
         assert_eq!(list(&fs, &Layout::new("/p")), ["user-auth"]);
     }
 

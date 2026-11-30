@@ -75,7 +75,7 @@ principales : proposer, réaliser, synchroniser et archiver.
 
 ## Les fichiers du plan
 
-Une modification vit dans son propre dossier, `_compagnon/changes/<name>/`.
+Une modification vit dans son propre dossier, `.compagnon/changes/<name>/`.
 Chaque fichier qu'il contient est un [artefact](glossary.md#artefact), et
 chacun a un seul auteur :
 
@@ -243,7 +243,7 @@ du constat. S'il n'y en a aucun, le résumé le dit.
   d'installation manquants signalés par `compagnon doctor`, et propose une
   prochaine action. Elle ne modifie rien.
 - `/compagnon-configure` lit votre projet et propose le `context:` et les
-  `rules:` de `_compagnon/config.yaml`, règles de test comprises, et
+  `rules:` de `.compagnon/config.yaml`, règles de test comprises, et
   n'écrit qu'après votre accord. `compagnon init` et `compagnon status` la
   recommandent tant qu'il n'y a aucune `rules:`.
 

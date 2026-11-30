@@ -7,7 +7,7 @@
 //!
 //! [`RepoFacts::probe`] reads; everything else is pure planning over those
 //! facts, and the shell executes the resulting [`Plan`]
-//! (`_compagnon/decisions/0001-functional-core-imperative-shell.md`). Nothing
+//! (`.compagnon/decisions/0001-functional-core-imperative-shell.md`). Nothing
 //! here writes a byte outside compagnon's managed section or managed file.
 
 use std::path::{Path, PathBuf};
@@ -276,7 +276,7 @@ pub fn render_gitlab_snippet(version: &str) -> String {
 /// The body of the pull request template's managed section.
 pub fn pr_template_body() -> String {
     "## compagnon\n\n\
-     - compagnon change: <!-- folder under `_compagnon/changes/`, or \"trivial fix, no change\" -->\n\
+     - compagnon change: <!-- folder under `.compagnon/changes/`, or \"trivial fix, no change\" -->\n\
      - [ ] `compagnon validate --strict` passes."
         .to_string()
 }

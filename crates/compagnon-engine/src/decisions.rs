@@ -496,25 +496,25 @@ mod tests {
 
     #[test]
     fn git_source_decisions_are_read_under_its_subpath() {
-        // Same resolution as the inherited config: `<cache>/<subpath>/_compagnon`.
+        // Same resolution as the inherited config: `<cache>/<subpath>/.compagnon`.
         let lock = "version = 1\n\n[[source]]\ngit = \"url\"\nref = \"main\"\nsubpath = \"standards\"\ncommit = \"deadbeef\"\nresolved_at = \"2026-09-08\"\n";
         let fs = MemoryFileSystem::new()
             .with_file(
-                "/p/_compagnon/config.yaml",
+                "/p/.compagnon/config.yaml",
                 "inherits:\n  - git: url\n    ref: main\n    subpath: standards\n",
             )
-            .with_file("/p/_compagnon/compagnon.lock", lock)
+            .with_file("/p/.compagnon/compagnon.lock", lock)
             .with_file(
-                "/home/.cache/compagnon/content/deadbeef/standards/_compagnon/config.yaml",
+                "/home/.cache/compagnon/content/deadbeef/standards/.compagnon/config.yaml",
                 "",
             )
             .with_file(
-                "/home/.cache/compagnon/content/deadbeef/standards/_compagnon/decisions/0100-shared.md",
+                "/home/.cache/compagnon/content/deadbeef/standards/.compagnon/decisions/0100-shared.md",
                 adr("0100", "accepted", &[]),
             )
             // Outside the subpath: not part of the source.
             .with_file(
-                "/home/.cache/compagnon/content/deadbeef/_compagnon/decisions/0200-root.md",
+                "/home/.cache/compagnon/content/deadbeef/.compagnon/decisions/0200-root.md",
                 adr("0200", "accepted", &[]),
             );
         let cfg = resolved(&fs);
@@ -529,7 +529,7 @@ mod tests {
 
     #[test]
     fn empty_index_for_project_without_adrs() {
-        let fs = MemoryFileSystem::new().with_file("/p/_compagnon/config.yaml", "");
+        let fs = MemoryFileSystem::new().with_file("/p/.compagnon/config.yaml", "");
         let cfg = resolved(&fs);
         let idx = index(&fs, &env(), &Layout::new("/p"), &cfg).unwrap();
         assert!(idx.entries.is_empty());
@@ -541,15 +541,15 @@ mod tests {
     fn project_and_source_adrs_appear_with_their_origin() {
         let fs = MemoryFileSystem::new()
             .with_file(
-                "/p/_compagnon/config.yaml",
+                "/p/.compagnon/config.yaml",
                 "inherits:\n  - path: ~/shared\n",
             )
             .with_file(
-                "/p/_compagnon/decisions/0001-local.md",
+                "/p/.compagnon/decisions/0001-local.md",
                 adr("0001", "accepted", &[]),
             )
             .with_file(
-                "/home/shared/_compagnon/decisions/0100-shared.md",
+                "/home/shared/.compagnon/decisions/0100-shared.md",
                 adr("0100", "accepted", &[]),
             );
         let cfg = resolved(&fs);
@@ -571,13 +571,13 @@ mod tests {
     #[test]
     fn direct_supersession_hides_the_superseded_decision() {
         let fs = MemoryFileSystem::new()
-            .with_file("/p/_compagnon/config.yaml", "")
+            .with_file("/p/.compagnon/config.yaml", "")
             .with_file(
-                "/p/_compagnon/decisions/0003.md",
+                "/p/.compagnon/decisions/0003.md",
                 adr("0003", "accepted", &[]),
             )
             .with_file(
-                "/p/_compagnon/decisions/0007.md",
+                "/p/.compagnon/decisions/0007.md",
                 adr("0007", "accepted", &["0003"]),
             );
         let cfg = resolved(&fs);
@@ -592,13 +592,13 @@ mod tests {
         // `decision supersede` creates a proposed successor: until it is
         // accepted, the old decision stays in effect.
         let fs = MemoryFileSystem::new()
-            .with_file("/p/_compagnon/config.yaml", "")
+            .with_file("/p/.compagnon/config.yaml", "")
             .with_file(
-                "/p/_compagnon/decisions/0003.md",
+                "/p/.compagnon/decisions/0003.md",
                 adr("0003", "accepted", &[]),
             )
             .with_file(
-                "/p/_compagnon/decisions/0007.md",
+                "/p/.compagnon/decisions/0007.md",
                 adr("0007", "proposed", &["0003"]),
             );
         let cfg = resolved(&fs);
@@ -612,10 +612,10 @@ mod tests {
     #[test]
     fn three_link_chain_leaves_the_last_one() {
         let fs = MemoryFileSystem::new()
-            .with_file("/p/_compagnon/config.yaml", "")
-            .with_file("/p/_compagnon/decisions/A.md", adr("A", "accepted", &[]))
-            .with_file("/p/_compagnon/decisions/B.md", adr("B", "accepted", &["A"]))
-            .with_file("/p/_compagnon/decisions/C.md", adr("C", "accepted", &["B"]));
+            .with_file("/p/.compagnon/config.yaml", "")
+            .with_file("/p/.compagnon/decisions/A.md", adr("A", "accepted", &[]))
+            .with_file("/p/.compagnon/decisions/B.md", adr("B", "accepted", &["A"]))
+            .with_file("/p/.compagnon/decisions/C.md", adr("C", "accepted", &["B"]));
         let cfg = resolved(&fs);
         let idx = index(&fs, &env(), &Layout::new("/p"), &cfg).unwrap();
         let in_effect: Vec<String> = idx.in_effect.iter().map(|q| q.id.clone()).collect();
@@ -625,9 +625,9 @@ mod tests {
     #[test]
     fn supersedes_pointing_to_missing_decision_is_reported() {
         let fs = MemoryFileSystem::new()
-            .with_file("/p/_compagnon/config.yaml", "")
+            .with_file("/p/.compagnon/config.yaml", "")
             .with_file(
-                "/p/_compagnon/decisions/0007.md",
+                "/p/.compagnon/decisions/0007.md",
                 adr("0007", "accepted", &["9999"]),
             );
         let cfg = resolved(&fs);
@@ -650,15 +650,15 @@ mod tests {
     fn project_source_collision_project_wins() {
         let fs = MemoryFileSystem::new()
             .with_file(
-                "/p/_compagnon/config.yaml",
+                "/p/.compagnon/config.yaml",
                 "inherits:\n  - path: ~/shared\n",
             )
             .with_file(
-                "/p/_compagnon/decisions/0007.md",
+                "/p/.compagnon/decisions/0007.md",
                 adr("0007", "accepted", &[]),
             )
             .with_file(
-                "/home/shared/_compagnon/decisions/0007-duplicate.md",
+                "/home/shared/.compagnon/decisions/0007-duplicate.md",
                 adr("0007", "accepted", &[]),
             );
         let cfg = resolved(&fs);
@@ -679,9 +679,9 @@ mod tests {
     fn supersession_cycle_is_reported() {
         // A supersedes B, B supersedes A → cycle. Neither is in effect.
         let fs = MemoryFileSystem::new()
-            .with_file("/p/_compagnon/config.yaml", "")
-            .with_file("/p/_compagnon/decisions/A.md", adr("A", "accepted", &["B"]))
-            .with_file("/p/_compagnon/decisions/B.md", adr("B", "accepted", &["A"]));
+            .with_file("/p/.compagnon/config.yaml", "")
+            .with_file("/p/.compagnon/decisions/A.md", adr("A", "accepted", &["B"]))
+            .with_file("/p/.compagnon/decisions/B.md", adr("B", "accepted", &["A"]));
         let cfg = resolved(&fs);
         let idx = index(&fs, &env(), &Layout::new("/p"), &cfg).unwrap();
 
@@ -696,9 +696,9 @@ mod tests {
     #[test]
     fn proposed_status_does_not_take_effect() {
         let fs = MemoryFileSystem::new()
-            .with_file("/p/_compagnon/config.yaml", "")
+            .with_file("/p/.compagnon/config.yaml", "")
             .with_file(
-                "/p/_compagnon/decisions/0001.md",
+                "/p/.compagnon/decisions/0001.md",
                 adr("0001", "proposed", &[]),
             );
         let cfg = resolved(&fs);
@@ -731,15 +731,15 @@ mod tests {
     fn deviation_marks_inherited_and_removes_it_from_in_effect() {
         let fs = MemoryFileSystem::new()
             .with_file(
-                "/p/_compagnon/config.yaml",
+                "/p/.compagnon/config.yaml",
                 "inherits:\n  - path: ~/shared\n",
             )
             .with_file(
-                "/home/shared/_compagnon/decisions/0100.md",
+                "/home/shared/.compagnon/decisions/0100.md",
                 adr("0100", "accepted", &[]),
             )
             .with_file(
-                "/p/_compagnon/decisions/0007.md",
+                "/p/.compagnon/decisions/0007.md",
                 adr_deviates("0007", "accepted", &["path:~/shared/0100"]),
             );
         let cfg = resolved(&fs);
@@ -765,9 +765,9 @@ mod tests {
     #[test]
     fn deviation_from_unknown_target_raises_warning_and_stays_dangling() {
         let fs = MemoryFileSystem::new()
-            .with_file("/p/_compagnon/config.yaml", "")
+            .with_file("/p/.compagnon/config.yaml", "")
             .with_file(
-                "/p/_compagnon/decisions/0007.md",
+                "/p/.compagnon/decisions/0007.md",
                 adr_deviates("0007", "accepted", &["path:~/unknown/9999"]),
             );
         let cfg = resolved(&fs);
@@ -790,19 +790,19 @@ mod tests {
     fn two_deviations_on_same_target_trigger_conflict() {
         let fs = MemoryFileSystem::new()
             .with_file(
-                "/p/_compagnon/config.yaml",
+                "/p/.compagnon/config.yaml",
                 "inherits:\n  - path: ~/shared\n",
             )
             .with_file(
-                "/home/shared/_compagnon/decisions/0100.md",
+                "/home/shared/.compagnon/decisions/0100.md",
                 adr("0100", "accepted", &[]),
             )
             .with_file(
-                "/p/_compagnon/decisions/0007.md",
+                "/p/.compagnon/decisions/0007.md",
                 adr_deviates("0007", "accepted", &["path:~/shared/0100"]),
             )
             .with_file(
-                "/p/_compagnon/decisions/0008.md",
+                "/p/.compagnon/decisions/0008.md",
                 adr_deviates("0008", "accepted", &["path:~/shared/0100"]),
             );
         let cfg = resolved(&fs);
@@ -828,15 +828,15 @@ mod tests {
         // A proposed ADR is not binding; its deviation does not hide the target.
         let fs = MemoryFileSystem::new()
             .with_file(
-                "/p/_compagnon/config.yaml",
+                "/p/.compagnon/config.yaml",
                 "inherits:\n  - path: ~/shared\n",
             )
             .with_file(
-                "/home/shared/_compagnon/decisions/0100.md",
+                "/home/shared/.compagnon/decisions/0100.md",
                 adr("0100", "accepted", &[]),
             )
             .with_file(
-                "/p/_compagnon/decisions/0007.md",
+                "/p/.compagnon/decisions/0007.md",
                 adr_deviates("0007", "proposed", &["path:~/shared/0100"]),
             );
         let cfg = resolved(&fs);
@@ -861,19 +861,19 @@ mod tests {
         // one counts, so there is no conflict and it sets the target aside.
         let fs = MemoryFileSystem::new()
             .with_file(
-                "/p/_compagnon/config.yaml",
+                "/p/.compagnon/config.yaml",
                 "inherits:\n  - path: ~/shared\n",
             )
             .with_file(
-                "/home/shared/_compagnon/decisions/0100.md",
+                "/home/shared/.compagnon/decisions/0100.md",
                 adr("0100", "accepted", &[]),
             )
             .with_file(
-                "/p/_compagnon/decisions/0007.md",
+                "/p/.compagnon/decisions/0007.md",
                 adr_deviates("0007", "accepted", &["path:~/shared/0100"]),
             )
             .with_file(
-                "/p/_compagnon/decisions/0008.md",
+                "/p/.compagnon/decisions/0008.md",
                 adr_deviates("0008", "proposed", &["path:~/shared/0100"]),
             );
         let cfg = resolved(&fs);

@@ -22,7 +22,7 @@ use crate::parser::ast::Finding;
 
 /// Stable codes of the trigger findings.
 pub mod codes {
-    /// A trigger group of `_compagnon/config.yaml` that cannot be used, or a
+    /// A trigger group of `.compagnon/config.yaml` that cannot be used, or a
     /// key of a group this compagnon does not know (then a warning).
     pub const INVALID_TRIGGER: &str = "invalid_trigger";
     /// A domain the change's diff suggests, neither ticked nor justified
@@ -848,7 +848,7 @@ mod tests {
     fn vendored_and_planning_files_are_skipped() {
         let files = [
             file("vendor/auth/token.go", &[(1, "password")]),
-            file("_compagnon/changes/x/design.md", &[(1, "password")]),
+            file(".compagnon/changes/x/design.md", &[(1, "password")]),
             file(
                 ".claude/skills/compagnon-apply/SKILL.md",
                 &[(1, "password")],

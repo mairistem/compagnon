@@ -21,7 +21,7 @@ cite en tête du plan ([Partir d'un ticket Jira](guides/mcp.md)).
 ```text
 > Ajoute un mode sombre qui suit le réglage du système
 ⏺ J'écris d'abord un plan : pourquoi, ce qui change, comment, et les tâches.
-⏺ Le plan est prêt dans _compagnon/changes/mode-sombre/. Lisez d'abord
+⏺ Le plan est prêt dans .compagnon/changes/mode-sombre/. Lisez d'abord
   proposal.md ; rien n'est construit avant votre accord.
 > Le plan me va, réalise-le
 ⏺ 7 tâches sur 7 faites, chacune testée.

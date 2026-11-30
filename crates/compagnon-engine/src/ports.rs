@@ -953,11 +953,11 @@ mod tests {
     #[test]
     fn memory_sees_directories_implied_by_its_files() {
         let fs =
-            MemoryFileSystem::new().with_file("/p/_compagnon/config.yaml", "schema: spec-driven");
-        assert!(fs.exists(Path::new("/p/_compagnon/config.yaml")));
-        assert!(fs.exists(Path::new("/p/_compagnon")));
+            MemoryFileSystem::new().with_file("/p/.compagnon/config.yaml", "schema: spec-driven");
+        assert!(fs.exists(Path::new("/p/.compagnon/config.yaml")));
+        assert!(fs.exists(Path::new("/p/.compagnon")));
         assert!(fs.exists(Path::new("/p")));
-        assert!(!fs.exists(Path::new("/p/_compagnon/specs")));
+        assert!(!fs.exists(Path::new("/p/.compagnon/specs")));
     }
 
     #[test]
@@ -1014,23 +1014,23 @@ mod tests {
     #[test]
     fn memory_rename_moves_a_whole_tree() {
         let fs = MemoryFileSystem::new()
-            .with_file("/p/_compagnon/changes/x/proposal.md", "p")
-            .with_file("/p/_compagnon/changes/x/specs/y/spec.md", "s");
+            .with_file("/p/.compagnon/changes/x/proposal.md", "p")
+            .with_file("/p/.compagnon/changes/x/specs/y/spec.md", "s");
 
         fs.rename(
-            Path::new("/p/_compagnon/changes/x"),
-            Path::new("/p/_compagnon/changes/archive/2026-09-08-x"),
+            Path::new("/p/.compagnon/changes/x"),
+            Path::new("/p/.compagnon/changes/archive/2026-09-08-x"),
         )
         .unwrap();
 
-        assert!(!fs.exists(Path::new("/p/_compagnon/changes/x")));
+        assert!(!fs.exists(Path::new("/p/.compagnon/changes/x")));
         assert_eq!(
-            fs.read("/p/_compagnon/changes/archive/2026-09-08-x/proposal.md")
+            fs.read("/p/.compagnon/changes/archive/2026-09-08-x/proposal.md")
                 .as_deref(),
             Some("p")
         );
         assert_eq!(
-            fs.read("/p/_compagnon/changes/archive/2026-09-08-x/specs/y/spec.md")
+            fs.read("/p/.compagnon/changes/archive/2026-09-08-x/specs/y/spec.md")
                 .as_deref(),
             Some("s")
         );

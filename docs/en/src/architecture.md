@@ -3,7 +3,7 @@
 This chapter is for contributors: how the code is organized, and why. The
 decisions behind it, with their context and the alternatives considered, are
 recorded as ADRs in
-[`_compagnon/decisions/`](https://github.com/mairistem/compagnon/tree/main/_compagnon/decisions)
+[`.compagnon/decisions/`](https://github.com/mairistem/compagnon/tree/main/.compagnon/decisions)
 — Compagnon is developed with Compagnon. This chapter summarizes and connects them.
 
 ## A pure core, an imperative shell
@@ -127,7 +127,7 @@ enums model closed sets.
 | `crates/compagnon-agents/src/workflows.rs` | The workflow catalog: descriptions, `allowed-tools`, defaults |
 | `crates/compagnon-cli/src/contract.rs` | The JSON contract, version 1 |
 | `crates/compagnon-cli/build.rs` | Embeds the documentation chapters listed in `docs/<lang>/src/SUMMARY.md` |
-| `_compagnon/` | Compagnon's own specs, decisions and changes |
+| `.compagnon/` | Compagnon's own specs, decisions and changes |
 
 ## Architecture decisions
 
@@ -135,7 +135,7 @@ enums model closed sets.
 |---|---|
 | 0001 | Functional core, imperative shell: the core returns plans, the shell executes them |
 | 0002 | The crate graph enforces the dependency rule; four ports for effects |
-| 0003 | The planning root is `_compagnon/`, visible |
+| 0003 | The planning root is `.compagnon/`, visible |
 | 0004 | One identity for a skill and its slash command; no separate command files |
 | 0005 | Inherited sources are read-only and pinned by commit, not shared writable stores |
 | 0006 | `serde_norway` for YAML, the maintained fork of `serde_yaml` |

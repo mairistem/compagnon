@@ -5,7 +5,7 @@
 //! operations; the engine executes them, then refreshes the skills and the
 //! managed sections with the code `compagnon update` uses, so that a
 //! migrated project is a current one. See
-//! `_compagnon/decisions/0001-functional-core-imperative-shell.md`.
+//! `.compagnon/decisions/0001-functional-core-imperative-shell.md`.
 //!
 //! The plan is computed from **what is still present**, never from the
 //! roots alone: a run interrupted after renaming the root leaves a lock, a
@@ -345,14 +345,14 @@ mod tests {
             [
                 Op::Rename {
                     from: former(""),
-                    to: root().join("_compagnon"),
+                    to: root().join(".compagnon"),
                 },
                 Op::Rename {
-                    from: root().join("_compagnon").join(legacy::LOCK_FILE),
-                    to: root().join("_compagnon/compagnon.lock"),
+                    from: root().join(".compagnon").join(legacy::LOCK_FILE),
+                    to: root().join(".compagnon/compagnon.lock"),
                 },
                 Op::Write {
-                    path: root().join("_compagnon/config.yaml"),
+                    path: root().join(".compagnon/config.yaml"),
                     contents: "# Our setup.\nschema: spec-driven\ncompagnon_version: \">=0.6\" # keep aligned\n"
                         .into(),
                 },

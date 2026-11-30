@@ -52,7 +52,7 @@ Options:
 Ces règles valent pour toutes les commandes, sauf `docs` et `completions`,
 qui ne lisent pas le projet :
 
-- **Découverte du projet.** Compagnon cherche `_compagnon/` dans le répertoire
+- **Découverte du projet.** Compagnon cherche `.compagnon/` dans le répertoire
   courant, puis dans chacun des répertoires parents. Lancez les commandes
   depuis n'importe quel endroit du projet. En dehors d'un projet, les
   commandes échouent avec `no_compagnon_root`.
@@ -113,7 +113,7 @@ Options:
           Language skills write artifacts in — their prose, and their structural keywords when compagnon ships the language — as an ISO 639 code (`en`, `fr`, `pt-BR`…). Default: detected from the locale, otherwise `en`
 
       --inherit <SOURCE>
-          Inherit conventions from a source, written under `inherits:` (repeatable). A git URL (`git@…`, `https://…`, `ssh://…`, `file://…`, or ending in `.git`), optionally suffixed with `@<ref>` (default `main`), or a local folder. Git sources are pinned in `_compagnon/compagnon.lock` right away
+          Inherit conventions from a source, written under `inherits:` (repeatable). A git URL (`git@…`, `https://…`, `ssh://…`, `file://…`, or ending in `.git`), optionally suffixed with `@<ref>` (default `main`), or a local folder. Git sources are pinned in `.compagnon/compagnon.lock` right away
 
       --no-claude-md
           Do not write compagnon's section in `CLAUDE.md`
@@ -135,7 +135,7 @@ Options:
 ```
 
 Initialise Compagnon dans `PATH` (par défaut, le dossier courant) : crée
-l'arborescence `_compagnon/`, écrit `_compagnon/config.yaml` et installe les compétences
+l'arborescence `.compagnon/`, écrit `.compagnon/config.yaml` et installe les compétences
 dans `.claude/skills/`. Voir
 [Ce que fait `compagnon init`](#ce-que-fait-compagnon-init) pour la
 détection et les questions.
@@ -158,7 +158,7 @@ détection et les questions.
   suffixe `@<ref>` choisit la branche ou le tag (`…/conventions.git@v2`),
   `main` à défaut. Toute autre valeur est un dossier local, qui doit exister ;
   un chemin relatif est écrit sous forme absolue. Les sources git sont
-  aussitôt épinglées dans `_compagnon/compagnon.lock`, comme le ferait
+  aussitôt épinglées dans `.compagnon/compagnon.lock`, comme le ferait
   `compagnon sources update` ; si cela échoue (réseau, identifiants, ref
   inconnue), init réussit quand même, avertit avec `inherit_pin_failed` et
   affiche `help: run compagnon sources update`. Une valeur invalide échoue avec
@@ -176,7 +176,7 @@ un dépôt GitLab, il affiche un job à coller dans `.gitlab-ci.yml`, que Compag
 ne modifie jamais. La dernière ligne suggère `compagnon doctor` lorsqu'il manque
 encore quelque chose.
 
-Si `_compagnon/config.yaml` existe déjà, il reste intact : `compagnon init` se
+Si `.compagnon/config.yaml` existe déjà, il reste intact : `compagnon init` se
 contente de créer les dossiers manquants, d'installer ou de rafraîchir les
 compétences, et d'ajouter ou de rafraîchir les fichiers d'intégration. Les sources
 `--inherit` ne sont alors pas écrites ; l'avertissement `inherit_not_written`
@@ -196,8 +196,8 @@ modifiées à la main sont préservées, sauf si vous passez `--force`.
    `$EDITOR` sur un squelette. Un serveur MCP Jira détecté est simplement
    confirmé, sans question. Avec `--yes`, ou lorsque l'entrée standard n'est
    pas un terminal (CI, pipes), aucune question n'est posée.
-3. **Il crée l'arborescence `_compagnon/`** — `specs/`, `decisions/`, `changes/`,
-   `changes/archive/`, `schemas/` — ainsi qu'un fichier `_compagnon/config.yaml`
+3. **Il crée l'arborescence `.compagnon/`** — `specs/`, `decisions/`, `changes/`,
+   `changes/archive/`, `schemas/` — ainsi qu'un fichier `.compagnon/config.yaml`
    dans lequel chaque valeur détectée est accompagnée d'un commentaire
    indiquant sa provenance :
 
@@ -240,7 +240,7 @@ modifiées à la main sont préservées, sauf si vous passez `--force`.
 6. **Il déclare les sources héritées** passées avec `--inherit`, et épingle
    aussitôt les sources git. Voir [Sources héritées](../guides/inherited-sources.md).
 
-Si `_compagnon/config.yaml` existe déjà, `compagnon init` n'y touche pas : il se
+Si `.compagnon/config.yaml` existe déjà, `compagnon init` n'y touche pas : il se
 contente d'installer ou de rafraîchir les compétences et l'intégration au dépôt.
 
 ### compagnon update
@@ -270,8 +270,8 @@ doter d'un checksum — il écrase aussi une compétence que vous avez réelleme
 modifiée : vérifiez d'abord `git diff`, puis réappliquez vos modifications.
 Une compétence préservée est signalée. Les compétences retirées de `workflows:` ne sont
 pas supprimées. Un nom de déroulé inconnu est ignoré avec un avertissement
-`unknown_workflow`. Les dossiers manquants de `_compagnon/` et un
-`_compagnon/config.yaml` manquant sont recréés ; aucun fichier existant n'est
+`unknown_workflow`. Les dossiers manquants de `.compagnon/` et un
+`.compagnon/config.yaml` manquant sont recréés ; aucun fichier existant n'est
 jamais écrasé.
 
 `compagnon update` rafraîchit aussi les sections gérées par Compagnon dans `CLAUDE.md`
@@ -385,7 +385,7 @@ seule.
 |---|---|---|
 | `config.rules` | `rules:` a au moins une entrée, héritées comprises | `/compagnon-configure` |
 | `config.language` | `language:` est défini | ajouter `language: <code>` |
-| `config.keys` | `_compagnon/config.yaml` ne contient aucune clé que ce Compagnon ignore — simple avertissement | corriger ou retirer la clé, ou `compagnon self-update` |
+| `config.keys` | `.compagnon/config.yaml` ne contient aucune clé que ce Compagnon ignore — simple avertissement | corriger ou retirer la clé, ou `compagnon self-update` |
 | `config.roles` | chaque entrée de `roles:` est valide — informatif, il liste les rôles actifs, les rôles actifs selon le domaine avec leurs domaines, et les rôles désactivés ; sinon un avertissement `roles_invalid` | `compagnon validate` |
 | `skills` | chaque compétence configurée est installée et générée par cette version de Compagnon | `compagnon update` |
 | `sources` | chaque source git est épinglée dans `compagnon.lock` et présente dans le cache | `compagnon sources update` |
@@ -464,9 +464,9 @@ Generate a shell completion script for local installation
 
 The output goes to stdout — redirect it to your shell's completions folder. Typical setups:
 
-- bash: `compagnon completions bash > ~/.local/share/bash-completion/completions/compagnon` - zsh: `compagnon completions zsh > "${fpath[1]}/_compagnon"`, then `compinit` - fish: `compagnon completions fish > ~/.config/fish/completions/compagnon.fish` - powershell: `compagnon completions powershell | Out-String | Invoke-Expression`
+- bash: `compagnon completions bash > ~/.local/share/bash-completion/completions/compagnon` - zsh: `compagnon completions zsh > "${fpath[1]}/.compagnon"`, then `compinit` - fish: `compagnon completions fish > ~/.config/fish/completions/compagnon.fish` - powershell: `compagnon completions powershell | Out-String | Invoke-Expression`
 
-The command touches no file; it does not read `_compagnon/` either and works in any directory.
+The command touches no file; it does not read `.compagnon/` either and works in any directory.
 
 Usage: compagnon completions <SHELL>
 
@@ -502,7 +502,7 @@ Options:
   -h, --help             Print help
 ```
 
-Crée `_compagnon/changes/<NAME>/` avec un `change.yaml` qui enregistre le schéma,
+Crée `.compagnon/changes/<NAME>/` avec un `change.yaml` qui enregistre le schéma,
 la date de création et l'objectif, s'il est fourni. Le nom doit être en
 kebab-case : lettres minuscules, chiffres et tirets simples, ni en tête ni en
 fin ; il peut commencer par un chiffre. `archive` est réservé au dossier
@@ -532,7 +532,7 @@ Options:
 ```
 
 Liste les modifications actives ou, avec `--specs`, les capacités qui possèdent une
-spécification principale : chaque dossier de `_compagnon/specs/` contenant un fichier
+spécification principale : chaque dossier de `.compagnon/specs/` contenant un fichier
 nommé exactement `spec.md`, dossiers imbriqués compris. Les autres fichiers,
 comme un `README.md` ou `notes/myspec.md`, ne sont pas des spécifications et sont
 ignorés, par `compagnon validate` également.
@@ -708,7 +708,7 @@ Relancée, la commande indique que les spécifications sont inchangées. Voir
 ```text
 Show a change's review record and what is left to decide
 
-Reads `_compagnon/changes/<name>/review.md`: per step and per role, the findings with their severity, status and location, and who must act next (author, reviewer or human). Lists the record's defects, as `compagnon validate` does, and whether the review lets the change be archived. Exits with 1 when the record has an error. Also lists the author's corrections from `corrections.md`, apart from the record.
+Reads `.compagnon/changes/<name>/review.md`: per step and per role, the findings with their severity, status and location, and who must act next (author, reviewer or human). Lists the record's defects, as `compagnon validate` does, and whether the review lets the change be archived. Exits with 1 when the record has an error. Also lists the author's corrections from `corrections.md`, apart from the record.
 
 Usage: compagnon review [OPTIONS]
 
@@ -753,7 +753,7 @@ refuse avec `review_blocked` s'il manque pour une étape où des rôles de
 relecture étaient actifs ou si un constat de gravité haute est encore ouvert
 ou contesté ; fusionne ensuite ses deltas dans les spécifications principales et la
 déplace, compte rendu compris, dans
-`_compagnon/changes/archive/<YYYY-MM-DD>-<name>/`. Voir
+`.compagnon/changes/archive/<YYYY-MM-DD>-<name>/`. Voir
 [Réaliser et ranger](../guides/build-and-file.md#archiver).
 
 ### compagnon changelog
@@ -797,7 +797,7 @@ Options:
 
 Liste les éléments de note de version des modifications archivées dans un
 intervalle git. Une modification en fait partie lorsque son dossier se trouve dans
-`_compagnon/changes/archive/` à `--until` et ne s'y trouvait pas à `--since` :
+`.compagnon/changes/archive/` à `--until` et ne s'y trouvait pas à `--since` :
 c'est git qui en décide, pas les dates. Par défaut, `--since` est le tag `v*`
 le plus élevé dans l'ordre des versions — inférieur à `--until` lorsque
 `--until` est un tag de version — et, sans aucun tag, toutes les modifications
@@ -896,10 +896,10 @@ Code de sortie :
 | Au moins une erreur | 1 | 1 |
 
 ```text
-change add-dark-mode — _compagnon/changes/add-dark-mode
-  error   _compagnon/changes/add-dark-mode/change.yaml:1: zero_delta_without_marker — no delta file under `specs/` and `skip_specs: true` is not declared; add a delta or set `skip_specs: true` in change.yaml
+change add-dark-mode — .compagnon/changes/add-dark-mode
+  error   .compagnon/changes/add-dark-mode/change.yaml:1: zero_delta_without_marker — no delta file under `specs/` and `skip_specs: true` is not declared; add a delta or set `skip_specs: true` in change.yaml
 
-decisions decisions — _compagnon/decisions
+decisions decisions — .compagnon/decisions
   ✓ no issues
 
 2 item(s) validated, 1 finding(s) including 1 error(s).
@@ -987,7 +987,7 @@ Options:
   -h, --help  Print help
 ```
 
-Liste les schémas du projet, issus de `_compagnon/schemas/`, ainsi que le schéma
+Liste les schémas du projet, issus de `.compagnon/schemas/`, ainsi que le schéma
 intégré `spec-driven`, avec l'ordre de leurs artefacts. Un schéma du projet
 nommé `spec-driven` remplace le schéma intégré. Un schéma du projet
 inutilisable est écarté de la liste avec un avertissement `schema_unusable`
@@ -1091,7 +1091,7 @@ Options:
           Print help (see a summary with '-h')
 ```
 
-Crée `_compagnon/decisions/NNNN-<slug>.md` à partir du modèle d'ADR, avec le
+Crée `.compagnon/decisions/NNNN-<slug>.md` à partir du modèle d'ADR, avec le
 prochain numéro libre. Avec le statut par défaut `proposed`, la décision n'est
 pas scellée : rédigez son contenu, puis lancez `compagnon decision accept` pour
 l'accepter et la sceller. `--status accepted` la scelle immédiatement, pour une
@@ -1119,7 +1119,7 @@ Options:
 ```
 
 Passe le statut d'une décision locale `proposed` à `accepted` et enregistre
-l'empreinte SHA-256 de son contenu dans `_compagnon/decisions/seal.yaml`, dans le
+l'empreinte SHA-256 de son contenu dans `.compagnon/decisions/seal.yaml`, dans le
 même plan : les deux sont écrits, ou aucun. Seul le frontmatter change. Une
 décision héritée est refusée avec `cannot_accept_inherited`, une décision qui
 n'est pas `proposed` avec `decision_not_proposed` ; pour remplacer une décision
@@ -1139,7 +1139,7 @@ compagnon decision accept 0002
 
 ```text
 ✓ Accepted 0002 — sealed (sha256:c8873b83c178dbf8434045f43a722911b9d9913ee9f13915ccda893539b788c1)
-  File: /home/you/acme-app/_compagnon/decisions/0002-use-sqlite.md
+  File: /home/you/acme-app/.compagnon/decisions/0002-use-sqlite.md
   Superseded: project/0001 (status: superseded)
 ```
 
@@ -1181,8 +1181,8 @@ compagnon decision supersede 0001 "Use SQLite"
 
 ```text
 ✓ Decision `0002 Use SQLite` created (proposed), to supersede `project/0001`
-  New ADR:     /home/you/acme-app/_compagnon/decisions/0002-use-sqlite.md
-  Old ADR:     /home/you/acme-app/_compagnon/decisions/0001-use-postgresql.md (unchanged, still in effect)
+  New ADR:     /home/you/acme-app/.compagnon/decisions/0002-use-sqlite.md
+  Old ADR:     /home/you/acme-app/.compagnon/decisions/0001-use-postgresql.md (unchanged, still in effect)
 
 Open the new file to write the Context, Decision and Consequences sections,
 then run `compagnon decision accept 0002` to accept and seal it.
@@ -1214,7 +1214,7 @@ Options:
 ```
 
 Enregistre l'empreinte SHA-256 du contenu de la décision dans
-`_compagnon/decisions/seal.yaml`. Sceller une décision déjà scellée et inchangée
+`.compagnon/decisions/seal.yaml`. Sceller une décision déjà scellée et inchangée
 n'a aucun effet.
 
 ### compagnon decision deviate
@@ -1281,8 +1281,8 @@ compagnon decision promote add-audit-log "Append-only audit table"
 
 ```text
 ✓ Decision `Append-only audit table` promoted to proposed ADR 0004
-  File:    /home/you/acme-app/_compagnon/decisions/0004-append-only-audit-table.md
-  Source:  /home/you/acme-app/_compagnon/changes/add-audit-log/design.md
+  File:    /home/you/acme-app/.compagnon/decisions/0004-append-only-audit-table.md
+  Source:  /home/you/acme-app/.compagnon/changes/add-audit-log/design.md
 
 Review the ADR promoted from change `add-audit-log`: split its body into Context,
 Decision, Consequences and Alternatives considered,
@@ -1300,7 +1300,7 @@ Usage: compagnon sources <COMMAND>
 
 Commands:
   list    List all declared sources with their state
-  update  Resolve refs, download, and update `_compagnon/compagnon.lock`
+  update  Resolve refs, download, and update `.compagnon/compagnon.lock`
   show    Show the details of a specific source
   help    Print this message or the help of the given subcommand(s)
 
@@ -1340,7 +1340,7 @@ Options:
 ### compagnon sources update
 
 ```text
-Resolve refs, download, and update `_compagnon/compagnon.lock`
+Resolve refs, download, and update `.compagnon/compagnon.lock`
 
 Usage: compagnon sources update [OPTIONS]
 

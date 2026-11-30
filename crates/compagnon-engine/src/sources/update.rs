@@ -447,7 +447,7 @@ mod tests {
 
     #[test]
     fn run_with_mock_runner_writes_the_lock() {
-        let fs = MemoryFileSystem::new().with_file("/p/_compagnon/config.yaml", "");
+        let fs = MemoryFileSystem::new().with_file("/p/.compagnon/config.yaml", "");
         let runner = MockProcessRunner::new()
             .with_response(
                 "git",
@@ -499,7 +499,7 @@ mod tests {
 
         assert!(outcome.lock_written);
         let lock_str = fs
-            .read("/p/_compagnon/compagnon.lock")
+            .read("/p/.compagnon/compagnon.lock")
             .expect("lock written");
         assert!(lock_str.contains("git = \"git@github.com:acme/shared.git\""));
         assert!(lock_str.contains("commit = \"9f2c1ab7\""));
@@ -509,8 +509,8 @@ mod tests {
     fn second_update_does_not_rewrite_the_lock() {
         let existing_lock = "version = 1\n\n[[source]]\ngit = \"url\"\nref = \"main\"\ncommit = \"aa\"\nresolved_at = \"2026-09-08\"\n";
         let fs = MemoryFileSystem::new()
-            .with_file("/p/_compagnon/config.yaml", "")
-            .with_file("/p/_compagnon/compagnon.lock", existing_lock);
+            .with_file("/p/.compagnon/config.yaml", "")
+            .with_file("/p/.compagnon/compagnon.lock", existing_lock);
         let runner = MockProcessRunner::new()
             .with_response(
                 "git",

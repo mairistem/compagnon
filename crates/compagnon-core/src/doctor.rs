@@ -245,7 +245,7 @@ pub fn evaluate(facts: &DoctorFacts) -> Vec<Check> {
             Configuration,
             Missing,
             "rules_missing",
-            "no rules: in _compagnon/config.yaml",
+            "no rules: in .compagnon/config.yaml",
             "/compagnon-configure",
         )
     });
@@ -258,8 +258,8 @@ pub fn evaluate(facts: &DoctorFacts) -> Vec<Check> {
             Configuration,
             Missing,
             "language_missing",
-            "no language: in _compagnon/config.yaml",
-            "add `language: <code>` (e.g. `language: en`) to _compagnon/config.yaml",
+            "no language: in .compagnon/config.yaml",
+            "add `language: <code>` (e.g. `language: en`) to .compagnon/config.yaml",
         )
     });
 
@@ -269,7 +269,7 @@ pub fn evaluate(facts: &DoctorFacts) -> Vec<Check> {
         ok(
             "config.keys",
             Configuration,
-            "no unknown key in _compagnon/config.yaml",
+            "no unknown key in .compagnon/config.yaml",
         )
     } else {
         let keys = facts
@@ -283,12 +283,12 @@ pub fn evaluate(facts: &DoctorFacts) -> Vec<Check> {
             Configuration,
             Warning,
             "unknown_config_key",
-            format!("_compagnon/config.yaml has key(s) this compagnon ignores: {keys}"),
+            format!(".compagnon/config.yaml has key(s) this compagnon ignores: {keys}"),
             if requirement_unsatisfied {
                 "compagnon self-update".to_string()
             } else {
                 format!(
-                    "correct or remove {keys} in _compagnon/config.yaml, \
+                    "correct or remove {keys} in .compagnon/config.yaml, \
                      or run `compagnon self-update` if a newer compagnon added it"
                 )
             },
@@ -382,7 +382,7 @@ pub fn evaluate(facts: &DoctorFacts) -> Vec<Check> {
             Warning,
             "lock_stale",
             format!(
-                "_compagnon/compagnon.lock pins undeclared source(s): {}",
+                ".compagnon/compagnon.lock pins undeclared source(s): {}",
                 facts.stale_pins.join(", ")
             ),
             "compagnon sources update",
@@ -451,7 +451,7 @@ pub fn evaluate(facts: &DoctorFacts) -> Vec<Check> {
             Planning,
             Missing,
             "no_main_spec",
-            "no main spec in _compagnon/specs/",
+            "no main spec in .compagnon/specs/",
             "/compagnon-propose <a change> — documenting existing behavior is planned work too",
         )
     });
@@ -598,7 +598,7 @@ fn roles_check(roles: &RolesFacts) -> Check {
             CheckStatus::Warning,
             "roles_invalid",
             format!(
-                "invalid role setting(s) in _compagnon/config.yaml: {}",
+                "invalid role setting(s) in .compagnon/config.yaml: {}",
                 roles.invalid.join(", ")
             ),
             "compagnon validate",

@@ -123,7 +123,7 @@ fn summary(base: &str, scan: ScanSummary) -> DiffSummary {
 
 fn ignored(problem: &Problem) -> String {
     format!(
-        "_compagnon/config.yaml: {}; the group is ignored — `compagnon validate` points at it",
+        ".compagnon/config.yaml: {}; the group is ignored — `compagnon validate` points at it",
         problem.message
     )
 }
@@ -158,9 +158,9 @@ mod tests {
 
     fn project(config: &str) -> MemoryFileSystem {
         MemoryFileSystem::new()
-            .with_file("/p/_compagnon/config.yaml", config)
+            .with_file("/p/.compagnon/config.yaml", config)
             .with_file(
-                "/p/_compagnon/changes/add-login/change.yaml",
+                "/p/.compagnon/changes/add-login/change.yaml",
                 "schema: spec-driven\n",
             )
     }
@@ -211,7 +211,7 @@ mod tests {
         let found = suggestions(&project(""), &["src/auth/login.rs"]);
         assert_eq!(found.suggestions[0].state, State::Unticked);
         let ticked = project("").with_file(
-            "/p/_compagnon/changes/add-login/proposal.md",
+            "/p/.compagnon/changes/add-login/proposal.md",
             "# Proposal: Login\n\n## Domains\n\n- [x] security\n",
         );
         let found = suggestions(&ticked, &["src/auth/login.rs"]);

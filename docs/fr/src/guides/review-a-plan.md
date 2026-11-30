@@ -53,7 +53,7 @@ technique.
 
 ## Où se trouve le plan
 
-Chaque modification a son propre dossier, `_compagnon/changes/<nom>/`, qui
+Chaque modification a son propre dossier, `.compagnon/changes/<nom>/`, qui
 contient les quatre fichiers ci-dessus. Vous pouvez aussi simplement
 demander :
 
@@ -129,7 +129,7 @@ Une règle modifiée montre son nouveau texte **en entier**, scénarios
 compris, sous le même titre que la règle actuelle. Ce nouveau texte
 remplace entièrement l'actuel : ce qui n'y figure plus disparaîtra. Pour
 voir ce qui change, comparez-le à la règle actuelle, sous le même titre
-dans les spécifications du projet, dans le dossier `_compagnon/specs/` :
+dans les spécifications du projet, dans le dossier `.compagnon/specs/` :
 sur GitHub, ouvrez ce dossier depuis la page du dépôt, puis le
 fichier `spec.md` du dossier qui porte le même nom que celui du plan. Ou
 demandez au développeur, ou à Claude :
@@ -167,9 +167,9 @@ cohérentes.
 ```text
 > Dans le plan, un utilisateur qui choisit un thème à la main le garde,
   même si le réglage du système change
-⏺ Update(_compagnon/changes/add-dark-mode/specs/ui/theme/spec.md)
+⏺ Update(.compagnon/changes/add-dark-mode/specs/ui/theme/spec.md)
   ⎿ Updated with 1 addition: Scénario : Un thème choisi à la main est gardé
-⏺ Update(_compagnon/changes/add-dark-mode/tasks.md)
+⏺ Update(.compagnon/changes/add-dark-mode/tasks.md)
   ⎿ Updated with 1 addition: 2.3 Garder le thème choisi à la main
 ⏺ Les spécifications et les tâches le disent désormais. Lisez le nouveau
   scénario dans specs/.

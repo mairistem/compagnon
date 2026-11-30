@@ -8,10 +8,10 @@ your own, as plain data files: no code, no rebuild.
 
 ## Where schemas live
 
-A project schema is a folder under `_compagnon/schemas/`:
+A project schema is a folder under `.compagnon/schemas/`:
 
 ```text
-_compagnon/schemas/
+.compagnon/schemas/
 └── lite/
     ├── schema.yaml
     └── templates/
@@ -34,14 +34,14 @@ A project schema named `spec-driven` replaces the built-in one, without
 changing anything else.
 
 A schema's name is its folder: `--schema lite`, `schema: lite` and
-`change.yaml` all refer to `_compagnon/schemas/lite/`. Keep the `name:` inside
+`change.yaml` all refer to `.compagnon/schemas/lite/`. Keep the `name:` inside
 `schema.yaml` equal to the folder; when it differs, Compagnon still uses the
 folder name and `compagnon schemas` reports a warning `schema_name_mismatch`.
 
 ## Writing a schema
 
 ```yaml
-# _compagnon/schemas/lite/schema.yaml
+# .compagnon/schemas/lite/schema.yaml
 name: lite
 description: Small changes — a short brief, spec deltas and a task list
 artifacts:
@@ -134,7 +134,7 @@ Choose a schema per change:
 compagnon new change quick-fix --schema lite
 ```
 
-or make it the project default in `_compagnon/config.yaml`:
+or make it the project default in `.compagnon/config.yaml`:
 
 ```yaml
 schema: lite

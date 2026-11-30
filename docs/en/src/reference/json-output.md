@@ -49,7 +49,7 @@ Common error codes:
 
 | Code | Meaning |
 |---|---|
-| `no_compagnon_root` | No `_compagnon/` in the current directory or its parents |
+| `no_compagnon_root` | No `.compagnon/` in the current directory or its parents |
 | `no_active_change` | The project has no active change |
 | `ambiguous_change` | Several active changes and no `--change` |
 | `unknown_change` | The named change does not exist |
@@ -62,9 +62,9 @@ Common error codes:
 | `template_not_found` | A schema references a missing template |
 | `validation_failed` | `sync` or `archive` refused a change whose validation reports errors |
 | `review_blocked` | `archive` refused a change whose review record is missing for a reviewed step, holds a high-severity finding still open or disputed, or comes from a newer Compagnon; the message names each reason |
-| `invalid_review_mode` | `review.mode` in `_compagnon/config.yaml` or a change's `change.yaml` is neither `inline` nor `isolated`; the message names the file and the allowed values |
+| `invalid_review_mode` | `review.mode` in `.compagnon/config.yaml` or a change's `change.yaml` is neither `inline` nor `isolated`; the message names the file and the allowed values |
 | `compagnon_version_unsatisfied` | `validate`, `sync` or `archive` refused to run: the running Compagnon does not satisfy the project's `compagnon_version`; the message names the requirement, the running version and the fix |
-| `seal_version_unsupported` | `_compagnon/decisions/seal.yaml` has a `version` this Compagnon does not read: written by a newer Compagnon; the message points to `compagnon self-update` |
+| `seal_version_unsupported` | `.compagnon/decisions/seal.yaml` has a `version` this Compagnon does not read: written by a newer Compagnon; the message points to `compagnon self-update` |
 | `invalid` | An invalid file, or a delta that cannot be merged into its main spec |
 | `unreadable` | A file could not be read |
 | `write_failed` | A file could not be written |
@@ -138,7 +138,7 @@ is left untouched). An invalid `--inherit` value fails with
       "group": "configuration",
       "status": "missing",
       "code": "rules_missing",
-      "message": "no rules: in _compagnon/config.yaml",
+      "message": "no rules: in .compagnon/config.yaml",
       "fix": "/compagnon-configure"
     },
     {
@@ -199,7 +199,7 @@ repositories. `summary.missing` drives the exit status of `--strict`.
       "text": "`--format json` on `compagnon export`.",
       "breaking": false,
       "change": "2026-10-02-export-json",
-      "archivePath": "_compagnon/changes/archive/2026-10-02-export-json",
+      "archivePath": ".compagnon/changes/archive/2026-10-02-export-json",
       "source": "release_note"
     }
   ],
@@ -233,9 +233,9 @@ Warnings in `status`: `release_note_missing`, `release_note_invalid`,
 {
   "changeName": "add-audit-log",
   "schemaName": "spec-driven",
-  "changeRoot": "/home/you/acme-app/_compagnon/changes/add-audit-log",
+  "changeRoot": "/home/you/acme-app/.compagnon/changes/add-audit-log",
   "created": [
-    "/home/you/acme-app/_compagnon/changes/add-audit-log/change.yaml"
+    "/home/you/acme-app/.compagnon/changes/add-audit-log/change.yaml"
   ],
   "status": []
 }
@@ -268,7 +268,7 @@ With `--specs`, the array is named `specs` and lists capability paths.
       "id": "decisions::Body seal recorded by the CLI",
       "capability": "decisions",
       "requirement": "Body seal recorded by the CLI",
-      "excerpt": "The CLI SHALL maintain a `_compagnon/decisions/seal.yaml` file…"
+      "excerpt": "The CLI SHALL maintain a `.compagnon/decisions/seal.yaml` file…"
     },
     {
       "kind": "decision",
@@ -320,7 +320,7 @@ and its code in `status`.
   "changeName": "add-audit-log",
   "schemaName": "spec-driven",
   "planningHome": "/home/you/acme-app",
-  "changeRoot": "/home/you/acme-app/_compagnon/changes/add-audit-log",
+  "changeRoot": "/home/you/acme-app/.compagnon/changes/add-audit-log",
   "applyRequires": ["tasks"],
   "isPlanningComplete": false,
   "artifacts": [
@@ -363,7 +363,7 @@ running version, `latest` the latest release, `url` its release page,
 `available` whether `latest` is newer, and `snoozed` whether
 `compagnon self-update --snooze` silenced it. It is absent when the check is
 disabled (`CI`, `COMPAGNON_NO_UPDATE_CHECK=1`) or has never succeeded.
-`versionRequirement` is present when `_compagnon/config.yaml` sets
+`versionRequirement` is present when `.compagnon/config.yaml` sets
 `compagnon_version`: `requirement` is its value, `satisfied` whether the running
 version matches it. Both objects are additive: a consumer that ignores them
 reads the document as before.
@@ -401,7 +401,7 @@ see the [codes](cli.md#compagnon-self-update).
   "schemaName": "spec-driven",
   "artifact": "design",
   "description": "Technical approach and decisions",
-  "resolvedOutputPath": "/home/you/acme-app/_compagnon/changes/add-dark-mode/design.md",
+  "resolvedOutputPath": "/home/you/acme-app/.compagnon/changes/add-dark-mode/design.md",
   "instruction": "Write the document that explains HOW to implement the change.\n…",
   "template": "# Design: <change title>\n…",
   "language": "en",
@@ -415,7 +415,7 @@ see the [codes](cli.md#compagnon-self-update).
     { "origin": "project", "text": "Cite the decisions that constrain the approach." }
   ],
   "dependencies": [
-    { "id": "proposal", "path": "/home/you/acme-app/_compagnon/changes/add-dark-mode/proposal.md", "done": true }
+    { "id": "proposal", "path": "/home/you/acme-app/.compagnon/changes/add-dark-mode/proposal.md", "done": true }
   ],
   "unlocks": ["tasks"],
   "decisions": [
@@ -425,7 +425,7 @@ see the [codes](cli.md#compagnon-self-update).
       "title": "Use SQLite for persistence",
       "status": "accepted",
       "tags": [],
-      "path": "_compagnon/decisions/0003-use-sqlite-for-persistence.md",
+      "path": ".compagnon/decisions/0003-use-sqlite-for-persistence.md",
       "origin": "project"
     }
   ],
@@ -490,10 +490,10 @@ configuration cannot be read — and the other fields `null` or empty.
     {
       "kind": "change",
       "name": "add-audit-log",
-      "path": "_compagnon/changes/add-audit-log",
+      "path": ".compagnon/changes/add-audit-log",
       "findings": [
         {
-          "path": "_compagnon/changes/add-audit-log/change.yaml",
+          "path": ".compagnon/changes/add-audit-log/change.yaml",
           "line": 1,
           "severity": "error",
           "code": "zero_delta_without_marker",
@@ -508,7 +508,7 @@ configuration cannot be read — and the other fields `null` or empty.
 ```
 
 `kind` is `change`, `spec`, `decisions` or `config` — the last one only when
-`_compagnon/config.yaml` or a project schema has a finding, such as a key this
+`.compagnon/config.yaml` or a project schema has a finding, such as a key this
 Compagnon does not know (see [Unknown keys](configuration.md#unknown-keys)). A
 key of a project schema is a `schema_unknown_key` finding of the `config`
 item, whose `path` is the schema's file; a key of a change's `change.yaml` is
@@ -525,10 +525,10 @@ not in `status`: `status` only carries a failure of the command itself. See
   "changeName": "add-dark-mode",
   "root": "/home/you/acme-app",
   "updated": [],
-  "created": ["/home/you/acme-app/_compagnon/specs/ui/theme/spec.md"],
+  "created": ["/home/you/acme-app/.compagnon/specs/ui/theme/spec.md"],
   "unchanged": [],
   "deleted": [],
-  "movedTo": "/home/you/acme-app/_compagnon/changes/archive/2026-09-30-add-dark-mode",
+  "movedTo": "/home/you/acme-app/.compagnon/changes/archive/2026-09-30-add-dark-mode",
   "status": []
 }
 ```
@@ -541,7 +541,7 @@ lists main specs removed by a change that retires a capability.
 ```json
 {
   "changeName": "add-sessions",
-  "path": "_compagnon/changes/add-sessions/review.md",
+  "path": ".compagnon/changes/add-sessions/review.md",
   "exists": true,
   "format": 1,
   "steps": [
@@ -718,7 +718,7 @@ leaves out or gets wrong are `null`.
       "totalBytes": 18342,
       "summarized": false,
       "files": [
-        { "path": "_compagnon/changes/add-dark-mode/design.md", "bytes": 6120, "treatment": "full" },
+        { "path": ".compagnon/changes/add-dark-mode/design.md", "bytes": 6120, "treatment": "full" },
         "…"
       ]
     }
@@ -792,7 +792,7 @@ and `compagnon decision show --json` returns `{ "root", "decision", "content",
   "tags": [],
   "supersedes": [],
   "deviatesFrom": [],
-  "path": "…/_compagnon/decisions/0001-use-postgresql-for-persistence.md",
+  "path": "…/.compagnon/decisions/0001-use-postgresql-for-persistence.md",
   "origin": "project",
   "inEffect": false,
   "supersededBy": "project/0003"
@@ -839,18 +839,18 @@ For example, `compagnon decision accept 0002 --json` for a decision created by
       "0001"
     ],
     "deviatesFrom": [],
-    "path": "_compagnon/decisions/0002-use-sqlite.md",
+    "path": ".compagnon/decisions/0002-use-sqlite.md",
     "origin": "project",
     "inEffect": true,
     "supersededBy": null
   },
-  "path": "/home/you/acme-app/_compagnon/decisions/0002-use-sqlite.md",
+  "path": "/home/you/acme-app/.compagnon/decisions/0002-use-sqlite.md",
   "bodySha256": "sha256:c8873b83c178dbf8434045f43a722911b9d9913ee9f13915ccda893539b788c1",
   "superseded": [
     {
       "id": "0001",
       "qualifiedId": "project/0001",
-      "path": "/home/you/acme-app/_compagnon/decisions/0001-use-postgresql.md"
+      "path": "/home/you/acme-app/.compagnon/decisions/0001-use-postgresql.md"
     }
   ],
   "status": []

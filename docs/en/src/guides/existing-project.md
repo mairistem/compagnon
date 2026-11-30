@@ -16,7 +16,7 @@ It looks at what is already there — the project's manifests such as
 `Cargo.toml` or `package.json`, the license, the CI, your locale, the MCP
 servers you declared — and asks at most two questions: which skills to
 install, and a short description of the project. Then it adds Compagnon's
-folder `_compagnon/`, the Claude Code skills, a short section in
+folder `.compagnon/`, the Claude Code skills, a short section in
 `CLAUDE.md` telling Claude to plan before changing behavior, and on GitHub
 a [CI](../glossary.md#ci) check and a section in the
 [pull request](../glossary.md#pull-request) template.
@@ -24,7 +24,7 @@ a [CI](../glossary.md#ci) check and a section in the
 Your own text is never replaced. Every file it writes, and the flags that skip each one,
 are in [Deploying Compagnon for a team](team-rollout.md).
 
-If `_compagnon/config.yaml` already exists, `compagnon init` leaves it as it
+If `.compagnon/config.yaml` already exists, `compagnon init` leaves it as it
 is and only installs or refreshes the skills and these sections.
 
 ## Nothing to document up front
@@ -34,7 +34,7 @@ things:
 
 ```text
 Planning
-  ✗ specs            no main spec in _compagnon/specs/
+  ✗ specs            no main spec in .compagnon/specs/
       fix: /compagnon-propose <a change> — documenting existing behavior is planned work too
 ```
 
@@ -46,7 +46,7 @@ behavior is planned work too.
 The specs then grow change by change. Each change carries a
 [delta](../glossary.md#delta): the requirements it adds, modifies, removes or
 renames, describing the behavior it touches. When you archive the change,
-its delta is merged into `_compagnon/specs/`. After a few months, the parts
+its delta is merged into `.compagnon/specs/`. After a few months, the parts
 of the product that moved are described; the parts nobody touched are not,
 and do not need to be until someone does.
 
@@ -73,7 +73,7 @@ Pick one of these:
 
 Before either, `/compagnon-configure` can read your README, your
 contributing guide, your documentation and a sample of your code, then
-propose a `context:` and `rules:` for `_compagnon/config.yaml`: the stack,
+propose a `context:` and `rules:` for `.compagnon/config.yaml`: the stack,
 the conventions, what each part of a plan must cover. It shows you the
 diff and writes nothing until you confirm. See
 [Configuration](../reference/configuration.md#context).
@@ -90,7 +90,7 @@ compagnon decision new "Use PostgreSQL for persistence"
 compagnon decision accept 0001
 ```
 
-`compagnon decision new` creates the file in `_compagnon/decisions/`,
+`compagnon decision new` creates the file in `.compagnon/decisions/`,
 `proposed`, so you can edit it freely; `compagnon decision accept` puts it
 into effect and seals its text. From then on, every design Claude writes
 follows it, or proposes explicitly to replace it. Start with two or three

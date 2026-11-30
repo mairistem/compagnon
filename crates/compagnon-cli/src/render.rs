@@ -85,7 +85,7 @@ pub fn setup(outcome: &SetupOutcome, initialized: bool) -> String {
 
     let _ = writeln!(
         out,
-        "  Structure   _compagnon/ — specs, decisions, changes, schemas"
+        "  Structure   .compagnon/ — specs, decisions, changes, schemas"
     );
     if outcome.skills.is_empty() {
         let _ = writeln!(out, "  Skills      none (no workflow selected)");
@@ -149,7 +149,7 @@ pub fn setup(outcome: &SetupOutcome, initialized: bool) -> String {
             );
             let _ = writeln!(
                 out,
-                "  Claude will analyze the project and enrich _compagnon/config.yaml"
+                "  Claude will analyze the project and enrich .compagnon/config.yaml"
             );
             let _ = writeln!(out, "  (context, per-artifact rules) — ~30 seconds.");
             let _ = writeln!(out);
@@ -1028,7 +1028,7 @@ pub fn decision_superseded(outcome: &DecisionSupersededOutcome) -> String {
 /// Human rendering of `compagnon sources list`.
 pub fn sources_list(outcome: &SourcesListOutcome) -> String {
     if outcome.sources.is_empty() {
-        return "No inherited source declared in _compagnon/config.yaml.\n".to_string();
+        return "No inherited source declared in .compagnon/config.yaml.\n".to_string();
     }
     let mut out = String::from("Inherited sources:\n");
     for s in &outcome.sources {
@@ -1510,7 +1510,7 @@ apply:
             schema_name: "spec-driven".into(),
             artifact_id: "design".into(),
             description: None,
-            resolved_output_path: PathBuf::from("/p/_compagnon/changes/add-auth/design.md"),
+            resolved_output_path: PathBuf::from("/p/.compagnon/changes/add-auth/design.md"),
             instruction: None,
             template: None,
             language: "en".into(),
@@ -1525,7 +1525,7 @@ apply:
                 title: "Foundation".into(),
                 status: "accepted".into(),
                 tags: vec![],
-                path: PathBuf::from("_compagnon/decisions/0001-foundation.md"),
+                path: PathBuf::from(".compagnon/decisions/0001-foundation.md"),
                 origin: "project".into(),
             }],
             related: Vec::new(),
@@ -1547,7 +1547,7 @@ apply:
             schema_name: "spec-driven".into(),
             artifact_id: "design".into(),
             description: None,
-            resolved_output_path: PathBuf::from("/p/_compagnon/changes/add-auth/design.md"),
+            resolved_output_path: PathBuf::from("/p/.compagnon/changes/add-auth/design.md"),
             instruction: None,
             template: None,
             language: "en".into(),
@@ -1725,7 +1725,7 @@ apply:
             tags: Vec::new(),
             supersedes: Vec::new(),
             deviates_from: Vec::new(),
-            path: std::path::PathBuf::from(format!("_compagnon/decisions/{id}-x.md")),
+            path: std::path::PathBuf::from(format!(".compagnon/decisions/{id}-x.md")),
             origin: "project".into(),
             in_effect: false,
             superseded_by: None,
@@ -1738,10 +1738,10 @@ apply:
         let out = decision_superseded(&crate::commands::DecisionSupersededOutcome {
             root: "/p".into(),
             new_decision: proposed_summary("0007", "New choice"),
-            new_path: "/p/_compagnon/decisions/0007-new-choice.md".into(),
+            new_path: "/p/.compagnon/decisions/0007-new-choice.md".into(),
             old_id: "0003".into(),
             old_qualified_id: "project/0003".into(),
-            old_path: "/p/_compagnon/decisions/0003-old.md".into(),
+            old_path: "/p/.compagnon/decisions/0003-old.md".into(),
         });
         assert!(out.contains("(proposed)"), "{out}");
         assert!(out.contains("still in effect"), "{out}");
@@ -1753,7 +1753,7 @@ apply:
         let out = decision_deviated(&crate::commands::DecisionDeviatedOutcome {
             root: "/p".into(),
             decision: proposed_summary("0001", "Our alternative"),
-            path: "/p/_compagnon/decisions/0001-our-alternative.md".into(),
+            path: "/p/.compagnon/decisions/0001-our-alternative.md".into(),
             target_qualified_id: "path:~/shared/0100".into(),
         });
         assert!(out.contains("(proposed)"), "{out}");
@@ -1766,9 +1766,9 @@ apply:
         let out = decision_promoted(&crate::commands::DecisionPromotedOutcome {
             root: "/p".into(),
             decision: proposed_summary("0001", "Use JWT"),
-            path: "/p/_compagnon/decisions/0001-use-jwt.md".into(),
+            path: "/p/.compagnon/decisions/0001-use-jwt.md".into(),
             source_change: "add-auth".into(),
-            design_path: "/p/_compagnon/changes/add-auth/design.md".into(),
+            design_path: "/p/.compagnon/changes/add-auth/design.md".into(),
         });
         assert!(out.contains("proposed ADR 0001"), "{out}");
         assert!(!out.contains("Hash"), "nothing is sealed: {out}");
@@ -1866,7 +1866,7 @@ apply:
             artifact_id: "proposal".into(),
             description: None,
             resolved_output_path: std::path::PathBuf::from(
-                "/p/_compagnon/changes/add-auth/proposal.md",
+                "/p/.compagnon/changes/add-auth/proposal.md",
             ),
             instruction: Some("Write the proposal.".into()),
             template: Some("# Proposal".into()),
@@ -1890,7 +1890,7 @@ apply:
         instr.artifact_id = "design".into();
         instr.dependencies = vec![compagnon_engine::instructions::Dependency {
             id: "proposal".into(),
-            path: std::path::PathBuf::from("/p/_compagnon/changes/add-auth/proposal.md"),
+            path: std::path::PathBuf::from("/p/.compagnon/changes/add-auth/proposal.md"),
             done: true,
         }];
         instr.related = vec![compagnon_engine::search::RelatedRequirement {
@@ -1981,7 +1981,7 @@ apply:
         let outcome = crate::commands::ReviewOutcome {
             change: compagnon_core::ChangeId::parse("add-auth").unwrap(),
             check: compagnon_engine::review::ReviewCheck {
-                path: "_compagnon/changes/add-auth/review.md".into(),
+                path: ".compagnon/changes/add-auth/review.md".into(),
                 record: Some(record),
                 findings: Vec::new(),
                 steps: vec![compagnon_core::review::StepRoles {
@@ -2022,7 +2022,7 @@ apply:
         let outcome = crate::commands::ReviewOutcome {
             change: compagnon_core::ChangeId::parse("add-auth").unwrap(),
             check: compagnon_engine::review::ReviewCheck {
-                path: "_compagnon/changes/add-auth/review.md".into(),
+                path: ".compagnon/changes/add-auth/review.md".into(),
                 record: Some(record),
                 findings: Vec::new(),
                 steps: Vec::new(),

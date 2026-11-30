@@ -261,13 +261,13 @@ mod tests {
     /// `user-auth`. No existing main spec.
     fn project_with_added_delta() -> MemoryFileSystem {
         MemoryFileSystem::new()
-            .with_file("/p/_compagnon/config.yaml", "")
+            .with_file("/p/.compagnon/config.yaml", "")
             .with_file(
-                "/p/_compagnon/changes/add-auth/change.yaml",
+                "/p/.compagnon/changes/add-auth/change.yaml",
                 "schema: spec-driven",
             )
             .with_file(
-                "/p/_compagnon/changes/add-auth/specs/user-auth/spec.md",
+                "/p/.compagnon/changes/add-auth/specs/user-auth/spec.md",
                 "## Purpose\n\nHandles authentication.\n\n## ADDED Requirements\n\n### Requirement: Login\nThe system SHALL emit a token.\n\n#### Scenario: OK\n- **WHEN** login\n- **THEN** token\n",
             )
     }
@@ -284,7 +284,7 @@ mod tests {
         assert_eq!(plan.plan.writes.len(), 1);
         assert_eq!(
             plan.creates[0],
-            PathBuf::from("/p/_compagnon/specs/user-auth/spec.md")
+            PathBuf::from("/p/.compagnon/specs/user-auth/spec.md")
         );
     }
 
@@ -294,11 +294,11 @@ mod tests {
         // other already existing and modified.
         let fs = project_with_added_delta()
             .with_file(
-                "/p/_compagnon/specs/session/spec.md",
+                "/p/.compagnon/specs/session/spec.md",
                 "## Purpose\n\nSession.\n\n## Requirements\n\n### Requirement: Timeout\nThe system SHALL expire.\n\n#### Scenario: T\n- **WHEN** idle\n- **THEN** expire\n",
             )
             .with_file(
-                "/p/_compagnon/changes/add-auth/specs/session/spec.md",
+                "/p/.compagnon/changes/add-auth/specs/session/spec.md",
                 "## MODIFIED Requirements\n\n### Requirement: Timeout\nThe system MUST expire after 15 minutes.\n\n#### Scenario: T\n- **WHEN** idle\n- **THEN** expire\n",
             );
         let layout = Layout::new("/p");
@@ -310,11 +310,11 @@ mod tests {
         assert_eq!(outcome.updated.len(), 1, "session updated");
         // On disk, everything is written.
         assert!(
-            fs.read("/p/_compagnon/specs/user-auth/spec.md")
+            fs.read("/p/.compagnon/specs/user-auth/spec.md")
                 .is_some_and(|s| s.contains("### Requirement: Login"))
         );
         assert!(
-            fs.read("/p/_compagnon/specs/session/spec.md")
+            fs.read("/p/.compagnon/specs/session/spec.md")
                 .is_some_and(|s| s.contains("15 minutes"))
         );
     }
@@ -322,7 +322,7 @@ mod tests {
     #[test]
     fn sync_leaves_the_corrections_in_place() {
         let fs = project_with_added_delta()
-            .with_file("/p/_compagnon/changes/add-auth/corrections.md", "<!-- compagnon-corrections: 1 -->\n\n### C-1 Typed errors\n\n```yaml\nstep: apply\nwhere: src/a.rs\ndid: Returned anyhow.\nasked: Use thiserror.\n```\n");
+            .with_file("/p/.compagnon/changes/add-auth/corrections.md", "<!-- compagnon-corrections: 1 -->\n\n### C-1 Typed errors\n\n```yaml\nstep: apply\nwhere: src/a.rs\ndid: Returned anyhow.\nasked: Use thiserror.\n```\n");
         execute_sync(
             &fs,
             &Layout::new("/p"),
@@ -331,7 +331,7 @@ mod tests {
         )
         .unwrap();
         assert!(
-            fs.read("/p/_compagnon/changes/add-auth/corrections.md")
+            fs.read("/p/.compagnon/changes/add-auth/corrections.md")
                 .is_some()
         );
     }
@@ -349,7 +349,7 @@ mod tests {
         ));
         let fs = project_with_added_delta()
             .with_file("/p/src/a.rs", "x\n")
-            .with_file("/p/_compagnon/changes/add-auth/review.md", record.clone());
+            .with_file("/p/.compagnon/changes/add-auth/review.md", record.clone());
         let layout = Layout::new("/p");
         let outcome = execute_sync(
             &fs,
@@ -360,7 +360,7 @@ mod tests {
         .unwrap();
         assert_eq!(outcome.created.len(), 1);
         assert_eq!(
-            fs.read("/p/_compagnon/changes/add-auth/review.md")
+            fs.read("/p/.compagnon/changes/add-auth/review.md")
                 .as_deref(),
             Some(record.as_str())
         );
@@ -389,17 +389,17 @@ mod tests {
     #[test]
     fn sync_of_a_modified_delta_without_target_fails_with_a_useful_code() {
         let fs = MemoryFileSystem::new()
-            .with_file("/p/_compagnon/config.yaml", "")
+            .with_file("/p/.compagnon/config.yaml", "")
             .with_file(
-                "/p/_compagnon/changes/broken/change.yaml",
+                "/p/.compagnon/changes/broken/change.yaml",
                 "schema: spec-driven",
             )
             .with_file(
-                "/p/_compagnon/specs/x/spec.md",
+                "/p/.compagnon/specs/x/spec.md",
                 "## Purpose\n\nx.\n\n## Requirements\n\n### Requirement: Login\nThe system SHALL x.\n\n#### Scenario: S\n- **WHEN** a\n- **THEN** b\n",
             )
             .with_file(
-                "/p/_compagnon/changes/broken/specs/x/spec.md",
+                "/p/.compagnon/changes/broken/specs/x/spec.md",
                 "## MODIFIED Requirements\n\n### Requirement: Ghost\nThe system SHALL y.\n\n#### Scenario: S\n- **WHEN** a\n- **THEN** b\n",
             );
         let layout = Layout::new("/p");
@@ -410,7 +410,7 @@ mod tests {
         assert!(err.to_string().contains("modified_target_missing"), "{err}");
         // Nothing was written.
         assert!(
-            fs.read("/p/_compagnon/specs/x/spec.md")
+            fs.read("/p/.compagnon/specs/x/spec.md")
                 .is_some_and(|s| s.contains("Login") && !s.contains("Ghost"))
         );
     }
@@ -420,10 +420,10 @@ mod tests {
         // A requirement with neither SHALL/MUST nor a scenario: the parser
         // accepts it, the validator does not — sync must not merge it.
         let fs = MemoryFileSystem::new()
-            .with_file("/p/_compagnon/config.yaml", "")
-            .with_file("/p/_compagnon/changes/weak/change.yaml", "schema: spec-driven")
+            .with_file("/p/.compagnon/config.yaml", "")
+            .with_file("/p/.compagnon/changes/weak/change.yaml", "schema: spec-driven")
             .with_file(
-                "/p/_compagnon/changes/weak/specs/x/spec.md",
+                "/p/.compagnon/changes/weak/specs/x/spec.md",
                 "## Purpose\n\nCap.\n\n## ADDED Requirements\n\n### Requirement: Vague\nThe system does things.\n",
             );
         let layout = Layout::new("/p");
@@ -431,13 +431,13 @@ mod tests {
         let err = execute_sync(&fs, &layout, &cfg, &ChangeId::parse("weak").unwrap()).unwrap_err();
         assert_eq!(err.code(), "validation_failed");
         assert!(err.to_string().contains("compagnon validate weak"), "{err}");
-        assert!(fs.read("/p/_compagnon/specs/x/spec.md").is_none());
+        assert!(fs.read("/p/.compagnon/specs/x/spec.md").is_none());
     }
 
     #[test]
     fn capability_is_extracted_from_the_path_even_when_nested() {
-        let change_dir = Path::new("/p/_compagnon/changes/add-auth");
-        let delta = Path::new("/p/_compagnon/changes/add-auth/specs/identity/user-auth/spec.md");
+        let change_dir = Path::new("/p/.compagnon/changes/add-auth");
+        let delta = Path::new("/p/.compagnon/changes/add-auth/specs/identity/user-auth/spec.md");
         assert_eq!(
             capability_from_delta_path(change_dir, delta),
             Some("identity/user-auth".into())
@@ -453,16 +453,16 @@ mod tests {
             "schema: spec-driven\n"
         };
         MemoryFileSystem::new()
-            .with_file("/p/_compagnon/config.yaml", "")
+            .with_file("/p/.compagnon/config.yaml", "")
             // Existing main spec with a single Solo requirement.
             .with_file(
-                "/p/_compagnon/specs/user-auth/spec.md",
+                "/p/.compagnon/specs/user-auth/spec.md",
                 "## Purpose\n\nHandles auth.\n\n## Requirements\n\n### Requirement: Solo\nThe system SHALL x.\n\n#### Scenario: S\n- **WHEN** a\n- **THEN** b\n",
             )
             // Change that retires it entirely.
-            .with_file("/p/_compagnon/changes/retire-auth/change.yaml", yaml)
+            .with_file("/p/.compagnon/changes/retire-auth/change.yaml", yaml)
             .with_file(
-                "/p/_compagnon/changes/retire-auth/specs/user-auth/spec.md",
+                "/p/.compagnon/changes/retire-auth/specs/user-auth/spec.md",
                 "## REMOVED Requirements\n\n### Requirement: Solo\n**Reason**: obsolete\n**Migration**: none\n",
             )
     }
@@ -478,12 +478,12 @@ mod tests {
 
         assert_eq!(
             outcome.deleted,
-            vec![PathBuf::from("/p/_compagnon/specs/user-auth/spec.md")]
+            vec![PathBuf::from("/p/.compagnon/specs/user-auth/spec.md")]
         );
         assert!(outcome.updated.is_empty());
         assert!(outcome.unchanged.is_empty());
         assert!(!fs.exists(std::path::Path::new(
-            "/p/_compagnon/specs/user-auth/spec.md"
+            "/p/.compagnon/specs/user-auth/spec.md"
         )));
     }
 
@@ -502,7 +502,7 @@ mod tests {
         );
         // The file still exists.
         assert!(fs.exists(std::path::Path::new(
-            "/p/_compagnon/specs/user-auth/spec.md"
+            "/p/.compagnon/specs/user-auth/spec.md"
         )));
     }
 }

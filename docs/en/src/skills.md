@@ -38,7 +38,7 @@ name, such as `/compagnon-propose`.
 > Plan a dark mode that follows the system setting
 ⏺ Skill(compagnon-propose)
   ⎿ Successfully loaded skill
-⏺ I will write the plan in _compagnon/changes/add-dark-mode/.
+⏺ I will write the plan in .compagnon/changes/add-dark-mode/.
 ⏺ The plan is ready. Read proposal.md first; nothing is built before
   you approve it.
 ```
@@ -55,12 +55,12 @@ write each one in its own folder, `.claude/skills/compagnon-<workflow>/SKILL.md`
 
 | Skill | What it does | What it may change |
 |---|---|---|
-| `/compagnon-propose` | Creates a change and writes its whole plan in one go | Only the change's folder, `_compagnon/changes/<name>/` |
+| `/compagnon-propose` | Creates a change and writes its whole plan in one go | Only the change's folder, `.compagnon/changes/<name>/` |
 | `/compagnon-explore` | Helps you think an idea through, compare approaches, clarify a need | Nothing |
 | `/compagnon-onboard` | Introduces Compagnon, tells you where the project stands, suggests what to do next | Nothing |
-| `/compagnon-configure` | Reads your project and suggests how to describe it to Compagnon: a richer `context:` and `rules:` for each part of the plan | `_compagnon/config.yaml`, once you confirm |
+| `/compagnon-configure` | Reads your project and suggests how to describe it to Compagnon: a richer `context:` and `rules:` for each part of the plan | `.compagnon/config.yaml`, once you confirm |
 | `/compagnon-apply` | Builds a planned change, task by task, ticking each one off | Your project's code and `tasks.md` |
-| `/compagnon-update` | Revises part of a plan already written, and keeps the rest consistent | Only the change's folder, `_compagnon/changes/<name>/` |
+| `/compagnon-update` | Revises part of a plan already written, and keeps the rest consistent | Only the change's folder, `.compagnon/changes/<name>/` |
 | `/compagnon-sync` | Updates the project's specs with what the change brings, without closing it | Nothing directly: it goes through `compagnon sync` |
 | `/compagnon-archive` | Checks a finished change, updates the project's specs with it, and files it away | Nothing directly: it goes through `compagnon archive` |
 

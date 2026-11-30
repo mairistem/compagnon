@@ -256,7 +256,7 @@ impl ActionError {
                     .map(|r| format!(" (this project requires compagnon_version: \"{r}\")"))
                     .unwrap_or_default();
                 format!(
-                    "_compagnon/decisions/seal.yaml has version {found}, which this compagnon does not \
+                    ".compagnon/decisions/seal.yaml has version {found}, which this compagnon does not \
                      read (it reads version {supported}): it was written by a newer compagnon{requirement} \
                      — run `compagnon self-update`"
                 )
@@ -750,7 +750,7 @@ fn status_needs_seal(status: &DecisionStatus) -> bool {
 /// promotion. Emitted here so it stays testable without I/O.
 fn build_promote_reference(new_id: &str, new_slug: &str) -> String {
     format!(
-        "\n> Promoted to ADR **{new_id}** — see `_compagnon/decisions/{new_id}-{new_slug}.md`.\n\n"
+        "\n> Promoted to ADR **{new_id}** — see `.compagnon/decisions/{new_id}-{new_slug}.md`.\n\n"
     )
 }
 
@@ -854,7 +854,7 @@ fn render_promoted_adr(
 
     format!(
         "{frontmatter}\n\n\
-         <!-- ADR promoted from _compagnon/changes/{source_change}/design.md.\n     \
+         <!-- ADR promoted from .compagnon/changes/{source_change}/design.md.\n     \
          Split the body below across Context, Decision, Consequences\n     \
          and Alternatives considered, then run `compagnon decision accept {id}`. -->\n\n\
          ## Context\n\n\
@@ -1258,7 +1258,7 @@ mod tests {
 
     #[test]
     fn plan_new_in_empty_project_yields_0001() {
-        let fs = MemoryFileSystem::new().with_file("/p/_compagnon/config.yaml", "");
+        let fs = MemoryFileSystem::new().with_file("/p/.compagnon/config.yaml", "");
         let index = empty_index_with_config(&fs);
         let plan = plan_new(
             &index,
@@ -1272,7 +1272,7 @@ mod tests {
         assert_eq!(plan.new_id, "0001");
         assert_eq!(
             plan.new_path,
-            PathBuf::from("/p/_compagnon/decisions/0001-a-first-choice.md")
+            PathBuf::from("/p/.compagnon/decisions/0001-a-first-choice.md")
         );
         // 2 writes: ADR (CreateOnly) + seal.yaml (Overwrite).
         assert_eq!(plan.plan.writes.len(), 2);
@@ -1289,16 +1289,16 @@ mod tests {
     fn numbering_ignores_inherited_sources() {
         let fs = MemoryFileSystem::new()
             .with_file(
-                "/p/_compagnon/config.yaml",
+                "/p/.compagnon/config.yaml",
                 "inherits:\n  - path: ~/shared\n",
             )
             .with_file(
-                "/p/_compagnon/decisions/0001-local.md",
+                "/p/.compagnon/decisions/0001-local.md",
                 adr("0001", "accepted"),
             )
             // Inherited source with a "larger" id — must have no influence.
             .with_file(
-                "/home/shared/_compagnon/decisions/9999-from-shared.md",
+                "/home/shared/.compagnon/decisions/9999-from-shared.md",
                 adr("9999", "accepted"),
             );
         let index = empty_index_with_config(&fs);
@@ -1327,7 +1327,7 @@ mod tests {
 
     #[test]
     fn empty_title_is_refused() {
-        let fs = MemoryFileSystem::new().with_file("/p/_compagnon/config.yaml", "");
+        let fs = MemoryFileSystem::new().with_file("/p/.compagnon/config.yaml", "");
         let index = empty_index_with_config(&fs);
         let err = plan_new(
             &index,
@@ -1345,7 +1345,7 @@ mod tests {
     fn plan_new_writes_adr_as_create_only_and_seal_as_overwrite() {
         // The ADR must never overwrite an existing file (CreateOnly),
         // but the seal is rewritten on every new decision (Overwrite).
-        let fs = MemoryFileSystem::new().with_file("/p/_compagnon/config.yaml", "");
+        let fs = MemoryFileSystem::new().with_file("/p/.compagnon/config.yaml", "");
         let index = empty_index_with_config(&fs);
         let plan = plan_new(
             &index,
@@ -1371,7 +1371,7 @@ mod tests {
     fn plan_new_with_proposed_status_does_not_seal() {
         // A `proposed` ADR carries no immutability commitment —
         // no seal.
-        let fs = MemoryFileSystem::new().with_file("/p/_compagnon/config.yaml", "");
+        let fs = MemoryFileSystem::new().with_file("/p/.compagnon/config.yaml", "");
         let index = empty_index_with_config(&fs);
         let plan = plan_new(
             &index,
@@ -1401,9 +1401,9 @@ mod tests {
     #[test]
     fn plan_supersede_creates_a_proposed_adr_and_leaves_the_predecessor_untouched() {
         let fs = MemoryFileSystem::new()
-            .with_file("/p/_compagnon/config.yaml", "")
+            .with_file("/p/.compagnon/config.yaml", "")
             .with_file(
-                "/p/_compagnon/decisions/0003-old.md",
+                "/p/.compagnon/decisions/0003-old.md",
                 adr("0003", "accepted"),
             );
         let plan = supersede(&fs, "0003").unwrap();
@@ -1412,7 +1412,7 @@ mod tests {
         assert_eq!(plan.old_qualified_id, "project/0003");
         assert_eq!(
             plan.old_path,
-            PathBuf::from("/p/_compagnon/decisions/0003-old.md")
+            PathBuf::from("/p/.compagnon/decisions/0003-old.md")
         );
         // A single write: the new ADR. The predecessor is only rewritten
         // when the new one is accepted.
@@ -1428,9 +1428,9 @@ mod tests {
     #[test]
     fn plan_supersede_writes_no_seal() {
         let fs = MemoryFileSystem::new()
-            .with_file("/p/_compagnon/config.yaml", "")
+            .with_file("/p/.compagnon/config.yaml", "")
             .with_file(
-                "/p/_compagnon/decisions/0003-old.md",
+                "/p/.compagnon/decisions/0003-old.md",
                 adr("0003", "accepted"),
             );
         let plan = supersede(&fs, "0003").unwrap();
@@ -1447,8 +1447,8 @@ mod tests {
     #[test]
     fn plan_supersede_refuses_a_predecessor_that_is_not_accepted() {
         let fs = MemoryFileSystem::new()
-            .with_file("/p/_compagnon/config.yaml", "")
-            .with_file("/p/_compagnon/decisions/0004-x.md", adr("0004", "proposed"));
+            .with_file("/p/.compagnon/config.yaml", "")
+            .with_file("/p/.compagnon/decisions/0004-x.md", adr("0004", "proposed"));
         let err = supersede(&fs, "0004").unwrap_err();
         assert_eq!(err.code(), "predecessor_not_accepted");
         assert!(err.to_string().contains("`proposed`"), "{err}");
@@ -1456,7 +1456,7 @@ mod tests {
 
     #[test]
     fn supersede_unknown_id_is_refused() {
-        let fs = MemoryFileSystem::new().with_file("/p/_compagnon/config.yaml", "");
+        let fs = MemoryFileSystem::new().with_file("/p/.compagnon/config.yaml", "");
         let err = supersede(&fs, "9999").unwrap_err();
         assert_eq!(err.code(), "unknown_decision_id");
     }
@@ -1465,11 +1465,11 @@ mod tests {
     fn supersede_inherited_source_is_refused() {
         let fs = MemoryFileSystem::new()
             .with_file(
-                "/p/_compagnon/config.yaml",
+                "/p/.compagnon/config.yaml",
                 "inherits:\n  - path: ~/shared\n",
             )
             .with_file(
-                "/home/shared/_compagnon/decisions/0100-shared.md",
+                "/home/shared/.compagnon/decisions/0100-shared.md",
                 adr("0100", "accepted"),
             );
         let err = supersede(&fs, "path:~/shared/0100").unwrap_err();
@@ -1499,15 +1499,15 @@ mod tests {
     #[test]
     fn plan_supersede_includes_the_new_decision() {
         let fs = MemoryFileSystem::new()
-            .with_file("/p/_compagnon/config.yaml", "")
+            .with_file("/p/.compagnon/config.yaml", "")
             .with_file(
-                "/p/_compagnon/decisions/0003-old.md",
+                "/p/.compagnon/decisions/0003-old.md",
                 adr("0003", "accepted"),
             );
         let plan = supersede(&fs, "0003").unwrap();
         assert_eq!(
             plan.new_path,
-            PathBuf::from("/p/_compagnon/decisions/0004-new-choice.md")
+            PathBuf::from("/p/.compagnon/decisions/0004-new-choice.md")
         );
     }
 
@@ -1516,8 +1516,8 @@ mod tests {
     #[test]
     fn plan_seal_fresh_adds_the_entry() {
         let fs = MemoryFileSystem::new()
-            .with_file("/p/_compagnon/config.yaml", "")
-            .with_file("/p/_compagnon/decisions/0001-x.md", adr("0001", "accepted"));
+            .with_file("/p/.compagnon/config.yaml", "")
+            .with_file("/p/.compagnon/decisions/0001-x.md", adr("0001", "accepted"));
         let index = empty_index_with_config(&fs);
         let plan = plan_seal(
             &index,
@@ -1538,11 +1538,11 @@ mod tests {
     #[test]
     fn plan_seal_is_noop_when_hash_already_matches() {
         let fs = MemoryFileSystem::new()
-            .with_file("/p/_compagnon/config.yaml", "")
-            .with_file("/p/_compagnon/decisions/0001-x.md", adr("0001", "accepted"));
+            .with_file("/p/.compagnon/config.yaml", "")
+            .with_file("/p/.compagnon/decisions/0001-x.md", adr("0001", "accepted"));
         let index = empty_index_with_config(&fs);
         let source = fs
-            .read(std::path::Path::new("/p/_compagnon/decisions/0001-x.md"))
+            .read(std::path::Path::new("/p/.compagnon/decisions/0001-x.md"))
             .unwrap();
         let hash = seal::body_hash(&source).unwrap();
         let mut existing = SealFile::empty();
@@ -1568,8 +1568,8 @@ mod tests {
     #[test]
     fn plan_seal_refuses_without_force_when_body_changed() {
         let fs = MemoryFileSystem::new()
-            .with_file("/p/_compagnon/config.yaml", "")
-            .with_file("/p/_compagnon/decisions/0001-x.md", adr("0001", "accepted"));
+            .with_file("/p/.compagnon/config.yaml", "")
+            .with_file("/p/.compagnon/decisions/0001-x.md", adr("0001", "accepted"));
         let index = empty_index_with_config(&fs);
         let mut existing = SealFile::empty();
         existing.seals.push(compagnon_core::decisions::seal::Seal {
@@ -1593,8 +1593,8 @@ mod tests {
     #[test]
     fn plan_seal_with_force_rewrites_the_entry() {
         let fs = MemoryFileSystem::new()
-            .with_file("/p/_compagnon/config.yaml", "")
-            .with_file("/p/_compagnon/decisions/0001-x.md", adr("0001", "accepted"));
+            .with_file("/p/.compagnon/config.yaml", "")
+            .with_file("/p/.compagnon/decisions/0001-x.md", adr("0001", "accepted"));
         let index = empty_index_with_config(&fs);
         let mut existing = SealFile::empty();
         existing.seals.push(compagnon_core::decisions::seal::Seal {
@@ -1622,11 +1622,11 @@ mod tests {
     fn plan_seal_refuses_an_inherited_decision() {
         let fs = MemoryFileSystem::new()
             .with_file(
-                "/p/_compagnon/config.yaml",
+                "/p/.compagnon/config.yaml",
                 "inherits:\n  - path: ~/shared\n",
             )
             .with_file(
-                "/home/shared/_compagnon/decisions/0100-shared.md",
+                "/home/shared/.compagnon/decisions/0100-shared.md",
                 adr("0100", "accepted"),
             );
         let index = empty_index_with_config(&fs);
@@ -1655,14 +1655,14 @@ mod tests {
     #[test]
     fn plan_accept_rewrites_the_status_and_seals_in_one_plan() {
         let fs = MemoryFileSystem::new()
-            .with_file("/p/_compagnon/config.yaml", "")
-            .with_file("/p/_compagnon/decisions/0007-x.md", adr("0007", "proposed"));
+            .with_file("/p/.compagnon/config.yaml", "")
+            .with_file("/p/.compagnon/decisions/0007-x.md", adr("0007", "proposed"));
         let plan = accept(&fs, &SealFile::empty(), "0007").unwrap();
 
         assert_eq!(plan.id, "0007");
         assert_eq!(
             plan.path,
-            PathBuf::from("/p/_compagnon/decisions/0007-x.md")
+            PathBuf::from("/p/.compagnon/decisions/0007-x.md")
         );
         // Both writes live in the same plan: the ADR and seal.yaml.
         assert_eq!(plan.plan.writes.len(), 2);
@@ -1677,7 +1677,7 @@ mod tests {
             .plan
             .writes
             .iter()
-            .find(|w| w.path == std::path::Path::new("/p/_compagnon/decisions/seal.yaml"))
+            .find(|w| w.path == std::path::Path::new("/p/.compagnon/decisions/seal.yaml"))
             .expect("the seal is written");
         let seal_file = seal::parse_seal_file(&seal_write.contents).unwrap();
         let entry = seal_file.find("0007").expect("entry for 0007");
@@ -1689,8 +1689,8 @@ mod tests {
     fn plan_accept_keeps_the_body_byte_for_byte() {
         let source = "---\nid: \"0007\"\ntitle: T\nstatus: proposed\ndate: 2026-09-08\n---\n\n## Context\n\nWritten by hand — “quotes” ✓.\n";
         let fs = MemoryFileSystem::new()
-            .with_file("/p/_compagnon/config.yaml", "")
-            .with_file("/p/_compagnon/decisions/0007-t.md", source);
+            .with_file("/p/.compagnon/config.yaml", "")
+            .with_file("/p/.compagnon/decisions/0007-t.md", source);
         let plan = accept(&fs, &SealFile::empty(), "0007").unwrap();
         let adr_write = plan
             .plan
@@ -1708,7 +1708,7 @@ mod tests {
 
     #[test]
     fn plan_accept_refuses_an_unknown_id() {
-        let fs = MemoryFileSystem::new().with_file("/p/_compagnon/config.yaml", "");
+        let fs = MemoryFileSystem::new().with_file("/p/.compagnon/config.yaml", "");
         let err = accept(&fs, &SealFile::empty(), "0042").unwrap_err();
         assert_eq!(err.code(), "unknown_decision_id");
     }
@@ -1717,11 +1717,11 @@ mod tests {
     fn plan_accept_refuses_an_inherited_decision() {
         let fs = MemoryFileSystem::new()
             .with_file(
-                "/p/_compagnon/config.yaml",
+                "/p/.compagnon/config.yaml",
                 "inherits:\n  - path: ~/shared\n",
             )
             .with_file(
-                "/home/shared/_compagnon/decisions/0100-shared.md",
+                "/home/shared/.compagnon/decisions/0100-shared.md",
                 adr("0100", "proposed"),
             );
         let err = accept(&fs, &SealFile::empty(), "path:~/shared/0100").unwrap_err();
@@ -1731,8 +1731,8 @@ mod tests {
     #[test]
     fn plan_accept_refuses_an_accepted_decision_and_points_to_supersede() {
         let fs = MemoryFileSystem::new()
-            .with_file("/p/_compagnon/config.yaml", "")
-            .with_file("/p/_compagnon/decisions/0003-x.md", adr("0003", "accepted"));
+            .with_file("/p/.compagnon/config.yaml", "")
+            .with_file("/p/.compagnon/decisions/0003-x.md", adr("0003", "accepted"));
         let err = accept(&fs, &SealFile::empty(), "0003").unwrap_err();
         assert_eq!(err.code(), "decision_not_proposed");
         assert!(err.to_string().contains("already accepted"));
@@ -1745,8 +1745,8 @@ mod tests {
     #[test]
     fn plan_accept_refuses_a_rejected_decision() {
         let fs = MemoryFileSystem::new()
-            .with_file("/p/_compagnon/config.yaml", "")
-            .with_file("/p/_compagnon/decisions/0004-x.md", adr("0004", "rejected"));
+            .with_file("/p/.compagnon/config.yaml", "")
+            .with_file("/p/.compagnon/decisions/0004-x.md", adr("0004", "rejected"));
         let err = accept(&fs, &SealFile::empty(), "0004").unwrap_err();
         assert_eq!(err.code(), "decision_not_proposed");
         assert!(err.to_string().contains("`rejected`"));
@@ -1755,8 +1755,8 @@ mod tests {
     #[test]
     fn plan_accept_refuses_a_leftover_seal_for_another_body() {
         let fs = MemoryFileSystem::new()
-            .with_file("/p/_compagnon/config.yaml", "")
-            .with_file("/p/_compagnon/decisions/0007-x.md", adr("0007", "proposed"));
+            .with_file("/p/.compagnon/config.yaml", "")
+            .with_file("/p/.compagnon/decisions/0007-x.md", adr("0007", "proposed"));
         let mut existing = SealFile::empty();
         existing.seals.push(compagnon_core::decisions::seal::Seal {
             id: "0007".into(),
@@ -1782,20 +1782,20 @@ mod tests {
     #[test]
     fn plan_accept_marks_the_predecessor_superseded_in_the_same_plan() {
         let fs = MemoryFileSystem::new()
-            .with_file("/p/_compagnon/config.yaml", "")
+            .with_file("/p/.compagnon/config.yaml", "")
             .with_file(
-                "/p/_compagnon/decisions/0003-old.md",
+                "/p/.compagnon/decisions/0003-old.md",
                 adr("0003", "accepted"),
             )
             .with_file(
-                "/p/_compagnon/decisions/0007-new.md",
+                "/p/.compagnon/decisions/0007-new.md",
                 proposed_successor(&["0003"]),
             );
         let plan = accept(&fs, &SealFile::empty(), "0007").unwrap();
 
         // Three writes in one plan: the new ADR, seal.yaml, the predecessor.
         assert_eq!(plan.plan.writes.len(), 3);
-        let old_path = PathBuf::from("/p/_compagnon/decisions/0003-old.md");
+        let old_path = PathBuf::from("/p/.compagnon/decisions/0003-old.md");
         let old_write = plan
             .plan
             .writes
@@ -1830,10 +1830,10 @@ mod tests {
         // frontmatter stays byte-for-byte identical, so its seal holds.
         let source = "---\nid: \"0003\"\ntitle: T\nstatus: accepted\ndate: 2026-09-08\n---\n\n## Context\n\nContent with `special` characters — “curly quotes” ✓.\n\n## Decision\n\nOK.\n";
         let fs = MemoryFileSystem::new()
-            .with_file("/p/_compagnon/config.yaml", "")
-            .with_file("/p/_compagnon/decisions/0003.md", source)
+            .with_file("/p/.compagnon/config.yaml", "")
+            .with_file("/p/.compagnon/decisions/0003.md", source)
             .with_file(
-                "/p/_compagnon/decisions/0007-new.md",
+                "/p/.compagnon/decisions/0007-new.md",
                 proposed_successor(&["0003"]),
             );
         let mut existing = SealFile::empty();
@@ -1848,7 +1848,7 @@ mod tests {
             .plan
             .writes
             .iter()
-            .find(|w| w.path == std::path::Path::new("/p/_compagnon/decisions/0003.md"))
+            .find(|w| w.path == std::path::Path::new("/p/.compagnon/decisions/0003.md"))
             .unwrap();
         assert_eq!(
             seal::body_slice(&old_write.contents).unwrap(),
@@ -1874,11 +1874,11 @@ mod tests {
         // 0008 superseded 0003 in the meantime: accepting 0007, which also
         // supersedes 0003, would fork the chain.
         let fs = MemoryFileSystem::new()
-            .with_file("/p/_compagnon/config.yaml", "")
-            .with_file("/p/_compagnon/decisions/0003-old.md", adr("0003", "superseded"))
-            .with_file("/p/_compagnon/decisions/0007-new.md", proposed_successor(&["0003"]))
+            .with_file("/p/.compagnon/config.yaml", "")
+            .with_file("/p/.compagnon/decisions/0003-old.md", adr("0003", "superseded"))
+            .with_file("/p/.compagnon/decisions/0007-new.md", proposed_successor(&["0003"]))
             .with_file(
-                "/p/_compagnon/decisions/0008-other.md",
+                "/p/.compagnon/decisions/0008-other.md",
                 "---\nid: \"0008\"\ntitle: Other\nstatus: accepted\ndate: 2026-09-30\nsupersedes: [\"0003\"]\n---\n\nx\n",
             );
         let err = accept(&fs, &SealFile::empty(), "0007").unwrap_err();
@@ -1893,15 +1893,15 @@ mod tests {
     fn plan_accept_refuses_an_inherited_predecessor() {
         let fs = MemoryFileSystem::new()
             .with_file(
-                "/p/_compagnon/config.yaml",
+                "/p/.compagnon/config.yaml",
                 "inherits:\n  - path: ~/shared\n",
             )
             .with_file(
-                "/home/shared/_compagnon/decisions/0100-shared.md",
+                "/home/shared/.compagnon/decisions/0100-shared.md",
                 adr("0100", "accepted"),
             )
             .with_file(
-                "/p/_compagnon/decisions/0007-new.md",
+                "/p/.compagnon/decisions/0007-new.md",
                 proposed_successor(&["0100"]),
             );
         let err = accept(&fs, &SealFile::empty(), "0007").unwrap_err();
@@ -1911,9 +1911,9 @@ mod tests {
     #[test]
     fn plan_accept_refuses_an_unknown_predecessor() {
         let fs = MemoryFileSystem::new()
-            .with_file("/p/_compagnon/config.yaml", "")
+            .with_file("/p/.compagnon/config.yaml", "")
             .with_file(
-                "/p/_compagnon/decisions/0007-new.md",
+                "/p/.compagnon/decisions/0007-new.md",
                 proposed_successor(&["9999"]),
             );
         let err = accept(&fs, &SealFile::empty(), "0007").unwrap_err();
@@ -1927,11 +1927,11 @@ mod tests {
     fn plan_deviate_creates_a_proposed_adr_without_seal() {
         let fs = MemoryFileSystem::new()
             .with_file(
-                "/p/_compagnon/config.yaml",
+                "/p/.compagnon/config.yaml",
                 "inherits:\n  - path: ~/shared\n",
             )
             .with_file(
-                "/home/shared/_compagnon/decisions/0100-shared.md",
+                "/home/shared/.compagnon/decisions/0100-shared.md",
                 adr("0100", "accepted"),
             );
         let index = empty_index_with_config(&fs);
@@ -1966,9 +1966,9 @@ mod tests {
     #[test]
     fn plan_deviate_refuses_a_local_target() {
         let fs = MemoryFileSystem::new()
-            .with_file("/p/_compagnon/config.yaml", "")
+            .with_file("/p/.compagnon/config.yaml", "")
             .with_file(
-                "/p/_compagnon/decisions/0003-local.md",
+                "/p/.compagnon/decisions/0003-local.md",
                 adr("0003", "accepted"),
             );
         let index = empty_index_with_config(&fs);
@@ -1986,7 +1986,7 @@ mod tests {
 
     #[test]
     fn plan_deviate_refuses_an_unknown_target() {
-        let fs = MemoryFileSystem::new().with_file("/p/_compagnon/config.yaml", "");
+        let fs = MemoryFileSystem::new().with_file("/p/.compagnon/config.yaml", "");
         let index = empty_index_with_config(&fs);
         let err = plan_deviate(
             &index,
@@ -2003,11 +2003,11 @@ mod tests {
     fn plan_deviate_refuses_empty_title() {
         let fs = MemoryFileSystem::new()
             .with_file(
-                "/p/_compagnon/config.yaml",
+                "/p/.compagnon/config.yaml",
                 "inherits:\n  - path: ~/shared\n",
             )
             .with_file(
-                "/home/shared/_compagnon/decisions/0100-p.md",
+                "/home/shared/.compagnon/decisions/0100-p.md",
                 adr("0100", "accepted"),
             );
         let index = empty_index_with_config(&fs);
@@ -2029,11 +2029,11 @@ mod tests {
         // refactor does not break the rendered line.
         let fs = MemoryFileSystem::new()
             .with_file(
-                "/p/_compagnon/config.yaml",
+                "/p/.compagnon/config.yaml",
                 "inherits:\n  - path: ~/shared\n",
             )
             .with_file(
-                "/home/shared/_compagnon/decisions/0100-p.md",
+                "/home/shared/.compagnon/decisions/0100-p.md",
                 adr("0100", "accepted"),
             );
         let index = empty_index_with_config(&fs);
@@ -2080,14 +2080,14 @@ y
 
     #[test]
     fn plan_promote_produces_adr_and_references_design() {
-        let fs = MemoryFileSystem::new().with_file("/p/_compagnon/config.yaml", "");
+        let fs = MemoryFileSystem::new().with_file("/p/.compagnon/config.yaml", "");
         let index = empty_index_with_config(&fs);
         let plan = plan_promote(
             &index,
             "add-auth",
             "Use JWT",
             DESIGN_WITH_ONE_BLOCK,
-            PathBuf::from("/p/_compagnon/changes/add-auth/design.md"),
+            PathBuf::from("/p/.compagnon/changes/add-auth/design.md"),
             "2026-09-09",
             &Layout::new("/p"),
         )
@@ -2096,7 +2096,7 @@ y
         assert_eq!(plan.new_id, "0001");
         assert_eq!(
             plan.new_path,
-            PathBuf::from("/p/_compagnon/decisions/0001-use-jwt.md")
+            PathBuf::from("/p/.compagnon/decisions/0001-use-jwt.md")
         );
         // 2 writes: ADR + design.md — no seal for a proposed ADR.
         assert_eq!(plan.plan.writes.len(), 2);
@@ -2113,7 +2113,7 @@ y
         assert!(adr.contents.contains("<!-- ADR promoted from"));
         assert!(
             adr.contents
-                .contains("_compagnon/changes/add-auth/design.md")
+                .contains(".compagnon/changes/add-auth/design.md")
         );
 
         // The rewritten design.md contains the textual reference.
@@ -2121,7 +2121,7 @@ y
             .plan
             .writes
             .iter()
-            .find(|w| w.path == std::path::Path::new("/p/_compagnon/changes/add-auth/design.md"))
+            .find(|w| w.path == std::path::Path::new("/p/.compagnon/changes/add-auth/design.md"))
             .unwrap();
         assert!(
             new_design
@@ -2140,14 +2140,14 @@ y
 
     #[test]
     fn plan_promote_refuses_missing_title() {
-        let fs = MemoryFileSystem::new().with_file("/p/_compagnon/config.yaml", "");
+        let fs = MemoryFileSystem::new().with_file("/p/.compagnon/config.yaml", "");
         let index = empty_index_with_config(&fs);
         let err = plan_promote(
             &index,
             "add-auth",
             "Ghost title",
             DESIGN_WITH_ONE_BLOCK,
-            PathBuf::from("/p/_compagnon/changes/add-auth/design.md"),
+            PathBuf::from("/p/.compagnon/changes/add-auth/design.md"),
             "2026-09-09",
             &Layout::new("/p"),
         )
@@ -2170,14 +2170,14 @@ v2
 
 ## End
 ";
-        let fs = MemoryFileSystem::new().with_file("/p/_compagnon/config.yaml", "");
+        let fs = MemoryFileSystem::new().with_file("/p/.compagnon/config.yaml", "");
         let index = empty_index_with_config(&fs);
         let err = plan_promote(
             &index,
             "add-auth",
             "X",
             ambiguous_design,
-            PathBuf::from("/p/_compagnon/changes/add-auth/design.md"),
+            PathBuf::from("/p/.compagnon/changes/add-auth/design.md"),
             "2026-09-09",
             &Layout::new("/p"),
         )
@@ -2188,14 +2188,14 @@ v2
 
     #[test]
     fn plan_promote_refuses_empty_title() {
-        let fs = MemoryFileSystem::new().with_file("/p/_compagnon/config.yaml", "");
+        let fs = MemoryFileSystem::new().with_file("/p/.compagnon/config.yaml", "");
         let index = empty_index_with_config(&fs);
         let err = plan_promote(
             &index,
             "add-auth",
             "   ",
             DESIGN_WITH_ONE_BLOCK,
-            PathBuf::from("/p/_compagnon/changes/add-auth/design.md"),
+            PathBuf::from("/p/.compagnon/changes/add-auth/design.md"),
             "2026-09-09",
             &Layout::new("/p"),
         )
@@ -2207,14 +2207,14 @@ v2
     fn plan_promote_creates_a_proposed_unsealed_adr() {
         // The promoted body is meant to be reworked: the ADR is proposed,
         // nothing is sealed, and the ADR says how to accept it.
-        let fs = MemoryFileSystem::new().with_file("/p/_compagnon/config.yaml", "");
+        let fs = MemoryFileSystem::new().with_file("/p/.compagnon/config.yaml", "");
         let index = empty_index_with_config(&fs);
         let plan = plan_promote(
             &index,
             "add-auth",
             "Use JWT",
             DESIGN_WITH_ONE_BLOCK,
-            PathBuf::from("/p/_compagnon/changes/add-auth/design.md"),
+            PathBuf::from("/p/.compagnon/changes/add-auth/design.md"),
             "2026-09-09",
             &Layout::new("/p"),
         )

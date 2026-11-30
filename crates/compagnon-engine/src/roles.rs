@@ -13,8 +13,8 @@ use crate::error::{EngineError, Result, Warning};
 use crate::ports::FileSystem;
 use crate::schemas;
 
-/// How `_compagnon/config.yaml` is named in role messages.
-pub const PROJECT_FILE: &str = "_compagnon/config.yaml";
+/// How `.compagnon/config.yaml` is named in role messages.
+pub const PROJECT_FILE: &str = ".compagnon/config.yaml";
 
 /// The roles of a project or of a change, settings applied, in workflow
 /// order.
@@ -203,7 +203,7 @@ fn change_settings(ctx: &ChangeContext) -> BTreeMap<String, RoleSetting> {
 }
 
 fn change_file(ctx: &ChangeContext) -> String {
-    format!("_compagnon/changes/{}/change.yaml", ctx.change)
+    format!(".compagnon/changes/{}/change.yaml", ctx.change)
 }
 
 #[cfg(test)]
@@ -215,8 +215,8 @@ mod tests {
 
     fn fs(config: &str, change_yaml: &str) -> MemoryFileSystem {
         MemoryFileSystem::new()
-            .with_file("/p/_compagnon/config.yaml", config)
-            .with_file("/p/_compagnon/changes/add-auth/change.yaml", change_yaml)
+            .with_file("/p/.compagnon/config.yaml", config)
+            .with_file("/p/.compagnon/changes/add-auth/change.yaml", change_yaml)
     }
 
     fn roles(fs: &MemoryFileSystem, with_change: bool) -> Result<ResolvedRoles> {
@@ -273,7 +273,7 @@ mod tests {
         assert_eq!(err.code(), "role_not_disableable");
         assert!(
             err.to_string()
-                .contains("_compagnon/changes/add-auth/change.yaml"),
+                .contains(".compagnon/changes/add-auth/change.yaml"),
             "{err}"
         );
     }
@@ -292,7 +292,7 @@ mod tests {
     #[test]
     fn a_project_schema_role_is_served_at_plan_write() {
         let fs = fs("schema: quick\n", "schema: quick\n").with_file(
-            "/p/_compagnon/schemas/quick/schema.yaml",
+            "/p/.compagnon/schemas/quick/schema.yaml",
             "name: quick\nartifacts:\n  - id: brief\n    generates: brief.md\n    role:\n      id: editor\n      name: { en: Editor }\n      question: Is the brief clear?\n      done_when: [One page at most]\napply:\n  requires: [brief]\n  tracks: brief.md\n",
         );
         let resolved = roles(&fs, true).unwrap();
@@ -315,7 +315,7 @@ mod tests {
     #[test]
     fn a_ticked_domain_activates_its_expert_for_the_change() {
         let fs = fs("", "schema: spec-driven\n").with_file(
-            "/p/_compagnon/changes/add-auth/proposal.md",
+            "/p/.compagnon/changes/add-auth/proposal.md",
             "# Proposal: Auth\n\n## Domains\n\n- [x] security\n- [ ] performance\n",
         );
         let resolved = roles(&fs, true).unwrap();
@@ -349,7 +349,7 @@ mod tests {
             assert_eq!(active_ids(&resolved, "code.review"), ["newcomer"]);
         }
         let without_section = fs.with_file(
-            "/p/_compagnon/changes/add-auth/proposal.md",
+            "/p/.compagnon/changes/add-auth/proposal.md",
             "# Proposal: Auth\n\n## Why\n\nBecause.\n",
         );
         assert_eq!(

@@ -8,7 +8,7 @@ comme la structure.
 
 ## Définir la langue
 
-La clé `language:` de `_compagnon/config.yaml` définit la langue des artefacts,
+La clé `language:` de `.compagnon/config.yaml` définit la langue des artefacts,
 sous la forme d'un code ISO 639 :
 
 ```yaml
@@ -47,7 +47,7 @@ donne `fr` —, sauf lorsque la région change la langue écrite : `pt_BR` donn
 `zh-Hans`. Passez `--language` pour enregistrer toute autre région. `--no-detect` désactive la détection de la locale
 en même temps que le reste de l'analyse de l'environnement.
 
-Sur un projet qui possède déjà un `_compagnon/config.yaml`, `compagnon init` ne touche
+Sur un projet qui possède déjà un `.compagnon/config.yaml`, `compagnon init` ne touche
 pas au fichier. Pour changer de langue par la suite, modifiez la clé.
 
 ## Ce qui est traduit, et ce qui ne l'est pas
@@ -149,7 +149,7 @@ dans un même document :
 > **Attention**
 > Une version de Compagnon antérieure à ce catalogue refuse les mots-clés
 > français. Avant que votre équipe ne les écrive, relevez `compagnon_version`
-> dans `_compagnon/config.yaml` jusqu'à la première version dont le changelog
+> dans `.compagnon/config.yaml` jusqu'à la première version dont le changelog
 > les annonce : chaque contributeur utilisera ainsi un Compagnon qui les lit. Un
 > titre dans une langue que Compagnon ne connaît pas, comme `### Requisito:`, est
 > signalé dans une section de delta (`delta_unexpected_heading`), et la

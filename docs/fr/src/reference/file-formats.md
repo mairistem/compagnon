@@ -12,10 +12,10 @@ consignes dans des commentaires `<!-- … -->`.
 
 ## Spécification principale
 
-Chemin : `_compagnon/specs/<capability>/spec.md`, où `<capability>` est formé
+Chemin : `.compagnon/specs/<capability>/spec.md`, où `<capability>` est formé
 d'un ou plusieurs segments en kebab-case (`ui/theme`). Seul un fichier nommé
 exactement `spec.md` est une spécification principale : les autres fichiers de
-`_compagnon/specs/`, comme un `README.md`, sont ignorés par `compagnon list --specs`
+`.compagnon/specs/`, comme un `README.md`, sont ignorés par `compagnon list --specs`
 et `compagnon validate`.
 
 ```markdown
@@ -57,7 +57,7 @@ titre d'après le dernier segment du chemin de la capacité
 
 ## Delta de spécification
 
-Chemin : `_compagnon/changes/<name>/specs/<capability>/spec.md`, avec le même
+Chemin : `.compagnon/changes/<name>/specs/<capability>/spec.md`, avec le même
 chemin de capacité que la spécification principale qu'il modifie.
 
 ```markdown
@@ -272,7 +272,7 @@ tâche indique comment la vérifier.
 
 ## change.yaml
 
-Chemin : `_compagnon/changes/<name>/change.yaml`. Écrit par `compagnon new change`.
+Chemin : `.compagnon/changes/<name>/change.yaml`. Écrit par `compagnon new change`.
 `<name>` n'est jamais `archive`, le dossier des modifications archivées.
 
 ```yaml
@@ -283,7 +283,7 @@ goal: Let users switch the UI to a dark theme
 
 | Clé | Type | Signification |
 |---|---|---|
-| `schema` | chaîne, obligatoire | Schéma de la modification : `spec-driven`, ou le nom du dossier d'un schéma du projet sous `_compagnon/schemas/` |
+| `schema` | chaîne, obligatoire | Schéma de la modification : `spec-driven`, ou le nom du dossier d'un schéma du projet sous `.compagnon/schemas/` |
 | `created` | date | Date de création, `YYYY-MM-DD` |
 | `goal` | chaîne | L'objectif fourni avec `--goal` |
 | `skip_specs` | booléen | La modification n'a volontairement aucun delta de spécification : les artefacts qui écrivent sous `specs/` sont ignorés, et la validation accepte l'absence de deltas |
@@ -315,7 +315,7 @@ ligne.
 
 ## review.md
 
-Chemin : `_compagnon/changes/<name>/review.md`. Le
+Chemin : `.compagnon/changes/<name>/review.md`. Le
 [compte rendu de relecture](../guides/review-record.md) de la modification, écrit par
 `/compagnon-propose` (`plan.challenge`) et `/compagnon-apply` (`code.review`), ou à
 la main. Ce n'est pas un artefact de planification : `compagnon status`
@@ -402,7 +402,7 @@ sont dans [Compte rendu de relecture](../guides/review-record.md#ce-que-compagno
 
 ## corrections.md
 
-Chemin : `_compagnon/changes/<name>/corrections.md`. Les consignes que
+Chemin : `.compagnon/changes/<name>/corrections.md`. Les consignes que
 l'auteur a données à l'agent sur la manière de faire du projet, notées par
 `/compagnon-propose`, `/compagnon-apply` et `/compagnon-update` — voir
 [les corrections de l'auteur](../skills.md#les-corrections-de-lauteur).
@@ -452,7 +452,7 @@ l'historique si l'enregistrement a déjà été poussé.
 
 ## Décision (ADR)
 
-Chemin : `_compagnon/decisions/NNNN-<slug>.md`. Chaque fichier `.md` de ce
+Chemin : `.compagnon/decisions/NNNN-<slug>.md`. Chaque fichier `.md` de ce
 dossier est analysé comme une décision.
 
 ```markdown
@@ -508,7 +508,7 @@ valide.
 
 ## seal.yaml
 
-Chemin : `_compagnon/decisions/seal.yaml`. Maintenu par Compagnon ; ne le modifiez
+Chemin : `.compagnon/decisions/seal.yaml`. Maintenu par Compagnon ; ne le modifiez
 pas à la main.
 
 ```yaml
@@ -533,7 +533,7 @@ d'une version connue est une corruption, signalée par `seal_invalid`.
 
 ## compagnon.lock
 
-Chemin : `_compagnon/compagnon.lock`. Écrit uniquement par `compagnon sources update`, au
+Chemin : `.compagnon/compagnon.lock`. Écrit uniquement par `compagnon sources update`, au
 format TOML.
 
 ```toml
@@ -607,7 +607,7 @@ peuvent être reformulés d'une version à l'autre ; les codes, non.
 | `modified_uses_old_name` | erreur | `MODIFIED` emploie l'ancien nom d'une exigence renommée |
 | `zero_delta_without_marker` | erreur | Une modification n'a aucun delta et ne déclare pas `skip_specs: true` |
 | `skip_specs_conflict` | erreur | Une modification déclare `skip_specs: true` mais comporte des deltas |
-| `decision_missing_frontmatter` | erreur | Un fichier de `_compagnon/decisions/` n'a pas de frontmatter |
+| `decision_missing_frontmatter` | erreur | Un fichier de `.compagnon/decisions/` n'a pas de frontmatter |
 | `decision_missing_field` | erreur | Il manque à une décision un champ obligatoire, ou elle en comporte un inconnu |
 | `decision_unknown_status` | erreur | Une décision a un statut inconnu |
 | `decision_field_type_mismatch` | erreur | Un champ du frontmatter n'a pas la forme attendue |
@@ -619,7 +619,7 @@ peuvent être reformulés d'une version à l'autre ; les codes, non.
 | `domains_invalid` | erreur | La section `## Domains` de la proposition a une ligne qui n'est ni un élément ni `None`, ou `None` à côté d'un domaine coché |
 | `domains_missing` | avertissement | La proposition d'une modification active n'a pas de section `## Domains` |
 | `domain_suggested` | avertissement | Le diff de la modification suggère un domaine que la proposition ne coche pas et ne garde pas non coché avec une raison |
-| `invalid_trigger` | erreur | Un groupe de `triggers:` dans `_compagnon/config.yaml` n'a pas de domaine connu, pas de déclencheur, ou un glob ou une expression qui ne compile pas (un avertissement pour une clé que Compagnon ne connaît pas) |
+| `invalid_trigger` | erreur | Un groupe de `triggers:` dans `.compagnon/config.yaml` n'a pas de domaine connu, pas de déclencheur, ou un glob ou une expression qui ne compile pas (un avertissement pour une clé que Compagnon ne connaît pas) |
 | `review_invalid` | erreur | La structure du compte rendu de relecture, un champ, un identifiant ou un emplacement de constat, un statut ou une transition est incorrect |
 | `review_decision_incomplete` | erreur | Une entrée d'historique n'a pas son `ref`, sa `note` ou son `to`, ou un risque est accepté, ou un constat haut reporté, par quelqu'un d'autre qu'une personne |
 | `review_location_missing` | erreur | Un constat cite un fichier, une ligne ou un titre qui n'existe pas |
@@ -636,7 +636,7 @@ peuvent être reformulés d'une version à l'autre ; les codes, non.
 | `corrections_format_unsupported` | avertissement | `corrections.md` vient d'un Compagnon plus récent ; rien n'y est vérifié |
 | `delta_section_empty` | avertissement | Une section de delta ne comporte aucune entrée : rien n'en est fusionné |
 | `decision_unsealed` | avertissement | Une décision locale acceptée ou remplacée n'a pas de sceau |
-| `unknown_config_key` | avertissement | `_compagnon/config.yaml` contient une clé de premier niveau ou de `mcp` que ce Compagnon ne connaît pas — voir [Clés inconnues](configuration.md#clés-inconnues) |
+| `unknown_config_key` | avertissement | `.compagnon/config.yaml` contient une clé de premier niveau ou de `mcp` que ce Compagnon ne connaît pas — voir [Clés inconnues](configuration.md#clés-inconnues) |
 | `decision_orphan_seal` | avertissement | Un sceau ne correspond à aucune décision |
 | `decision_supersedes_unknown` | avertissement | `supersedes` désigne une décision inconnue |
 | `decision_id_collision` | avertissement | Une décision locale et une décision héritée partagent un identifiant |

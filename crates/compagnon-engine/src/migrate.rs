@@ -184,7 +184,7 @@ mod tests {
         let ops = [
             Op::Rename {
                 from: PathBuf::from(former("")),
-                to: PathBuf::from("/p/_compagnon"),
+                to: PathBuf::from("/p/.compagnon"),
             },
             Op::Remove {
                 path: PathBuf::from("/p/missing.md"),
@@ -212,10 +212,10 @@ mod tests {
         };
         execute(&fs, Path::new("/p"), &ops).unwrap();
         assert_eq!(
-            fs.read("/p/_compagnon/config.yaml").as_deref(),
+            fs.read("/p/.compagnon/config.yaml").as_deref(),
             Some("schema: spec-driven\ncompagnon_version: \">=0.6\"\n")
         );
-        assert!(fs.read("/p/_compagnon/compagnon.lock").is_some());
+        assert!(fs.read("/p/.compagnon/compagnon.lock").is_some());
         assert!(!fs.exists(Path::new(&former(""))));
     }
 }

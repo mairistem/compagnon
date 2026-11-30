@@ -58,8 +58,8 @@ and paste, and the plan says where it comes from.
 > Prepare a plan for PROJ-123
 ⏺ atlassian - getJiraIssue (MCP)(issueIdOrKey: "PROJ-123")
   ⎿ Dark mode for the dashboard · Story · In Progress
-⏺ Write(_compagnon/changes/add-dark-mode/proposal.md)
-  ⎿ Wrote 41 lines to _compagnon/changes/add-dark-mode/proposal.md
+⏺ Write(.compagnon/changes/add-dark-mode/proposal.md)
+  ⎿ Wrote 41 lines to .compagnon/changes/add-dark-mode/proposal.md
 ⏺ The plan is ready and cites PROJ-123 on its first line. Nothing
   changed in Jira.
 ```
@@ -96,7 +96,7 @@ Jira: Claude calls the tool during your session. Compagnon only needs the
 name of its ticket-reading tool, in the project configuration:
 
 ```yaml
-# _compagnon/config.yaml
+# .compagnon/config.yaml
 mcp:
   jira_tool: mcp__atlassian__getJiraIssue
 ```

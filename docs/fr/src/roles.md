@@ -249,7 +249,7 @@ Les motifs intégrés privilégient la précision : `access_token` plutôt que
 `token` (un analyseur lexical a des jetons), `street_address` plutôt
 qu'`address` (une connexion réseau — socket — en a une). Ce qu'ils manquent pour votre projet,
 ajoutez-le avec [`triggers:`](reference/configuration.md#triggers) dans
-`_compagnon/config.yaml`.
+`.compagnon/config.yaml`.
 
 **Les différences.** Compagnon demande à git, localement, ce que la branche a changé
 depuis qu'elle a quitté la branche par défaut — `origin/HEAD`, sinon
@@ -266,7 +266,7 @@ superficiel d'intégration continue sans la base commune ; utilisez-y `fetch-de
 n'y a pas de différences.
 
 Certains fichiers échappent à tout déclencheur : le dossier de
-planification `_compagnon/` et les compétences Compagnon (`planning`), les dépendances
+planification `.compagnon/` et les compétences Compagnon (`planning`), les dépendances
 embarquées — `node_modules`, `vendor`, `third_party` (`vendored`) —, les
 fichiers de verrouillage comme `Cargo.lock` ou `package-lock.json`
 (`lockfile`), et les fichiers générés comme `*.min.js` ou `*.pb.go`
@@ -318,7 +318,7 @@ tout est conservé. `compagnon roles --all-stacks` sert tous les langages.
 Ce que trouvent les rôles de relecture — le contradicteur et les experts à
 `plan.challenge`, le nouvel arrivant et les experts à `code.review` — est
 écrit dans le **compte rendu de relecture** de la modification,
-`_compagnon/changes/<name>/review.md`, avant d'être corrigé ou signalé. Chaque
+`.compagnon/changes/<name>/review.md`, avant d'être corrigé ou signalé. Chaque
 constat cite sa preuve mot pour mot, à un emplacement que Compagnon peut
 vérifier, et porte une gravité et une confiance sur une échelle commune :
 
@@ -467,7 +467,7 @@ planification reste sur le modèle le plus fort.
 
 ## Configurer les rôles
 
-Tous les rôles sont actifs par défaut. Dans `_compagnon/config.yaml`, `roles:`
+Tous les rôles sont actifs par défaut. Dans `.compagnon/config.yaml`, `roles:`
 associe un identifiant de rôle à son réglage :
 
 ```yaml
@@ -595,9 +595,9 @@ ne se configurent pas. Ce que fait chaque compétence est dans
 |---|---|---|---|
 | `/compagnon-explore` | [Partenaire de réflexion](#partenaire-de-réflexion-compagnon-explore) | Cela vaut-il la peine d'être construit, et comment ? | Rien |
 | `/compagnon-sync`, `/compagnon-archive` | [Mainteneur des spécifications vivantes](#mainteneur-des-spécifications-vivantes-compagnon-sync-compagnon-archive) | Les spécifications principales décrivent-elles ce qui a été planifié et livré ? | Uniquement via la ligne de commande |
-| `/compagnon-update` | [Éditeur](#éditeur-compagnon-update) | L'artefact révisé reste-t-il cohérent avec les autres ? | `_compagnon/changes/<name>/` uniquement |
+| `/compagnon-update` | [Éditeur](#éditeur-compagnon-update) | L'artefact révisé reste-t-il cohérent avec les autres ? | `.compagnon/changes/<name>/` uniquement |
 | `/compagnon-onboard` | [Guide](#guide-compagnon-onboard) | Où en est ce projet, et que faire ensuite ? | Rien |
-| `/compagnon-configure` | [Analyste de configuration](#analyste-de-configuration-compagnon-configure) | Que doit savoir un agent sur ce projet avant d'écrire ? | `_compagnon/config.yaml`, après confirmation |
+| `/compagnon-configure` | [Analyste de configuration](#analyste-de-configuration-compagnon-configure) | Que doit savoir un agent sur ce projet avant d'écrire ? | `.compagnon/config.yaml`, après confirmation |
 
 <details>
 <summary>Sous le capot : les critères de chaque posture</summary>
@@ -626,9 +626,9 @@ si on le lui demande.
 
 ### Mainteneur des spécifications vivantes (`/compagnon-sync`, `/compagnon-archive`)
 
-Veille à ce que `_compagnon/specs/` décrive le système. `/compagnon-sync` fusionne
+Veille à ce que `.compagnon/specs/` décrive le système. `/compagnon-sync` fusionne
 les deltas d'une modification sans la déplacer ; `/compagnon-archive` les fusionne et
-déplace la modification dans `_compagnon/changes/archive/<date>-<name>/`. « Done when » :
+déplace la modification dans `.compagnon/changes/archive/<date>-<name>/`. « Done when » :
 
 - la planification est complète — sinon rien n'est lancé ;
 - la fusion passe par `compagnon sync` ou `compagnon archive`, jamais par un fichier
@@ -671,7 +671,7 @@ seule : elle ne lance aucune correction, pas même `compagnon init`.
 
 ### Analyste de configuration (`/compagnon-configure`)
 
-Propose le `context:` et les `rules:` par artefact de `_compagnon/config.yaml` à
+Propose le `context:` et les `rules:` par artefact de `.compagnon/config.yaml` à
 partir du projet lui-même. « Done when » :
 
 - la lecture reste dans son budget — README et CONTRIBUTING en entier, au
@@ -686,7 +686,7 @@ partir du projet lui-même. « Done when » :
 
 Elle n'écrit qu'après votre oui, ne modifie que `context:` et `rules:`,
 préserve tous les autres champs et commentaires, et refuse d'agir si
-`_compagnon/config.yaml` n'existe pas.
+`.compagnon/config.yaml` n'existe pas.
 
 </details>
 

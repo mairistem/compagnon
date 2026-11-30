@@ -58,8 +58,8 @@ pas de copier-coller, et le plan dit d'où il vient.
 > Prépare un plan pour PROJ-123
 ⏺ atlassian - getJiraIssue (MCP)(issueIdOrKey: "PROJ-123")
   ⎿ Mode sombre pour le tableau de bord · Story · In Progress
-⏺ Write(_compagnon/changes/add-dark-mode/proposal.md)
-  ⎿ Wrote 41 lines to _compagnon/changes/add-dark-mode/proposal.md
+⏺ Write(.compagnon/changes/add-dark-mode/proposal.md)
+  ⎿ Wrote 41 lines to .compagnon/changes/add-dark-mode/proposal.md
 ⏺ Le plan est prêt et cite PROJ-123 dès sa première ligne. Rien n'a
   changé dans Jira.
 ```
@@ -98,7 +98,7 @@ Compagnon a seulement besoin du nom de l'outil qui lit les tickets, dans la
 configuration du projet :
 
 ```yaml
-# _compagnon/config.yaml
+# .compagnon/config.yaml
 mcp:
   jira_tool: mcp__atlassian__getJiraIssue
 ```

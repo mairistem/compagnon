@@ -17,7 +17,7 @@ Il regarde ce qui existe déjà — les manifestes du projet comme
 `Cargo.toml` ou `package.json`, la licence, l'intégration continue, votre
 langue, les serveurs MCP déclarés — et pose au plus deux questions :
 quelles compétences installer, et une courte description du projet. Puis
-il ajoute le dossier de Compagnon `_compagnon/`, les compétences Claude
+il ajoute le dossier de Compagnon `.compagnon/`, les compétences Claude
 Code, une courte section dans `CLAUDE.md` qui demande à Claude de
 planifier avant de changer un comportement et, sur GitHub, une
 vérification d'[intégration continue](../glossary.md#intégration-continue)
@@ -28,7 +28,7 @@ Votre propre texte n'est jamais remplacé. Chaque fichier qu'il écrit, et les o
 de sauter chacun, sont dans
 [Déployer Compagnon pour une équipe](team-rollout.md).
 
-Si `_compagnon/config.yaml` existe déjà, `compagnon init` le laisse tel
+Si `.compagnon/config.yaml` existe déjà, `compagnon init` le laisse tel
 quel : il installe ou met à jour seulement les compétences et ces sections.
 
 ## Rien à documenter d'avance
@@ -37,7 +37,7 @@ Juste après `compagnon init`, `compagnon doctor` signale, entre autres :
 
 ```text
 Planning
-  ✗ specs            no main spec in _compagnon/specs/
+  ✗ specs            no main spec in .compagnon/specs/
       fix: /compagnon-propose <a change> — documenting existing behavior is planned work too
 ```
 
@@ -51,7 +51,7 @@ Les spécifications grandissent ensuite modification après modification.
 Chaque modification porte un [delta](../glossary.md#delta) : les exigences
 qu'elle ajoute, modifie, supprime ou renomme, qui décrivent le comportement
 qu'elle touche. Quand vous archivez la modification, son delta est fusionné
-dans `_compagnon/specs/`. Au bout de quelques mois, les parties du produit
+dans `.compagnon/specs/`. Au bout de quelques mois, les parties du produit
 qui ont bougé sont décrites ; celles que personne n'a touchées ne le sont
 pas, et n'ont pas besoin de l'être tant que personne n'y touche.
 
@@ -81,7 +81,7 @@ Choisissez l'une de ces deux voies :
 Avant l'une ou l'autre, `/compagnon-configure` peut lire votre README,
 votre guide de contribution, votre documentation et un échantillon de votre
 code, puis proposer un `context:` et des `rules:` pour
-`_compagnon/config.yaml` : la technique employée, les conventions, ce que
+`.compagnon/config.yaml` : la technique employée, les conventions, ce que
 chaque partie d'un plan doit couvrir. Il vous montre les différences et
 n'écrit rien avant votre confirmation. Voir
 [Configuration](../reference/configuration.md#context).
@@ -98,7 +98,7 @@ compagnon decision new "Utiliser PostgreSQL pour la persistance"
 compagnon decision accept 0001
 ```
 
-`compagnon decision new` crée le fichier dans `_compagnon/decisions/`, à
+`compagnon decision new` crée le fichier dans `.compagnon/decisions/`, à
 l'état `proposed`, pour que vous puissiez le modifier librement ;
 `compagnon decision accept` le met en vigueur et scelle son texte. Dès
 lors, chaque conception rédigée par Claude la suit, ou propose

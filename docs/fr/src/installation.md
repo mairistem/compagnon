@@ -114,7 +114,7 @@ Il peut vous demander quelles [compétences](glossary.md#compétence)
 donner à Claude : le choix proposé convient. Il demande ensuite quelques
 mots sur votre projet : tapez toujours une phrase à son sujet, car une
 réponse vide ouvre un éditeur de texte peu commode (si cela arrive,
-appelez la personne qui vous aide). Il ajoute un dossier `_compagnon/`, où
+appelez la personne qui vous aide). Il ajoute un dossier `.compagnon/`, où
 vos plans seront rangés. Vous pouvez fermer le terminal : désormais, vous
 parlez à Claude.
 
@@ -129,7 +129,7 @@ claude
 ```
 
 Démarrez-le après `compagnon init`, ou redémarrez-le, pour qu'il voie les
-compétences. Ce que `compagnon init` écrit en plus de `_compagnon/` est
+compétences. Ce que `compagnon init` écrit en plus de `.compagnon/` est
 décrit dans [Déployer Compagnon pour une équipe](guides/team-rollout.md).
 
 </details>
@@ -144,7 +144,7 @@ compagnon init --yes --language fr
 ```text
 compagnon initialized in /home/you/acme-app
 
-  Structure   _compagnon/ — specs, decisions, changes, schemas
+  Structure   .compagnon/ — specs, decisions, changes, schemas
   Skills      compagnon-propose, compagnon-explore, compagnon-onboard, compagnon-apply, compagnon-sync, compagnon-archive, compagnon-update, compagnon-configure → .claude/skills/
 
   Repository integration
@@ -176,7 +176,7 @@ ensuite, avec vos mots, ce que vous voulez, en demandant d'abord un plan :
 
 ```text
 > Prépare un plan pour un formulaire d'inscription à un événement
-⏺ J'écris le plan dans _compagnon/changes/inscription-evenement/ : pourquoi,
+⏺ J'écris le plan dans .compagnon/changes/inscription-evenement/ : pourquoi,
   ce qui change, comment, et les tâches.
 ⏺ Le plan est prêt. Lisez d'abord proposal.md ; rien n'est construit avant
   votre accord.
@@ -318,7 +318,7 @@ complétion pour `bash`, `zsh`, `fish`, `powershell` ou `elvish` :
 compagnon completions bash > ~/.local/share/bash-completion/completions/compagnon
 
 # zsh — puis lancez `compinit`
-compagnon completions zsh > "${fpath[1]}/_compagnon"
+compagnon completions zsh > "${fpath[1]}/.compagnon"
 
 # fish
 compagnon completions fish > ~/.config/fish/completions/compagnon.fish

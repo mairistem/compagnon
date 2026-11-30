@@ -82,7 +82,7 @@ Chaque modification suit le même cycle, avec une compétence Claude Code par é
 └───────────┘    └───────────┘    └───────────┘
 ```
 
-Le plan vit dans `_compagnon/changes/` : pourquoi, quoi, comment, les
+Le plan vit dans `.compagnon/changes/` : pourquoi, quoi, comment, les
 tâches, et un **delta de spécification** qui énonce le comportement ajouté :
 
 ```markdown
@@ -98,7 +98,7 @@ L'application SHALL restaurer le dernier thème choisi par l'utilisateur, sur ch
 ```
 
 À l'archivage, Compagnon reporte le delta dans les spécifications vivantes de
-`_compagnon/specs/`, qui décrivent toujours ce que fait le système
+`.compagnon/specs/`, qui décrivent toujours ce que fait le système
 aujourd'hui. Les décisions d'architecture, une fois acceptées, sont
 scellées : Claude les suit au lieu d'en redébattre. Compagnon n'appelle
 jamais de modèle lui-même : Claude Code écrit, et Compagnon lui dit quoi
@@ -107,10 +107,10 @@ jamais de modèle lui-même : Claude Code écrit, et Compagnon lui dit quoi
 ## Développé avec Compagnon
 
 Chaque modification de ce dépôt a été planifiée, relue et archivée avec Compagnon
-lui-même. Parcourez [les spécifications vivantes](_compagnon/specs/),
-[les modifications archivées](_compagnon/changes/archive/),
-[un compte rendu de relecture](_compagnon/changes/archive/2026-10-13-review-record/review.md)
-et [les décisions scellées](_compagnon/decisions/).
+lui-même. Parcourez [les spécifications vivantes](.compagnon/specs/),
+[les modifications archivées](.compagnon/changes/archive/),
+[un compte rendu de relecture](.compagnon/changes/archive/2026-10-13-review-record/review.md)
+et [les décisions scellées](.compagnon/decisions/).
 
 ## Comparaison
 

@@ -6,7 +6,7 @@ explains how a decision is proposed, accepted, replaced and, when needed,
 departed from.
 
 A [decision](../glossary.md#decision), or ADR (architecture decision
-record), is a file in `_compagnon/decisions/`, named with a number and a
+record), is a file in `.compagnon/decisions/`, named with a number and a
 short title (`NNNN-<slug>.md`). It holds the context that led to the
 choice, the choice itself, its consequences and the other options
 considered. Claude receives the decisions **in effect** every time it
@@ -114,7 +114,7 @@ compagnon decision seal 0001 --force   # record the new text of an edited decisi
 
 When a decision becomes accepted through a `compagnon decision` command —
 `accept`, or `new --status accepted` — Compagnon records a SHA-256 hash of
-the decision's body in `_compagnon/decisions/seal.yaml`.
+the decision's body in `.compagnon/decisions/seal.yaml`.
 `compagnon decision seal` does the same for a decision you accepted by
 hand. `compagnon validate` compares the body of every local `accepted` or
 `superseded` decision with its hash, and reports an edit as a

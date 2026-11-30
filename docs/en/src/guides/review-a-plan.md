@@ -51,7 +51,7 @@ proposal and the specs are where you say so. Claude and the reviewing
 
 ## Where the plan is
 
-Each change has its own folder, `_compagnon/changes/<name>/`, holding the
+Each change has its own folder, `.compagnon/changes/<name>/`, holding the
 four files above. You can also simply ask:
 
 > Show me the plan for the dark mode, in plain words.
@@ -119,7 +119,7 @@ A modified rule shows its new text **in full**, scenarios included, under
 the same title as the current rule. That new text replaces the current one
 entirely: anything missing from it will be gone. To see what changes,
 compare it with the current rule, under the same title in the project's
-specs, in the folder `_compagnon/specs/`: on GitHub, open that
+specs, in the folder `.compagnon/specs/`: on GitHub, open that
 folder from the repository's page, then the `spec.md` file of the folder
 named like the plan's. Or ask the developer, or Claude:
 
@@ -153,9 +153,9 @@ words, and it updates the plan and keeps its parts consistent:
 ```text
 > In the plan, a user who picks a theme by hand keeps it, even if the
   system setting changes
-⏺ Update(_compagnon/changes/add-dark-mode/specs/ui/theme/spec.md)
+⏺ Update(.compagnon/changes/add-dark-mode/specs/ui/theme/spec.md)
   ⎿ Updated with 1 addition: Scenario: A theme picked by hand is kept
-⏺ Update(_compagnon/changes/add-dark-mode/tasks.md)
+⏺ Update(.compagnon/changes/add-dark-mode/tasks.md)
   ⎿ Updated with 1 addition: 2.3 Keep the theme picked by hand
 ⏺ The specs and the tasks now say it. Read the new scenario in specs/.
 ```

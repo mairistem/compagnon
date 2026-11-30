@@ -57,7 +57,7 @@ compagnon changelog
 ```
 
 C'est git qui décide de l'intervalle : les modifications dont le dossier se trouve
-dans `_compagnon/changes/archive/` aujourd'hui et ne s'y trouvait pas au dernier
+dans `.compagnon/changes/archive/` aujourd'hui et ne s'y trouvait pas au dernier
 tag `v*`. Utilisez `--since <ref>` et `--until <ref>` pour un autre
 intervalle — par exemple les notes d'une version passée :
 
@@ -140,7 +140,7 @@ compagnon changelog --until "$GITHUB_REF_NAME" --format markdown > release-notes
 ## L'adopter dans un projet existant
 
 Si votre `CHANGELOG.md` décrit déjà des modifications archivées sans note de
-version, listez-les sous `changelog.exclude` dans `_compagnon/config.yaml`, pour
+version, listez-les sous `changelog.exclude` dans `.compagnon/config.yaml`, pour
 qu'elles ne soient pas listées une seconde fois :
 
 ```yaml

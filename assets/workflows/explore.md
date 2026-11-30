@@ -25,7 +25,7 @@ compagnon list                  # changes in progress, to avoid duplicating work
 ```
 
 Then read the relevant specs, the decisions in effect in
-`_compagnon/decisions/`, and the relevant implementation.
+`.compagnon/decisions/`, and the relevant implementation.
 
 **Ask the questions that actually move things forward.** A good question is
 about a dependency, a constraint or a trade-off the code cannot settle — not
@@ -37,7 +37,7 @@ costs and what it rules out. A recommendation, not a catalog. If one option
 is better, say so.
 
 **Check against existing decisions.** If a direction departs from an
-accepted decision in `_compagnon/decisions/`, flag it early: either the direction
+accepted decision in `.compagnon/decisions/`, flag it early: either the direction
 changes, or the decision is the thing to propose superseding. Do not silently
 reopen a choice that has already been settled.
 

@@ -1,4 +1,4 @@
-Enrich `_compagnon/config.yaml` by analyzing the project — propose a detailed
+Enrich `.compagnon/config.yaml` by analyzing the project — propose a detailed
 `context:` and per-artifact `rules:`, without ever touching the
 workflows, the MCPs or the schema.
 
@@ -6,13 +6,13 @@ workflows, the MCPs or the schema.
 
 - Reads the project at surface level, within a **budget** defined below.
 - Modifies **only** the `context` and `rules` fields of
-  `_compagnon/config.yaml`.
+  `.compagnon/config.yaml`.
 - **Preserves** `schema`, `language`, `workflows`, `mcp`, `inherits`,
   `compagnon_version` and every existing comment — the `compagnon init` probe filled those fields; they
   are not replayed.
 - **Writes nothing without confirmation** — show the diff, ask, write.
 
-It **refuses to act** if `_compagnon/config.yaml` is missing: in that case,
+It **refuses to act** if `.compagnon/config.yaml` is missing: in that case,
 point the user to `compagnon init` and stop.
 
 ---
@@ -26,7 +26,7 @@ writing until the final confirmation.
 
 ## Steps
 
-### 1. Check that `_compagnon/config.yaml` exists
+### 1. Check that `.compagnon/config.yaml` exists
 
 ```bash
 compagnon status --json
@@ -34,7 +34,7 @@ compagnon status --json
 
 If the command fails with `no_compagnon_root`, say:
 
-> This project has no `_compagnon/`. Run `compagnon init` first, then say
+> This project has no `.compagnon/`. Run `compagnon init` first, then say
 > “configure Compagnon for this project” (shortcut: `/compagnon-configure`).
 
 Then stop.
@@ -42,7 +42,7 @@ Then stop.
 Otherwise, read the file:
 
 ```
-Read _compagnon/config.yaml
+Read .compagnon/config.yaml
 ```
 
 Note the current value of `context:` and `rules:` — it is the baseline
@@ -65,7 +65,7 @@ for comparison.
 - **At most 3 existing test files**, found with `Glob` on the language's
   test naming, plus the manifest's test scripts and dev-dependencies and the
   CI workflow — they ground the testing rules.
-- `ls _compagnon/` and `ls src/` (or equivalent for the stack) — **one
+- `ls .compagnon/` and `ls src/` (or equivalent for the stack) — **one
   level only**, just to grasp the structure.
 
 **Do not**:
@@ -126,7 +126,7 @@ file (`en` when absent): the team reads and maintains them.
 Expected format:
 
 ```
-Here is the proposed patch for _compagnon/config.yaml:
+Here is the proposed patch for .compagnon/config.yaml:
 
 --- context: (current) ---
 Rust project, 2024.
@@ -143,7 +143,7 @@ in English; they explain the why.
 specs:
   - Describe observable behavior, never an implementation.
 design:
-  - Cite a decision from _compagnon/decisions/ that constrains the choice.
+  - Cite a decision from .compagnon/decisions/ that constrains the choice.
 tasks:
   - Each task states how to verify that it is done.
   - "Unit tests in #[cfg(test)] mod tests next to the code, integration
@@ -154,17 +154,17 @@ tasks:
 
 Exact question:
 
-> Apply this patch to `_compagnon/config.yaml`? [yes/no]
+> Apply this patch to `.compagnon/config.yaml`? [yes/no]
 
 If `yes`:
 
-- **Edit** `_compagnon/config.yaml` — replace only the `context:` and
+- **Edit** `.compagnon/config.yaml` — replace only the `context:` and
   `rules:` sections. **Preserve** `schema`, `language`, `workflows`,
   `mcp`, `inherits`, `compagnon_version`, and **every comment**.
 - Add a comment above `context:`:
   `# written by /compagnon-configure`. If there was already one
   (e.g. "detected from Cargo.toml"), replace it with the new one.
-- Confirm: "✓ `_compagnon/config.yaml` enriched."
+- Confirm: "✓ `.compagnon/config.yaml` enriched."
 
 If `no`:
 
@@ -185,7 +185,7 @@ answer: a write acknowledgment or a polite refusal.
 - **Strictly preserved fields**: `schema`, `workflows`, `mcp`,
   `inherits`, `compagnon_version`. If the patch touched anything else, that is a bug in the
   skill: stop and report it to the user.
-- **Refuse if `_compagnon/config.yaml` is missing** — this skill never
+- **Refuse if `.compagnon/config.yaml` is missing** — this skill never
   creates it from scratch.
 - **Respect the reading budget** — at most 5 docs, 8 source files and
   3 test files, a single level of `ls`. A bigger project does not deserve more

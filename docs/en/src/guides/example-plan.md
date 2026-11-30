@@ -4,7 +4,7 @@ This page shows one complete [plan](../glossary.md#plan), as Claude writes it wi
 dark mode of the [quickstart](../quickstart.md), the change named
 `add-dark-mode`. The application already exists and always shows a light
 theme; the plan makes it follow the computer's setting, and lets a user
-pick a theme by hand. The plan sits in `_compagnon/changes/add-dark-mode/`,
+pick a theme by hand. The plan sits in `.compagnon/changes/add-dark-mode/`,
 in four files. Each part below shows one file as it is written, then what
 you check there. [Reviewing a plan](review-a-plan.md) explains each part in
 general; this page is the same thing on a real case.

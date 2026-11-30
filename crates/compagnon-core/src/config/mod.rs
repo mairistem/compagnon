@@ -1,4 +1,4 @@
-//! Generation of `_compagnon/config.yaml` by `compagnon init`.
+//! Generation of `.compagnon/config.yaml` by `compagnon init`.
 //!
 //! Two pure building blocks:
 //!
@@ -85,7 +85,7 @@ impl Default for GeneratedConfig {
 /// The artifact language when neither `--language` nor the locale gives one.
 pub const DEFAULT_LANGUAGE: &str = "en";
 
-/// A `_compagnon/config.yaml` is **thin** when it does not yet carry any
+/// A `.compagnon/config.yaml` is **thin** when it does not yet carry any
 /// guidance useful for steering the skills. The only criterion used
 /// is **the absence of `rules:`** — it is the only reliable signal of
 /// user intent, because per-artifact rules are never

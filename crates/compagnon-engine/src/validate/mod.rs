@@ -4,7 +4,7 @@
 //! No rule logic here — the rules are pure and live in
 //! `compagnon-core::validate`. We coordinate, group, and decide an exit code.
 //! This is the shell in the sense of the decision
-//! `_compagnon/decisions/0001-functional-core-imperative-shell.md`.
+//! `.compagnon/decisions/0001-functional-core-imperative-shell.md`.
 
 pub mod metadata_rules;
 pub mod report;
@@ -109,7 +109,7 @@ pub fn validate_change(
 }
 
 /// Validates a main spec, designated by its capability path relative to
-/// `_compagnon/specs/`.
+/// `.compagnon/specs/`.
 pub fn validate_spec(fs: &dyn FileSystem, layout: &Layout, capability: &str) -> Result<ItemReport> {
     let path = layout.spec_file(capability);
     let relative = path
@@ -164,7 +164,7 @@ pub fn validate_all(
     })
 }
 
-/// The findings of `_compagnon/config.yaml` and of the project's schemas: one
+/// The findings of `.compagnon/config.yaml` and of the project's schemas: one
 /// warning per key this compagnon ignores — the schemas' located in their own
 /// file — one error per invalid entry of `roles:` and one warning per
 /// model that never applies, each at its line, and
@@ -489,7 +489,7 @@ pub fn validate_decisions(
                     line: 1,
                     message: format!(
                         "the seal for `{id}` no longer has a matching ADR \
-                         in _compagnon/decisions/"
+                         in .compagnon/decisions/"
                     ),
                 },
                 seal_relative.clone(),
@@ -662,7 +662,7 @@ mod tests {
     #[test]
     fn validate_all_reports_unknown_config_keys() {
         let fs = project_with_well_formed_change().with_file(
-            "/p/_compagnon/config.yaml",
+            "/p/.compagnon/config.yaml",
             "schema: spec-driven\nlanguage: en\nreview_policy: strict\n",
         );
         let report = validate_all(&fs, &env(), &Layout::new("/p"), &config(&fs)).unwrap();
@@ -674,7 +674,7 @@ mod tests {
         assert_eq!(item.name, "config");
         assert_eq!(
             item.path,
-            std::path::Path::new("_compagnon").join("config.yaml")
+            std::path::Path::new(".compagnon").join("config.yaml")
         );
         assert_eq!(item.findings.len(), 1);
         let finding = &item.findings[0].finding;
@@ -693,7 +693,7 @@ mod tests {
     #[test]
     fn validate_reports_an_unknown_role_under_config() {
         let fs = MemoryFileSystem::new().with_file(
-            "/p/_compagnon/config.yaml",
+            "/p/.compagnon/config.yaml",
             "language: en\nroles:\n  reviewer: never\n",
         );
         let report = validate_all(&fs, &env(), &Layout::new("/p"), &config(&fs)).unwrap();
@@ -712,7 +712,7 @@ mod tests {
     #[test]
     fn validate_reports_an_unknown_model_as_an_error_and_an_unused_one_as_a_warning() {
         let fs = MemoryFileSystem::new().with_file(
-            "/p/_compagnon/config.yaml",
+            "/p/.compagnon/config.yaml",
             "language: en\nroles:\n  skeptic:\n    model: gpt\n  product:\n    model: sonnet\n",
         );
         let report = validate_all(&fs, &env(), &Layout::new("/p"), &config(&fs)).unwrap();
@@ -745,9 +745,9 @@ mod tests {
     #[test]
     fn validate_reports_an_invalid_role_setting_of_a_change() {
         let fs = MemoryFileSystem::new()
-            .with_file("/p/_compagnon/config.yaml", "")
+            .with_file("/p/.compagnon/config.yaml", "")
             .with_file(
-                "/p/_compagnon/changes/add-auth/change.yaml",
+                "/p/.compagnon/changes/add-auth/change.yaml",
                 "schema: spec-driven\nskip_specs: true\nroles:\n  developer: never\n",
             );
         let cfg = config(&fs);
@@ -771,7 +771,7 @@ mod tests {
     #[test]
     fn invalid_project_triggers_are_errors_at_their_key() {
         let fs = MemoryFileSystem::new().with_file(
-            "/p/_compagnon/config.yaml",
+            "/p/.compagnon/config.yaml",
             "schema: spec-driven\ntriggers:\n  - domain: secrets\n    paths: [x]\n  - domain: security\n    patterns: ['(unclosed']\n  - domain: security\n    paths: [y]\n    exclude: [z]\n",
         );
         let report = validate_all(&fs, &env(), &Layout::new("/p"), &config(&fs)).unwrap();
@@ -803,17 +803,17 @@ mod tests {
 
     fn project_with_well_formed_change() -> MemoryFileSystem {
         MemoryFileSystem::new()
-            .with_file("/p/_compagnon/config.yaml", "")
+            .with_file("/p/.compagnon/config.yaml", "")
             .with_file(
-                "/p/_compagnon/changes/add-auth/change.yaml",
+                "/p/.compagnon/changes/add-auth/change.yaml",
                 "schema: spec-driven",
             )
             .with_file(
-                "/p/_compagnon/changes/add-auth/proposal.md",
+                "/p/.compagnon/changes/add-auth/proposal.md",
                 "# Proposal\n\n## Why\n\nTest\n\n## Domains\n\nNone\n\n## Release note\n\n- Added: login.\n",
             )
             .with_file(
-                "/p/_compagnon/changes/add-auth/specs/user-auth/spec.md",
+                "/p/.compagnon/changes/add-auth/specs/user-auth/spec.md",
                 "## Purpose\n\nHandles user authentication.\n\n## ADDED Requirements\n\n### Requirement: Login\nThe system SHALL issue a token.\n\n#### Scenario: OK\n- **WHEN** login\n- **THEN** token\n",
             )
     }
@@ -821,7 +821,7 @@ mod tests {
     #[test]
     fn change_report_covers_all_delta_files() {
         let fs = project_with_well_formed_change().with_file(
-            "/p/_compagnon/changes/add-auth/specs/second/spec.md",
+            "/p/.compagnon/changes/add-auth/specs/second/spec.md",
             "## Purpose\n\nSecond capability.\n\n## ADDED Requirements\n\n### Requirement: Second\nThe system SHALL do.\n\n#### Scenario: S\n- **WHEN** a\n- **THEN** b\n",
         );
         let cfg = config(&fs);
@@ -845,14 +845,14 @@ mod tests {
     #[test]
     fn validate_reads_a_french_change_in_an_english_project() {
         let fs = MemoryFileSystem::new()
-            .with_file("/p/_compagnon/config.yaml", "language: en\n")
-            .with_file("/p/_compagnon/changes/conges/change.yaml", "schema: spec-driven")
+            .with_file("/p/.compagnon/config.yaml", "language: en\n")
+            .with_file("/p/.compagnon/changes/conges/change.yaml", "schema: spec-driven")
             .with_file(
-                "/p/_compagnon/changes/conges/proposal.md",
+                "/p/.compagnon/changes/conges/proposal.md",
                 "# Proposition : annulation\n\n## Pourquoi\n\nx\n\n## Domaines\n\n- [x] migration\n\n## Note de version\n\n- Ajouté : l'annulation d'une demande.\n",
             )
             .with_file(
-                "/p/_compagnon/changes/conges/specs/conges/spec.md",
+                "/p/.compagnon/changes/conges/specs/conges/spec.md",
                 "## Objet\n\nGérer les congés.\n\n## Exigences AJOUTÉES\n\n### Exigence : Annulation\nLe portail DOIT permettre d'annuler une demande en attente.\n\n#### Scénario : Dans les temps\n- **WHEN** l'agent annule\n- **THEN** la demande est annulée\n",
             );
         let cfg = config(&fs);
@@ -873,14 +873,14 @@ mod tests {
     #[test]
     fn change_report_flags_a_rename_of_an_unknown_requirement() {
         let fs = MemoryFileSystem::new()
-            .with_file("/p/_compagnon/config.yaml", "")
-            .with_file("/p/_compagnon/changes/ren/change.yaml", "schema: spec-driven")
+            .with_file("/p/.compagnon/config.yaml", "")
+            .with_file("/p/.compagnon/changes/ren/change.yaml", "schema: spec-driven")
             .with_file(
-                "/p/_compagnon/specs/user-auth/spec.md",
+                "/p/.compagnon/specs/user-auth/spec.md",
                 "## Purpose\n\nAuth.\n\n## Requirements\n\n### Requirement: Login\nThe system SHALL x.\n\n#### Scenario: S\n- **WHEN** a\n- **THEN** b\n",
             )
             .with_file(
-                "/p/_compagnon/changes/ren/specs/user-auth/spec.md",
+                "/p/.compagnon/changes/ren/specs/user-auth/spec.md",
                 "## RENAMED Requirements\n\n- FROM: `### Requirement: Log in`\n- TO: `### Requirement: Sign in`\n",
             );
         let cfg = config(&fs);
@@ -905,9 +905,9 @@ mod tests {
     #[test]
     fn spec_report_exposes_parser_findings() {
         let fs = MemoryFileSystem::new()
-            .with_file("/p/_compagnon/config.yaml", "")
+            .with_file("/p/.compagnon/config.yaml", "")
             .with_file(
-                "/p/_compagnon/specs/user-auth/spec.md",
+                "/p/.compagnon/specs/user-auth/spec.md",
                 "## Requirements\n\n### Requirement: X\nThe system SHALL x.\n\n#### Scenario: S\n- **WHEN** a\n- **THEN** b\n",
             );
         let report = validate_spec(&fs, &Layout::new("/p"), "user-auth").unwrap();
@@ -924,9 +924,9 @@ mod tests {
         // A spec with a Purpose but no requirement: the registry's
         // SpecNoRequirement rule must fire.
         let fs = MemoryFileSystem::new()
-            .with_file("/p/_compagnon/config.yaml", "")
+            .with_file("/p/.compagnon/config.yaml", "")
             .with_file(
-                "/p/_compagnon/specs/user-auth/spec.md",
+                "/p/.compagnon/specs/user-auth/spec.md",
                 "## Purpose\n\nManage users.\n\n## Requirements\n",
             );
         let report = validate_spec(&fs, &Layout::new("/p"), "user-auth").unwrap();
@@ -941,7 +941,7 @@ mod tests {
     #[test]
     fn validate_all_covers_changes_and_specs() {
         let fs = project_with_well_formed_change().with_file(
-            "/p/_compagnon/specs/user-auth/spec.md",
+            "/p/.compagnon/specs/user-auth/spec.md",
             "## Purpose\n\nExisting main spec.\n\n## Requirements\n\n### Requirement: Old\nThe system SHALL persist.\n\n#### Scenario: S\n- **WHEN** a\n- **THEN** b\n",
         );
         let cfg = config(&fs);
@@ -971,7 +971,7 @@ mod tests {
             proposal.push_str(&format!("\n## Release note\n\n{note}\n"));
         }
         let fs = project_with_well_formed_change()
-            .with_file("/p/_compagnon/changes/add-auth/proposal.md", proposal);
+            .with_file("/p/.compagnon/changes/add-auth/proposal.md", proposal);
         let cfg = config(&fs);
         let report = validate_change(
             &fs,
@@ -1019,13 +1019,13 @@ mod tests {
     #[test]
     fn validate_ignores_archived_changes_without_release_note() {
         let fs = MemoryFileSystem::new()
-            .with_file("/p/_compagnon/config.yaml", "")
+            .with_file("/p/.compagnon/config.yaml", "")
             .with_file(
-                "/p/_compagnon/changes/archive/2026-01-01-old/proposal.md",
+                "/p/.compagnon/changes/archive/2026-01-01-old/proposal.md",
                 "# Proposal\n\n## Why\n\nOld.\n",
             )
             .with_file(
-                "/p/_compagnon/changes/archive/2026-01-01-old/change.yaml",
+                "/p/.compagnon/changes/archive/2026-01-01-old/change.yaml",
                 "schema: spec-driven",
             );
         let cfg = config(&fs);
@@ -1048,7 +1048,7 @@ mod tests {
         }
         proposal.push_str("\n## Release note\n\nNone\n");
         let fs = project_with_well_formed_change()
-            .with_file("/p/_compagnon/changes/add-auth/proposal.md", proposal);
+            .with_file("/p/.compagnon/changes/add-auth/proposal.md", proposal);
         let cfg = config(&fs);
         let report = validate_change(
             &fs,
@@ -1103,13 +1103,13 @@ mod tests {
     #[test]
     fn validate_ignores_archived_changes_without_domains() {
         let fs = MemoryFileSystem::new()
-            .with_file("/p/_compagnon/config.yaml", "")
+            .with_file("/p/.compagnon/config.yaml", "")
             .with_file(
-                "/p/_compagnon/changes/archive/2026-01-01-old/proposal.md",
+                "/p/.compagnon/changes/archive/2026-01-01-old/proposal.md",
                 "# Proposal\n\n## Why\n\nOld.\n",
             )
             .with_file(
-                "/p/_compagnon/changes/archive/2026-01-01-old/change.yaml",
+                "/p/.compagnon/changes/archive/2026-01-01-old/change.yaml",
                 "schema: spec-driven",
             );
         let cfg = config(&fs);
@@ -1152,7 +1152,7 @@ mod tests {
                 "fn login() {\n    let token = random();\n}\n",
             )
             .with_file(
-                "/p/_compagnon/changes/add-auth/review.md",
+                "/p/.compagnon/changes/add-auth/review.md",
                 crate::review::tests::record(&crate::review::tests::finding(
                     "newcomer",
                     "high",
@@ -1180,10 +1180,10 @@ mod tests {
     fn a_record_error_is_located_in_review_md() {
         let fs = with_review("");
         let broken = fs
-            .read("/p/_compagnon/changes/add-auth/review.md")
+            .read("/p/.compagnon/changes/add-auth/review.md")
             .unwrap()
             .replace("evidence: |\n  let token = random();\n", "");
-        let fs = fs.with_file("/p/_compagnon/changes/add-auth/review.md", broken);
+        let fs = fs.with_file("/p/.compagnon/changes/add-auth/review.md", broken);
         let (codes, report) = review_codes(&fs);
         assert_eq!(codes, ["review_invalid"]);
         assert!(report.has_errors());
@@ -1194,7 +1194,7 @@ mod tests {
             .unwrap();
         assert_eq!(
             finding.path,
-            PathBuf::from("_compagnon/changes/add-auth/review.md")
+            PathBuf::from(".compagnon/changes/add-auth/review.md")
         );
         assert!(finding.finding.line > 1);
     }
@@ -1202,13 +1202,13 @@ mod tests {
     #[test]
     fn archived_records_are_not_checked() {
         let fs = MemoryFileSystem::new()
-            .with_file("/p/_compagnon/config.yaml", "")
+            .with_file("/p/.compagnon/config.yaml", "")
             .with_file(
-                "/p/_compagnon/changes/archive/2026-01-01-old/change.yaml",
+                "/p/.compagnon/changes/archive/2026-01-01-old/change.yaml",
                 "schema: spec-driven",
             )
             .with_file(
-                "/p/_compagnon/changes/archive/2026-01-01-old/review.md",
+                "/p/.compagnon/changes/archive/2026-01-01-old/review.md",
                 "## code.review\n\n### newcomer\n\nnothing usable\n",
             );
         let cfg = config(&fs);
@@ -1255,7 +1255,7 @@ mod tests {
     #[test]
     fn well_formed_corrections_have_no_finding() {
         let fs = project_with_well_formed_change()
-            .with_file("/p/_compagnon/changes/add-auth/corrections.md", CORRECTION);
+            .with_file("/p/.compagnon/changes/add-auth/corrections.md", CORRECTION);
         let (codes, _) = corrections_codes(&fs);
         assert!(codes.is_empty(), "{codes:?}");
     }
@@ -1263,7 +1263,7 @@ mod tests {
     #[test]
     fn a_corrections_error_fails_validation() {
         let fs = project_with_well_formed_change().with_file(
-            "/p/_compagnon/changes/add-auth/corrections.md",
+            "/p/.compagnon/changes/add-auth/corrections.md",
             CORRECTION.replace("did: Returned anyhow.\n", ""),
         );
         let (codes, report) = corrections_codes(&fs);
@@ -1276,7 +1276,7 @@ mod tests {
             .unwrap();
         assert_eq!(
             finding.path,
-            PathBuf::from("_compagnon/changes/add-auth/corrections.md")
+            PathBuf::from(".compagnon/changes/add-auth/corrections.md")
         );
         assert_eq!(finding.finding.line, 5);
     }
@@ -1284,13 +1284,13 @@ mod tests {
     #[test]
     fn archived_corrections_are_not_checked() {
         let fs = MemoryFileSystem::new()
-            .with_file("/p/_compagnon/config.yaml", "")
+            .with_file("/p/.compagnon/config.yaml", "")
             .with_file(
-                "/p/_compagnon/changes/archive/2026-01-01-old/change.yaml",
+                "/p/.compagnon/changes/archive/2026-01-01-old/change.yaml",
                 "schema: spec-driven",
             )
             .with_file(
-                "/p/_compagnon/changes/archive/2026-01-01-old/corrections.md",
+                "/p/.compagnon/changes/archive/2026-01-01-old/corrections.md",
                 "<!-- compagnon-corrections: 1 -->\n\n### C-1 Broken\n",
             );
         let cfg = config(&fs);
@@ -1318,10 +1318,10 @@ mod tests {
     fn decisions_without_seal_report_unsealed() {
         // Typical migration: 3 accepted ADRs, no seal.yaml.
         let fs = MemoryFileSystem::new()
-            .with_file("/p/_compagnon/config.yaml", "")
-            .with_file("/p/_compagnon/decisions/0001-a.md", adr_source("0001"))
-            .with_file("/p/_compagnon/decisions/0002-b.md", adr_source("0002"))
-            .with_file("/p/_compagnon/decisions/0003-c.md", adr_source("0003"));
+            .with_file("/p/.compagnon/config.yaml", "")
+            .with_file("/p/.compagnon/decisions/0001-a.md", adr_source("0001"))
+            .with_file("/p/.compagnon/decisions/0002-b.md", adr_source("0002"))
+            .with_file("/p/.compagnon/decisions/0003-c.md", adr_source("0003"));
         let cfg = config(&fs);
         let report = validate_decisions(&fs, &env(), &Layout::new("/p"), &cfg).unwrap();
         let codes: Vec<&str> = report.findings.iter().map(|f| f.finding.code).collect();
@@ -1347,9 +1347,9 @@ mod tests {
         // Corrupt the body after sealing.
         let modified = adr.replace("\n\nx\n", "\n\nx modified\n");
         let fs = MemoryFileSystem::new()
-            .with_file("/p/_compagnon/config.yaml", "")
-            .with_file("/p/_compagnon/decisions/0001-a.md", &modified)
-            .with_file("/p/_compagnon/decisions/seal.yaml", &seal_yaml);
+            .with_file("/p/.compagnon/config.yaml", "")
+            .with_file("/p/.compagnon/decisions/0001-a.md", &modified)
+            .with_file("/p/.compagnon/decisions/seal.yaml", &seal_yaml);
         let cfg = config(&fs);
         let report = validate_decisions(&fs, &env(), &Layout::new("/p"), &cfg).unwrap();
         assert!(
@@ -1368,8 +1368,8 @@ mod tests {
         // A seal for 0009, but the ADR no longer exists.
         let seal_yaml = "version: 1\nseals:\n  - id: \"0009\"\n    bodySha256: \"sha256:whatever\"\n    sealedAt: 2026-09-09\n";
         let fs = MemoryFileSystem::new()
-            .with_file("/p/_compagnon/config.yaml", "")
-            .with_file("/p/_compagnon/decisions/seal.yaml", seal_yaml);
+            .with_file("/p/.compagnon/config.yaml", "")
+            .with_file("/p/.compagnon/decisions/seal.yaml", seal_yaml);
         let cfg = config(&fs);
         let report = validate_decisions(&fs, &env(), &Layout::new("/p"), &cfg).unwrap();
         assert!(
@@ -1391,9 +1391,9 @@ mod tests {
             "version: 1\nseals:\n  - id: \"0007\"\n    bodySha256: \"{hash}\"\n    sealedAt: 2026-09-09\n"
         );
         let fs = MemoryFileSystem::new()
-            .with_file("/p/_compagnon/config.yaml", "")
-            .with_file("/p/_compagnon/decisions/0007-alt.md", adr)
-            .with_file("/p/_compagnon/decisions/seal.yaml", &seal_yaml);
+            .with_file("/p/.compagnon/config.yaml", "")
+            .with_file("/p/.compagnon/decisions/0007-alt.md", adr)
+            .with_file("/p/.compagnon/decisions/seal.yaml", &seal_yaml);
         let cfg = config(&fs);
         let report = validate_decisions(&fs, &env(), &Layout::new("/p"), &cfg).unwrap();
         assert!(
@@ -1419,13 +1419,13 @@ mod tests {
         );
         let fs = MemoryFileSystem::new()
             .with_file(
-                "/p/_compagnon/config.yaml",
+                "/p/.compagnon/config.yaml",
                 "inherits:\n  - path: ~/shared\n",
             )
-            .with_file("/p/_compagnon/decisions/0007-a.md", adr_a)
-            .with_file("/p/_compagnon/decisions/0008-b.md", adr_b)
-            .with_file("/home/shared/_compagnon/decisions/0100.md", adr_h)
-            .with_file("/p/_compagnon/decisions/seal.yaml", &seal_yaml);
+            .with_file("/p/.compagnon/decisions/0007-a.md", adr_a)
+            .with_file("/p/.compagnon/decisions/0008-b.md", adr_b)
+            .with_file("/home/shared/.compagnon/decisions/0100.md", adr_h)
+            .with_file("/p/.compagnon/decisions/seal.yaml", &seal_yaml);
         let cfg = config(&fs);
         let report = validate_decisions(&fs, &env(), &Layout::new("/p"), &cfg).unwrap();
         assert!(
@@ -1446,13 +1446,13 @@ mod tests {
         );
         let fs = MemoryFileSystem::new()
             .with_file(
-                "/p/_compagnon/config.yaml",
+                "/p/.compagnon/config.yaml",
                 "inherits:\n  - path: ~/shared\n",
             )
-            .with_file("/p/_compagnon/decisions/0001-a.md", &local)
-            .with_file("/p/_compagnon/decisions/seal.yaml", &seal_yaml)
+            .with_file("/p/.compagnon/decisions/0001-a.md", &local)
+            .with_file("/p/.compagnon/decisions/seal.yaml", &seal_yaml)
             .with_file(
-                "/home/shared/_compagnon/decisions/0100-h.md",
+                "/home/shared/.compagnon/decisions/0100-h.md",
                 adr_source("0100"),
             );
         let cfg = config(&fs);

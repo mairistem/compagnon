@@ -136,7 +136,7 @@ pub const CATALOG: &[Workflow] = &[
                       configured for the project, if available. Use for requests like \"plan a dark mode\", \"write a proposal for PDF export\", « prépare un plan pour un mode sombre », « rédige une proposition ».",
         // `{{JIRA_MCP_TOOL}}` at the end of the list: a placeholder substituted
         // at rendering time with the name of the Jira MCP tool declared in
-        // `_compagnon/config.yaml.mcp.jira_tool`. Without config, the placeholder
+        // `.compagnon/config.yaml.mcp.jira_tool`. Without config, the placeholder
         // (and the comma preceding it) are removed cleanly — see
         // `compagnon-agents::claude::substitute_jira_mcp`. The skill stays
         // read-only on Jira: a single declared tool, never a write.
@@ -217,11 +217,11 @@ pub const CATALOG: &[Workflow] = &[
     },
     Workflow {
         id: "configure",
-        description: "Enrich a project's `_compagnon/config.yaml` by analyzing its code: read \
+        description: "Enrich a project's `.compagnon/config.yaml` by analyzing its code: read \
                       README, CONTRIBUTING, docs and a sample of sources, then propose a \
                       detailed `context:` and per-artifact `rules:`. Shows a diff, writes only \
                       on confirmation. Never touches the workflows, the MCPs or the schema. Use for requests like \"configure Compagnon for this project\", \"suggest rules for the plans\", « configure Compagnon pour ce projet », « propose des règles pour les plans ».",
-        // Targeted editing of a single file (_compagnon/config.yaml) via Edit,
+        // Targeted editing of a single file (.compagnon/config.yaml) via Edit,
         // with Read/Glob/Grep to explore the project. No general Bash: the
         // skill runs no tests, no git, no external tool — the rule "only
         // `apply` has general Bash" still holds.
@@ -235,9 +235,9 @@ pub const CATALOG: &[Workflow] = &[
 /// The default catalog covers the **entire** compagnon cycle: a user who
 /// installs the tool gets everything needed to propose, implement, validate
 /// and archive in one go — plus `configure`, the recommended entry point
-/// after `compagnon init` to enrich `_compagnon/config.yaml`. A project that wants
+/// after `compagnon init` to enrich `.compagnon/config.yaml`. A project that wants
 /// to restrict the list declares `workflows:` explicitly in its
-/// `_compagnon/config.yaml` (opt-out path).
+/// `.compagnon/config.yaml` (opt-out path).
 pub const DEFAULT_WORKFLOWS: &[&str] = &[
     "propose",
     "explore",
@@ -549,7 +549,7 @@ mod tests {
         // propose, implement, validate and archive in one go, plus
         // `configure` to enrich the config. A project that wants to restrict
         // the list goes through an explicit `workflows:` in
-        // `_compagnon/config.yaml` — opt-out path.
+        // `.compagnon/config.yaml` — opt-out path.
         let (workflows, warnings) = select(None);
         let ids: Vec<_> = workflows.iter().map(|w| w.id).collect();
         assert_eq!(
@@ -1184,7 +1184,7 @@ mod tests {
     fn propose_and_apply_describe_the_record_and_the_loop() {
         let record = flat(&review_record());
         for keyword in [
-            "_compagnon/changes/<name>/review.md",
+            ".compagnon/changes/<name>/review.md",
             "compagnon review --change \"<name>\"",
             "No finding.",
             "Disabled by configuration.",
