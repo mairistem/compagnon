@@ -103,6 +103,22 @@ qui désigne qui doit approuver `_compagnon/changes/` ou
 [Rôles](../roles.md#là-où-vous-décidez) liste chaque moment où Compagnon
 passe la main.
 
+Si votre équipe utilise Claude Ship, deux règles laissent ces approbations
+aux personnes :
+
+- **Claude Approvals n'approuve jamais une modification de
+  `_compagnon/changes/` ou de `_compagnon/decisions/`** : une personne
+  approuve le plan et les décisions. Cela ne tient que si la protection de
+  la branche exige l'approbation d'un propriétaire du code, annule les
+  approbations quand du nouveau code est poussé, et que l'application
+  Claude n'est pas propriétaire de ces chemins.
+- **PR Steward ne modifie jamais le `review.md` d'une modification, le
+  plan ou les spécifications.** Rien sur GitHub ne l'impose : `CODEOWNERS`
+  désigne qui doit approuver une demande de fusion, pas qui peut y pousser
+  du code. Une personne vérifie donc chaque envoi de PR Steward qui touche
+  `_compagnon/`. L'ordre à suivre est dans
+  [Réaliser et ranger](build-and-file.md#enchaîner-avec-claude-ship).
+
 ## Les rôles de relecture
 
 Avant qu'une personne lise le plan ou le code, les rôles de relecture de

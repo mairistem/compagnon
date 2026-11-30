@@ -113,6 +113,51 @@ Read the summary: the tasks done, the review notes, and what only you can
 decide. Try the result, or ask Claude how to. If something is wrong, say
 it in plain words; Claude corrects it before you file anything away.
 
+## Following with Claude Ship
+
+Claude Ship is a beta from Anthropic, on GitHub, for the Team and
+Enterprise plans, billed on tokens. Its `/ship` command opens the pull
+request; its agents then review it (Claude Code Review), push fixes for
+comments and failing checks (PR Steward), and may approve it (Claude
+Approvals). Compagnon works before the code and after it, so the two
+follow each other, in this order:
+
+1. A person approves the plan.
+2. "Build it": Claude builds, and Compagnon reviews the code.
+3. `/ship`: Claude opens the pull request, and PR Steward fixes what the
+   review and the checks raise.
+4. Once PR Steward is done, write `@claude stop` in the pull request.
+5. The check `compagnon validate --strict` passes again.
+6. "Archive it", then push: the check passes on that push too.
+7. A person merges.
+
+Archive last: PR Steward changes the code after Compagnon's review, and
+specs archived earlier would not describe those changes.
+
+If the Compagnon check fails after PR Steward's pushes, say "build it"
+again. Every task being done, Claude goes straight to its review, reads
+the code as it now is, and brings the review record up to date. Never let
+PR Steward edit `review.md`, the plan or the specs: what a finding says,
+and every risk, stays decided by a person.
+
+<details>
+<summary>Under the hood: why the check fails after PR Steward's pushes</summary>
+
+The [review record](review-record.md), `review.md`, quotes the code of
+every finding still open, disputed, accepted as a risk or deferred.
+`compagnon validate` checks that each quote is still in its file, near the
+cited lines: a quote that is gone is the error `review_evidence_not_found`,
+a quote that moved the warning `review_evidence_moved`, on which `--strict`
+fails too. On a second run, `/compagnon-apply` finds no task left and goes
+to its review: it re-reads the change's diff, and corrects the record's
+locations and quotes, never what a finding says.
+
+The archiving push may start another billed Claude Code Review. Stopping
+PR Steward first keeps it from pushing a fix that the archived specs would
+miss.
+
+</details>
+
 ## Archive
 
 When the result suits you:
