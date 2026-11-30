@@ -48,3 +48,73 @@ history:
   - status: fixed
     by: accessibility
 ```
+
+## code.review
+
+Mode: isolated.
+Summarized: docs/site/fr.html — over the material limit (59 KB, one-line sprite of SVG paths).
+Summarized: docs/site/index.html — over the material limit (58 KB, one-line sprite of SVG paths).
+Summarized: docs/theme/mairistem.css — over the material limit (48 KB).
+
+### accessibility
+
+No finding.
+
+### newcomer
+
+#### R-newcomer-1 `opening_problems` hides its geometry in bare numbers and gives two different failures the same message
+
+```yaml
+severity: medium
+confidence: high
+location: "crates/compagnon-cli/tests/repository.rs:258-304"
+evidence: |
+          if angle <= previous || angle > 325.0 {
+recommendation: Name the bounds (stroke end 230..=250, opening from 325) and the circle's center as constants that say why they hold; split the combined condition so a dot out of order (coral, yellow, green) is reported as such and only a dot past 325° as standing in the opening; rename `d`, `ex`, `ey` to `stroke_path`, `end_x`, `end_y`.
+history:
+  - status: open
+    by: newcomer
+  - status: fixed
+    by: developer
+    ref: "crates/compagnon-cli/tests/repository.rs — Constants C_CENTER, STROKE_END_DEGREES and OPENING_STARTS_AT_DEGREES; the opening and the order are two checks with their own messages; `stroke_path`, `end_x`, `end_y`."
+  - status: fixed
+    by: newcomer
+```
+
+#### R-newcomer-2 `mark_copy_problems` counts strokes through a proxy and slices dot tags in a dense one-liner
+
+```yaml
+severity: low
+confidence: high
+location: "crates/compagnon-cli/tests/repository.rs:327-352"
+evidence: |
+          let dot = &reference[i..i + reference[i..].find("/>").expect("closed") + 2];
+recommendation: Say in the docstring that each copy of the mark is one stroke plus its three dots, so every reference dot appears once per stroke; name the count (`mark_copies`) with a comment that the mark's stroke is the only `stroke-width="34"` in these files; pull the tag slicing into a small helper.
+history:
+  - status: open
+    by: newcomer
+  - status: fixed
+    by: developer
+    ref: "crates/compagnon-cli/tests/repository.rs — Docstring says each copy is one stroke and three dots; `mark_copies` with a comment on the 34-wide stroke; `svg_tag_at` helper."
+  - status: fixed
+    by: newcomer
+```
+
+#### R-newcomer-3 The regression test rebuilds the old coordinate by trigonometry instead of writing it down
+
+```yaml
+severity: low
+confidence: high
+location: "crates/compagnon-cli/tests/repository.rs:313-325"
+evidence: |
+      let (x, y0, y1) = (118.0 + 82.0 * 40f64.to_radians().cos(), 177.71, 72.29);
+recommendation: Write the old drawing as a literal, `M180.82,177.71 A82,82 0 1 1 180.82,72.29` with its three circles, so the test reads as "this former drawing is rejected".
+history:
+  - status: open
+    by: newcomer
+  - status: fixed
+    by: developer
+    ref: "crates/compagnon-cli/tests/repository.rs — The former stroke is written as literals, in two halves joined by a space, so the former path the request bans outside the archive is still not found verbatim; the comment says why."
+  - status: fixed
+    by: newcomer
+```

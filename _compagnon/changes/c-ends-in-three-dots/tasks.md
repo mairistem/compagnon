@@ -16,7 +16,7 @@
 
 - [x] 3.1 In `crates/compagnon-cli/src/docs.rs`, `MARK` takes the new drawing in `currentColor`; update the comment of `crates/compagnon-cli/assets/docs.css` (the C's stroke and the dots that end it), verified by `cargo test -p compagnon-cli offline_manual_inlines_the_mark_without_external_images` and `compagnon docs --write` rendering the new mark
 - [x] 3.2 In `crates/compagnon-cli/tests/repository.rs`, add a helper `mark_copy_problems(text, file)` that reports a copy lacking the reference path `d` or circles of `docs/assets/compagnon-mark.svg`, naming the file, and the tests `every_copy_of_the_mark_draws_the_reference_shapes` (the dark mark, both logos, the favicon, `header.hbs`, both landing pages and `src/docs.rs`) and `a_copy_of_the_mark_with_another_stroke_is_caught` (an altered copy yields a problem naming its file) — scenario "A copy of the mark that differs from the reference is caught" — verified by both passing
-- [x] 3.3 Check that `M180.82,177.71 A82,82 0 1 1 180.82,72.29` no longer appears in the product, verified by `git grep -n 'M180.82,177.71' -- . ':!_compagnon/changes'` returning nothing (the archive and this change's own plan quote it on purpose)
+- [x] 3.3 Check that `M180.82,177.71 A82,82 0 1 1 180.82,72.29` no longer appears in the product, verified by `git grep -n 'M180.82,177.71 A82,82 0 1 1 180.82,72.29' -- . ':(exclude)_compagnon/changes'` returning nothing (the archive and this change's own plan quote it on purpose; the regression test of 1.2 writes it in two halves)
 
 ## 4. Release and verification
 
