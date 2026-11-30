@@ -281,6 +281,52 @@ lorsque sa première ligne est `# compagnon:managed` — ce qui aligne sa versio
 crée jamais ces fichiers et n'ajoute aucune section, si bien qu'un projet
 initialisé avec `--no-integration` reste tel quel.
 
+### compagnon migrate
+
+```text
+Move a project from a former planning folder to `.compagnon/`
+
+Usage: compagnon migrate [OPTIONS]
+
+Options:
+      --dry-run  Print the operations without performing them
+      --json
+  -h, --help     Print help (see more with '--help')
+```
+
+Déplace un projet de l'ancien dossier de planification visible
+`_compagnon/` vers `.compagnon/`, sur place. La commande trouve le projet à
+partir du répertoire courant, puis :
+
+- déplace `_compagnon/` vers `.compagnon/`, avec tous ses fichiers ;
+- rafraîchit les compétences, les sections gérées de `CLAUDE.md` et du
+  modèle de demande de fusion, et le `.github/workflows/compagnon.yml`
+  généré, comme `compagnon update` ;
+- liste, en avertissements `ci_pin_outdated`, les configurations
+  d'intégration continue qui lancent Compagnon et qu'elle ne réécrit pas
+  — un `.gitlab-ci.yml`, un déroulé modifié à la main — pour que vous
+  releviez la version qu'elles installent ;
+- rappelle que chaque personne qui travaille sur le projet doit mettre
+  Compagnon à jour avant de récupérer le déplacement.
+
+Ce qui a été modifié à la main est conservé et signalé. Le texte des
+spécifications, des décisions et des modifications n'est jamais réécrit.
+`--dry-run` affiche les opérations sans rien écrire. La commande refuse,
+sans rien écrire :
+
+- `migration_conflict` : le répertoire contient deux dossiers de
+  planification — gardez celui qui contient votre projet ;
+- `planning_root_ignored` : git ignorerait `.compagnon/` (un motif `.*`
+  dans `.gitignore`) — ajoutez d'abord `!.compagnon/` au `.gitignore` ;
+- `migration_version_unsatisfied` : le `compagnon_version` du projet exclut
+  la version en cours.
+
+Une exécution interrompue par une erreur (`migration_incomplete`) indique
+le chemin en échec et ce qui a déjà été fait : corrigez la cause et relancez
+la commande pour terminer. Un projet déjà déplacé est laissé tel quel.
+Quand le projet déclare des sources git, la commande rappelle de lancer
+`compagnon sources update`.
+
 ### compagnon self-update
 
 ```text

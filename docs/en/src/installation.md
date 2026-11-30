@@ -109,6 +109,11 @@ editor (if that happens, call the person helping you). It adds a
 `.compagnon/` folder, where your plans will be kept. You can close the
 terminal now: from here on, you talk to Claude.
 
+The `.compagnon/` folder is hidden, like `.github/`: its name starts with a
+dot. To see it, press Cmd + Shift + . in the Finder on macOS; in the File
+Explorer on Windows, choose View, then Hidden items; in a terminal, type
+`ls -a`.
+
 <details>
 <summary>Under the hood: opening Claude Code from the terminal</summary>
 

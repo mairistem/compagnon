@@ -264,6 +264,17 @@ rend l'écart visible, mais elle n'est plus en vigueur pour votre projet. Voir
   et des personnes qui y travaillent.
 - **Les sources de la source**, comme expliqué plus haut.
 
+## Déplacer une source partagée vers `.compagnon/`
+
+Une source encore dans l'ancien dossier de planification, visible, est refusée tant
+qu'elle n'est pas déplacée. Un projet encore sur une version plus ancienne
+de Compagnon ne trouve pas une source déjà déplacée. Pour une source
+partagée par plusieurs projets, lancez donc `compagnon migrate` dans la
+source une fois que tous les projets qui en héritent utilisent Compagnon
+0.8 ou plus récent, ou continuez de publier une branche ou une étiquette
+d'avant le déplacement, que ces projets épinglent jusqu'à leur mise à
+jour.
+
 ## Pour aller plus loin
 
 - [Décisions](decisions.md)

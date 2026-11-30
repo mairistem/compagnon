@@ -266,6 +266,49 @@ is `# compagnon:managed` — which moves its pinned version to the running one. 
 only refreshes what exists: it never creates these files nor adds a section,
 so a project initialized with `--no-integration` stays as it is.
 
+### compagnon migrate
+
+```text
+Move a project from a former planning folder to `.compagnon/`
+
+Usage: compagnon migrate [OPTIONS]
+
+Options:
+      --dry-run  Print the operations without performing them
+      --json
+  -h, --help     Print help (see more with '--help')
+```
+
+Moves a project from the former, visible planning folder `_compagnon/` to
+`.compagnon/`, in place. It finds the project from the current directory,
+then:
+
+- moves `_compagnon/` to `.compagnon/`, keeping every file it holds;
+- refreshes the skills, the managed sections of `CLAUDE.md` and of the
+  pull request template, and the generated `.github/workflows/compagnon.yml`,
+  as `compagnon update` does;
+- lists, as `ci_pin_outdated` warnings, the CI configurations that run
+  Compagnon and that it does not rewrite — a `.gitlab-ci.yml`, a workflow
+  edited by hand — so that you raise the version they install;
+- reminds you that everyone working on the project must update Compagnon
+  before pulling the move.
+
+What was edited by hand is kept and reported. The prose of specs, decisions
+and changes is never rewritten. `--dry-run` prints the operations and writes
+nothing. The command refuses, without writing:
+
+- `migration_conflict`: the directory holds two planning folders — keep the
+  one that holds your project;
+- `planning_root_ignored`: git would ignore `.compagnon/` (a `.*` pattern
+  in `.gitignore`) — add `!.compagnon/` to `.gitignore` first;
+- `migration_version_unsatisfied`: the project's `compagnon_version` excludes
+  the running version.
+
+A run that stops on an error (`migration_incomplete`) names the failing path
+and what was already done: fix the cause and run it again to complete it. A
+project already moved is left as it is. When the project declares git
+sources, it reminds you to run `compagnon sources update`.
+
 ### compagnon self-update
 
 ```text

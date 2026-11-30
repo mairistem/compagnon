@@ -256,6 +256,15 @@ departure is visible, but it is no longer in effect for your project. See
   and to the people working in it.
 - **The source's own sources**, as explained above.
 
+## Moving a shared source to `.compagnon/`
+
+A source still in the former, visible planning folder is refused until it is
+moved. A project still on an older Compagnon does not find a source
+already moved. So, for a source shared by several projects: run
+`compagnon migrate` in it once every project that inherits it runs
+Compagnon 0.8 or later, or keep publishing a branch or a tag from before
+the move, which those projects pin until they update.
+
 ## Go further
 
 - [Decisions](decisions.md)

@@ -637,6 +637,87 @@ pub fn without_figures(md: &str) -> String {
 /// `compagnon init` prints on a GitLab repository.
 pub const GITLAB_EXCEPTIONS: [&str; 2] = ["reference/cli.md", "reference/json-output.md"];
 
+/// The former, visible planning folder, which the documentation names only
+/// in the `compagnon migrate` section of the command-line reference.
+pub const FORMER_FOLDER: &str = compagnon_core::layout::FORMER_PLANNING_DIRS[0];
+
+/// The lines naming the former planning folder as a word of its own — not
+/// inside an identifier such as `no_compagnon_root`.
+pub fn former_folder_mentions(text: &str) -> Vec<String> {
+    let word = |c: char| c.is_ascii_alphanumeric() || c == '_';
+    text.lines()
+        .filter(|line| {
+            line.match_indices(FORMER_FOLDER).any(|(at, _)| {
+                let before = line[..at].chars().next_back();
+                let after = line[at + FORMER_FOLDER.len()..].chars().next();
+                !before.is_some_and(word) && !after.is_some_and(word)
+            })
+        })
+        .map(|line| line.trim().to_string())
+        .collect()
+}
+
+/// `md` without its `### compagnon migrate` section: the one place the
+/// former folder is named, to describe the move.
+pub fn without_migrate_section(md: &str) -> String {
+    let Some(start) = md.find("### compagnon migrate\n") else {
+        return md.to_string();
+    };
+    let rest = &md[start + 1..];
+    let end = rest
+        .find("\n## ")
+        .into_iter()
+        .chain(rest.find("\n### "))
+        .min()
+        .map_or(md.len(), |e| start + 1 + e);
+    format!("{}{}", &md[..start], &md[end..])
+}
+
+/// What Installation's beginner text lacks to say that `.compagnon/` is
+/// hidden and how to see it.
+pub fn hidden_folder_problems(md: &str, lang: Lang) -> Vec<String> {
+    let shown: String = lines(md)
+        .iter()
+        .filter(|l| !l.details)
+        .map(|l| l.text)
+        .collect::<Vec<_>>()
+        .join("\n");
+    let keys = match lang {
+        Lang::En => "Cmd + Shift + .",
+        Lang::Fr => "Cmd + Maj + .",
+    };
+    [".compagnon/", keys, "Hidden items", "`ls -a`"]
+        .into_iter()
+        .filter(|needle| !shown.contains(needle))
+        .map(|needle| format!("does not name {needle} outside \"Under the hood\""))
+        .collect()
+}
+
+/// What the command-line reference's `compagnon migrate` section lacks, or
+/// names that it must not.
+pub fn migrate_section_problems(md: &str) -> Vec<String> {
+    let Some(start) = md.find("### compagnon migrate\n") else {
+        return vec!["no `### compagnon migrate` section".into()];
+    };
+    let rest = &md[start..];
+    let section = &rest[..rest[1..].find("\n### ").map_or(rest.len(), |e| e + 1)];
+    let mut problems: Vec<String> = [
+        ".compagnon/",
+        "--dry-run",
+        "migration_conflict",
+        "migration_incomplete",
+        "migration_version_unsatisfied",
+    ]
+    .into_iter()
+    .filter(|needle| !section.contains(needle))
+    .map(|needle| format!("the migrate section does not name {needle}"))
+    .collect();
+    if !lines_naming(section, "codev").is_empty() {
+        problems.push("the migrate section names codev".into());
+    }
+    problems
+}
+
 /// The lines of a text naming `word`, in any case: the documentation names
 /// neither codev, the product's former name, nor GitLab.
 pub fn lines_naming(text: &str, word: &str) -> Vec<String> {
@@ -2090,6 +2171,40 @@ mod tests {
     }
 
     #[test]
+    fn a_chapter_still_naming_the_former_folder_is_caught() {
+        let md = "# Reviewing a plan\n\nOpen `_compagnon/changes/` on GitHub.\n";
+        assert_eq!(
+            former_folder_mentions(md),
+            ["Open `_compagnon/changes/` on GitHub."]
+        );
+        assert!(former_folder_mentions("Fails with `no_compagnon_root`.\n").is_empty());
+        let reference = "## Project\n\n### compagnon migrate\n\nMoves `_compagnon/`.\n\n### compagnon self-update\n\nNothing.\n";
+        assert!(former_folder_mentions(&without_migrate_section(reference)).is_empty());
+    }
+
+    #[test]
+    fn an_installation_that_does_not_say_how_to_see_the_folder_is_caught() {
+        let md = "# Installation\n\nIt adds a `.compagnon/` folder. Press Cmd + Shift + . in the Finder; View, then Hidden items.\n";
+        assert_eq!(
+            hidden_folder_problems(md, Lang::En),
+            ["does not name `ls -a` outside \"Under the hood\""]
+        );
+    }
+
+    #[test]
+    fn a_reference_without_the_migration_or_naming_codev_is_caught() {
+        assert_eq!(
+            migrate_section_problems("## Project\n\n### compagnon update\n\nx\n"),
+            ["no `### compagnon migrate` section"]
+        );
+        let codev = "### compagnon migrate\n\nMoves a codev project to `.compagnon/`; `--dry-run`; `migration_conflict`, `migration_incomplete`, `migration_version_unsatisfied`.\n";
+        assert_eq!(
+            migrate_section_problems(codev),
+            ["the migrate section names codev"]
+        );
+    }
+
+    #[test]
     fn an_approval_guide_naming_gitlab_is_caught() {
         let md = "# Approving a plan\n\nYour team works on GitHub or GitLab.\n";
         assert_eq!(
@@ -2625,6 +2740,35 @@ mod chapter_tests {
             }
         }
         assert!(found.is_empty(), "{found:#?}");
+    }
+
+    #[test]
+    fn the_books_name_the_hidden_folder() {
+        let mut found = Vec::new();
+        for lang in LANGS {
+            for (path, md) in lang.chapters() {
+                for line in former_folder_mentions(&without_migrate_section(md)) {
+                    found.push(format!("{}/{path}: {line}", lang.tag()));
+                }
+            }
+            for p in hidden_folder_problems(chapter(lang, "installation.md"), lang) {
+                found.push(format!("{}/installation.md: {p}", lang.tag()));
+            }
+        }
+        for (name, text) in ENTRY_POINTS {
+            for line in former_folder_mentions(text) {
+                found.push(format!("{name}: {line}"));
+            }
+        }
+        assert!(found.is_empty(), "{found:#?}");
+    }
+
+    #[test]
+    fn both_references_document_the_migration() {
+        for lang in LANGS {
+            let problems = migrate_section_problems(chapter(lang, "reference/cli.md"));
+            assert!(problems.is_empty(), "{}: {problems:?}", lang.tag());
+        }
     }
 
     #[test]

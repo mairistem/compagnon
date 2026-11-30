@@ -118,6 +118,11 @@ appelez la personne qui vous aide). Il ajoute un dossier `.compagnon/`, où
 vos plans seront rangés. Vous pouvez fermer le terminal : désormais, vous
 parlez à Claude.
 
+Le dossier `.compagnon/` est caché, comme `.github/` : son nom commence par
+un point. Pour le voir, appuyez sur Cmd + Maj + . dans le Finder sur macOS ;
+dans l'Explorateur de fichiers sous Windows, choisissez Affichage, puis
+Éléments masqués (Hidden items) ; dans un terminal, tapez `ls -a`.
+
 <details>
 <summary>Sous le capot : ouvrir Claude Code depuis le terminal</summary>
 
