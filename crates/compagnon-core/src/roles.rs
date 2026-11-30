@@ -113,7 +113,7 @@ struct RoleFrontmatter {
     #[serde(default)]
     domains: Vec<String>,
     #[serde(default)]
-    done_when: Vec<String>,
+    done_when: DoneWhen,
     /// The model the role's sub-agent runs on; absent for the session's.
     #[serde(default)]
     model: Option<String>,
@@ -121,6 +121,21 @@ struct RoleFrontmatter {
     /// field of a defect.
     #[serde(default)]
     triggers: Option<Value>,
+}
+
+/// A role file's `done_when`: one list for every step the role serves, or
+/// a list per step when the role checks different things at each.
+#[derive(Debug, Deserialize)]
+#[serde(untagged)]
+enum DoneWhen {
+    Every(Vec<String>),
+    PerStep(BTreeMap<String, Vec<String>>),
+}
+
+impl Default for DoneWhen {
+    fn default() -> Self {
+        Self::Every(Vec::new())
+    }
 }
 
 /// `at: plan.trace` or `at: [plan.challenge, code.review]`.
@@ -172,12 +187,40 @@ pub fn parse_role_file(source: &str) -> Result<Role, String> {
     if let Some(problem) = read.problems.first() {
         return Err(problem.message.clone());
     }
+    let steps = data.at.into_vec();
+    let (criteria_first, step_criteria) = match &data.done_when {
+        DoneWhen::Every(texts) => (criteria(texts, BUILTIN_ORIGIN), BTreeMap::new()),
+        DoneWhen::PerStep(per_step) => {
+            // A key the role does not serve would silently drop its criteria.
+            if let Some(stray) = per_step.keys().find(|step| !steps.contains(step)) {
+                return Err(format!(
+                    "role `{}` lists criteria for `{stray}`, a step it does not serve",
+                    data.id
+                ));
+            }
+            // Every served step gets an entry, empty when the mapping omits it.
+            let by_step: BTreeMap<String, Vec<Criterion>> = steps
+                .iter()
+                .map(|step| {
+                    let texts = per_step.get(step).map(Vec::as_slice).unwrap_or_default();
+                    (step.clone(), criteria(texts, BUILTIN_ORIGIN))
+                })
+                .collect();
+            let first = steps
+                .first()
+                .and_then(|step| by_step.get(step))
+                .cloned()
+                .unwrap_or_default();
+            (first, by_step)
+        }
+    };
     Ok(Role {
-        criteria: criteria(&data.done_when, BUILTIN_ORIGIN),
+        criteria: criteria_first,
+        step_criteria,
         id: data.id,
         names: data.name,
         kind: RoleKind::Step,
-        steps: data.at.into_vec(),
+        steps,
         question: data.question,
         disableable: !data.required,
         domains: data.domains,
@@ -211,7 +254,12 @@ pub struct Role {
     /// The steps the role serves, each one of [`STEPS`], in workflow order.
     pub steps: Vec<String>,
     pub question: String,
+    /// The criteria at the role's first step — at every step, unless
+    /// [`Role::step_criteria`] holds a list per step.
     pub criteria: Vec<Criterion>,
+    /// The criteria of each step the role serves, for a role whose criteria
+    /// differ by step; empty when [`Role::criteria`] applies at every step.
+    pub step_criteria: BTreeMap<String, Vec<Criterion>>,
     /// False for artifact roles and for the built-in roles marked
     /// `required`.
     pub disableable: bool,
@@ -241,6 +289,13 @@ impl Role {
     /// The first step the role serves: where it appears in the catalog.
     pub fn first_step(&self) -> &str {
         self.steps.first().map_or("", String::as_str)
+    }
+
+    /// The criteria the role checks at `step`.
+    pub fn criteria_at(&self, step: &str) -> &[Criterion] {
+        self.step_criteria
+            .get(step)
+            .map_or(self.criteria.as_slice(), Vec::as_slice)
     }
 
     pub fn serves(&self, step: &str) -> bool {
@@ -300,6 +355,7 @@ pub fn catalog(schema: &Schema, schema_name: &str) -> Vec<Role> {
                 steps: vec![ARTIFACT_STEP.to_string()],
                 question: role.question.clone(),
                 criteria: criteria(&role.done_when, &origin),
+                step_criteria: BTreeMap::new(),
                 disableable: false,
                 domains: Vec::new(),
                 knowledge: None,
@@ -749,8 +805,12 @@ pub fn resolve(
                     model = chosen.model();
                     model_origin = ModelOrigin::Project;
                 }
-                role.criteria
-                    .extend(criteria(&project.done_when, PROJECT_ORIGIN));
+                // A project's criteria apply at every step the role serves.
+                let extra = criteria(&project.done_when, PROJECT_ORIGIN);
+                role.criteria.extend(extra.iter().cloned());
+                for step_list in role.step_criteria.values_mut() {
+                    step_list.extend(extra.iter().cloned());
+                }
                 if let Some(activation) = project.when.as_deref().and_then(Activation::parse) {
                     when = activation;
                     when_origin = WhenOrigin::Project;
@@ -1018,7 +1078,7 @@ apply:
             [
                 ("analyst", "plan.understand".to_string()),
                 ("investigator", "plan.investigate".to_string()),
-                ("tracer", "plan.trace".to_string()),
+                ("tracer", "plan.trace code.review".to_string()),
                 ("skeptic", "plan.challenge".to_string()),
                 ("security", expert.clone()),
                 ("privacy", expert.clone()),
@@ -1130,7 +1190,7 @@ apply:
         );
         assert_eq!(
             active_ids(&roles, "code.review"),
-            ["security", "privacy", "newcomer"]
+            ["tracer", "security", "privacy", "newcomer"]
         );
         assert_eq!(
             role(&roles, "privacy").activated_by,
@@ -1152,7 +1212,7 @@ apply:
             let roles = resolve_for_domains(&BTreeMap::new(), &BTreeMap::new(), domains.as_deref())
                 .unwrap();
             assert_eq!(active_ids(&roles, "plan.challenge"), ["skeptic"]);
-            assert_eq!(active_ids(&roles, "code.review"), ["newcomer"]);
+            assert_eq!(active_ids(&roles, "code.review"), ["tracer", "newcomer"]);
         }
     }
 
@@ -1239,7 +1299,7 @@ apply:
     #[test]
     fn a_role_disabled_by_the_project_is_not_active_at_its_step() {
         let roles = resolve_with(&settings("newcomer: never\n"), &BTreeMap::new()).unwrap();
-        assert!(active_at(&roles, "code.review").is_empty());
+        assert!(!active_ids(&roles, "code.review").contains(&"newcomer".to_string()));
         assert_eq!(role(&roles, "newcomer").when_origin, WhenOrigin::Project);
     }
 
@@ -1250,9 +1310,8 @@ apply:
             &settings("newcomer: always\n"),
         )
         .unwrap();
-        let newcomer = active_at(&roles, "code.review");
-        assert_eq!(newcomer.len(), 1);
-        assert_eq!(newcomer[0].when_origin, WhenOrigin::Change);
+        assert!(active_ids(&roles, "code.review").contains(&"newcomer".to_string()));
+        assert_eq!(role(&roles, "newcomer").when_origin, WhenOrigin::Change);
     }
 
     #[test]
@@ -1616,6 +1675,86 @@ apply:
         assert!(
             reporting.contains("One finding per function"),
             "{reporting}"
+        );
+    }
+
+    /// A two-step role whose criteria differ by step, the second step's
+    /// list given by `second` (`None` leaves it out of the mapping).
+    fn per_step_role(second: Option<&str>) -> Role {
+        let second = second.map_or(String::new(), |c| format!(", code.review: [{c}]"));
+        parse_role_file(&format!(
+            "---\nid: demo\nname: {{ en: Demo }}\nat: [plan.challenge, code.review]\n\
+             question: Q?\ndone_when: {{ plan.challenge: [Plan] {second} }}\n---\n"
+        ))
+        .unwrap()
+    }
+
+    fn texts(criteria: &[Criterion]) -> Vec<&str> {
+        criteria.iter().map(|c| c.text.as_str()).collect()
+    }
+
+    /// Resolves `role` alone with the project's settings for it.
+    fn resolve_one(role: Role, project_yaml: &str) -> Role {
+        let project = settings(project_yaml);
+        let none = BTreeMap::new();
+        let settings = Settings {
+            project: &project,
+            project_file: "config.yaml",
+            change: &none,
+            change_file: "change.yaml",
+            domains: None,
+        };
+        resolve(vec![role], settings).unwrap().remove(0).role
+    }
+
+    #[test]
+    fn a_done_when_list_applies_at_every_step() {
+        let role = parse_role_file(
+            "---\nid: demo\nname: { en: Demo }\nat: [plan.challenge, code.review]\nquestion: Q?\ndone_when: [A]\n---\n",
+        )
+        .unwrap();
+        assert_eq!(texts(role.criteria_at("plan.challenge")), ["A"]);
+        assert_eq!(texts(role.criteria_at("code.review")), ["A"]);
+    }
+
+    #[test]
+    fn a_done_when_mapping_serves_each_step_its_own() {
+        let role = per_step_role(Some("Code"));
+        assert_eq!(texts(role.criteria_at("plan.challenge")), ["Plan"]);
+        assert_eq!(texts(role.criteria_at("code.review")), ["Code"]);
+        // Without a step, the first step's criteria.
+        assert_eq!(texts(&role.criteria), ["Plan"]);
+    }
+
+    #[test]
+    fn a_project_criterion_ends_every_step_list() {
+        let role = resolve_one(
+            per_step_role(Some("Code")),
+            "demo: { done_when: [Extra] }\n",
+        );
+        assert_eq!(texts(role.criteria_at("plan.challenge")), ["Plan", "Extra"]);
+        assert_eq!(texts(role.criteria_at("code.review")), ["Code", "Extra"]);
+        assert_eq!(role.criteria_at("code.review")[1].origin, "project");
+    }
+
+    #[test]
+    fn a_step_the_mapping_omits_holds_only_the_project_criteria() {
+        let role = resolve_one(
+            per_step_role(None),
+            "demo: { done_when: [Name the owner] }\n",
+        );
+        assert_eq!(texts(role.criteria_at("code.review")), ["Name the owner"]);
+    }
+
+    #[test]
+    fn a_done_when_step_the_role_does_not_serve_fails() {
+        let error = parse_role_file(
+            "---\nid: demo\nname: { en: Demo }\nat: plan.trace\nquestion: Q?\ndone_when: { code.review: [A] }\n---\n",
+        )
+        .unwrap_err();
+        assert!(
+            error.contains("demo") && error.contains("code.review"),
+            "{error}"
         );
     }
 

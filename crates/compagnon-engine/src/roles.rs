@@ -230,7 +230,13 @@ mod tests {
     fn a_role_disabled_by_the_project_is_not_served_at_its_step() {
         let fs = fs("roles:\n  newcomer: never\n", "schema: spec-driven\n");
         let resolved = roles(&fs, false).unwrap();
-        assert!(resolved.active_at("code.review").unwrap().is_empty());
+        assert!(
+            !resolved
+                .active_at("code.review")
+                .unwrap()
+                .iter()
+                .any(|r| r.role.id == "newcomer")
+        );
         let newcomer = resolved
             .roles
             .iter()
@@ -247,14 +253,15 @@ mod tests {
         );
         let with_change = roles(&fs, true).unwrap();
         let active = with_change.active_at("code.review").unwrap();
-        assert_eq!(active.len(), 1);
-        assert_eq!(active[0].when_origin, WhenOrigin::Change);
+        let newcomer = active.iter().find(|r| r.role.id == "newcomer").unwrap();
+        assert_eq!(newcomer.when_origin, WhenOrigin::Change);
         assert!(
-            roles(&fs, false)
+            !roles(&fs, false)
                 .unwrap()
                 .active_at("code.review")
                 .unwrap()
-                .is_empty()
+                .iter()
+                .any(|r| r.role.id == "newcomer")
         );
     }
 
@@ -346,7 +353,7 @@ mod tests {
         let fs = fs("", "schema: spec-driven\n");
         for with_change in [true, false] {
             let resolved = roles(&fs, with_change).unwrap();
-            assert_eq!(active_ids(&resolved, "code.review"), ["newcomer"]);
+            assert_eq!(active_ids(&resolved, "code.review"), ["tracer", "newcomer"]);
         }
         let without_section = fs.with_file(
             "/p/_compagnon/changes/add-auth/proposal.md",
@@ -354,7 +361,7 @@ mod tests {
         );
         assert_eq!(
             active_ids(&roles(&without_section, true).unwrap(), "code.review"),
-            ["newcomer"]
+            ["tracer", "newcomer"]
         );
     }
 }

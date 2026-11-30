@@ -654,7 +654,7 @@ impl RoleV1 {
                 None
             },
             done_when: role
-                .criteria
+                .criteria_at(at.unwrap_or(role.first_step()))
                 .iter()
                 .map(|c| BlockV1 {
                     origin: c.origin.clone(),

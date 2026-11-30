@@ -524,7 +524,7 @@ pub fn instructions(instructions: &Instructions) -> String {
             role.role.name(&instructions.language),
             role.role.id
         );
-        write_role_body(&mut out, role);
+        write_role_body(&mut out, role, role.role.first_step());
     }
 
     // Decisions in effect — one line per entry. The section is absent when
@@ -1238,13 +1238,14 @@ pub fn schemas(outcome: &SchemasOutcome) -> String {
 
 /// A role's question and criteria, each criterion prefixed with its
 /// origin — shared by `compagnon instructions` and `compagnon roles`.
-fn write_role_body(out: &mut String, role: &ResolvedRole) {
+fn write_role_body(out: &mut String, role: &ResolvedRole, step: &str) {
     let _ = writeln!(out, "  {}", role.role.question);
-    if role.role.criteria.is_empty() {
+    let criteria = role.role.criteria_at(step);
+    if criteria.is_empty() {
         return;
     }
     let _ = writeln!(out, "  Done when:");
-    for criterion in &role.role.criteria {
+    for criterion in criteria {
         let _ = writeln!(out, "  - ({}) {}", criterion.origin, criterion.text);
     }
 }
@@ -1289,7 +1290,7 @@ pub fn roles(outcome: &crate::commands::RolesOutcome) -> String {
             role.role.id,
             role.role.name(&outcome.language)
         );
-        write_role_body(&mut out, role);
+        write_role_body(&mut out, role, step);
         if outcome.knowledge
             && let Some(knowledge) = &role.role.knowledge
         {

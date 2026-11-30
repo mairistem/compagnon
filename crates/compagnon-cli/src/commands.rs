@@ -2759,7 +2759,10 @@ edition = "2024"
         assert_eq!(tracer["id"], "tracer");
         assert_eq!(tracer["kind"], "step");
         assert_eq!(tracer["at"], "plan.trace");
-        assert_eq!(tracer["steps"], serde_json::json!(["plan.trace"]));
+        assert_eq!(
+            tracer["steps"],
+            serde_json::json!(["plan.trace", "code.review"])
+        );
         assert!(tracer["artifact"].is_null());
         assert_eq!(tracer["domains"], serde_json::json!([]));
         assert_eq!(tracer["when"], "always");
@@ -2769,6 +2772,78 @@ edition = "2024"
         let criteria = tracer["doneWhen"].as_array().unwrap();
         assert!(!criteria.is_empty());
         assert!(criteria.iter().all(|c| c["origin"] == "built-in"));
+    }
+
+    fn role_by_id<'a>(json: &'a serde_json::Value, id: &str) -> &'a serde_json::Value {
+        json["roles"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|r| r["id"] == id)
+            .unwrap_or_else(|| panic!("no role {id}"))
+    }
+
+    fn tracer_criteria(json: &serde_json::Value) -> Vec<String> {
+        let tracer = json["roles"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|r| r["id"] == "tracer")
+            .expect("the tracer is listed");
+        tracer["doneWhen"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|c| {
+                format!(
+                    "{}: {}",
+                    c["origin"].as_str().unwrap(),
+                    c["text"].as_str().unwrap()
+                )
+            })
+            .collect()
+    }
+
+    #[test]
+    fn the_tracer_checks_the_plan_then_the_code() {
+        let h = roles_project("", "schema: spec-driven\n");
+        let code = roles_json(&h, Some("code.review"), Some("add-auth"));
+        let tracer = code["roles"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|r| r["id"] == "tracer")
+            .expect("the tracer reviews the code");
+        assert_eq!(tracer["at"], "code.review");
+        assert!(tracer["knowledge"].is_null(), "the tracer has no knowledge");
+        let code = tracer_criteria(&code).join("\n");
+        assert!(code.contains("delta specs"), "{code}");
+        assert!(code.contains("_compagnon/decisions/"), "{code}");
+
+        let plan =
+            tracer_criteria(&roles_json(&h, Some("plan.trace"), Some("add-auth"))).join("\n");
+        assert!(plan.contains("Every capability in the proposal"), "{plan}");
+        assert!(!plan.contains("decision"), "{plan}");
+
+        // Without a step, the first step's criteria.
+        let first = tracer_criteria(&roles_json(&h, None, Some("add-auth"))).join("\n");
+        assert_eq!(first, plan);
+    }
+
+    #[test]
+    fn a_project_criterion_for_the_tracer_applies_at_both_steps() {
+        let h = roles_project(
+            "roles:\n  tracer:\n    done_when: [Every API change is in the changelog]\n",
+            "schema: spec-driven\n",
+        );
+        for step in ["plan.trace", "code.review"] {
+            let criteria = tracer_criteria(&roles_json(&h, Some(step), Some("add-auth")));
+            assert_eq!(
+                criteria.last().unwrap(),
+                "project: Every API change is in the changelog",
+                "{step}"
+            );
+        }
     }
 
     #[test]
@@ -2895,7 +2970,13 @@ edition = "2024"
             assert!(knowledge.contains(reference), "{reference}");
         }
         let review = roles_json(&h, Some("code.review"), Some("add-auth"));
-        assert_eq!(review["roles"][0]["at"], "code.review");
+        assert!(
+            review["roles"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .all(|r| r["at"] == "code.review")
+        );
     }
 
     #[test]
@@ -2903,7 +2984,7 @@ edition = "2024"
         let h = roles_project_with_domains("", "schema: spec-driven\n", "- [x] security");
         assert_eq!(
             ids_of(&roles_json(&h, Some("code.review"), None)),
-            ["newcomer"]
+            ["tracer", "newcomer"]
         );
         let none = roles_project_with_domains("", "schema: spec-driven\n", "None");
         assert_eq!(
@@ -2916,8 +2997,8 @@ edition = "2024"
             "- [x] user-interface",
         );
         let json = roles_json(&forced, Some("code.review"), Some("add-auth"));
-        assert_eq!(ids_of(&json), ["performance", "newcomer"]);
-        assert_eq!(json["roles"][0]["activatedBy"], "change");
+        assert_eq!(ids_of(&json), ["tracer", "performance", "newcomer"]);
+        assert_eq!(role_by_id(&json, "performance")["activatedBy"], "change");
     }
 
     #[test]
@@ -3041,10 +3122,11 @@ edition = "2024"
             "schema: spec-driven\nroles:\n  newcomer: always\n",
         );
         let with_change = roles_json(&h, Some("code.review"), Some("add-auth"));
-        assert_eq!(with_change["roles"][0]["whenOrigin"], "change");
-        assert_eq!(with_change["roles"][0]["name"], "Nouvel arrivant");
+        let newcomer = role_by_id(&with_change, "newcomer");
+        assert_eq!(newcomer["whenOrigin"], "change");
+        assert_eq!(newcomer["name"], "Nouvel arrivant");
         let project = roles_json(&h, Some("code.review"), None);
-        assert!(project["roles"].as_array().unwrap().is_empty());
+        assert_eq!(ids_of(&project), ["tracer"]);
     }
 
     #[test]
@@ -3287,7 +3369,7 @@ edition = "2024"
             serde_json::json!({ "detected": [], "filter": "none-detected" })
         );
         assert!(
-            json["roles"][0]["knowledge"]
+            role_by_id(&json, "security")["knowledge"]
                 .as_str()
                 .unwrap()
                 .contains("**Python**")
@@ -3301,7 +3383,7 @@ edition = "2024"
         let json = roles_change_json(&h, Some("code.review"), true);
         assert_eq!(json["stacks"]["filter"], "all-stacks");
         assert_eq!(json["stacks"]["detected"], serde_json::json!(["Rust"]));
-        let knowledge = json["roles"][0]["knowledge"].as_str().unwrap();
+        let knowledge = role_by_id(&json, "security")["knowledge"].as_str().unwrap();
         for language in [
             "**Rust**",
             "**Python**",
@@ -3631,7 +3713,7 @@ edition = "2024"
 
     fn security_finding(confidence: &str, answers: &str) -> String {
         format!(
-            "## plan.challenge\n\n### skeptic\n\nNo finding.\n\n## code.review\n\n### newcomer\n\n#### R-newcomer-1 A random token\n\n```yaml\nseverity: high\nconfidence: {confidence}\nlocation: src/auth.rs:2\nevidence: let token = random();\nrecommendation: Use the CSPRNG.\nhistory:\n  - status: open\n    by: newcomer\n{answers}```\n"
+            "## plan.challenge\n\n### skeptic\n\nNo finding.\n\n## code.review\n\n### newcomer\n\n#### R-newcomer-1 A random token\n\n```yaml\nseverity: high\nconfidence: {confidence}\nlocation: src/auth.rs:2\nevidence: let token = random();\nrecommendation: Use the CSPRNG.\nhistory:\n  - status: open\n    by: newcomer\n{answers}```\n\n### tracer\n\nNo finding.\n"
         )
     }
 
@@ -3662,7 +3744,7 @@ edition = "2024"
     #[test]
     fn review_json_exposes_raised_by_and_credit() {
         let h = reviewed_change(
-            "## plan.challenge\n\n### skeptic\n\nNo finding.\n\n## code.review\n\n### newcomer\n\n#### R-newcomer-1 A random token\n\n```yaml\nseverity: medium\nconfidence: high\nlocation: src/auth.rs:2\nevidence: let token = random();\nrecommendation: Use the CSPRNG.\nraised_by: [newcomer, security]\nhistory:\n  - status: open\n    by: newcomer\n```\n\n### security\n\nNo finding.\n",
+            "## plan.challenge\n\n### skeptic\n\nNo finding.\n\n## code.review\n\n### newcomer\n\n#### R-newcomer-1 A random token\n\n```yaml\nseverity: medium\nconfidence: high\nlocation: src/auth.rs:2\nevidence: let token = random();\nrecommendation: Use the CSPRNG.\nraised_by: [newcomer, security]\nhistory:\n  - status: open\n    by: newcomer\n```\n\n### security\n\nNo finding.\n\n### tracer\n\nNo finding.\n",
         );
         let outcome = review(&h.ctx(), None).unwrap();
         assert!(
@@ -3688,7 +3770,7 @@ edition = "2024"
     #[test]
     fn review_json_exposes_mode_summaries_and_fallbacks() {
         let h = reviewed_change(
-            "## plan.challenge\n\n### skeptic\n\nNo finding.\n\n## code.review\n\nMode: isolated.\nSummarized: src/big.rs, diff over the limit.\n\n### newcomer\n\nFallback: the sub-agent timed out twice.\n\nNo finding.\n",
+            "## plan.challenge\n\n### skeptic\n\nNo finding.\n\n## code.review\n\nMode: isolated.\nSummarized: src/big.rs, diff over the limit.\n\n### newcomer\n\nFallback: the sub-agent timed out twice.\n\nNo finding.\n\n### tracer\n\nNo finding.\n",
         );
         let outcome = review(&h.ctx(), None).unwrap();
         assert!(
@@ -3781,7 +3863,7 @@ edition = "2024"
 
     #[test]
     fn corrections_do_not_block_the_archive() {
-        let settled = "## plan.challenge\n\n### skeptic\n\nNo finding.\n\n## code.review\n\n### newcomer\n\nNo finding.\n";
+        let settled = "## plan.challenge\n\n### skeptic\n\nNo finding.\n\n## code.review\n\n### newcomer\n\nNo finding.\n\n### tracer\n\nNo finding.\n";
         let two = format!(
             "{CORRECTION}\n### C-2 Tests by behavior\n\n```yaml\nstep: propose\nwhere: tasks.md\ndid: Named a test after its function.\nasked: Name tests after the behavior.\n```\n"
         );
@@ -3845,6 +3927,28 @@ edition = "2024"
         let json = serde_json::to_value(crate::contract::ReviewV1::from(&outcome)).unwrap();
         assert_eq!(json["corrections"], serde_json::json!([]));
         assert_eq!(json["correctionsIssues"], serde_json::json!([]));
+    }
+
+    #[test]
+    fn archive_refuses_a_record_written_before_the_tracer_reviewed_the_code() {
+        // "A record written before the tracer reviewed the code": the
+        // validation pre-flight refuses it.
+        let old = "## plan.challenge\n\n### skeptic\n\nNo finding.\n\n## code.review\n\n### newcomer\n\nNo finding.\n";
+        let h = reviewed_change(old);
+        let err = archive(&h.ctx(), None).unwrap_err();
+        assert_eq!(err.code, "validation_failed", "{}", err.message);
+        assert!(
+            h.fs.read("/p/_compagnon/changes/add-auth/change.yaml")
+                .is_some()
+        );
+        // "The way out for a change reviewed before the tracer".
+        let h = reviewed_change(old);
+        write_helper(
+            &h,
+            "/p/_compagnon/changes/add-auth/change.yaml",
+            "schema: spec-driven\nroles:\n  tracer: never\n",
+        );
+        archive(&h.ctx(), None).unwrap();
     }
 
     #[test]

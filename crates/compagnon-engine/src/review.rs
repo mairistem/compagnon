@@ -270,10 +270,14 @@ pub(crate) mod tests {
         )
     }
 
+    /// The tracer's section at `code.review` when the code follows the plan.
+    pub(crate) const TRACER_NO_FINDING: &str = "### tracer\n\nNo finding.\n";
+
     /// A record with only the default roles at `plan.challenge`, and
-    /// `code_review` as its `## code.review` body.
+    /// `code_review` then the tracer's `No finding.` as its `## code.review`
+    /// body: the tracer is active there by default.
     pub(crate) fn record(code_review: &str) -> String {
-        record_with("", code_review)
+        record_with("", &format!("{code_review}\n{TRACER_NO_FINDING}"))
     }
 
     /// One finding of `role`, its history after `open`.
@@ -324,7 +328,7 @@ pub(crate) mod tests {
         record_with(
             "### security\n\nNo finding.\n",
             &format!(
-                "{NEWCOMER_NO_FINDING}\n{}",
+                "{NEWCOMER_NO_FINDING}\n{TRACER_NO_FINDING}\n{}",
                 finding("security", severity, location, evidence, answers)
             ),
         )
@@ -510,6 +514,23 @@ pub(crate) mod tests {
         assert!(check.findings[0].message.contains("security"));
         assert!(check.findings[0].message.contains("plan.challenge"));
         assert!(check.findings[1].message.contains("code.review"));
+    }
+
+    #[test]
+    fn a_record_written_before_the_tracer_reviewed_the_code_misses_it() {
+        // "A record written before the tracer reviewed the code".
+        let old = record_with("", NEWCOMER_NO_FINDING);
+        let check = run(&project(NO_DOMAIN, &old));
+        assert_eq!(codes(&check), [REVIEW_ROLE_MISSING]);
+        assert!(check.findings[0].message.contains("tracer"));
+        assert!(check.findings[0].message.contains("code.review"));
+        // "The way out for a change reviewed before the tracer".
+        let fs = project(NO_DOMAIN, &old).with_file(
+            "/p/_compagnon/changes/add-auth/change.yaml",
+            "schema: spec-driven\nroles:\n  tracer: never\n",
+        );
+        let check = run(&fs);
+        assert!(check.findings.is_empty(), "{:?}", check.findings);
     }
 
     #[test]
