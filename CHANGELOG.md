@@ -14,6 +14,7 @@ Detailed notes for each version are on the corresponding GitHub Release.
 - A **Read and approve a plan** guide for product owners and other non-developers.
 - Six pages each profile asked for — an annotated example plan, approving a plan on GitHub or GitLab, starting from nothing, adopting Compagnon on an existing project, deploying it for a team, and contributing — and "Reviewing a plan" explains how to read a modified rule.
 - Two chapters, "Decisions" and "Error codes and fixes", gather what was spread across Concepts and the FAQ.
+- The guide "Building and filing away" explains how to follow Compagnon with Claude Ship, in which order and why, and the team guide says what Claude Approvals and PR Steward must leave to people.
 
 ### Changed
 
