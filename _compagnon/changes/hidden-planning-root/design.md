@@ -110,16 +110,19 @@ As for codev: implement the code under the current layout (tests green),
 build, run `compagnon migrate` on this repository (this change's folder
 moves to `.compagnon/changes/hidden-planning-root/`), then sweep the
 remaining text files for `_compagnon/` → `.compagnon/`: main specs,
-decisions (re-sealed with `compagnon decision seal <id> --force` for the
-path alone, the new decision saying so), archives, `docs/`, READMEs, the
+decisions but 0014 (re-sealed with `compagnon decision seal <id> --force`
+for the path alone, the new decision saying so), archives, `docs/`, READMEs, the
 home pages' generator, `assets/`, `.github/`, tests. The prose of the
 archived changes that describe `_compagnon/` as the current layout is swept
-too, like the codev archives were; the deltas of this change, which
-describe the former folder on purpose, are not. Then `rg -F _compagnon`
-must list only: `layout.rs`'s former roots, this change's deltas and
-design, the migration and changelog tests that build a former layout,
-the `compagnon migrate` section of the command-line reference, and the
-new decision's context.
+too, like the codev archives were. Left alone, on purpose: this change's
+folder (it describes the former folder), `CHANGELOG.md` (past release
+notes are history), decision 0014's body and the new decision's context.
+Then `rg -F _compagnon` must list only: `layout.rs`'s former roots; the
+tests and fixtures that build a former layout (root, init, doctor,
+sources, migrate, changelog, `docs_checks.rs` and the evaluation runner's
+migration of pre-move cases); the `compagnon migrate` section of the
+command-line reference; `CHANGELOG.md`; decision 0014 and the new
+decision; this change's folder.
 
 The main specs are converted by the sweep, not by `MODIFIED` deltas (as
 the codev move did, for the same reason: 314 lines across 20 specs). The
@@ -131,7 +134,7 @@ name `.compagnon/`.
 `docs_checks.rs` gains `lines_naming(text, "_compagnon")` over every
 chapter but the `### compagnon migrate` section of `reference/cli.md`,
 the READMEs and the home pages, and a check that Installation's beginner
-text names `.compagnon/`, Cmd + Shift + . and `ls -a`. `reference/cli.md`
+text names `.compagnon/`, Cmd + Shift + ., "Hidden items" and `ls -a`. `reference/cli.md`
 gets back a `### compagnon migrate` section describing the move from
 `_compagnon/` (no codev), checked by a test.
 

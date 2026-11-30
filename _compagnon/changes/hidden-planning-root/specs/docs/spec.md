@@ -16,14 +16,20 @@ items) and in a terminal (`ls -a`).
 - **WHEN** the test suite of `compagnon-cli` runs
 - **THEN** none names `_compagnon/` outside the `compagnon migrate`
   section of the command-line reference
-- **AND** Installation names `.compagnon/`, Cmd + Shift + . and `ls -a`
-  outside "Under the hood" blocks
+- **AND** Installation names `.compagnon/`, Cmd + Shift + ., "Hidden
+  items" and `ls -a` outside "Under the hood" blocks
 
 #### Scenario: A chapter still naming the former folder is caught
 
 - **GIVEN** a Reviewing a plan chapter that says "open `_compagnon/changes/`"
 - **WHEN** the check runs on it
 - **THEN** it fails naming the chapter and the line
+
+#### Scenario: An Installation that does not say how to see the folder is caught
+
+- **GIVEN** an Installation chapter that names `.compagnon/` but not `ls -a`
+- **WHEN** the check runs on it
+- **THEN** it fails naming the chapter and `ls -a`
 
 ### Requirement: The command-line reference documents `compagnon migrate`
 
@@ -41,3 +47,10 @@ and the codes `migration_conflict`, `migration_incomplete` and
 - **THEN** each holds `### compagnon migrate`, `.compagnon/`,
   `--dry-run` and the three codes
 - **AND** neither names codev
+
+#### Scenario: A reference without the migration or naming codev is caught
+
+- **GIVEN** a `reference/cli.md` without `### compagnon migrate`, and one
+  whose migrate section names codev
+- **WHEN** the check runs on each
+- **THEN** each fails naming the file and what is wrong

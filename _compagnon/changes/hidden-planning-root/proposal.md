@@ -87,4 +87,5 @@ The move is cheaper now, with one migration already built
 ## Release note
 
 - Changed: **BREAKING** The planning folder is now `.compagnon/`, hidden like `.claude/` and `.github/`. Run `compagnon migrate` once in each project: it moves `_compagnon/` and refreshes the skills, `CLAUDE.md`, the pull request template and the CI workflow. Until then, commands refuse the project and name the fix.
-- Added: `compagnon doctor` warns when git ignores `.compagnon/`, so that plans never stay out of the repository by accident.
+- Changed: **BREAKING** An inherited source still on `_compagnon/` is refused until its maintainers run `compagnon migrate` in it, or, for a git source pinned before its migration, until you run `compagnon sources update`.
+- Added: `compagnon doctor` reports the plans as missing when git ignores `.compagnon/` (a `.*` pattern in `.gitignore`), so that they never stay out of the repository by accident.
