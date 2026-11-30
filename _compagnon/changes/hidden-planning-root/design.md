@@ -183,9 +183,10 @@ observation.
 - [People do not see `.compagnon/` in a file browser] → Installation says
   how to show hidden files; GitHub shows it in the browser, where plans
   are reviewed.
-- [A `.*` pattern in `.gitignore` keeps the plans out of git] → the
-  `planning_root` check of `compagnon doctor`, which `compagnon status`
-  already hints at when something is missing.
+- [A `.*` pattern in `.gitignore` keeps the plans out of git] →
+  `compagnon migrate` refuses to move the folder (`planning_root_ignored`,
+  dry run included), and the `planning_root` check of `compagnon doctor`
+  catches a pattern added later.
 - [CI jobs pinned to 0.7 fail after the move] → `compagnon migrate`
   rewrites the managed workflow with the new pin, and reports with
   `ci_pin_outdated` every pipeline it does not own (a pasted GitLab job, a
