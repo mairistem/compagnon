@@ -1,6 +1,6 @@
 ## 1. The decision
 
-- [ ] 1.1 Record the decision "The planning root is .compagnon/, hidden" with `compagnon decision new`, superseding 0014 on the planning root's name only, its Decision section restating what 0014 decided and still holds (the product, binary, lock, key, skills and `COMPAGNON_*` names; the former names only in `compagnon_core::legacy`), its context citing the Grep and Glob check, then `compagnon decision accept`; verified by `compagnon decision list` showing it accepted and 0014 superseded, `compagnon search "compagnon_core::legacy"` finding the new decision in effect, and `compagnon validate --strict`
+- [x] 1.1 Record the decision "The planning root is .compagnon/, hidden" with `compagnon decision new`, superseding 0014 on the planning root's name only, its Decision section restating what 0014 decided and still holds (the product, binary, lock, key, skills and `COMPAGNON_*` names; the former names only in `compagnon_core::legacy`), its context citing the Grep and Glob check, then `compagnon decision accept`; verified by `compagnon decision list` showing it accepted and 0014 superseded, `compagnon search "compagnon_core::legacy"` finding the new decision in effect, and `compagnon validate --strict`
 
 ## 2. Discovery and refusal of the former roots
 

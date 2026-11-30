@@ -1,7 +1,7 @@
 ---
 id: "0014"
 title: "The product is named Compagnon"
-status: accepted
+status: superseded
 date: 2026-11-25
 supersedes: ["0003"]
 ---

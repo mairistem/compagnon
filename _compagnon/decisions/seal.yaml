@@ -45,3 +45,6 @@ seals:
 - id: '0014'
   bodySha256: sha256:f17e8cf9ac1520417e26430a86fa6896adce339663a4c4e596c7ed9a0ce4d1ef
   sealedAt: 2026-11-25
+- id: '0015'
+  bodySha256: sha256:7b57734aa0e8ba0715b86d7472231558528d472c020655f3d7aeee1be75a105b
+  sealedAt: 2026-11-30
