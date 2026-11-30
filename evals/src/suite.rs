@@ -109,7 +109,15 @@ impl GitHistory<'_> {
                     .iter()
                     .find_map(|former| self.git(&["show", &format!("{git_ref}:{former}")]))
             })
-            .map(|text| crate::runner::through_history(&text))
+            // A decision keeps the folder's name it was written with, as in
+            // the fixtures.
+            .map(|text| {
+                if path.contains("/decisions/") {
+                    compagnon_core::legacy::through_rename(&text)
+                } else {
+                    crate::runner::through_history(&text)
+                }
+            })
     }
 
     /// The titles of the decisions at `git_ref`, by id.

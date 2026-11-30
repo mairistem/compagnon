@@ -589,3 +589,24 @@ fn a_tree_under_the_current_names_is_left_as_it_is() {
     assert_eq!(read(".compagnon/decisions/seal.yaml"), seal);
     assert_eq!(read("src/lib.rs"), "fn  g( ) {}\n");
 }
+
+#[test]
+fn a_fixture_on_the_visible_root_moves_to_the_hidden_one() {
+    let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("visible-root");
+    let _ = fs::remove_dir_all(&dir);
+    let decision = "---\nid: 0003\n---\n\nThe planning root is `_compagnon/`, visible.\n";
+    write(&dir.join("_compagnon/decisions/0003-root.md"), decision);
+    write(
+        &dir.join("_compagnon/specs/doctor/spec.md"),
+        "# Doctor\n\nReads `_compagnon/config.yaml`; fails with `no_compagnon_root`.\n",
+    );
+    runner::bring_through_rename(&dir).unwrap();
+    let read = |p: &str| fs::read_to_string(dir.join(p)).unwrap();
+    assert!(!dir.join("_compagnon").exists());
+    assert_eq!(
+        read(".compagnon/specs/doctor/spec.md"),
+        "# Doctor\n\nReads `.compagnon/config.yaml`; fails with `no_compagnon_root`.\n"
+    );
+    // A decision keeps the folder's name it was written with.
+    assert_eq!(read(".compagnon/decisions/0003-root.md"), decision);
+}

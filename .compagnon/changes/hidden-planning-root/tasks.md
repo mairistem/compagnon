@@ -20,7 +20,7 @@
 
 ## 5. Evaluation
 
-- [ ] 5.1 The evaluation runner migrates a case built from a ref before the move, as it does for codev; add the planning case guarding planning in the hidden folder (request in plain words, no path, one `modified` requirement) and the suite checks of the requirement "The suite guards planning in a project whose specs are hidden"; verified by `cargo test -p compagnon-evals` (fails without the case, and with a request naming `.compagnon/specs/`)
+- [x] 5.1 The evaluation runner migrates a case built from a ref before the move, as it does for codev; add the planning case guarding planning in the hidden folder (request in plain words, no path, one `modified` requirement) and the suite checks of the requirement "The suite guards planning in a project whose specs are hidden"; verified by `cargo test -p compagnon-evals` (fails without the case, and with a request naming `.compagnon/specs/`)
 - [ ] 5.2 With the owner's agreement only (paid), run `compagnon-evals compare` for every step whose skill text changed and the new case against a fresh baseline run, and record the results in `evals.md` of this change; as 0008 requires, a step below its baseline's range blocks the merge until fixed, and only a step above it, or a baseline the path change itself invalidates, is re-recorded with its reason; the change is not merged without this comparison; verified by the owner's agreement in the conversation and the compare output pasted in `evals.md`
 
 ## 6. Final check

@@ -969,3 +969,40 @@ fn contributing_chapters_document_the_sync_archive_and_configure_cases() {
     }
     assert_eq!(gaps, Vec::<String>::new());
 }
+
+/// Whether a request hands the agent the path of the specs: the hidden-root
+/// case must make Claude find the requirement itself.
+fn gives_the_path_away(request: &str) -> bool {
+    [".compagnon/", "_compagnon/", "specs/"]
+        .iter()
+        .any(|path| request.contains(path))
+}
+
+#[test]
+fn the_suite_guards_planning_in_a_project_whose_specs_are_hidden() {
+    let cases = suite::load_cases(&repo()).unwrap();
+    let guard = cases
+        .iter()
+        .find(|c| c.id == "plan-requirement-hidden-root")
+        .expect("the hidden-root planning case is in the suite");
+    let plan = guard.plan.as_ref().expect("a planning case");
+    assert!(
+        !plan.modified.is_empty(),
+        "it expects a modified requirement"
+    );
+    assert!(
+        !gives_the_path_away(&plan.request),
+        "{}: the request names the path of the specs",
+        guard.id
+    );
+}
+
+#[test]
+fn a_request_that_gives_the_path_away_is_caught() {
+    assert!(gives_the_path_away(
+        "Change the doctor requirement in .compagnon/specs/doctor/spec.md"
+    ));
+    assert!(!gives_the_path_away(
+        "Doctor should say when git ignores the plans' folder"
+    ));
+}
