@@ -1298,27 +1298,31 @@ mod tests {
         );
     }
 
-    fn former_config(root: &str) -> String {
-        format!(
-            "{root}/{}/config.yaml",
-            compagnon_core::legacy::PLANNING_DIR
+    /// The configuration of a former planning root under `root`.
+    fn former_config(root: &str, former: &str) -> String {
+        format!("{root}/{former}/config.yaml")
+    }
+
+    fn project_inheriting_standards() -> MemoryFileSystem {
+        MemoryFileSystem::new().with_file(
+            "/p/.compagnon/config.yaml",
+            "inherits:\n  - path: /standards\n",
         )
     }
 
     #[test]
-    fn a_source_laid_out_for_codev_is_refused_and_left_untouched() {
-        let fs = MemoryFileSystem::new()
-            .with_file(
-                "/p/.compagnon/config.yaml",
-                "inherits:\n  - path: /standards\n",
-            )
-            .with_file(former_config("/standards"), "context: |\n  Old rules\n");
+    fn a_shared_standards_repository_not_migrated_yet_is_refused() {
+        let fs = project_inheriting_standards().with_file(
+            former_config("/standards", "_compagnon"),
+            "context: |\n  Old rules\n",
+        );
         let before = fs.paths();
         let err = resolve(&fs, &env_with_home(), &Layout::new("/p")).unwrap_err();
         assert_eq!(err.code(), "legacy_source");
         let message = err.to_string();
-        assert!(message.contains("/standards"), "{message}");
-        assert!(message.contains("compagnon migrate"), "{message}");
+        for needle in ["/standards", "_compagnon/", "compagnon migrate"] {
+            assert!(message.contains(needle), "{needle}: {message}");
+        }
         assert!(
             !message.contains("sources update"),
             "a path source: {message}"
@@ -1327,31 +1331,50 @@ mod tests {
     }
 
     #[test]
-    fn a_migrated_source_with_a_leftover_codev_folder_is_read_from_compagnon() {
-        let fs = MemoryFileSystem::new()
-            .with_file(
-                "/p/.compagnon/config.yaml",
-                "inherits:\n  - path: /standards\n",
-            )
-            .with_file(
-                "/standards/.compagnon/config.yaml",
-                "context: |\n  New rules\n",
-            )
-            .with_file(former_config("/standards"), "context: |\n  Old rules\n");
-        let resolved = resolve(&fs, &env_with_home(), &Layout::new("/p")).unwrap();
-        assert!(resolved.warnings.is_empty(), "{:?}", resolved.warnings);
-        assert!(
-            resolved
-                .context
-                .iter()
-                .any(|b| b.text.contains("New rules"))
+    fn a_codev_source_is_refused_the_same_way() {
+        let codev = compagnon_core::legacy::PLANNING_DIR;
+        let fs = project_inheriting_standards().with_file(
+            former_config("/standards", codev),
+            "context: |\n  Old rules\n",
         );
-        assert!(
-            !resolved
-                .context
-                .iter()
-                .any(|b| b.text.contains("Old rules"))
-        );
+        let before = fs.paths();
+        let err = resolve(&fs, &env_with_home(), &Layout::new("/p")).unwrap_err();
+        assert_eq!(err.code(), "legacy_source");
+        assert!(err.to_string().contains(&format!("{codev}/")), "{err}");
+        assert_eq!(fs.paths(), before);
+    }
+
+    #[test]
+    fn a_migrated_source_is_read_as_usual() {
+        for former in compagnon_core::layout::FORMER_PLANNING_DIRS {
+            let fs = project_inheriting_standards()
+                .with_file(
+                    "/standards/.compagnon/config.yaml",
+                    "context: |\n  New rules\n",
+                )
+                .with_file(
+                    former_config("/standards", former),
+                    "context: |\n  Old rules\n",
+                );
+            let resolved = resolve(&fs, &env_with_home(), &Layout::new("/p")).unwrap();
+            assert!(
+                resolved.warnings.is_empty(),
+                "{former}: {:?}",
+                resolved.warnings
+            );
+            assert!(
+                resolved
+                    .context
+                    .iter()
+                    .any(|b| b.text.contains("New rules"))
+            );
+            assert!(
+                !resolved
+                    .context
+                    .iter()
+                    .any(|b| b.text.contains("Old rules"))
+            );
+        }
     }
 
     #[test]
@@ -1364,7 +1387,7 @@ mod tests {
             )
             .with_file("/p/.compagnon/compagnon.lock", lock)
             .with_file(
-                former_config("/Users/me/.cache/compagnon/content/deadbeef"),
+                former_config("/Users/me/.cache/compagnon/content/deadbeef", "_compagnon"),
                 "context: |\n  Old rules\n",
             );
         let err = resolve(&fs, &env_with_home(), &Layout::new("/p")).unwrap_err();

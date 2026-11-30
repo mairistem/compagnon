@@ -40,8 +40,9 @@ pub struct FormerSkill {
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Facts {
     pub project_root: PathBuf,
-    /// The former planning root exists.
-    pub former_root: bool,
+    /// The former planning roots present, in the order of
+    /// [`FORMER_PLANNING_DIRS`].
+    pub former_roots: Vec<&'static str>,
     /// The current planning root exists.
     pub current_root: bool,
     /// The planning root holds the lock under its former name.
@@ -68,6 +69,14 @@ pub struct Facts {
     /// A configured skill is missing or out of date under the current
     /// prefix: the refresh still has work to do.
     pub skills_need_refresh: bool,
+    /// A managed section still names a former planning root, or the
+    /// managed CI workflow differs from what the running version renders
+    /// (it names no folder: it is stale by its pinned version).
+    pub integration_stale: bool,
+    /// Git would ignore the planning root, and by which pattern: moving the
+    /// plans there would delete them from the repository at the next
+    /// commit. `None` outside git, or when git keeps it.
+    pub ignored_by: Option<String>,
 }
 
 /// One operation, with absolute paths.
@@ -102,8 +111,11 @@ pub enum Op {
 pub enum Outcome {
     /// No planning root at all.
     NoRoot,
-    /// Both roots exist: which one holds the truth is the user's call.
-    Conflict,
+    /// Two planning roots exist, named: which one holds the truth is the
+    /// user's call.
+    Conflict { roots: Vec<&'static str> },
+    /// Git would ignore `.compagnon/`, by the pattern named.
+    Ignored { pattern: String },
     /// The project's version requirement excludes the running version.
     VersionUnsatisfied { requirement: String },
     /// Nothing is left under the former names.
@@ -115,12 +127,17 @@ pub enum Outcome {
 
 /// Decides the migration.
 pub fn plan(facts: &Facts) -> Outcome {
-    match (facts.former_root, facts.current_root) {
-        (false, false) => return Outcome::NoRoot,
-        (true, true) => return Outcome::Conflict,
-        _ => {}
+    let mut roots: Vec<&'static str> = Vec::new();
+    if facts.current_root {
+        roots.push(PLANNING_DIR);
     }
-    if let Some(requirement) = facts.config.as_deref().and_then(former_requirement)
+    roots.extend(facts.former_roots.iter().copied());
+    match roots.len() {
+        0 => return Outcome::NoRoot,
+        1 => {}
+        _ => return Outcome::Conflict { roots },
+    }
+    if let Some(requirement) = facts.config.as_deref().and_then(version_requirement)
         && crate::update::satisfies(&requirement, &facts.running_version) == Some(false)
     {
         return Outcome::VersionUnsatisfied { requirement };
@@ -130,9 +147,14 @@ pub fn plan(facts: &Facts) -> Outcome {
     let planning = root.join(PLANNING_DIR);
     let mut ops = Vec::new();
 
-    if facts.former_root {
+    if let Some(former) = facts.former_roots.first() {
+        if let Some(pattern) = &facts.ignored_by {
+            return Outcome::Ignored {
+                pattern: pattern.clone(),
+            };
+        }
         ops.push(Op::Rename {
-            from: root.join(legacy::PLANNING_DIR),
+            from: root.join(former),
             to: planning.clone(),
         });
     }
@@ -199,7 +221,7 @@ pub fn plan(facts: &Facts) -> Outcome {
     }
 
     let work_left = ops.iter().any(|op| !matches!(op, Op::Keep { .. }));
-    if !work_left && !facts.skills_need_refresh {
+    if !work_left && !facts.skills_need_refresh && !facts.integration_stale {
         return Outcome::AlreadyMigrated;
     }
     Outcome::Migrate {
@@ -208,10 +230,13 @@ pub fn plan(facts: &Facts) -> Outcome {
     }
 }
 
-/// The value of the former version key, when the configuration holds one.
-fn former_requirement(config: &str) -> Option<String> {
+/// The project's version requirement, under the current key or the
+/// former one, when the configuration holds one.
+fn version_requirement(config: &str) -> Option<String> {
     config.lines().find_map(|line| {
-        let value = line.strip_prefix(legacy::VERSION_KEY)?.strip_prefix(':')?;
+        let value = [VERSION_KEY, legacy::VERSION_KEY]
+            .iter()
+            .find_map(|key| line.strip_prefix(key)?.strip_prefix(':'))?;
         let value = value.split(" #").next().unwrap_or(value).trim();
         Some(value.trim_matches(|c| c == '"' || c == '\'').to_string())
     })
@@ -304,21 +329,33 @@ pub fn relative<'a>(root: &Path, path: &'a Path) -> &'a Path {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::layout::FORMER_PLANNING_DIRS;
 
     fn root() -> PathBuf {
         PathBuf::from("/p")
     }
 
+    /// A path under the codev root.
     fn former(path: &str) -> PathBuf {
         root().join(legacy::PLANNING_DIR).join(path)
     }
 
+    /// A codev project.
     fn facts() -> Facts {
         Facts {
             project_root: root(),
-            former_root: true,
-            running_version: "0.7.0".into(),
+            former_roots: vec![legacy::PLANNING_DIR],
+            running_version: "0.8.0".into(),
             ..Facts::default()
+        }
+    }
+
+    /// A project on the visible root of 0.7.
+    fn visible() -> Facts {
+        Facts {
+            former_roots: vec![FORMER_PLANNING_DIRS[0]],
+            config: Some("compagnon_version: \">=0.7\"\n".into()),
+            ..facts()
         }
     }
 
@@ -363,25 +400,93 @@ mod tests {
     #[test]
     fn no_root_is_reported() {
         let outcome = plan(&Facts {
-            former_root: false,
+            former_roots: vec![],
             ..facts()
         });
         assert_eq!(outcome, Outcome::NoRoot);
     }
 
     #[test]
-    fn both_roots_are_a_conflict() {
+    fn two_planning_roots_are_a_conflict_naming_them() {
         let outcome = plan(&Facts {
             current_root: true,
+            ..visible()
+        });
+        assert_eq!(
+            outcome,
+            Outcome::Conflict {
+                roots: vec![".compagnon", "_compagnon"]
+            }
+        );
+        let both_former = plan(&Facts {
+            former_roots: FORMER_PLANNING_DIRS.to_vec(),
             ..facts()
         });
-        assert_eq!(outcome, Outcome::Conflict);
+        assert!(matches!(both_former, Outcome::Conflict { .. }));
+    }
+
+    #[test]
+    fn the_visible_root_moves_to_the_hidden_one() {
+        let ops = ops(plan(&visible()));
+        assert_eq!(
+            ops,
+            [Op::Rename {
+                from: root().join("_compagnon"),
+                to: root().join(".compagnon"),
+            }]
+        );
+    }
+
+    #[test]
+    fn a_root_git_would_ignore_is_refused_before_any_move() {
+        let outcome = plan(&Facts {
+            ignored_by: Some("`.*` in .gitignore:1".into()),
+            ..visible()
+        });
+        assert_eq!(
+            outcome,
+            Outcome::Ignored {
+                pattern: "`.*` in .gitignore:1".into()
+            }
+        );
+    }
+
+    #[test]
+    fn a_stale_integration_is_refreshed_once_the_root_is_in_place() {
+        let outcome = plan(&Facts {
+            former_roots: vec![],
+            current_root: true,
+            integration_stale: true,
+            config: Some("compagnon_version: \">=0.7\"\n".into()),
+            ..facts()
+        });
+        assert_eq!(
+            outcome,
+            Outcome::Migrate {
+                ops: vec![],
+                sources_update: false
+            }
+        );
+    }
+
+    #[test]
+    fn the_current_version_key_is_checked_too() {
+        let outcome = plan(&Facts {
+            config: Some("compagnon_version: \"^0.7\"\n".into()),
+            ..visible()
+        });
+        assert_eq!(
+            outcome,
+            Outcome::VersionUnsatisfied {
+                requirement: "^0.7".into()
+            }
+        );
     }
 
     #[test]
     fn a_migrated_project_is_already_migrated() {
         let outcome = plan(&Facts {
-            former_root: false,
+            former_roots: vec![],
             current_root: true,
             config: Some("compagnon_version: \">=0.7\"\n".into()),
             ..facts()
@@ -397,7 +502,7 @@ mod tests {
             .join(".claude/skills")
             .join(format!("{}-apply", legacy::SKILL_PREFIX));
         let outcome = plan(&Facts {
-            former_root: false,
+            former_roots: vec![],
             current_root: true,
             former_lock: true,
             config: Some(format!("{}: \">=0.6\"\n", legacy::VERSION_KEY)),
@@ -422,7 +527,7 @@ mod tests {
     #[test]
     fn missing_current_skills_still_need_the_refresh() {
         let outcome = plan(&Facts {
-            former_root: false,
+            former_roots: vec![],
             current_root: true,
             skills_need_refresh: true,
             ..facts()

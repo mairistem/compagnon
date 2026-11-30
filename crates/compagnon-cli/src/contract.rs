@@ -1230,12 +1230,20 @@ impl From<&crate::commands::MigrateOutcome> for MigrateV1 {
             kept: outcome.kept.clone(),
             refreshed,
             sources_update: outcome.sources_update,
-            // The refresh's warnings, where every consumer reads them.
+            // The refresh's warnings and the move's notices, where every
+            // consumer reads them.
             status: outcome
                 .refresh
                 .as_ref()
                 .map(|r| statuses(&r.warnings))
-                .unwrap_or_default(),
+                .unwrap_or_default()
+                .into_iter()
+                .chain(outcome.notices.iter().map(|n| StatusEntry {
+                    level: n.level,
+                    code: n.code.to_string(),
+                    message: n.message.clone(),
+                }))
+                .collect(),
         }
     }
 }

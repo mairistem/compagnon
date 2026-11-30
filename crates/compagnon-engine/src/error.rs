@@ -29,14 +29,22 @@ pub enum EngineError {
         kind: crate::sources::SourceKind,
     },
 
-    /// Both planning roots exist: which one holds the truth is the user's
+    /// Two planning roots exist: which one holds the truth is the user's
     /// decision, never `compagnon migrate`'s.
     #[error(
-        "{dir} holds both {former}/ and .compagnon/ — keep the one that holds your project, \
-         remove or move the other, then run `compagnon migrate` again",
-        former = compagnon_core::legacy::PLANNING_DIR
+        "{dir} holds {roots} — keep the one that holds your project, \
+         remove or move the others, then run `compagnon migrate` again"
     )]
-    MigrationConflict { dir: PathBuf },
+    MigrationConflict { dir: PathBuf, roots: String },
+
+    /// Git would ignore the planning root: moving the plans there would
+    /// delete them from the repository at the next commit.
+    #[error(
+        "git would ignore {root}/ ({pattern}) — add `!{root}/` to .gitignore, then run \
+         `compagnon migrate` again",
+        root = compagnon_core::layout::PLANNING_DIR
+    )]
+    PlanningRootIgnored { pattern: String },
 
     /// The project's version requirement excludes the running version: the
     /// migrated project would refuse every verdict.
@@ -170,11 +178,7 @@ pub enum EngineError {
     Core(#[from] CoreError),
 }
 
-fn legacy_source_message(
-    source: &str,
-    former: &str,
-    kind: &crate::sources::SourceKind,
-) -> String {
+fn legacy_source_message(source: &str, former: &str, kind: &crate::sources::SourceKind) -> String {
     let mut message = format!(
         "inherited source `{source}` is in the former folder {former}/ and is not read: \
          its maintainers must run `compagnon migrate` in it"
@@ -198,6 +202,7 @@ impl EngineError {
             Self::LegacyRoot { .. } => "legacy_root",
             Self::LegacySource { .. } => "legacy_source",
             Self::MigrationConflict { .. } => "migration_conflict",
+            Self::PlanningRootIgnored { .. } => "planning_root_ignored",
             Self::MigrationVersionUnsatisfied { .. } => "migration_version_unsatisfied",
             Self::MigrationIncomplete { .. } => "migration_incomplete",
             Self::UnknownChange { .. } => "unknown_change",

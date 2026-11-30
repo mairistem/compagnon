@@ -378,11 +378,12 @@ Options:
 Liste ce qui manque encore à l'installation de Compagnon dans le projet, regroupé
 sous Configuration, Planning et Repository, avec la commande ou la compétence qui
 corrige chaque point. La commande n'écrit rien et n'a pas besoin du réseau ;
-la vérification `changelog` lance des requêtes `git` locales, en lecture
-seule.
+les vérifications `planning_root` et `changelog` lancent des requêtes `git`
+locales, en lecture seule.
 
 | Vérification | Réussie lorsque | Correction |
 |---|---|---|
+| `planning_root` | git n'ignore pas `.compagnon/`, et aucun ancien dossier (`_compagnon/`) n'est à côté ; un avertissement quand git ne peut pas répondre | ajouter `!.compagnon/` au `.gitignore` ; retirer l'ancien dossier et faire lancer `compagnon self-update` à chaque membre de l'équipe |
 | `config.rules` | `rules:` a au moins une entrée, héritées comprises | `/compagnon-configure` |
 | `config.language` | `language:` est défini | ajouter `language: <code>` |
 | `config.keys` | `.compagnon/config.yaml` ne contient aucune clé que ce Compagnon ignore — simple avertissement | corriger ou retirer la clé, ou `compagnon self-update` |

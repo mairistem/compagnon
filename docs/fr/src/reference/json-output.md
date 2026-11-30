@@ -174,6 +174,7 @@ tableau ci-dessous ; `pr_template` n'apparaît que pour un dépôt GitHub.
 
 | `id` de la vérification | `group` | Codes lorsque le statut n'est pas `ok` |
 |---|---|---|
+| `planning_root` | `repository` | `planning_root_ignored`, `former_root_leftover`, `planning_root_unchecked` (avertissement) |
 | `config.rules` | `configuration` | `rules_missing` |
 | `config.language` | `configuration` | `language_missing` |
 | `config.keys` | `configuration` | `unknown_config_key` (avertissement) |

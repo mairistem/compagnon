@@ -168,6 +168,7 @@ repositories. `summary.missing` drives the exit status of `--strict`.
 
 | Check `id` | `group` | Codes when not `ok` |
 |---|---|---|
+| `planning_root` | `repository` | `planning_root_ignored`, `former_root_leftover`, `planning_root_unchecked` (warning) |
 | `config.rules` | `configuration` | `rules_missing` |
 | `config.language` | `configuration` | `language_missing` |
 | `config.keys` | `configuration` | `unknown_config_key` (warning) |

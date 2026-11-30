@@ -419,6 +419,19 @@ pub struct MigrateOutcome {
     pub refresh: Option<SetupOutcome>,
     /// The project declares git sources: re-pin them.
     pub sources_update: bool,
+    /// What the user must still do by hand after a move: CI configurations
+    /// it did not rewrite (`ci_pin_outdated`), and updating every
+    /// teammate (`update_everyone`).
+    pub notices: Vec<MigrateNotice>,
+}
+
+/// A notice of `compagnon migrate`: `warning` or `info`, with its stable
+/// code.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct MigrateNotice {
+    pub level: &'static str,
+    pub code: &'static str,
+    pub message: String,
 }
 
 /// Converts a project set up under the product's former name: the core
@@ -437,13 +450,20 @@ pub fn migrate(ctx: &Ctx, dry_run: bool) -> Result<MigrateOutcome> {
     };
     let layout = Layout::new(&root);
     let skills_need_refresh = skills_need_refresh(ctx, &layout);
-    let facts = engine_migrate::gather(
+    let mut facts = engine_migrate::gather(
         ctx.fs,
         &root,
         ctx.version,
         &compagnon_agents::claude::is_generated_rendering,
         skills_need_refresh,
     );
+    if !facts.former_roots.is_empty()
+        && let compagnon_engine::planning_root::GitKeeps::Ignored(pattern) =
+            compagnon_engine::planning_root::git_keeps(ctx.runner, &root)
+    {
+        facts.ignored_by = Some(pattern);
+    }
+    let moves = !facts.former_roots.is_empty();
     let mut outcome = MigrateOutcome {
         root: root.clone(),
         dry_run,
@@ -452,10 +472,21 @@ pub fn migrate(ctx: &Ctx, dry_run: bool) -> Result<MigrateOutcome> {
         kept: Vec::new(),
         refresh: None,
         sources_update: false,
+        notices: Vec::new(),
     };
     let (ops, sources_update) = match plan(&facts) {
         Outcome::NoRoot => return Err(EngineError::NoRoot { from: cwd }.into()),
-        Outcome::Conflict => return Err(EngineError::MigrationConflict { dir: root }.into()),
+        Outcome::Conflict { roots } => {
+            let roots = roots
+                .iter()
+                .map(|r| format!("{r}/"))
+                .collect::<Vec<_>>()
+                .join(" and ");
+            return Err(EngineError::MigrationConflict { dir: root, roots }.into());
+        }
+        Outcome::Ignored { pattern } => {
+            return Err(EngineError::PlanningRootIgnored { pattern }.into());
+        }
         Outcome::VersionUnsatisfied { requirement } => {
             return Err(EngineError::MigrationVersionUnsatisfied {
                 requirement,
@@ -473,6 +504,29 @@ pub fn migrate(ctx: &Ctx, dry_run: bool) -> Result<MigrateOutcome> {
         } => (ops, sources_update),
     };
     outcome.sources_update = sources_update;
+    if moves {
+        for path in engine_migrate::unowned_ci(ctx.fs, &root) {
+            outcome.notices.push(MigrateNotice {
+                level: "warning",
+                code: "ci_pin_outdated",
+                message: format!(
+                    "{path} runs Compagnon and is not rewritten: raise the version it installs \
+                     to {} or later, which knows {}/",
+                    ctx.version,
+                    compagnon_core::layout::PLANNING_DIR
+                ),
+            });
+        }
+        outcome.notices.push(MigrateNotice {
+            level: "info",
+            code: "update_everyone",
+            message: format!(
+                "everyone working on this project must update Compagnon (`compagnon self-update`) \
+                 before pulling this move: an older version does not find {}/",
+                compagnon_core::layout::PLANNING_DIR
+            ),
+        });
+    }
     for op in &ops {
         let line = engine_migrate::describe(&root, op);
         match op {
@@ -2208,7 +2262,24 @@ fn doctor_at(ctx: &Ctx, layout: &Layout) -> Result<DoctorOutcome> {
         .count();
 
     let cached = engine_update::cached_notice(ctx.fs, ctx.env, ctx.clock, ctx.version);
+    let planning_root = {
+        use compagnon_engine::planning_root::{GitKeeps, git_keeps};
+        let mut facts = compagnon_core::doctor::PlanningRootFacts {
+            leftovers: compagnon_core::layout::FORMER_PLANNING_DIRS
+                .into_iter()
+                .filter(|former| ctx.fs.exists(&root.join(former)))
+                .collect(),
+            ..Default::default()
+        };
+        match git_keeps(ctx.runner, root) {
+            GitKeeps::Ignored(pattern) => facts.ignored_by = Some(pattern),
+            GitKeeps::Unchecked(reason) => facts.unchecked = Some(reason),
+            GitKeeps::Kept | GitKeeps::NotARepository => {}
+        }
+        facts
+    };
     let facts = DoctorFacts {
+        planning_root,
         rules_present: resolved.rules.values().any(|blocks| !blocks.is_empty()),
         language_set: project.language.is_some(),
         unknown_config_keys: resolved
@@ -2407,7 +2478,17 @@ mod tests {
                 fs: MemoryFileSystem::new(),
                 env,
                 clock: FixedClock("2026-09-08".into()),
-                runner: MockProcessRunner::new(),
+                // Outside a git repository by default, as `git rev-parse`
+                // answers there; a test that needs git seeds its own.
+                runner: MockProcessRunner::new().with_response(
+                    "git",
+                    &["rev-parse"],
+                    compagnon_engine::ports::ProcessOutput {
+                        stdout: Vec::new(),
+                        stderr: b"fatal: not a git repository".to_vec(),
+                        exit_code: 128,
+                    },
+                ),
                 // Offline by default: every test that does not seed a
                 // response proves the commands survive without network.
                 http: MemoryHttp::new(),
@@ -5161,6 +5242,7 @@ The rationale for the choice.
         assert_eq!(check(&outcome, "decisions").status, CheckStatus::Warning);
         assert_eq!(check(&outcome, "ci").status, CheckStatus::Missing);
         for id in [
+            "planning_root",
             "config.language",
             "config.roles",
             "skills",
@@ -5290,7 +5372,14 @@ The rationale for the choice.
                 })
                 .collect();
         assert_eq!(before, after);
-        assert!(h.runner.calls().is_empty());
+        // Only local, read-only git queries.
+        for (program, args) in h.runner.calls() {
+            assert_eq!(program, "git");
+            assert!(
+                ["rev-parse", "check-ignore"].contains(&args[0].as_str()),
+                "{args:?}"
+            );
+        }
     }
 
     #[test]
@@ -5313,6 +5402,17 @@ The rationale for the choice.
             panic!("doctor must fail")
         };
         assert_eq!(err.code, "legacy_root");
+        assert!(err.message.contains("compagnon migrate"), "{}", err.message);
+    }
+
+    #[test]
+    fn doctor_in_a_project_on_a_former_root_fails_with_legacy_root() {
+        let h = Harness::new().with("/p/_compagnon/config.yaml", "schema: spec-driven\n");
+        let Err(err) = doctor(&h.ctx()) else {
+            panic!("doctor must fail")
+        };
+        assert_eq!(err.code, "legacy_root");
+        assert!(err.message.contains("_compagnon/"), "{}", err.message);
         assert!(err.message.contains("compagnon migrate"), "{}", err.message);
     }
 
@@ -5456,6 +5556,197 @@ The rationale for the choice.
         assert!(
             h.fs.read("/p/.claude/skills/compagnon-apply/SKILL.md")
                 .is_some()
+        );
+    }
+
+    /// A project as Compagnon 0.7 left it: initialized on GitHub, then its
+    /// planning root and every text naming it put back on `_compagnon/`.
+    fn visible_root_project() -> Harness {
+        let h = Harness::new().with("/p/.github/workflows/.keep", "");
+        init(&h.ctx(), ".", false, &test_init_opts()).unwrap();
+        h.fs.rename(Path::new("/p/.compagnon"), Path::new("/p/_compagnon"))
+            .unwrap();
+        for path in h.fs.paths() {
+            // The skills are stale by their version stamp, which the
+            // running version refreshes anyway: only the managed sections
+            // are put back on the former name.
+            if path.starts_with("/p/_compagnon") || path.starts_with("/p/.claude") {
+                continue;
+            }
+            if let Some(text) = h.fs.read(&path)
+                && text.contains(".compagnon/")
+            {
+                h.fs.write(&path, &text.replace(".compagnon/", "_compagnon/"))
+                    .unwrap();
+            }
+        }
+        h
+    }
+
+    fn texts_naming(h: &Harness, needle: &str) -> Vec<PathBuf> {
+        h.fs.paths()
+            .into_iter()
+            .filter(|p| !p.starts_with("/p/.compagnon"))
+            .filter(|p| h.fs.read(p).is_some_and(|t| t.contains(needle)))
+            .collect()
+    }
+
+    #[test]
+    fn migrating_a_project_on_the_visible_root() {
+        let h = visible_root_project();
+        assert!(!texts_naming(&h, "_compagnon/").is_empty());
+        let outcome = migrate(&h.ctx(), false).unwrap();
+        assert!(!outcome.already_migrated);
+        assert!(h.fs.read("/p/.compagnon/config.yaml").is_some());
+        assert!(!h.fs.exists(Path::new("/p/_compagnon")));
+        assert_eq!(texts_naming(&h, "_compagnon/"), Vec::<PathBuf>::new());
+        assert!(
+            h.fs.read("/p/CLAUDE.md")
+                .is_some_and(|t| t.contains(".compagnon/"))
+        );
+        assert!(
+            outcome
+                .notices
+                .iter()
+                .any(|n| n.code == "update_everyone" && n.level == "info"),
+            "{:?}",
+            outcome.notices
+        );
+        let again = migrate(&h.ctx(), false).unwrap();
+        assert!(again.already_migrated, "{:?}", again.operations);
+    }
+
+    #[test]
+    fn migrating_a_project_whose_gitignore_holds_a_dot_pattern_is_refused() {
+        let ignored = || compagnon_engine::ports::ProcessOutput {
+            stdout: b".gitignore:1:.*\t.compagnon/config.yaml\n".to_vec(),
+            stderr: Vec::new(),
+            exit_code: 0,
+        };
+        let git = || {
+            MockProcessRunner::new()
+                .with_response(
+                    "git",
+                    &["rev-parse"],
+                    compagnon_engine::ports::ProcessOutput {
+                        stdout: b"true\n".to_vec(),
+                        stderr: Vec::new(),
+                        exit_code: 0,
+                    },
+                )
+                .with_response("git", &["check-ignore"], ignored())
+        };
+        let h = visible_root_project().with_runner(git());
+        let before = h.fs.paths();
+        for dry_run in [true, false] {
+            let err = migrate(&h.ctx(), dry_run).expect_err("an ignored root");
+            assert_eq!(err.code, "planning_root_ignored");
+            for needle in ["`.*`", ".gitignore", "!.compagnon/"] {
+                assert!(err.message.contains(needle), "{needle}: {}", err.message);
+            }
+        }
+        assert_eq!(h.fs.paths(), before);
+        assert!(h.fs.exists(Path::new("/p/_compagnon")));
+    }
+
+    #[test]
+    fn a_pipeline_migrate_does_not_own_is_reported() {
+        let gitlab = "compagnon:\n  script:\n    - curl -sSL x | COMPAGNON_VERSION=0.7.0 sh\n    - compagnon validate --strict\n";
+        let h = visible_root_project().with("/p/.gitlab-ci.yml", gitlab);
+        let outcome = migrate(&h.ctx(), false).unwrap();
+        assert!(
+            outcome.notices.iter().any(|n| n.code == "ci_pin_outdated"
+                && n.level == "warning"
+                && n.message.contains(".gitlab-ci.yml")),
+            "{:?}",
+            outcome.notices
+        );
+        assert_eq!(h.fs.read("/p/.gitlab-ci.yml").as_deref(), Some(gitlab));
+        let json = serde_json::to_value(crate::contract::MigrateV1::from(&outcome)).unwrap();
+        assert!(
+            json["status"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|e| e["code"] == "ci_pin_outdated"),
+            "{json}"
+        );
+    }
+
+    #[test]
+    fn two_planning_roots_are_named_in_the_conflict() {
+        let h = visible_root_project().with("/p/.compagnon/config.yaml", "schema: spec-driven\n");
+        let before = h.fs.paths();
+        let err = migrate(&h.ctx(), false).expect_err("a conflict");
+        assert_eq!(err.code, "migration_conflict");
+        assert!(err.message.contains(".compagnon/"), "{}", err.message);
+        assert!(err.message.contains("_compagnon/"), "{}", err.message);
+        assert_eq!(h.fs.paths(), before);
+    }
+
+    #[test]
+    fn an_interrupted_move_is_completed_by_a_second_run() {
+        // The folder moved, then the run stopped: CLAUDE.md still names the
+        // visible root and the workflow is pinned to an older version.
+        let h = visible_root_project();
+        h.fs.rename(Path::new("/p/_compagnon"), Path::new("/p/.compagnon"))
+            .unwrap();
+        let workflow = "/p/.github/workflows/compagnon.yml";
+        let pinned = h.fs.read(workflow).unwrap().replace("0.1.0", "0.0.9");
+        h.fs.write(Path::new(workflow), &pinned).unwrap();
+        let outcome = migrate(&h.ctx(), false).unwrap();
+        assert!(!outcome.already_migrated);
+        assert_eq!(texts_naming(&h, "_compagnon/"), Vec::<PathBuf>::new());
+        assert!(h.fs.read(workflow).is_some_and(|t| t.contains("0.1.0")));
+        assert!(migrate(&h.ctx(), false).unwrap().already_migrated);
+    }
+
+    #[test]
+    fn a_requirement_the_running_version_does_not_satisfy_is_refused() {
+        let h = visible_root_project().with(
+            "/p/_compagnon/config.yaml",
+            "schema: spec-driven\ncompagnon_version: \"^0.0.9\"\n",
+        );
+        let before = h.fs.paths();
+        let err = migrate(&h.ctx(), false).expect_err("unsatisfied");
+        assert_eq!(err.code, "migration_version_unsatisfied");
+        assert!(err.message.contains("^0.0.9"), "{}", err.message);
+        assert_eq!(h.fs.paths(), before);
+    }
+
+    #[test]
+    fn the_pull_request_template_is_migrated_and_its_own_text_kept() {
+        let h = visible_root_project();
+        let template =
+            h.fs.paths()
+                .into_iter()
+                .find(|p| {
+                    p.to_string_lossy()
+                        .to_lowercase()
+                        .contains("pull_request_template")
+                })
+                .expect("init wrote a template");
+        let text = h.fs.read(&template).unwrap();
+        assert!(text.contains("_compagnon/changes/"), "{text}");
+        h.fs.write(&template, &format!("Our checklist.\n\n{text}"))
+            .unwrap();
+        migrate(&h.ctx(), false).unwrap();
+        let text = h.fs.read(&template).unwrap();
+        assert!(text.starts_with("Our checklist.\n"), "{text}");
+        assert!(text.contains(".compagnon/changes/"), "{text}");
+        assert!(!text.contains("_compagnon/"), "{text}");
+    }
+
+    #[test]
+    fn the_prose_of_a_moved_spec_is_left_alone() {
+        let h = visible_root_project().with(
+            "/p/_compagnon/specs/auth/spec.md",
+            "# Auth\n\nSee `_compagnon/decisions/`.\n",
+        );
+        migrate(&h.ctx(), false).unwrap();
+        assert_eq!(
+            h.fs.read("/p/.compagnon/specs/auth/spec.md").as_deref(),
+            Some("# Auth\n\nSee `_compagnon/decisions/`.\n")
         );
     }
 
@@ -5679,6 +5970,16 @@ The rationale for the choice.
         let outcome = migrate(&h.ctx(), false).unwrap();
         assert!(outcome.sources_update);
         assert!(crate::render::migrate(&outcome).contains("compagnon sources update"));
+    }
+
+    #[test]
+    fn init_in_a_project_on_a_former_root_is_refused_and_writes_nothing() {
+        let h = Harness::new().with("/p/_compagnon/config.yaml", "schema: spec-driven\n");
+        let before = h.fs.paths();
+        let err = init(&h.ctx(), ".", false, &test_init_opts()).expect_err("init must refuse");
+        assert_eq!(err.code, "legacy_root");
+        assert!(err.message.contains("_compagnon/"), "{}", err.message);
+        assert_eq!(h.fs.paths(), before);
     }
 
     #[test]
@@ -6012,7 +6313,7 @@ The rationale for the choice.
         for (program, args) in h.runner.calls() {
             assert_eq!(program, "git");
             assert!(
-                ["rev-parse", "tag", "ls-tree"].contains(&args[0].as_str()),
+                ["rev-parse", "tag", "ls-tree", "check-ignore"].contains(&args[0].as_str()),
                 "{args:?}"
             );
         }

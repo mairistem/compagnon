@@ -150,7 +150,7 @@ fn tags(runner: &dyn ProcessRunner, root: &Path) -> Vec<String> {
 }
 
 /// The archived change names at `git_ref`. A ref taken before the project
-/// was migrated holds its archive under the former planning root: read it
+/// was migrated holds its archive under a former planning root: read it
 /// there, so that a change archived before the migration is never listed
 /// again. This is history read from git, not a layout anyone works in.
 fn names_at(
@@ -163,12 +163,16 @@ fn names_at(
     if !names.is_empty() {
         return Ok(names);
     }
-    let former = archive_rel.replacen(
-        compagnon_core::layout::PLANNING_DIR,
-        compagnon_core::legacy::PLANNING_DIR,
-        1,
-    );
-    ls_tree(runner, root, git_ref, &former)
+    // The former roots, newest first: the visible `_compagnon/`, then the
+    // product's former name.
+    for former in compagnon_core::layout::FORMER_PLANNING_DIRS {
+        let former_rel = archive_rel.replacen(compagnon_core::layout::PLANNING_DIR, former, 1);
+        let names = ls_tree(runner, root, git_ref, &former_rel)?;
+        if !names.is_empty() {
+            return Ok(names);
+        }
+    }
+    Ok(Vec::new())
 }
 
 /// The archive folder names present at `git_ref`. `-d` keeps folders only:
@@ -324,6 +328,38 @@ mod tests {
                 ok(&format!("{former_archive}2026-01-01-a\n")),
             )
             .with_response("git", &["ls-tree", "-d", "--name-only", "v0.6.1"], ok(""));
+        let mut fs = MemoryFileSystem::new().with_file("/p/.compagnon/config.yaml", "");
+        for name in ["2026-01-01-a", "2026-02-01-b"] {
+            fs = fs.with_file(
+                format!("/p/.compagnon/changes/archive/{name}/proposal.md"),
+                format!("# Proposal: {name}\n\n## Release note\n\n- Added: {name}.\n"),
+            );
+        }
+        let gathered = gather(&fs, &runner, &Layout::new("/p"), None, None).unwrap();
+        assert_eq!(names(&gathered), ["2026-02-01-b"]);
+    }
+
+    #[test]
+    fn a_range_that_spans_the_move_to_the_hidden_folder() {
+        // `a` was archived while the planning root was `_compagnon/`, and
+        // tagged v0.7.0; the project moved to `.compagnon/`, then `b` was
+        // archived.
+        let runner = MockProcessRunner::new()
+            .with_response("git", &["rev-parse"], ok("true\n"))
+            .with_response("git", &["tag"], ok("v0.7.0\n"))
+            .with_response(
+                "git",
+                &[
+                    "ls-tree",
+                    "-d",
+                    "--name-only",
+                    "v0.7.0",
+                    "--",
+                    "_compagnon/changes/archive/",
+                ],
+                ok("_compagnon/changes/archive/2026-01-01-a\n"),
+            )
+            .with_response("git", &["ls-tree", "-d", "--name-only", "v0.7.0"], ok(""));
         let mut fs = MemoryFileSystem::new().with_file("/p/.compagnon/config.yaml", "");
         for name in ["2026-01-01-a", "2026-02-01-b"] {
             fs = fs.with_file(

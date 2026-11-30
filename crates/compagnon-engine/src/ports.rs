@@ -870,6 +870,14 @@ impl FileSystem for MemoryFileSystem {
         for (new_path, contents) in to_move {
             files.insert(new_path, contents);
         }
+        // Directories move with their tree, empty ones included, as on a
+        // real file system.
+        let mut dirs = self.dirs.borrow_mut();
+        for dir in dirs.iter_mut() {
+            if let Ok(relative) = dir.strip_prefix(from) {
+                *dir = to.join(relative);
+            }
+        }
         Ok(())
     }
 

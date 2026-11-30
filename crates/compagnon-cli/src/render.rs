@@ -70,6 +70,9 @@ pub fn migrate(outcome: &crate::commands::MigrateOutcome) -> String {
             "This project declares git sources: run `compagnon sources update` to pin commits laid out for Compagnon."
         );
     }
+    for notice in &outcome.notices {
+        let _ = writeln!(out, "{}: {}", notice.level, notice.message);
+    }
     out
 }
 
@@ -1848,13 +1851,14 @@ apply:
         assert!(rendered.contains("      fix: /compagnon-configure"));
         assert!(rendered.contains("  ✓ config.language"));
         assert!(rendered.contains("  ✓ config.keys"));
+        assert!(rendered.contains("  ✓ planning_root"));
         assert!(rendered.contains("  ! decisions"));
         assert!(rendered.contains("  ! changelog"));
         assert!(rendered.contains("      fix: compagnon changelog --write"));
         assert!(
             rendered
                 .trim_end()
-                .ends_with("13 check(s), 3 to fix, 2 warning(s)"),
+                .ends_with("14 check(s), 3 to fix, 2 warning(s)"),
             "{rendered}"
         );
     }

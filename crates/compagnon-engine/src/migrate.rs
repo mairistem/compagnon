@@ -4,7 +4,7 @@
 
 use std::path::{Path, PathBuf};
 
-use compagnon_core::layout::{CONFIG_FILE, PLANNING_DIR};
+use compagnon_core::layout::{CONFIG_FILE, FORMER_PLANNING_DIRS, PLANNING_DIR};
 use compagnon_core::legacy;
 use compagnon_core::migrate::{Facts, FormerSkill, Op, relative};
 
@@ -13,15 +13,70 @@ use crate::integration::RepoFacts;
 use crate::ports::FileSystem;
 
 /// The first ancestor of `start` holding a planning root, current or
-/// former. Unlike `root::discover`, the former root is what this command
+/// former. Unlike `root::discover`, the former roots are what this command
 /// looks for.
 pub fn discover(fs: &dyn FileSystem, start: &Path) -> Option<PathBuf> {
     start
         .ancestors()
         .find(|dir| {
-            fs.exists(&dir.join(PLANNING_DIR)) || fs.exists(&dir.join(legacy::PLANNING_DIR))
+            std::iter::once(PLANNING_DIR)
+                .chain(FORMER_PLANNING_DIRS)
+                .any(|root| fs.exists(&dir.join(root)))
         })
         .map(Path::to_path_buf)
+}
+
+/// Whether the project's managed sections still name a former planning
+/// root, or its managed CI workflow is not what `version` renders: the
+/// refresh that follows a move has work left.
+pub fn integration_stale(fs: &dyn FileSystem, project_root: &Path, version: &str) -> bool {
+    let names_former = |text: &str| {
+        compagnon_core::managed::section_body(text).is_some_and(|body| {
+            FORMER_PLANNING_DIRS
+                .iter()
+                .any(|former| body.contains(&format!("{former}/")))
+        })
+    };
+    let facts = RepoFacts::probe(fs, project_root);
+    let markdown_stale = fs
+        .read_to_string(&project_root.join("CLAUDE.md"))
+        .is_ok_and(|text| names_former(&text))
+        || facts
+            .pr_template
+            .as_ref()
+            .is_some_and(|(_, text)| names_former(text));
+    let workflow_stale = fs
+        .read_to_string(&project_root.join(compagnon_core::migrate::WORKFLOW))
+        .is_ok_and(|text| {
+            compagnon_core::managed::is_managed_file(&text)
+                && text != crate::integration::render_github_workflow(version)
+        });
+    markdown_stale || workflow_stale
+}
+
+/// The CI configurations that run Compagnon and that the move cannot
+/// rewrite — a `.gitlab-ci.yml`, a workflow edited by hand or taken over —
+/// each relative to the project root: they still install the version they
+/// pin, which may not know the hidden planning root.
+pub fn unowned_ci(fs: &dyn FileSystem, project_root: &Path) -> Vec<String> {
+    let facts = RepoFacts::probe(fs, project_root);
+    let mut out: Vec<String> = facts
+        .workflows
+        .iter()
+        .filter(|(_, text)| {
+            crate::integration::runs_compagnon_validate(text)
+                && !compagnon_core::managed::is_managed_file(text)
+        })
+        .map(|(path, _)| path.clone())
+        .collect();
+    if facts
+        .gitlab_ci
+        .as_deref()
+        .is_some_and(crate::integration::runs_compagnon_validate)
+    {
+        out.push(".gitlab-ci.yml".to_string());
+    }
+    out
 }
 
 /// Reads what the planner needs. `is_generated` tells a skill still
@@ -35,12 +90,14 @@ pub fn gather(
     is_generated: &dyn Fn(&str) -> bool,
     skills_need_refresh: bool,
 ) -> Facts {
-    let former_root = fs.exists(&project_root.join(legacy::PLANNING_DIR));
+    let former_roots: Vec<&'static str> = FORMER_PLANNING_DIRS
+        .into_iter()
+        .filter(|former| fs.exists(&project_root.join(former)))
+        .collect();
     let current_root = fs.exists(&project_root.join(PLANNING_DIR));
-    let planning = if current_root {
-        project_root.join(PLANNING_DIR)
-    } else {
-        project_root.join(legacy::PLANNING_DIR)
+    let planning = match former_roots.first() {
+        Some(former) if !current_root => project_root.join(former),
+        _ => project_root.join(PLANNING_DIR),
     };
     let config_path = planning.join(CONFIG_FILE);
     let config = fs.read_to_string(&config_path).ok();
@@ -89,7 +146,7 @@ pub fn gather(
 
     Facts {
         project_root: project_root.to_path_buf(),
-        former_root,
+        former_roots,
         current_root,
         former_lock: fs.exists(&planning.join(legacy::LOCK_FILE)),
         config,
@@ -101,6 +158,8 @@ pub fn gather(
         former_skills,
         has_git_sources,
         skills_need_refresh,
+        integration_stale: integration_stale(fs, project_root, running_version),
+        ignored_by: None,
     }
 }
 

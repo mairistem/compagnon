@@ -167,15 +167,15 @@ enum Command {
         json: bool,
     },
 
-    /// Convert a project set up before the rename to Compagnon
+    /// Move a project from a former planning folder to `.compagnon/`
     ///
-    /// Moves the former planning root to `.compagnon/`, renames its lock
-    /// file and version key, rewrites the review and correction markers and
-    /// the managed sections' markers, replaces the generated skills and CI
-    /// workflow, then refreshes everything as `compagnon update` does. Keeps
-    /// what was edited by hand, and never rewrites the prose of specs,
-    /// decisions or changes. Run it again to complete an interrupted
-    /// migration.
+    /// Moves `_compagnon/` (or an older layout) to `.compagnon/`, then
+    /// refreshes the skills, the managed sections of `CLAUDE.md` and of the
+    /// pull request template, and the generated CI workflow, as `compagnon
+    /// update` does. Refuses while git would ignore `.compagnon/`. Lists the
+    /// CI configurations it does not rewrite. Keeps what was edited by hand,
+    /// and never rewrites the prose of specs, decisions or changes. Run it
+    /// again to complete an interrupted migration.
     Migrate {
         /// Print the operations without performing them
         #[arg(long)]
@@ -2017,7 +2017,7 @@ mod completions_tests {
         let help = Cli::command().render_long_help().to_string();
         assert!(help.contains("migrate"), "{help}");
         assert!(
-            help.contains("Convert a project set up before the rename"),
+            help.contains("Move a project from a former planning folder to `.compagnon/`"),
             "{help}"
         );
     }

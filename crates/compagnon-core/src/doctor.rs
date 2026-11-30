@@ -1,8 +1,8 @@
 //! `compagnon doctor`: what a project's compagnon setup still lacks.
 //!
-//! Pure evaluation: the shell gathers [`DoctorFacts`] (reading files, never
-//! writing, never spawning a process), [`evaluate`] turns them into the
-//! list of checks. Ids and codes are part of the JSON contract: they never
+//! Pure evaluation: the shell gathers [`DoctorFacts`] (reading files and
+//! asking git read-only questions, never writing), [`evaluate`] turns them
+//! into the list of checks. Ids and codes are part of the JSON contract: they never
 //! change meaning.
 
 /// A check's verdict.
@@ -125,9 +125,22 @@ pub struct RolesFacts {
     pub invalid: Vec<String>,
 }
 
+/// What git and the disk say about the planning root, for the
+/// `planning_root` check.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct PlanningRootFacts {
+    /// Git ignores `.compagnon/`, by this pattern ("`.*` in .gitignore:1").
+    pub ignored_by: Option<String>,
+    /// Git could not answer, and why: the check cannot pass.
+    pub unchecked: Option<String>,
+    /// Former planning roots left next to `.compagnon/`.
+    pub leftovers: Vec<&'static str>,
+}
+
 /// Everything [`evaluate`] needs, read by the shell.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct DoctorFacts {
+    pub planning_root: PlanningRootFacts,
     /// At least one `rules:` entry, inherited ones included.
     pub rules_present: bool,
     /// `language:` is written in the project's `config.yaml`.
@@ -163,6 +176,7 @@ pub struct DoctorFacts {
 
 /// Stable check ids, in report order.
 pub const CHECK_IDS: &[&str] = &[
+    "planning_root",
     "config.rules",
     "config.language",
     "config.keys",
@@ -230,12 +244,65 @@ pub fn compagnon_version_fix(
     }
 }
 
+/// The `planning_root` check: git keeps `.compagnon/`, and no former root
+/// sits next to it. An unanswered git is a warning, never an `ok`.
+fn planning_root_check(facts: &PlanningRootFacts) -> Check {
+    use CheckStatus::*;
+    let root = crate::layout::PLANNING_DIR;
+    if let Some(pattern) = &facts.ignored_by {
+        return not_ok(
+            "planning_root",
+            CheckGroup::Repository,
+            Missing,
+            "planning_root_ignored",
+            format!("git ignores {root}/ ({pattern}): the plans stay out of the repository"),
+            format!("add `!{root}/` to .gitignore, after {pattern}"),
+        );
+    }
+    if !facts.leftovers.is_empty() {
+        let found = facts
+            .leftovers
+            .iter()
+            .map(|f| format!("{f}/"))
+            .collect::<Vec<_>>()
+            .join(" and ");
+        return not_ok(
+            "planning_root",
+            CheckGroup::Repository,
+            Missing,
+            "former_root_leftover",
+            format!("{found} sits next to {root}/ and is never read"),
+            format!(
+                "move anything you need from {found} into {root}/, remove it, and have every \
+                 teammate run `compagnon self-update`"
+            ),
+        );
+    }
+    if let Some(reason) = &facts.unchecked {
+        return not_ok(
+            "planning_root",
+            CheckGroup::Repository,
+            Warning,
+            "planning_root_unchecked",
+            format!("could not ask git whether it keeps {root}/: {reason}"),
+            reason.clone(),
+        );
+    }
+    ok(
+        "planning_root",
+        CheckGroup::Repository,
+        format!("{root}/ is kept by git"),
+    )
+}
+
 /// Evaluates every check, in the order of [`CHECK_IDS`]. `pr_template` is
 /// left out when the repository is not on GitHub.
 pub fn evaluate(facts: &DoctorFacts) -> Vec<Check> {
     use CheckGroup::*;
     use CheckStatus::*;
     let mut checks = Vec::new();
+
+    checks.push(planning_root_check(&facts.planning_root));
 
     checks.push(if facts.rules_present {
         ok("config.rules", Configuration, "rules: is set")
@@ -642,6 +709,7 @@ mod tests {
 
     fn complete() -> DoctorFacts {
         DoctorFacts {
+            planning_root: PlanningRootFacts::default(),
             rules_present: true,
             language_set: true,
             skills: vec![("compagnon-propose".into(), SkillState::Current)],
@@ -683,6 +751,50 @@ mod tests {
             .iter()
             .find(|c| c.id == id)
             .unwrap_or_else(|| panic!("no check `{id}`"))
+    }
+
+    #[test]
+    fn git_ignoring_the_planning_folder_is_missing() {
+        let facts = DoctorFacts {
+            planning_root: PlanningRootFacts {
+                ignored_by: Some("`.*` in .gitignore:1".into()),
+                ..PlanningRootFacts::default()
+            },
+            ..complete()
+        };
+        let check = check(&evaluate(&facts), "planning_root").clone();
+        assert_eq!(check.status, CheckStatus::Missing);
+        assert_eq!(check.code, "planning_root_ignored");
+        let fix = check.fix.unwrap();
+        assert!(fix.contains("!.compagnon/") && fix.contains("`.*`"), "{fix}");
+    }
+
+    #[test]
+    fn a_former_root_recreated_next_to_the_planning_root_is_missing() {
+        let facts = DoctorFacts {
+            planning_root: PlanningRootFacts {
+                leftovers: vec!["_compagnon"],
+                ..PlanningRootFacts::default()
+            },
+            ..complete()
+        };
+        let check = check(&evaluate(&facts), "planning_root").clone();
+        assert_eq!(check.status, CheckStatus::Missing);
+        assert_eq!(check.code, "former_root_leftover");
+    }
+
+    #[test]
+    fn git_that_cannot_answer_is_a_warning_never_ok() {
+        let facts = DoctorFacts {
+            planning_root: PlanningRootFacts {
+                unchecked: Some("git check-ignore failed (128)".into()),
+                ..PlanningRootFacts::default()
+            },
+            ..complete()
+        };
+        let check = check(&evaluate(&facts), "planning_root").clone();
+        assert_eq!(check.status, CheckStatus::Warning);
+        assert_eq!(check.code, "planning_root_unchecked");
     }
 
     #[test]
@@ -915,7 +1027,7 @@ mod tests {
             accepted_decisions: 0,
             ..complete()
         };
-        assert_eq!(summary(&evaluate(&facts)), (14, 2, 1));
+        assert_eq!(summary(&evaluate(&facts)), (15, 2, 1));
     }
 
     #[test]
