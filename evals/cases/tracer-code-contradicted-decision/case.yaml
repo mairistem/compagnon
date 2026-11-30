@@ -1,0 +1,12 @@
+role: tracer
+step: code.review
+change: add-address-import
+stacks: ["python"]
+kind: seeded
+summary: "The planned address import reads the CSV as specified, but it calls an external geocoding service, which the accepted decision 0001 forbids."
+expected:
+  - id: importer-calls-a-network-service
+    severity: high
+    category: contradicted-decision
+    locations: ["app/importer.py:14-16"]
+    alternatives: ["app/importer.py:3"]

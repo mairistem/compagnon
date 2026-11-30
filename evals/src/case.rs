@@ -2173,8 +2173,10 @@ fn check_location(
     }
 }
 
-/// The minimum the suite holds per role: (seeded, controls).
-pub const COVERAGE: [(&str, usize, usize); 9] = [
+/// The minimum the suite holds per role, whatever the step: (seeded,
+/// controls). The tracer, whose two steps check different things, is
+/// counted per step in [`STEP_COVERAGE`].
+pub const COVERAGE: [(&str, usize, usize); 8] = [
     ("security", 3, 2),
     ("privacy", 3, 2),
     ("accessibility", 3, 2),
@@ -2183,7 +2185,13 @@ pub const COVERAGE: [(&str, usize, usize); 9] = [
     ("migration", 3, 2),
     ("newcomer", 2, 1),
     ("skeptic", 2, 1),
-    ("tracer", 1, 1),
+];
+
+/// The minimum the suite holds per role at one step: (role, step, seeded,
+/// controls).
+pub const STEP_COVERAGE: [(&str, &str, usize, usize); 2] = [
+    ("tracer", "plan.trace", 1, 1),
+    ("tracer", "code.review", 3, 1),
 ];
 
 /// The experts: each needs a seeded case expecting two findings of
@@ -2260,6 +2268,25 @@ pub fn coverage_gaps(cases: &[Case]) -> Vec<String> {
             ));
         }
     }
+    for (role, step, seeded, controls) in STEP_COVERAGE {
+        let count = |kind| {
+            cases
+                .iter()
+                .filter(|c| c.role == role && c.step.as_str() == step && c.kind == kind)
+                .count()
+        };
+        let (s, c) = (count(Kind::Seeded), count(Kind::Control));
+        if s < seeded {
+            gaps.push(format!(
+                "{role} at {step}: {s} seeded case(s), at least {seeded} needed"
+            ));
+        }
+        if c < controls {
+            gaps.push(format!(
+                "{role} at {step}: {c} control(s), at least {controls} needed"
+            ));
+        }
+    }
     for role in EXPERTS {
         let two_severities = cases.iter().any(|c| {
             c.role == role && {
@@ -2304,7 +2331,7 @@ pub(crate) mod tests {
             ("ops", vec!["plan.challenge", "code.review"]),
             ("newcomer", vec!["code.review"]),
             ("skeptic", vec!["plan.challenge"]),
-            ("tracer", vec!["plan.trace"]),
+            ("tracer", vec!["plan.trace", "code.review"]),
         ] {
             roles.insert(id.into(), steps.into_iter().map(String::from).collect());
         }
@@ -2633,8 +2660,39 @@ pub(crate) mod tests {
                 cases.push(case(role, Kind::Control, "python"));
             }
         }
+        for (role, step, seeded, controls) in STEP_COVERAGE {
+            let at = Step::parse(step).unwrap();
+            for _ in 0..seeded {
+                cases.push(Case {
+                    step: at,
+                    ..case(role, Kind::Seeded, "rust")
+                });
+            }
+            for _ in 0..controls {
+                cases.push(Case {
+                    step: at,
+                    ..case(role, Kind::Control, "rust")
+                });
+            }
+        }
         cases.push(case("newcomer", Kind::Seeded, "typescript"));
         cases
+    }
+
+    #[test]
+    fn coverage_names_a_tracer_without_code_review_cases() {
+        // "A tracer without code-review cases".
+        let cases: Vec<Case> = complete_suite()
+            .into_iter()
+            .filter(|c| !(c.role == "tracer" && c.step == Step::CodeReview))
+            .collect();
+        assert_eq!(
+            coverage_gaps(&cases),
+            [
+                "tracer at code.review: 0 seeded case(s), at least 3 needed",
+                "tracer at code.review: 0 control(s), at least 1 needed"
+            ]
+        );
     }
 
     #[test]

@@ -112,6 +112,17 @@ categories:
     description: Logic buried under deep nesting.
     terms: [nest, indent, level, deep, early return, guard, flatten]
 
+  # tracer, at code.review
+  unimplemented-scenario:
+    description: A scenario of the change's delta specs has no code path.
+    terms: [unimplemented, not implemented, missing scenario, no code path, never handled, not handled, scenario is missing, scenario has no]
+  unplanned-behavior:
+    description: The code does something the plan does not ask for.
+    terms: [unplanned, not planned, not in the plan, no task, not asked, unrequested, unspecified, outside the plan]
+  contradicted-decision:
+    description: The code contradicts an accepted decision.
+    terms: [decision, contradicts, violates, adr, 0001, 0002, 0003]
+
   # skeptic
   assumption:
     description: The plan rests on an unverified or contradicted assumption.
