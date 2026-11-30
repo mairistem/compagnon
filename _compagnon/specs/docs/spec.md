@@ -325,6 +325,17 @@ name Compagnon ("Compagnon, by Mairistem — home"; "Accueil du site
 Compagnon" in French). The header logo switches to its dark-background
 version in the dark themes.
 
+The mark SHALL be drawn as the letter C whose stroke ends in the three
+dots: the master's stroke runs clockwise from the lower right, through the
+bottom and the left, and stops at the upper left; the three compagnons —
+coral, yellow, green, in that order — continue it on the same circle, so
+the letter is whole only with them. The opening of the C, on the right,
+stays free: no dot stands in it, and the sign does not read as an O, down
+to a 16-pixel favicon. Every copy of the mark — the asset files, the
+favicon, the header symbols, the landing pages and the manual written by
+`compagnon docs` — SHALL draw the same shapes as
+`docs/assets/compagnon-mark.svg`, and the logo SHALL hold that mark.
+
 #### Scenario: The offline manual shows the mark without fetching anything
 
 - **WHEN** the user runs `compagnon docs --write manual.html`
@@ -360,6 +371,21 @@ version in the dark themes.
 - **GIVEN** a home page whose header brand link uses the Mairistem logo
 - **WHEN** the check runs on it
 - **THEN** it fails naming the page
+
+#### Scenario: The opening of the C stays free
+
+- **GIVEN** `docs/assets/compagnon-mark.svg`
+- **WHEN** the test suite of `compagnon-cli` runs
+- **THEN** it fails if one of the three dots stands in the opening of the
+  C, on the right of the mark, rather than at the end of the stroke
+
+#### Scenario: A copy of the mark that differs from the reference is caught
+
+- **GIVEN** a copy of the mark — an asset file, the favicon, the header
+  symbols, a landing page or the manual written by `compagnon docs` —
+  whose stroke or dots differ from `docs/assets/compagnon-mark.svg`
+- **WHEN** the test suite of `compagnon-cli` runs
+- **THEN** it fails naming the file
 
 ### Requirement: The first steps stay short and plain
 
