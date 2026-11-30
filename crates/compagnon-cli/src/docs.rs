@@ -32,10 +32,10 @@ const CSS: &str = include_str!("../assets/docs.css");
 /// The Compagnon mark, inline so the manual needs nothing beside itself.
 /// Decorative: the visible word next to it names the product.
 const MARK: &str = "<svg class=\"mark\" viewBox=\"0 0 250 250\" aria-hidden=\"true\" focusable=\"false\">\
-<path d=\"M180.82,177.71 A82,82 0 1 1 180.82,72.29\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"34\" stroke-linecap=\"round\"/>\
-<circle cx=\"214\" cy=\"88\" r=\"16\" fill=\"#ff5331\"/>\
-<circle cx=\"222\" cy=\"125\" r=\"16\" fill=\"#ffab03\"/>\
-<circle cx=\"214\" cy=\"162\" r=\"16\" fill=\"#00c39b\"/></svg>";
+<path d=\"M196.82,177.71 A82,82 0 1 1 92.56,54.24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"34\" stroke-linecap=\"round\"/>\
+<circle cx=\"129.56\" cy=\"43.12\" r=\"16\" fill=\"#ff5331\"/>\
+<circle cx=\"166.63\" cy=\"49.77\" r=\"16\" fill=\"#ffab03\"/>\
+<circle cx=\"196.82\" cy=\"72.29\" r=\"16\" fill=\"#00c39b\"/></svg>";
 
 /// A documentation language.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
