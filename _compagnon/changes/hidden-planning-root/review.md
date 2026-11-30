@@ -25,6 +25,8 @@ history:
   - status: fixed
     by: architect
     ref: 'design.md and tasks 1.1: the new decision restates 0014''s rules still in effect'
+  - status: fixed
+    by: skeptic
 ```
 
 #### R-skeptic-2 The generated CI workflow does not name the folder, so the "already migrated" test misses its stale version pin
@@ -45,6 +47,8 @@ history:
   - status: fixed
     by: architect
     ref: 'design.md, proposal and migration spec: the managed workflow is compared with the one the running version renders; interrupted-migration scenario names it'
+  - status: fixed
+    by: skeptic
 ```
 
 #### R-skeptic-3 The evaluation step lets a quality drop be absorbed by re-recording the baseline
@@ -62,6 +66,8 @@ history:
   - status: fixed
     by: lead
     ref: 'tasks 5.2: below the range blocks the merge; only above, or invalidated by the path, is re-recorded; no merge without the comparison'
+  - status: fixed
+    by: skeptic
 ```
 
 #### R-skeptic-4 The hidden-root evaluation case cannot fail on the property it claims to prove
@@ -80,6 +86,8 @@ history:
   - status: fixed
     by: qa
     ref: 'planning-evaluation spec, design and tasks: the case is a regression guard; the search evidence lives in the new decision'
+  - status: fixed
+    by: skeptic
 ```
 
 #### R-skeptic-5 The final check bumps the version after the repository's skills were generated
@@ -97,6 +105,8 @@ history:
   - status: fixed
     by: lead
     ref: 'tasks 4.1 sets 0.8.0 before building and migrating; 6.1 runs compagnon update first'
+  - status: fixed
+    by: skeptic
 ```
 
 ### accessibility
@@ -124,6 +134,8 @@ history:
   - status: fixed
     by: architect
     ref: 'release note and migrate info entry: everyone updates before pulling; doctor reports former_root_leftover; the 0.7.x patch is left to the owner (design risks)'
+  - status: fixed
+    by: ops
 ```
 
 #### R-ops-2 CI pins that `compagnon migrate` does not own fail after the move, and the plan never mentions them
@@ -144,6 +156,8 @@ history:
   - status: fixed
     by: architect
     ref: 'migration spec: ci_pin_outdated warnings for CI migrate does not own, with a scenario; release note'
+  - status: fixed
+    by: ops
 ```
 
 #### R-ops-3 The design does not say what the new doctor check does when the git call itself fails
@@ -164,6 +178,8 @@ history:
   - status: fixed
     by: architect
     ref: 'design and doctor spec: rev-parse for outside git, exit 1 ok, git missing or 128 a warning planning_root_unchecked, with a scenario and a test in 3.3'
+  - status: fixed
+    by: ops
 ```
 
 ### migration
@@ -183,6 +199,8 @@ history:
   - status: fixed
     by: architect
     ref: 'migration spec and design: migrate refuses with planning_root_ignored before any move, dry run included, with a scenario and a test in 3.1; release note'
+  - status: fixed
+    by: migration
 ```
 
 #### R-migration-2 Migrating a shared source silently drops its rules for consumers still on 0.7
@@ -200,4 +218,6 @@ history:
   - status: fixed
     by: product
     ref: 'release note and design risks: rollout order for a shared source; the sources chapter in task 4.2'
+  - status: fixed
+    by: migration
 ```
