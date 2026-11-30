@@ -86,4 +86,8 @@ the gap between the code and the approved plan.
   that no accepted decision is contradicted.
 - Changed: **BREAKING** A change already reviewed with an older Compagnon
   fails validation until its code review runs again, or until its
-  `change.yaml` sets `roles: { tracer: never }`.
+  `change.yaml` sets `roles: { tracer: never }`. Run `compagnon update`
+  first: building the change again reviews it as intended only once the
+  skills are refreshed.
+- Changed: Criteria a project added under `roles.tracer.done_when` now also
+  apply when the tracer reviews the code; check that they still fit there.

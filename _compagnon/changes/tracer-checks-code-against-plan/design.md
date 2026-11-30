@@ -120,8 +120,9 @@ change adds a review pass, a cost the comparison reports.
   → the comparison reports the cost; a project can turn the tracer off
   per change or for the project, as for any role.
 - [The tracer reports false positives on code that a task implies but
-  does not name] → the knowledge asks it to read the design and tasks,
-  not only the specs, and the control case measures invented findings.
+  does not name] → the apply skill's tracer paragraph and its isolated
+  brief have it read the design and tasks, not only the specs, and the
+  control case measures invented findings against a bar set in the tasks.
 - [Old records fail validation] → the BREAKING release note and the two
   ways out; a scenario covers the `change.yaml` way out.
 - [A typo in a `done_when` mapping drops criteria] → the load fails on a
@@ -129,8 +130,15 @@ change adds a review pass, a cost the comparison reports.
 
 ## Migration Plan
 
-Release with the BREAKING note. A project with changes in progress either
-re-runs `/compagnon-apply` on them or sets `roles: { tracer: never }` in
-their `change.yaml`. Rolling back is reverting the release: records
+Release with the BREAKING note. A project runs `compagnon update` after
+upgrading: until then, the new binary serves the tracer at `code.review`
+while the installed apply skill does not know it — in the isolated mode
+its brief lacks the plan, and the old skill has no rule against removing
+unplanned behavior. `compagnon doctor` reports those skills as
+`skills_outdated`, and the release note says to update. A project with
+changes in progress then either re-runs `/compagnon-apply` on them or sets
+`roles: { tracer: never }` in their `change.yaml`. Criteria a project added
+under `roles.tracer.done_when` now apply at both steps; the release note
+says so. Rolling back is reverting the release: records
 written with a `### tracer` section stay valid for an older Compagnon,
 which accepts sections of inactive roles.

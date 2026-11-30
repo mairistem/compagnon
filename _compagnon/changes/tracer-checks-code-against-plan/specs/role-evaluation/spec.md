@@ -8,8 +8,7 @@ seeded cases, two controls, and one seeded case expecting two findings
 of different severity; for the `newcomer` and the `skeptic`, at least
 two seeded cases and one control; for the `tracer`, at least one seeded
 case and one control at `plan.trace`, and at `code.review` at least three
-seeded cases — a scenario left unimplemented, behavior the plan does not
-ask for, a contradicted decision — and one control. Among the cases, the stacks SHALL include Rust,
+seeded cases and one control. Among the cases, the stacks SHALL include Rust,
 TypeScript and Python, and `security` and `privacy` SHALL each have a
 Python case.
 
