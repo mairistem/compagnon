@@ -22,9 +22,10 @@ The move is cheaper now, with one migration already built
   Nothing reads or writes the former folder silently.
 - `compagnon migrate` converts `_compagnon/` to `.compagnon/`, and a codev
   project straight to `.compagnon/`, in one run: it moves the folder, then
-  refreshes the skills, the managed section of `CLAUDE.md`, the managed
-  section of the pull request template and the generated CI workflow,
-  whose texts name the folder. A directory holding two planning roots fails
+  refreshes the skills, the managed section of `CLAUDE.md` and the
+  managed section of the pull request template, whose texts name the
+  folder, and the generated CI workflow, whose pinned version must be
+  one that knows `.compagnon/`. A directory holding two planning roots fails
   with `migration_conflict`.
 - An inherited source still holding `_compagnon/` and no `.compagnon/` is
   refused with `legacy_source`, naming its fix; it is never modified.
@@ -38,8 +39,8 @@ The move is cheaper now, with one migration already built
   instructions and templates, `CLAUDE.md` and this repository's own files
   name `.compagnon/`; Installation tells readers who do not see the folder
   how to show hidden files.
-- An evaluation case proves that Claude finds a spec in the hidden folder
-  by searching, and every skill text change is compared with its baseline,
+- An evaluation case guards that Claude still finds and modifies a spec
+  in the hidden folder, and every skill text change is compared with its baseline,
   as decision 0008 requires.
 
 ## Capabilities
@@ -87,5 +88,6 @@ The move is cheaper now, with one migration already built
 ## Release note
 
 - Changed: **BREAKING** The planning folder is now `.compagnon/`, hidden like `.claude/` and `.github/`. Run `compagnon migrate` once in each project: it moves `_compagnon/` and refreshes the skills, `CLAUDE.md`, the pull request template and the CI workflow. Until then, commands refuse the project and name the fix.
-- Changed: **BREAKING** An inherited source still on `_compagnon/` is refused until its maintainers run `compagnon migrate` in it, or, for a git source pinned before its migration, until you run `compagnon sources update`.
+- Changed: **BREAKING** Everyone working on a project must update to this version before pulling its move to `.compagnon/`: an older version does not find the folder. CI jobs that install a pinned Compagnon and that `compagnon migrate` does not manage (a pasted GitLab job, a workflow edited by hand) must be raised too; `compagnon migrate` lists them. It refuses to move the folder while `.gitignore` would ignore `.compagnon/`.
+- Changed: **BREAKING** An inherited source still on `_compagnon/` is refused until its maintainers run `compagnon migrate` in it, or, for a git source pinned before its migration, until you run `compagnon sources update`. Maintainers of a shared source migrate it once its consumers run this version, or keep a pre-move ref for them until then.
 - Added: `compagnon doctor` reports the plans as missing when git ignores `.compagnon/` (a `.*` pattern in `.gitignore`), so that they never stay out of the repository by accident.

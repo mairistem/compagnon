@@ -14,8 +14,8 @@ command MUST read or write anything under a former planning root;
 fails with it too and writes nothing. `compagnon migrate`,
 `compagnon docs`, `compagnon self-update`, `compagnon completions` and
 `compagnon --version` are not affected. When a directory holds
-`.compagnon/` and a former root, `.compagnon/` is the project and the
-former root is ignored.
+`.compagnon/` and a former root, `.compagnon/` is the project, the former
+root is never read, and `compagnon doctor` reports it.
 
 #### Scenario: A command run in a project still on `_compagnon/`
 
@@ -91,8 +91,9 @@ path it moved, wrote, removed or kept, and support `--json` (contract v1)
 and `--dry-run`, which prints the same plan and writes nothing. Run where
 `.compagnon/` exists and no former root does, it SHALL complete whatever
 former name is still present — `codev.lock`, the `codev_version` key, a
-former marker, a generated `codev-*` skill or `codev.yml`, a skill,
-managed section or CI workflow that still names a former root — and, when
+former marker, a generated `codev-*` skill or `codev.yml`, a generated
+skill or managed section that still names a former root, a managed CI
+workflow that differs from the one the running version generates — and, when
 none is left, do nothing, exit 0, and say the project is already
 migrated. When an operation fails, it SHALL stop, exit 1 with the code
 `migration_incomplete`, name the failing path and the system error, list
@@ -104,9 +105,21 @@ not, it SHALL fail with `migration_version_unsatisfied`, naming the
 requirement and asking the user to widen it, and modify nothing. After
 migrating a project that declares git sources, it SHALL say to run
 `compagnon sources update`. Run where there is no planning root at all,
-it SHALL fail with `no_compagnon_root`. When a directory holds two
+it SHALL fail with `no_compagnon_root`. Before moving anything, inside a git repository, it SHALL ask git whether
+`.compagnon/` would be ignored; when it would, it SHALL fail with
+`planning_root_ignored`, naming the ignoring pattern and its file and
+asking the user to add `!.compagnon/` to `.gitignore`, and modify nothing;
+`--dry-run` reports the same failure. When a directory holds two
 planning roots among `.compagnon/`, `_compagnon/` and `_codev/`, it SHALL
 fail with `migration_conflict`, naming them, and modify nothing.
+
+After a move, it SHALL print, in its human and `--json` output (as
+`warning` status entries, code `ci_pin_outdated`), every CI configuration
+it does not rewrite that runs Compagnon — a `.gitlab-ci.yml`, a workflow
+kept as edited by hand or taken over — saying to raise the version it
+installs to one that knows `.compagnon/`; and, as an `info` entry, that
+everyone working on the project must update Compagnon before pulling the
+move, since an older version does not find `.compagnon/`.
 
 The text of specs, decisions and changes is the user's: `compagnon migrate`
 MUST NOT rewrite the prose of the planning files.
@@ -168,6 +181,23 @@ MUST NOT rewrite the prose of the planning files.
 - **THEN** the exit code is 0, nothing is written, and the output says the
   project is already migrated
 
+#### Scenario: Migrating a project whose `.gitignore` holds `.*`
+
+- **GIVEN** a git repository on `_compagnon/` whose `.gitignore` holds `.*`
+- **WHEN** the user runs `compagnon migrate --json`
+- **THEN** the exit code is 1 and `status[0].code` is `planning_root_ignored`
+- **AND** the message names `.*`, `.gitignore` and `!.compagnon/`
+- **AND** `_compagnon/` is unchanged and no `.compagnon/` exists
+
+#### Scenario: A pipeline migrate does not own is reported
+
+- **GIVEN** a project on `_compagnon/` whose `.gitlab-ci.yml` installs
+  Compagnon with `COMPAGNON_VERSION=0.7.0`
+- **WHEN** the user runs `compagnon migrate --json`
+- **THEN** the move succeeds and `status` holds a `warning` with the code
+  `ci_pin_outdated` naming `.gitlab-ci.yml`
+- **AND** `.gitlab-ci.yml` is unchanged
+
 #### Scenario: Two planning roots present
 
 - **GIVEN** a directory holding both `_compagnon/` and `.compagnon/`
@@ -186,11 +216,12 @@ MUST NOT rewrite the prose of the planning files.
 
 - **GIVEN** a migration that failed after renaming `_compagnon/` to
   `.compagnon/`, leaving the skills and `CLAUDE.md` naming `_compagnon/`
+  and `.github/workflows/compagnon.yml` pinned to 0.7.0
 - **THEN** that run exited 1 with `migration_incomplete`, naming the
   failing path and the operations applied
 - **WHEN** the user runs `compagnon migrate` again
-- **THEN** the skills and `CLAUDE.md` are refreshed, and the project
-  matches a migration that never failed
+- **THEN** the skills, `CLAUDE.md` and the CI workflow are refreshed, and
+  the project matches a migration that never failed
 
 #### Scenario: A version requirement the running Compagnon does not satisfy
 

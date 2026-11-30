@@ -1,13 +1,16 @@
 ## ADDED Requirements
 
-### Requirement: The suite proves Claude finds a spec in the hidden planning root
+### Requirement: The suite guards planning in a project whose specs are hidden
 
 The repository's suite SHALL hold at least one planning case whose project
 keeps its specs in `.compagnon/`, whose request names neither the spec's
-file nor its folder, and whose expected plan modifies a requirement Claude
-can only find by searching the specs. A run that adds a duplicate
+file nor its folder, and whose expected plan modifies an existing
+requirement: a regression guard that Claude still finds and modifies the
+requirement once the folder is hidden. A run that adds a duplicate
 requirement instead, or modifies none, fails the case, as any planning
-case scores.
+case scores. That Claude Code's search tools list hidden folders is
+recorded as evidence in the decision that moves the folder, not proved by
+this case.
 
 #### Scenario: The hidden-root case is in the suite
 

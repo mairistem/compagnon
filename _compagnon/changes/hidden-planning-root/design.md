@@ -39,9 +39,15 @@ reason); no `.gitignore` written by Compagnon.
 Task 1 records `compagnon decision new "The planning root is .compagnon/,
 hidden"`, accepted, superseding 0014 on the planning root's name only (the
 product, the binary, the lock, the key and the skills keep their names).
-Its context states what changed since 0003: Claude Code's Grep and Glob
-tools list files under hidden directories, so the deciding argument is
-gone; what remains, the folder hidden from `ls` and from `rg` without
+Since an accepted decision supersedes another whole, the new decision
+restates in its Decision section what 0014 decided and still holds: the
+product is Compagnon; the binary, the lock (`compagnon.lock`), the key
+(`compagnon_version`), the skills (`/compagnon-*`) and the `COMPAGNON_*`
+variables keep their names; the former names live in one place in the
+code, `compagnon_core::legacy`. Its context states what changed since
+0003: Claude Code's Grep and Glob tools list files under hidden
+directories (checked by listing `.claude/skills/compagnon-apply/SKILL.md`
+with both), so the deciding argument is gone; what remains, the folder hidden from `ls` and from `rg` without
 `--hidden`, is answered by the documentation and the doctor check below.
 0014's body is not rewritten: it is the record of the choice made then.
 
@@ -76,8 +82,10 @@ skills, `codev.yml`) stay conditional on what is present, so a codev
 project crosses both moves in one run. Since the skills, the managed
 sections and the CI workflow name the folder, the refresh that follows
 the move (the code of `compagnon update`) rewrites them; the "already
-migrated" test adds one fact: a generated skill, managed section or
-workflow whose text still names a former root. Two roots among the three
+migrated" test adds two facts: a generated skill or managed section whose
+text still names a former root, and a managed CI workflow that differs
+from what the running version renders (the comparison `plan_ci` already
+makes): the workflow names no folder, it is stale by its pin. Two roots among the three
 fail with `migration_conflict`, naming them. The version check reads
 `compagnon_version`, or `codev_version` in a codev project.
 
@@ -85,6 +93,12 @@ fail with `migration_conflict`, naming them. The version check reads
 — a second command for the same act; moving the folder with `git mv` —
 Compagnon does not run git for writes, and a plain rename keeps the files,
 which git records as a move.
+
+`plan` gets one more fact, whether git would ignore `.compagnon/` (the
+engine asks git, as the doctor check below does); when it would, the plan
+is a refusal, `planning_root_ignored`, before any operation, dry run
+included: moving the plans into an ignored folder would delete them from
+the repository at the next commit.
 
 ### Decision: `compagnon changelog` reads the former archives in order
 
@@ -99,7 +113,15 @@ The new first check, `planning_root`, runs
 `git check-ignore -v --no-index .compagnon/config.yaml` (read-only, local,
 as the `changelog` check's queries): ignored → `missing`,
 `planning_root_ignored`, the fix naming `!.compagnon/` and the pattern git
-reports. Outside a git repository it passes.
+reports. "Outside a git repository" is told by
+`git rev-parse --is-inside-work-tree`, as `changelog.rs` does, not by
+`check-ignore`'s exit code: there the check passes. Inside a repository,
+exit 1 (not ignored) is `ok`; git missing or exit 128 is a `warning`,
+`planning_root_unchecked`, saying the check could not run. The same check
+reports a former root left next to `.compagnon/` (what a teammate's 0.7
+`compagnon init` would recreate) as `missing`, `former_root_leftover`,
+the fix asking to remove it once its content is in `.compagnon/` and to
+update every teammate to 0.8.
 
 **Alternatives considered**: writing `!.compagnon/` into `.gitignore` —
 Compagnon does not edit files it does not own.
@@ -138,15 +160,17 @@ text names `.compagnon/`, Cmd + Shift + ., "Hidden items" and `ls -a`. `referenc
 gets back a `### compagnon migrate` section describing the move from
 `_compagnon/` (no codev), checked by a test.
 
-### Decision: An evaluation case proves the search, and 0008's comparison runs
+### Decision: An evaluation case guards planning in the hidden folder, and 0008's comparison runs
 
 Every skill text changes (it names the folder), so 0008 requires
 `compagnon-evals compare` for each step; and the owner asked for proof
 that Claude finds specs in the hidden folder. A new planning case, built
 on a past state of this repository after the move, asks for a change in
 plain words that modifies one existing requirement, the request naming no
-path. A plan that modifies it proves the search found it; a duplicate
-fails. Both runs are paid: they wait for the owner's agreement, task 5.2.
+path. A plan that modifies it shows Claude still finds it; a duplicate fails.
+It is a regression guard, not a proof of the search tools: CLAUDE.md and
+the skills name the folder, so the Grep and Glob check recorded in the new
+decision is the evidence for the search claim. Both runs are paid: they wait for the owner's agreement, task 5.2.
 The fixtures' planning root follows the runner: a case built from a ref
 before the move runs `compagnon migrate` on its directory, as for codev.
 
@@ -162,10 +186,22 @@ observation.
 - [A `.*` pattern in `.gitignore` keeps the plans out of git] → the
   `planning_root` check of `compagnon doctor`, which `compagnon status`
   already hints at when something is missing.
-- [Projects and CI jobs pinned to 0.7 keep `_compagnon/`] → the CI
-  workflow is pinned to the version that wrote it; `compagnon migrate`
-  rewrites it with the new pin. A project only moves when someone runs
-  migrate: until then, 0.8 refuses it with the fix.
+- [CI jobs pinned to 0.7 fail after the move] → `compagnon migrate`
+  rewrites the managed workflow with the new pin, and reports with
+  `ci_pin_outdated` every pipeline it does not own (a pasted GitLab job, a
+  workflow edited by hand or taken over); the release note says so.
+- [A teammate still on 0.7 is told "run `compagnon init`" on a migrated
+  project, which recreates `_compagnon/` and rewrites the skills,
+  `CLAUDE.md` and the CI pin back to 0.7] → the release note and
+  `compagnon migrate`'s output say everyone updates before pulling the
+  move; `compagnon doctor` reports the recreated root
+  (`former_root_leftover`). A 0.7.x patch that recognizes `.compagnon/`
+  and asks for `compagnon self-update` would close the gap; it is a
+  separate release, left to the owner.
+- [A shared source migrated before its consumers run 0.8 is skipped by
+  0.7 without a warning] → the release note and the sources chapter give
+  the order: migrate a shared source once its consumers run 0.8, or keep
+  publishing a pre-move ref they pin until then.
 - [Shared sources lag behind] → `legacy_source` names both fixes; a git
   source pinned before its migration is fixed by `compagnon sources update`.
 - [Claude finds the specs less often] → the evaluation case; the skills
