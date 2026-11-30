@@ -59,7 +59,7 @@ None.
 
 ## Impact
 
-- `_compagnon/specs/`: three new specs (`changes`, `instructions`, `schemas`),
+- `.compagnon/specs/`: three new specs (`changes`, `instructions`, `schemas`),
   `decisions` and `skills` updated.
 - Tests only, in `compagnon-core`, `compagnon-engine`, `compagnon-agents` and
   `compagnon-cli`: no production code changes.

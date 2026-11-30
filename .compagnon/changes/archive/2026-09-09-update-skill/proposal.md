@@ -21,7 +21,7 @@ the *fluid* cycle the README announced.
 - **New file `assets/workflows/update.md`** — the skill's body,
   loaded at compile time via `include_str!` like the five others.
 - **Strict boundary**: the skill modifies **only** the files under
-  `_compagnon/changes/<name>/` and **never** project code. Nor does it
+  `.compagnon/changes/<name>/` and **never** project code. Nor does it
   create a missing artifact — that is the role of `/compagnon-propose`.
 - **Ripple announced, not hidden**: when revising one artifact makes
   another inconsistent (for example, removing a capability from the
@@ -53,7 +53,7 @@ None.
   of `compagnon-agents::workflows`, and a dedicated test that checks its
   presence and its `allowed-tools`.
 - **Config**: add `- update` to the `workflows` list of this project's
-  `_compagnon/config.yaml`.
+  `.compagnon/config.yaml`.
 - **Default catalog**: do NOT add `update` to `DEFAULT_WORKFLOWS` —
   consistent with the current line that limits the default catalog to
   what prepares the work (`propose`, `explore`).

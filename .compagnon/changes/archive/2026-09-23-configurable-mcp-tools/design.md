@@ -4,7 +4,7 @@
 
 See `proposal.md`. The first real use showed that MCP names are
 **specific to the Claude Code environment**. This change removes the
-names from the source code and moves them to `_compagnon/config.yaml`.
+names from the source code and moves them to `.compagnon/config.yaml`.
 
 ## Goals / Non-Goals
 
@@ -117,7 +117,7 @@ point and could hallucinate a tool name.
 
 For this repository:
 
-1. Edit `_compagnon/config.yaml` — add:
+1. Edit `.compagnon/config.yaml` — add:
    ```yaml
    mcp:
      jira_tool: mcp__claude_ai_Atlassian_Rovo__getJiraIssue

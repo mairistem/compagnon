@@ -6,11 +6,11 @@ Every change's `design.md` contains a `## Decisions` section with
 `### Decision: <title>` blocks describing the technical trade-offs
 chosen for the implementation. Today, these decisions **stay local** to
 the change: they live in the design while the change is active, and
-migrate to `_compagnon/changes/archive/<date>-<name>/` at archive time.
+migrate to `.compagnon/changes/archive/<date>-<name>/` at archive time.
 **The decision index never sees them** — `compagnon decision list` does not
 list them, `compagnon instructions design` does not inject them into
 subsequent changes, and the equivalent ADR does not exist in
-`_compagnon/decisions/`.
+`.compagnon/decisions/`.
 
 Result today: either the change author creates an ADR by hand with
 `compagnon decision new`, duplicating the design's prose by hand (risk of
@@ -19,7 +19,7 @@ can no longer be consulted like the others.
 
 K7 closes that gap with an explicit gesture: `compagnon decision promote
 <change> <title>` extracts a `### Decision: <title>` block from the
-design, turns it into a real ADR in `_compagnon/decisions/`, sealed by K3,
+design, turns it into a real ADR in `.compagnon/decisions/`, sealed by K3,
 and replaces the original block with a traceable reference.
 
 Completes the trio K3 (immutability) / K6 (inherited deviations) / K7
@@ -38,7 +38,7 @@ compagnon.
   standard ADR are generated with a `<!-- placeholder -->` inviting the
   author to split the content.
 - **The design block is replaced** by a short textual note:
-  `> Promoted to ADR **NNNN** — see `_compagnon/decisions/NNNN-<slug>.md`.`.
+  `> Promoted to ADR **NNNN** — see `.compagnon/decisions/NNNN-<slug>.md`.`.
   Deliberately text, not a markdown link: preserves traceability even
   when the change goes to the archive (where a `../../decisions/`
   breaks).
@@ -84,7 +84,7 @@ None.
   - New subcommand `compagnon decision promote` in the CLI.
 - **JSON contract** — `DecisionPromotedV1` added, no field removed or
   renamed.
-- **Files written**: new ADR under `_compagnon/decisions/`, entry in
+- **Files written**: new ADR under `.compagnon/decisions/`, entry in
   `seal.yaml`, design.md of the change in question rewritten.
 - **Migration** — none. The command is opt-in; existing designs do not
   change.

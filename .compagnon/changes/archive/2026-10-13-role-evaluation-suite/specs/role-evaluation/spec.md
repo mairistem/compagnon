@@ -18,7 +18,7 @@ directory per case, named by the case's id. A case holds:
   `code.review`) or `checks` (for `plan.trace`);
 - `base/` — the fixture project as it is on its default branch;
 - `change/` — the files the change adds or modifies, its planning
-  artifacts under `_compagnon/changes/<change>/` included.
+  artifacts under `.compagnon/changes/<change>/` included.
 
 An expected finding states its `id`, `severity`, `category` and one or
 more `locations`, in the review record's location syntax: `path:line` or

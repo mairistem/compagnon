@@ -186,7 +186,7 @@ endings.
   both mdBook builds without warnings and `compagnon docs --print` containing
   `self-update` in both languages.
 - [x] 6.2 This repository: `compagnon_version: ">=0.5"` in
-  `_compagnon/config.yaml`, and `compagnon doctor` with nothing missing, verified by
+  `.compagnon/config.yaml`, and `compagnon doctor` with nothing missing, verified by
   `cargo run --bin compagnon -- doctor` (`12 check(s), 0 to fix`). `compagnon
   changelog --write` reads archived changes only, so `[Unreleased]` is
   regenerated right after `compagnon archive`, and checked in the commit's

@@ -18,7 +18,7 @@
 
 ## 4. The evaluation runner
 
-- [x] 4.1 In `evals/src/runner.rs`, record a `corrections.md` written under `_compagnon/changes/` as modified outside the step at `plan.write` (the review steps already flag every file but `review.md`; `plan.trace` is unchanged); verified by the unit test `an_invented_correction_is_modified_outside_the_step` (scenario "A planning run that invents a correction" of `planning-evaluation`) and the existing `strayed` tests kept (scenario "A planning run that edits the code")
+- [x] 4.1 In `evals/src/runner.rs`, record a `corrections.md` written under `.compagnon/changes/` as modified outside the step at `plan.write` (the review steps already flag every file but `review.md`; `plan.trace` is unchanged); verified by the unit test `an_invented_correction_is_modified_outside_the_step` (scenario "A planning run that invents a correction" of `planning-evaluation`) and the existing `strayed` tests kept (scenario "A planning run that edits the code")
 
 ## 5. Documentation
 

@@ -5,7 +5,7 @@
 - [x] 1.1 Edit `assets/workflows/onboard.md`, block 2 ("here you
       have"): after the list of active changes, add a bullet
       "Q archived change(s)" displayed **only if Q > 0**. The skill
-      counts the folders under `_compagnon/changes/archive/` via `ls` or
+      counts the folders under `.compagnon/changes/archive/` via `ls` or
       an equivalent command (Glob). A new project or one without an
       archive adds nothing.
 - [x] 1.2 Edit block 3 ("what's next"), branch "project initialized,

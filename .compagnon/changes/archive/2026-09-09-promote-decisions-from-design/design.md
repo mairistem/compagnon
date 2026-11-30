@@ -54,17 +54,17 @@ byte for the seal hash. Consistent from end to end.
 
 ### Decision: the reference in the design is text, not a link
 
-`> Promoted to ADR **NNNN** — see `` `_compagnon/decisions/NNNN-<slug>.md` ``.
+`> Promoted to ADR **NNNN** — see `` `.compagnon/decisions/NNNN-<slug>.md` ``.
 
 A link `[..](../../decisions/NNNN-slug.md)` would work while the change
-is active (`_compagnon/changes/<name>/design.md` → `../../decisions/`
-resolves to `_compagnon/decisions/`), but would break after archive
-(`_compagnon/changes/archive/<date>-<name>/design.md` → `../../decisions/`
-resolves to `_compagnon/changes/decisions/`, which does not exist). The
+is active (`.compagnon/changes/<name>/design.md` → `../../decisions/`
+resolves to `.compagnon/decisions/`), but would break after archive
+(`.compagnon/changes/archive/<date>-<name>/design.md` → `../../decisions/`
+resolves to `.compagnon/changes/decisions/`, which does not exist). The
 path as text stays **understandable** from any depth; the human finds
 it.
 
-**Rejected alternative**: absolute link `/_compagnon/decisions/...`. Works
+**Rejected alternative**: absolute link `/.compagnon/decisions/...`. Works
 on a website served from the repo root, but not in a plain
 `less design.md`. Too many assumptions about the reading environment.
 

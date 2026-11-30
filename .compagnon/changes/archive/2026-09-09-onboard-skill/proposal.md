@@ -66,7 +66,7 @@ None.
   becomes default).
 - **Test `chaque_workflow_a_un_corps_…`** — automatically covers
   `onboard`.
-- **Repository config**: `_compagnon/config.yaml` gains `- onboard` in its
+- **Repository config**: `.compagnon/config.yaml` gains `- onboard` in its
   `workflows` list — for dogfooding, since the repository uses what it
   builds.
 - **JSON contract**: nothing. The skill reads existing JSON (`compagnon list

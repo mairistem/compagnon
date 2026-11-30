@@ -434,7 +434,7 @@ needs no section. `compagnon sync` is not affected.
 - **WHEN** the user runs `compagnon archive --change <change> --json`
 - **THEN** the command fails with the code `review_blocked`
 - **AND** the message names the finding and `compagnon review`
-- **AND** the change is still in `_compagnon/changes/`
+- **AND** the change is still in `.compagnon/changes/`
 
 #### Scenario: An accepted risk lets the change go
 

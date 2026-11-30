@@ -35,7 +35,7 @@ change in place.
 
 - **GIVEN** a change whose merge succeeds
 - **WHEN** the user types `/compagnon-sync`
-- **THEN** the `_compagnon/changes/<name>/` folder still exists at its
+- **THEN** the `.compagnon/changes/<name>/` folder still exists at its
   original location
 
 #### Scenario: Sync invites to archive after a change
@@ -59,7 +59,7 @@ change in place.
 The catalog SHALL expose an `archive` workflow — installed under
 `.claude/skills/compagnon-archive/SKILL.md`, invocable as `/compagnon-archive` —
 whose role is to merge the delta then move the change to
-`_compagnon/changes/archive/<date>-<name>/`. The skill MUST refuse to act if
+`.compagnon/changes/archive/<date>-<name>/`. The skill MUST refuse to act if
 `compagnon archive` reports a failed validation pre-flight.
 
 #### Scenario: Archive of a validated change

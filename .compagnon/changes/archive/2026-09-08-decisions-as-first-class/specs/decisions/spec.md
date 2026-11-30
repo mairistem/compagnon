@@ -91,8 +91,8 @@ remains in effect.
 ### Requirement: Inherited decisions taken into account
 
 When a project declares `inherits: path: <path>` in its
-`_compagnon/config.yaml`, the validator MUST also parse the ADRs in
-`<path>/_compagnon/decisions/` and merge them into the index with their
+`.compagnon/config.yaml`, the validator MUST also parse the ADRs in
+`<path>/.compagnon/decisions/` and merge them into the index with their
 `origin` visible.
 
 #### Scenario: ADR from an inherited source appears in the index

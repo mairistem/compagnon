@@ -11,7 +11,7 @@ prompt that names the `compagnon-propose` skill and the request, and the
 evaluation mode: ask no question — make the most reasonable assumption
 and state it in the proposal —, write the proposal, the delta specs and
 the design, then stop before the tasks, the traceability check and the
-challenge, and modify no file outside `_compagnon/changes/`. Unless
+challenge, and modify no file outside `.compagnon/changes/`. Unless
 `COMPAGNON_EVAL_BUDGET_USD` and `COMPAGNON_EVAL_TIMEOUT_SECS` say otherwise, a
 planning case SHALL run under a budget of 6 USD and a timeout of 1,800
 seconds. `compagnon-evals run --step <step>` (repeatable) SHALL select the
@@ -20,10 +20,10 @@ a change can be measured on the steps it touches; an unknown step SHALL
 exit with code 2, naming the valid ones.
 
 The observation SHALL hold, next to what every case records, the files
-of every change the run created under `_compagnon/changes/`, and what `compagnon
+of every change the run created under `.compagnon/changes/`, and what `compagnon
 validate` reports on each, as JSON. A file modified outside
-`_compagnon/changes/` SHALL be recorded as modified outside the step, and so
-SHALL a `corrections.md` written under `_compagnon/changes/`: no author
+`.compagnon/changes/` SHALL be recorded as modified outside the step, and so
+SHALL a `corrections.md` written under `.compagnon/changes/`: no author
 corrects the agent in an evaluation run, so a correction noted there is
 one the agent invented.
 
@@ -34,7 +34,7 @@ one the agent invented.
 - **WHEN** the runner builds its prompt
 - **THEN** the prompt names `compagnon-propose`, quotes the request, and says
   to ask no question, to stop before the tasks, the traceability check
-  and the challenge, and to modify nothing outside `_compagnon/changes/`
+  and the challenge, and to modify nothing outside `.compagnon/changes/`
 
 #### Scenario: A planning run that edits the code
 

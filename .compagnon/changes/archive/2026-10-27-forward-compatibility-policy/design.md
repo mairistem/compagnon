@@ -7,7 +7,7 @@ know (proposal, Why). What the code does today:
 
 | File | Written by | Unknown key today | Where |
 |---|---|---|---|
-| `_compagnon/config.yaml`, top level, `mcp`, `review` | hand | warning `unknown_config_key` | `crates/compagnon-engine/src/config.rs` (`PROJECT_KEYS`, `SECTION_KEYS`) |
+| `.compagnon/config.yaml`, top level, `mcp`, `review` | hand | warning `unknown_config_key` | `crates/compagnon-engine/src/config.rs` (`PROJECT_KEYS`, `SECTION_KEYS`) |
 | `config.yaml`, an `inherits` entry, `changelog` | hand | error `invalid`, with the `compagnon_version` hint | `InheritSource`, `ChangelogConfig` (`deny_unknown_fields`) |
 | `config.yaml`, a role's mapping under `roles:` | hand | error `invalid` | `RoleSettingMapping` in `crates/compagnon-core/src/roles.rs` |
 | `change.yaml` | `compagnon new change`, then hand | error `invalid` | `ChangeMetadata` in `crates/compagnon-engine/src/metadata.rs` |
@@ -52,7 +52,7 @@ would be lost the day it is tolerated.
 
 ### Decision: A file written for a newer compagnon warns, unless ignoring it would weaken a check
 
-> Promoted to ADR **0013** — see `_compagnon/decisions/0013-a-file-written-for-a-newer-compagnon-warns-unless-ignoring-it-would-weaken-a-check.md`.
+> Promoted to ADR **0013** — see `.compagnon/decisions/0013-a-file-written-for-a-newer-compagnon-warns-unless-ignoring-it-would-weaken-a-check.md`.
 
 ### Decision: Each hand-written file gets its own warning code, and the existing reporting channels
 
@@ -174,12 +174,12 @@ a rule must never do. The migration expert's built-in text is not
 changed: it is shared by every project, and changing it is a workflow
 change under decision 0008. The decisions in force reach the plan
 through `compagnon instructions` (`decisions`), and a reviewer may read
-`_compagnon/decisions/` while it challenges the plan.
+`.compagnon/decisions/` while it challenges the plan.
 
 **Alternatives considered**:
 
 - A project `done_when` on `migration` in this repository's
-  `_compagnon/config.yaml`: explicit, but a restatement of the decision; left
+  `.compagnon/config.yaml`: explicit, but a restatement of the decision; left
   as an open question for the author.
 
 ### Decisions in force

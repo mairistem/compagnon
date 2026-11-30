@@ -290,7 +290,7 @@ confidence: high
 location: "evals/src/implement.rs:147-150"
 evidence: |
           check(
-              "the change is still in `_compagnon/changes/`".to_string(),
+              "the change is still in `.compagnon/changes/`".to_string(),
               file("proposal.md").is_some(),
           );
 recommendation: Say why `proposal.md` stands for the change not being archived, and split the function into the refusal's scoring and the implementation's.

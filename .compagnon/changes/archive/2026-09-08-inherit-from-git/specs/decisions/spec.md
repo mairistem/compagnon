@@ -3,13 +3,13 @@
 ### Requirement: Inheriting from a remote git repository
 
 A project SHALL be able to declare `inherits: git:` in its
-`_compagnon/config.yaml` to inherit from a remote git repository. The
+`.compagnon/config.yaml` to inherit from a remote git repository. The
 declaration supports the fields `git` (URL, mandatory), `ref` (branch or
 tag, mandatory), and `subpath` (path within the repository, optional).
 
 #### Scenario: Decisions from a git repository inherited and indexed
 
-- **GIVEN** a project whose `_compagnon/config.yaml` declares `inherits: [{git:
+- **GIVEN** a project whose `.compagnon/config.yaml` declares `inherits: [{git:
   "git@github.com:acme/compagnon-shared.git", ref: main}]`
 - **AND** a `compagnon.lock` file locking a SHA `9f2c1ab7`
 - **AND** a local cache under `~/.cache/compagnon/content/9f2c1ab7/` containing
@@ -30,7 +30,7 @@ tag, mandatory), and `subpath` (path within the repository, optional).
 ### Requirement: Git source never read from a floating branch
 
 The validator MUST refuse to expose the content of a `git:` source as long
-as no SHA has been locked in `_compagnon/compagnon.lock`. No everyday command
+as no SHA has been locked in `.compagnon/compagnon.lock`. No everyday command
 (`list`, `show`, `status`, `instructions`, `validate`, `sync`, `archive`)
 SHALL contact the network — `compagnon sources update` alone moves a pin.
 
@@ -58,7 +58,7 @@ SHALL contact the network — `compagnon sources update` alone moves a pin.
 The `compagnon sources update` command MUST, for each declared `git:` source,
 resolve the requested `ref` into a SHA via `git ls-remote`, download the
 content if the SHA is not in the cache, and write a new
-`_compagnon/compagnon.lock` where each source's SHA matches the current
+`.compagnon/compagnon.lock` where each source's SHA matches the current
 resolution. It MUST display a diff of the SHA changes before writing.
 
 #### Scenario: First update on a project without a lock
@@ -67,7 +67,7 @@ resolution. It MUST display a diff of the SHA changes before writing.
 - **WHEN** the user runs `compagnon sources update`
 - **THEN** `git ls-remote` is called to resolve the `ref`
 - **AND** a cache is populated with the SHA's content
-- **AND** a new `_compagnon/compagnon.lock` is written carrying the resolved line
+- **AND** a new `.compagnon/compagnon.lock` is written carrying the resolved line
 
 #### Scenario: Update without changes
 
@@ -128,7 +128,7 @@ inherited source.
 #### Scenario: A script in the inherited repository is ignored
 
 - **GIVEN** an inherited git repository that contains
-  `_compagnon/decisions/hook.sh`
+  `.compagnon/decisions/hook.sh`
 - **WHEN** the validator computes the index
 - **THEN** no index element references `hook.sh`
 - **AND** no compagnon command runs this file

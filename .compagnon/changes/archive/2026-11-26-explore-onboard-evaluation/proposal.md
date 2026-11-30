@@ -21,7 +21,7 @@ measure today, so a change to their text could not be judged.
     propose; information is missing; it is not worth pursuing, the code
     already does it);
   - `project.onboard` — `/compagnon-onboard` on a project; the cases
-    cover the six rows of its recommendation table (no `_compagnon/`;
+    cover the six rows of its recommendation table (no `.compagnon/`;
     thin configuration; configured with no active change; an active
     change whose plan is incomplete; an active change ready to implement;
     several active changes).

@@ -64,7 +64,7 @@ or the task list in silent disagreement.
 ### Requirement: Skill `update` stays within the planning boundary
 
 The `update` workflow MUST limit itself to the files under
-`_compagnon/changes/<name>/` and MUST NOT:
+`.compagnon/changes/<name>/` and MUST NOT:
 
 - modify project code;
 - create a missing artifact (proposal, specs, design, tasks) — that is

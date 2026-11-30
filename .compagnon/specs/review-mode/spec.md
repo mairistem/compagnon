@@ -11,7 +11,7 @@ mode is in effect and how much material the reviewers would read.
 
 ### Requirement: The project and a change set the review mode
 
-`_compagnon/config.yaml` SHALL accept a `review:` mapping whose `mode` is
+`.compagnon/config.yaml` SHALL accept a `review:` mapping whose `mode` is
 `inline` or `isolated`. A change's `change.yaml` SHALL accept the same
 `review:` mapping. The effective mode of a change SHALL be the change's
 `review.mode` when set, otherwise the project's, otherwise `inline`; its

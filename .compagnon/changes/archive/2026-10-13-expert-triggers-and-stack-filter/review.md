@@ -119,7 +119,7 @@ severity: medium
 confidence: high
 location: "proposal.md#Release note"
 evidence: |
-  - Added: A `triggers:` key in `_compagnon/config.yaml` adds the project's own
+  - Added: A `triggers:` key in `.compagnon/config.yaml` adds the project's own
 recommendation: >-
   An earlier compagnon reads `triggers:` as an unknown key: a warning, which
   fails its `compagnon validate --strict`. Tell teams to raise
@@ -177,7 +177,7 @@ history:
 ```yaml
 severity: medium
 confidence: high
-location: "_compagnon/config.yaml:14"
+location: ".compagnon/config.yaml:14"
 evidence: |
   compagnon_version: ">=0.6"
 recommendation: >-
@@ -190,7 +190,7 @@ history:
     by: migration
   - status: deferred
     by: developer
-    to: the release that ships this change (raise `compagnon_version` in `_compagnon/config.yaml` to it); the dev binary is 0.6.1, so raising it now fails `compagnon doctor --strict`, as R-migration-1 of review-record
+    to: the release that ships this change (raise `compagnon_version` in `.compagnon/config.yaml` to it); the dev binary is 0.6.1, so raising it now fails `compagnon doctor --strict`, as R-migration-1 of review-record
 ```
 
 ### newcomer

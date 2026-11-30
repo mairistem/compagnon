@@ -42,8 +42,8 @@
       in_effect, findings }`, `pub fn index(fs, layout, config) ->
       DecisionIndex`. Verified by
       `engine_decisions::index_vide_sur_projet_sans_adr`.
-- [x] 2.2 `index` walks the project's `_compagnon/decisions/` and, for each
-      `inherits: path:` source, `<path>/_compagnon/decisions/`. Respective
+- [x] 2.2 `index` walks the project's `.compagnon/decisions/` and, for each
+      `inherits: path:` source, `<path>/.compagnon/decisions/`. Respective
       origin marked. Verified by
       `engine_decisions::adr_du_projet_et_dune_source_apparaissent_avec_leur_origin`.
 - [x] 2.3 Computing `in_effect`: an `accepted` entry not superseded by

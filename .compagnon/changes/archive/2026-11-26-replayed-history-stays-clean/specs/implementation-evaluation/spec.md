@@ -56,7 +56,7 @@ it is.
 
 #### Scenario: A tree under the current names is left as it is
 
-- **GIVEN** a commit holding `_compagnon/`, a sealed decision and a `.rs`
+- **GIVEN** a commit holding `.compagnon/`, a sealed decision and a `.rs`
   file not formatted
 - **WHEN** the runner prepares a fixture from it
 - **THEN** the seal file and the `.rs` file are as committed

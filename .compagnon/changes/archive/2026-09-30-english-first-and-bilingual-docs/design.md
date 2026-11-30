@@ -28,7 +28,7 @@ team that may not work in English, while compagnon must keep parsing them.
 Headings, delta sections and `**WHEN**` / `SHALL` markers are what the
 parsers read; keeping a single English set keeps the parsers simple and the
 files portable between teams. Only prose is localized, like Gherkin keywords
-in many projects. The language lives in `_compagnon/config.yaml` rather than
+in many projects. The language lives in `.compagnon/config.yaml` rather than
 following the conversation: it is a team choice, versioned with the
 repository, and two developers get the same result. Like `mcp`, it is not
 inherited from sources — it belongs to the team writing in this repository.
@@ -54,14 +54,14 @@ agree. A test enforces identical chapter paths across languages, which is
 what keeps the two editions from drifting. Links between chapters are
 rewritten to in-page anchors and headings get mdBook-style ids, so an
 anchor that works on the site works on the single page. This follows the
-functional-core rule of `_compagnon/decisions/0001-functional-core-imperative-shell.md`:
+functional-core rule of `.compagnon/decisions/0001-functional-core-imperative-shell.md`:
 the docs module only transforms strings; reading files happens at build time.
 
 ### Decision: Accepted ADRs and the project context stay as they are
 
 Accepted decisions are sealed; rewriting their bodies to translate them
 would contradict the immutability compagnon enforces, so they are kept in French
-as dated records. `_compagnon/config.yaml` is left to the maintainers, since its
+as dated records. `.compagnon/config.yaml` is left to the maintainers, since its
 `context:` and `rules:` are injected into every agent prompt.
 
 ## Risks / Trade-offs

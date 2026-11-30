@@ -103,7 +103,7 @@ A new dedicated field at the root level:
   "decisions": [
     { "id": "0007", "qualifiedId": "project/0007",
       "title": "…", "status": "accepted", "tags": ["architecture"],
-      "path": "_compagnon/decisions/0007-….md", "origin": "project" }
+      "path": ".compagnon/decisions/0007-….md", "origin": "project" }
   ],
   …
 }

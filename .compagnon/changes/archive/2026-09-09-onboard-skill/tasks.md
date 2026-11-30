@@ -59,7 +59,7 @@
 ## 3. Repository config
 
 - [x] 3.1 Add `- onboard` to the `workflows` list of this project's
-      `_compagnon/config.yaml` — to dogfood the skill.
+      `.compagnon/config.yaml` — to dogfood the skill.
 - [x] 3.2 Update the example comment `# workflows:` of the
       `DEFAULT_CONFIG` in `crates/compagnon-engine/src/scaffold.rs` to also
       list `- onboard` (the six opt-in workflows + onboard) —

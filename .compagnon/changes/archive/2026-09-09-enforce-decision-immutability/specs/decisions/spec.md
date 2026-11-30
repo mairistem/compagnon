@@ -2,7 +2,7 @@
 
 ### Requirement: Body seal recorded by the CLI
 
-The CLI SHALL maintain a file `_compagnon/decisions/seal.yaml` — versioned
+The CLI SHALL maintain a file `.compagnon/decisions/seal.yaml` — versioned
 with the project — that lists the sealed local decisions, with, for
 each entry, the decision's `id`, the SHA-256 hash of the ADR's **body**
 (everything that follows the `---` separator closing the frontmatter),
@@ -16,16 +16,16 @@ in `YYYY-MM-DD` format.
 
 #### Scenario: Seal written when a project creates a decision
 
-- **GIVEN** a project where `_compagnon/decisions/seal.yaml` does not exist
+- **GIVEN** a project where `.compagnon/decisions/seal.yaml` does not exist
 - **WHEN** the user runs `compagnon decision new "A first choice"`
-- **THEN** the file `_compagnon/decisions/seal.yaml` is created
+- **THEN** the file `.compagnon/decisions/seal.yaml` is created
 - **AND** it contains an entry whose `id` is `"0001"` and whose
   `bodySha256` matches the hexadecimal SHA-256 of the body of the file
   `0001-a-first-choice.md` (prefixed with `sha256:`)
 
 #### Scenario: Seal file format
 
-- **GIVEN** the file `_compagnon/decisions/seal.yaml` created by the CLI
+- **GIVEN** the file `.compagnon/decisions/seal.yaml` created by the CLI
 - **WHEN** a human opens it
 - **THEN** it contains a `version: 1` key first
 - **AND** a `seals` key carrying a list whose every entry has exactly
@@ -36,15 +36,15 @@ in `YYYY-MM-DD` format.
 
 The operation `compagnon decision new <title>` MUST produce an effect plan
 that writes both the ADR **and** the corresponding entry in
-`_compagnon/decisions/seal.yaml`. If either fails, neither is written — the
+`.compagnon/decisions/seal.yaml`. If either fails, neither is written — the
 command never leaves an ADR without a seal nor a seal without an ADR.
 
 #### Scenario: Failure to write the seal cancels the creation
 
-- **GIVEN** a project in which `_compagnon/decisions/seal.yaml` is
+- **GIVEN** a project in which `.compagnon/decisions/seal.yaml` is
   write-locked by the system
 - **WHEN** the user runs `compagnon decision new "Title"`
-- **THEN** no ADR file is written in `_compagnon/decisions/`
+- **THEN** no ADR file is written in `.compagnon/decisions/`
 - **AND** the `seal.yaml` file stays unchanged
 
 ### Requirement: `decision supersede` seals the new ADR without touching the old one's seal
@@ -78,7 +78,7 @@ report discrepancies between ADRs and their seal:
   `seal.yaml`. The message names the ADR concerned and recalls that a
   deliberate modification goes through `compagnon decision seal --force`.
 - `decision_orphan_seal` — **warning** emitted for any `seal.yaml`
-  entry whose referenced ADR no longer exists in `_compagnon/decisions/`.
+  entry whose referenced ADR no longer exists in `.compagnon/decisions/`.
 
 #### Scenario: Detection of a body modified in place
 

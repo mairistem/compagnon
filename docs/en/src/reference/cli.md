@@ -361,7 +361,7 @@ each item. It writes nothing and needs no network; the `planning_root` and
 
 | Check | Passes when | Fix |
 |---|---|---|
-| `planning_root` | git does not ignore `.compagnon/`, and no former folder (`_compagnon/`) sits next to it; a warning when git cannot answer | add `!.compagnon/` to `.gitignore`; remove the former folder and have every teammate run `compagnon self-update` |
+| `planning_root` | git does not ignore `.compagnon/`, and no former planning folder sits next to it; a warning when git cannot answer | add `!.compagnon/` to `.gitignore`; remove the former folder and have every teammate run `compagnon self-update` |
 | `config.rules` | `rules:` has at least one entry, inherited ones included | `/compagnon-configure` |
 | `config.language` | `language:` is set | add `language: <code>` |
 | `config.keys` | `.compagnon/config.yaml` has no key this Compagnon ignores — a warning only | correct or remove the key, or `compagnon self-update` |

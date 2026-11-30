@@ -24,7 +24,7 @@ history:
     by: skeptic
   - status: fixed
     by: product
-    ref: proposal.md release note and design.md Migration Plan name `skeptic` and `newcomer` set to `never` in `_compagnon/config.yaml`
+    ref: proposal.md release note and design.md Migration Plan name `skeptic` and `newcomer` set to `never` in `.compagnon/config.yaml`
   - status: fixed
     by: skeptic
     note: verified in both artifacts
@@ -91,14 +91,14 @@ location: "design.md#Migration Plan"
 evidence: |
   Nothing is migrated: archived changes are never checked. An active change
 recommendation: >-
-  Raise `compagnon_version` in this repository's `_compagnon/config.yaml` to the
+  Raise `compagnon_version` in this repository's `.compagnon/config.yaml` to the
   release that ships the record, and document the advice for teams.
 history:
   - status: open
     by: migration
   - status: deferred
     by: architect
-    to: the release that ships this change (bump `compagnon_version` to it in `_compagnon/config.yaml`); the dev binary is 0.6.1, so raising it now fails `compagnon doctor --strict`
+    to: the release that ships this change (bump `compagnon_version` to it in `.compagnon/config.yaml`); the dev binary is 0.6.1, so raising it now fails `compagnon doctor --strict`
 ```
 
 ## code.review

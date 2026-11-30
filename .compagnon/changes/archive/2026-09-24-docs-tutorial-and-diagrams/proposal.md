@@ -74,7 +74,7 @@ with no new section:
 - In **§5 (Concepts)**, under the "Deltas" subsection: a
   `sequenceDiagram` of the lifecycle of a delta from its birth
   (editing `specs/<capa>/spec.md` in the change) to the merge
-  (`compagnon archive` → content written to `_compagnon/specs/<capa>/spec.md`).
+  (`compagnon archive` → content written to `.compagnon/specs/<capa>/spec.md`).
 
 ## Capabilities
 

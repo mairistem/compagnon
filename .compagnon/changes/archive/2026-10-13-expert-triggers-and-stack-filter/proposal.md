@@ -20,7 +20,7 @@ of which a typical project does not use — noise the reviewer must sort.
   for user interface; queries and concurrency for performance; deployment,
   CI and infrastructure files for operations; migrations, schemas and API
   definitions for migration).
-- An optional project-level `triggers:` key in `_compagnon/config.yaml`, same
+- An optional project-level `triggers:` key in `.compagnon/config.yaml`, same
   shape, for the paths only the team knows to be sensitive. Project only;
   an inherited source's `triggers:` is not read.
 - **The change's diff**, defined deterministically through git: the
@@ -111,7 +111,7 @@ None.
   change's diff suggests; `compagnon validate` warns (`domain_suggested`)
   when a suggested domain is neither ticked nor kept unticked with a
   reason on its line (`- [ ] security — reason`).
-- Added: A `triggers:` key in `_compagnon/config.yaml` adds the project's own
+- Added: A `triggers:` key in `.compagnon/config.yaml` adds the project's own
   sensitive paths and patterns. An earlier compagnon ignores it with an
   `unknown_config_key` warning, which fails its `compagnon validate
   --strict`: raise `compagnon_version` to this release when you add it.

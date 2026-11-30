@@ -2,7 +2,7 @@
 
 ## Context
 
-An archived change lives in `_compagnon/changes/archive/<date>-<name>/` with its
+An archived change lives in `.compagnon/changes/archive/<date>-<name>/` with its
 `proposal.md` (`## Why`, `## What Changes`, …) and its spec deltas under
 `specs/**/spec.md`, parsed by `compagnon_core::parser::parse_delta`. Nothing
 parses a proposal today. `compagnon validate` checks active changes only
@@ -46,7 +46,7 @@ with `generate_release_notes: true` only.
 
 ### Decision: A pure `compagnon_core::changelog` module decides everything
 
-Following `_compagnon/decisions/0001-functional-core-imperative-shell.md`,
+Following `.compagnon/decisions/0001-functional-core-imperative-shell.md`,
 `compagnon_core::changelog` holds:
 
 - `release_note::parse(proposal) -> Parsed<ReleaseNote>` (`Absent`,
@@ -79,7 +79,7 @@ not testable without a file system, against 0001); reusing the spec parser
 
 `compagnon_engine::changelog::gather` runs, with the project root as working
 directory: `git rev-parse --is-inside-work-tree`; then, for each explicit
-ref, `git ls-tree -d --name-only <ref> -- _compagnon/changes/archive/` (`-d`
+ref, `git ls-tree -d --name-only <ref> -- .compagnon/changes/archive/` (`-d`
 keeps folders only, so the archive's `.gitkeep` is not a change; paths are
 relative to the working directory, so a project nested in a repository
 works); and, when `--since` is absent, `git tag --list v*`, handing the
@@ -88,7 +88,7 @@ names to `default_since`. `--until` absent means the working tree
 `unknown_ref`. Outside a git repository, every archived change is listed
 with the `not_a_git_repository` warning, and explicit refs fail. The
 `ProcessRunner` port is the one of
-`_compagnon/decisions/0002-crate-graph-as-dependency-rule.md`; the crate graph is
+`.compagnon/decisions/0002-crate-graph-as-dependency-rule.md`; the crate graph is
 unchanged (`compagnon-engine` reads, `compagnon-core` decides, `compagnon-cli` renders
 and writes).
 
@@ -124,7 +124,7 @@ refuses as malformed).
 
 The four changes archived since `v0.4.0` have no release note; the fallback
 would turn their What Changes into `Changed` items duplicating the curated
-`[Unreleased]` entries. `_compagnon/config.yaml` lists them under
+`[Unreleased]` entries. `.compagnon/config.yaml` lists them under
 `changelog.exclude` (project-only, like `mcp:`, not inherited). Running
 `compagnon changelog --write` then adopts the hand-written `## [Unreleased]`
 heading: the managed section holds this change's items, the curated

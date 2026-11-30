@@ -278,7 +278,7 @@ figure.diagram { margin: 0; display: grid; gap: 10px; min-width: 0; }
 <pre><span class="l" style="animation-delay:0.00s"><span class="p">&gt;</span> <span class="u">Prepare a plan for PROJ-123</span></span>
 
 <span class="l" style="animation-delay:0.18s"><span class="c">●</span> Reading ticket <span class="y">PROJ-123</span> — “Dark mode for the dashboard”</span>
-<span class="l" style="animation-delay:0.27s"><span class="c">●</span> Writing the plan in <span class="m">_compagnon/changes/</span>dark-mode/</span>
+<span class="l" style="animation-delay:0.27s"><span class="c">●</span> Writing the plan in <span class="m">.compagnon/changes/</span>dark-mode/</span>
 <span class="l" style="animation-delay:0.36s">    <span class="c">✓</span> proposal.md   <span class="m">why, and what changes</span></span>
 <span class="l" style="animation-delay:0.45s">    <span class="c">✓</span> specs/        <span class="m">the expected behavior</span></span>
 <span class="l" style="animation-delay:0.54s">    <span class="c">✓</span> design.md     <span class="m">how it will be built</span></span>
@@ -509,7 +509,7 @@ figure.diagram { margin: 0; display: grid; gap: 10px; min-width: 0; }
       <div class="callout tip"><strong>No Jira connection?</strong> Claude says so, writes the plan from your request alone, and still names the ticket as “content not retrieved”.</div>
       <h2>Set it up</h2>
       <p>Jira reaches Claude Code through an MCP server — a connector to another tool. Compagnon only needs the name of its ticket-reading tool, in the project configuration:</p>
-      <div class="codeblock"><header><span>_compagnon/config.yaml</span><button class="copy" type="button" id="copy-yaml" data-copy>Copy</button></header><pre>mcp:
+      <div class="codeblock"><header><span>.compagnon/config.yaml</span><button class="copy" type="button" id="copy-yaml" data-copy>Copy</button></header><pre>mcp:
   jira_tool: mcp__atlassian__getJiraIssue</pre></div>
       <p><code>compagnon init</code> fills it in for you when it finds a Jira or Atlassian server in your Claude Code setup.</p>
       <h2>What Claude may do with Jira</h2>

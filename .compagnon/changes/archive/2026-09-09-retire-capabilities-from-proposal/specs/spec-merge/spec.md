@@ -5,7 +5,7 @@
 When a change carries `retire_capabilities: true` in its
 `change.yaml`, and a `## REMOVED Requirements` delta removes **all**
 the requirements of a main spec, `compagnon sync` MUST write a plan that
-**deletes** the file `_compagnon/specs/<capa>/spec.md` in a single atomic
+**deletes** the file `.compagnon/specs/<capa>/spec.md` in a single atomic
 operation, rather than leaving it empty or refusing.
 
 Without the marker, the behavior remains as today: refusal with the
@@ -14,12 +14,12 @@ stable code `would_leave_spec_without_requirement`.
 #### Scenario: Removing a capability with the marker → file deleted
 
 - **GIVEN** a project containing a main spec
-  `_compagnon/specs/user-auth/spec.md` with a single requirement `Login`
+  `.compagnon/specs/user-auth/spec.md` with a single requirement `Login`
 - **AND** a change whose `change.yaml` carries `retire_capabilities: true`
-- **AND** a delta `_compagnon/changes/<c>/specs/user-auth/spec.md` that
+- **AND** a delta `.compagnon/changes/<c>/specs/user-auth/spec.md` that
   lists the requirement `Login` under `## REMOVED Requirements`
 - **WHEN** the user runs `compagnon sync <c>`
-- **THEN** the file `_compagnon/specs/user-auth/spec.md` no longer exists
+- **THEN** the file `.compagnon/specs/user-auth/spec.md` no longer exists
   after execution
 - **AND** the sync report lists the file in `deleted[]`
 
@@ -27,7 +27,7 @@ stable code `would_leave_spec_without_requirement`.
 
 - **GIVEN** the same context, but **without** `retire_capabilities: true`
 - **WHEN** the user runs `compagnon sync <c>`
-- **THEN** no write or deletion happens on `_compagnon/specs/`
+- **THEN** no write or deletion happens on `.compagnon/specs/`
 - **AND** the error message names the stable code
   `would_leave_spec_without_requirement`
 
@@ -37,7 +37,7 @@ stable code `would_leave_spec_without_requirement`.
 - **AND** a `retire_capabilities: true` change whose delta removes
   only `Login`
 - **WHEN** the user runs `compagnon sync <c>`
-- **THEN** the file `_compagnon/specs/<capa>/spec.md` still exists,
+- **THEN** the file `.compagnon/specs/<capa>/spec.md` still exists,
   still contains `Logout`, and does not appear in `deleted[]`
 - **AND** the marker triggered nothing beyond a normal merge
 

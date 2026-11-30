@@ -176,7 +176,7 @@ the documented early-sync use); a `--force` on archive (the escape is an
 ```json
 {
   "changeName": "add-sessions",
-  "path": "_compagnon/changes/add-sessions/review.md",
+  "path": ".compagnon/changes/add-sessions/review.md",
   "exists": true,
   "format": 1,
   "steps": [
@@ -268,7 +268,7 @@ data that never varies per project).
 Nothing is migrated: archived changes are never checked. An active change
 started earlier gets `review_blocked` at archive until it has a record or
 its review roles are off; a team that does not use the skills at all sets
-`skeptic` and `newcomer` to `never` in `_compagnon/config.yaml`. A team mixing
+`skeptic` and `newcomer` to `never` in `.compagnon/config.yaml`. A team mixing
 compagnon versions raises `compagnon_version` to the release that ships the
 record, so that nobody archives with a compagnon that ignores the gate. Rollback: revert the commit; `review.md` files
 are then ignored.

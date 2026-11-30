@@ -18,7 +18,7 @@
         spec deltas (ADDED/MODIFIED/REMOVED/RENAMED), capabilities,
         first-class ADRs.
       - What was **set aside or done differently**: Rust rather
-        than TypeScript, visible `_compagnon/` rather than hidden, pure
+        than TypeScript, visible `.compagnon/` rather than hidden, pure
         core + imperative shell rather than a monolithic binary.
       - What is **specific to compagnon**: K3 seal, K6 drifts,
         K7 promotion, project-side configurable MCP, `compagnon docs`,
@@ -228,7 +228,7 @@
       ```markdown
       ## Associated compagnon change
 
-      <!-- Name of the folder under `_compagnon/changes/` or link to its
+      <!-- Name of the folder under `.compagnon/changes/` or link to its
            archive. A PR without a compagnon change is acceptable for a
            trivial fix (typo, doc correction). -->
 
@@ -259,7 +259,7 @@
       the truncated sentence, add two `#### Scenario:` scenarios
       that check the order of the paths in `docs/compagnon.md` and the
       presence of the two one-liners in `README.md`. The delta lives
-      at `_compagnon/changes/public-launch-polish/specs/distribution/spec.md`.
+      at `.compagnon/changes/public-launch-polish/specs/distribution/spec.md`.
 - [x] 8.1 `compagnon validate --strict` — green on the change
       (`compagnon validate public-launch-polish --strict`); the main
       requirement also becomes strict-green after `compagnon archive`,

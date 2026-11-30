@@ -7,7 +7,7 @@ Every task's definition of done also includes `cargo fmt --all --check`,
 no assumption about path separators or line endings.
 
 Groups 1 to 4 are written under the current crate names (`codev-*`), with
-the new names already in the values (`_compagnon`, `compagnon.lock`, …); group 5
+the new names already in the values (`.compagnon`, `compagnon.lock`, …); group 5
 renames the crates and the repository.
 
 ## 1. Former names and root discovery
@@ -17,7 +17,7 @@ renames the crates and the repository.
   binary stem, with a module comment stating it is the only place the
   former name may appear in code; verified by a unit test
   `legacy_names_are_the_codev_ones`.
-- [x] 1.2 Rename the current constants: `PLANNING_DIR = "_compagnon"`,
+- [x] 1.2 Rename the current constants: `PLANNING_DIR = ".compagnon"`,
   `LOCK_FILE = "compagnon.lock"`, the version key `compagnon_version` (config
   loader, doctor check id, `codev_version_unsatisfied` →
   `compagnon_version_unsatisfied`), `SKILL_PREFIX = "compagnon"`, the managed
@@ -32,7 +32,7 @@ renames the crates and the repository.
   `no_json_code_contains_the_former_name` iterating the codes.
 - [x] 1.4 In `root::discover`, return `legacy_root` naming the
   directory and `compagnon migrate` when an ancestor holds `_codev/` and no
-  `_compagnon/`; `_compagnon/` wins when both exist; doctor goes through the
+  `.compagnon/`; `.compagnon/` wins when both exist; doctor goes through the
   same discovery; verified by engine tests
   `a_codev_root_is_refused_with_legacy_root`,
   `doctor_in_a_codev_project_fails_with_legacy_root`,
@@ -89,7 +89,7 @@ renames the crates and the repository.
 ## 3. Changelog, bridge, update URLs
 
 - [x] 3.1 In `changelog::ls_tree`, list `_codev/changes/archive/` at a ref
-  whose tree has no `_compagnon/` but has `_codev/`; verified by an engine
+  whose tree has no `.compagnon/` but has `_codev/`; verified by an engine
   test with the `ProcessRunner` fake
   `a_range_spanning_the_migration_lists_only_changes_archived_after_it`,
   and the existing changelog scenarios' tests renamed.
@@ -171,7 +171,7 @@ renames the crates and the repository.
   `codev_engine` / `codev_agents` path, and `Cargo.lock`; verified by
   `cargo build --release --bin compagnon` and `cargo test --workspace`.
 - [x] 5.2 Run `target/release/compagnon migrate --dry-run` then
-  `compagnon migrate` on this repository: `_codev/` becomes `_compagnon/` (this
+  `compagnon migrate` on this repository: `_codev/` becomes `.compagnon/` (this
   change included), `compagnon.lock`, `compagnon_version` keeping `">=0.6"`
   (then bumped by hand to `">=0.7"`), skills
   `.claude/skills/compagnon-*`, `CLAUDE.md`, workflows; verified by
@@ -204,7 +204,7 @@ renames the crates and the repository.
 
 - [x] 6.1 Make the runner run `compagnon migrate` on a case's directory built
   from a `ref` whose tree holds `_codev/`, before writing the case's files
-  under `_compagnon/`; verified by a test in `evals/tests`
+  under `.compagnon/`; verified by a test in `evals/tests`
   `a_case_pinned_before_the_rename_is_migrated_before_it_runs`.
 - [x] 6.2 Run `compagnon-evals compare` for every step the skills cover and
   re-record with `compagnon-evals baseline` only the steps whose quality

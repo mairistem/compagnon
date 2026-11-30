@@ -14,7 +14,7 @@ remove the capability".
 The marker is already reserved in `ChangeMetadata` but nobody reads
 it. F5 delivers the feature behind it: when a change removes all the
 requirements of a spec **and** declares `retire_capabilities: true`,
-`sync`/`archive` **deletes** the file `_compagnon/specs/<capa>/spec.md`
+`sync`/`archive` **deletes** the file `.compagnon/specs/<capa>/spec.md`
 instead of leaving it empty or refusing.
 
 This closes the CRUD loop on specs — without this step, an obsolete

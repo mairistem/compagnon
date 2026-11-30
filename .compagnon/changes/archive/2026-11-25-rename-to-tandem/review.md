@@ -37,7 +37,7 @@ location: "specs/migration/spec.md#Requirement: A codev project is detected and 
 evidence: |
   SHALL fail with the code `legacy_root`, naming the directory found
   and telling the user to run `compagnon migrate`.
-recommendation: 'Specify that `compagnon init` where `_codev/` exists and `_compagnon/` does not fails with `legacy_root` and writes nothing; add a scenario and a CLI test.'
+recommendation: 'Specify that `compagnon init` where `_codev/` exists and `.compagnon/` does not fails with `legacy_root` and writes nothing; add a scenario and a CLI test.'
 history:
   - status: open
     by: skeptic
@@ -56,7 +56,7 @@ confidence: high
 location: "specs/migration/spec.md#Requirement: `compagnon migrate` converts a codev project in place"
 raised_by: [skeptic, ops]
 evidence: |
-  nothing. Run where `_compagnon/` exists and `_codev/` does not, it SHALL do nothing, exit 0,
+  nothing. Run where `.compagnon/` exists and `_codev/` does not, it SHALL do nothing, exit 0,
   and say the project is already migrated.
 recommendation: 'Decide "already migrated" from every item the migration touches so a second run completes an interrupted one; on a failed operation exit 1 with `migration_incomplete`, naming the path, the error and the operations applied; add scenario and tests. (Folded from R-ops-3.)'
 history:
@@ -96,7 +96,7 @@ severity: low
 confidence: high
 location: "tasks.md#5. Renaming the repository's contents"
 evidence: |
-  `compagnon migrate` on this repository: `_codev/` becomes `_compagnon/` (this
+  `compagnon migrate` on this repository: `_codev/` becomes `.compagnon/` (this
     change included), `compagnon.lock`, `compagnon_version: ">=0.7"`, skills
 recommendation: 'Expect the value kept by migrate, then bump it by hand.'
 history:
@@ -249,7 +249,7 @@ confidence: high
 location: "specs/migration/spec.md#Requirement: `compagnon migrate` converts a codev project in place"
 evidence: |
   - rename the key `codev_version` to `compagnon_version` in
-    `_compagnon/config.yaml`, keeping its value, its comments and the rest of
+    `.compagnon/config.yaml`, keeping its value, its comments and the rest of
     the file byte for byte;
 recommendation: 'Check the requirement against the running version before writing; refuse with a code naming it, or rewrite it; test and document.'
 history:

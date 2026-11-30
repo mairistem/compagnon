@@ -75,7 +75,7 @@
 ## 4. This repository's config and dogfooding
 
 - [x] 4.1 Add `- sync` and `- archive` to the `workflows` list of this
-      project's `_compagnon/config.yaml`.
+      project's `.compagnon/config.yaml`.
 - [x] 4.2 Run `cargo install --path crates/compagnon-cli` then `compagnon update`.
       Check that `.claude/skills/compagnon-sync/SKILL.md` and
       `.claude/skills/compagnon-archive/SKILL.md` appear with the right

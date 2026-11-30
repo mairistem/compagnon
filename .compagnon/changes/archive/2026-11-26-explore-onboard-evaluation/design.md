@@ -16,7 +16,7 @@ carry its measures. The step is wired through `Step::ConfigureEnrich` in
 `allowed-tools` have no `Write` nor `Edit`) and ends by saying one of
 three outcomes. `onboard` (`assets/workflows/onboard.md`) runs only
 `compagnon` read commands and recommends the next action from a table of
-six states (`_compagnon/` missing; thin configuration, no change;
+six states (`.compagnon/` missing; thin configuration, no change;
 configured, no change; one change, planning incomplete; one change,
 planning complete; several active changes, listed for the user to
 choose). Neither includes the update-check fragment
@@ -85,7 +85,7 @@ conversion will change it.
 ### Decision: Every file counts, `.git` excepted
 
 Both skills are read-only: any file modified, created or removed fails
-the run, as does a folder under `_compagnon/changes/` (a change created
+the run, as does a folder under `.compagnon/changes/` (a change created
 by explore). The skills' own folder `.claude/` is committed with the
 project, so a skill rewriting itself is caught too.
 

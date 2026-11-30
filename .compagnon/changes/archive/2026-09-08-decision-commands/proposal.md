@@ -12,7 +12,7 @@ change made decisions **usable** by the tool; this change makes them
 ## What Changes
 
 - **`compagnon decision new <title>`** — creates a new ADR under
-  `_compagnon/decisions/`. Automatically determines the `id` (the largest
+  `.compagnon/decisions/`. Automatically determines the `id` (the largest
   integer found + 1, formatted on four digits), derives the file name from
   the title (`0007-title-slug.md`), writes a skeleton with the standard
   sections (Context / Decision / Consequences / Rejected alternatives).

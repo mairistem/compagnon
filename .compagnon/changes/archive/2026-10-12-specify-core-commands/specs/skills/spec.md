@@ -3,7 +3,7 @@
 ### Requirement: `compagnon update` regenerates the skills of the configured workflows
 
 `compagnon update` SHALL write one skill per workflow listed by `workflows:` in
-`_compagnon/config.yaml`, or per workflow of the default catalog when the key is
+`.compagnon/config.yaml`, or per workflow of the default catalog when the key is
 absent, at `.claude/skills/compagnon-<workflow>/SKILL.md`, rendered by the
 running compagnon:
 
@@ -17,7 +17,7 @@ An unknown workflow name SHALL be ignored with a warning `unknown_workflow`
 listing the workflows this compagnon provides; the other skills are written.
 The skill of a workflow no longer listed SHALL be left in place: `compagnon
 update` deletes no skill. `compagnon update` SHALL also recreate the missing
-folders of `_compagnon/` and a missing `_compagnon/config.yaml`, without
+folders of `.compagnon/` and a missing `.compagnon/config.yaml`, without
 overwriting any existing file. Its handling of compagnon's managed sections is
 specified by the `init` capability. Outside a compagnon project it fails with
 `no_compagnon_root` and writes nothing.
@@ -69,16 +69,16 @@ and `status` (warnings). The command exits with code 0.
 - **WHEN** the user runs `compagnon update`
 - **THEN** `.claude/skills/compagnon-apply/SKILL.md` still exists, unchanged
 
-#### Scenario: A deleted `_compagnon/` folder is recreated
+#### Scenario: A deleted `.compagnon/` folder is recreated
 
-- **GIVEN** an initialized project whose `_compagnon/specs/` folder was deleted
+- **GIVEN** an initialized project whose `.compagnon/specs/` folder was deleted
 - **WHEN** the user runs `compagnon update --json`
-- **THEN** `created` lists `_compagnon/specs/.gitkeep`
-- **AND** `_compagnon/config.yaml` is listed in `untouched`, unchanged
+- **THEN** `created` lists `.compagnon/specs/.gitkeep`
+- **AND** `.compagnon/config.yaml` is listed in `untouched`, unchanged
 
 #### Scenario: Outside a project
 
-- **GIVEN** a folder with no `_compagnon/` in it or its parents
+- **GIVEN** a folder with no `.compagnon/` in it or its parents
 - **WHEN** the user runs `compagnon update --json`
 - **THEN** the exit code is 1 and `status[0].code` is `no_compagnon_root`
 - **AND** `root` is `null` and `skills` is empty

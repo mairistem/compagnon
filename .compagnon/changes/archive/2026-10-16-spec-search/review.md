@@ -296,7 +296,7 @@ severity: low
 confidence: high
 location: "specs/skills/spec.md#Requirement: The `propose` skill reads the existing requirements its instructions name"
 evidence: |
-  - **GIVEN** a project whose `_compagnon/specs/` is empty
+  - **GIVEN** a project whose `.compagnon/specs/` is empty
   - **WHEN** the `compagnon-propose` skill writes the delta specs
   - **THEN** it goes on with the request and the code, the list of existing
     requirements being empty
@@ -322,7 +322,7 @@ evidence: |
   `compagnon show <capability>::<requirement>` slices the requirement from the
   spec's source by the span the parser gives — heading, description and
   scenarios, byte for byte — so that what an agent copies into a `MODIFIED`
-recommendation: "Joining the argument to `specs/` (Layout::spec_file) lets `compagnon show \"../../x\"` or an absolute path read any `spec.md` outside `_compagnon/specs/`, without a prompt since the skills allow `Bash(compagnon:*)`. Accept a capability only if it is one of the names `compagnon_engine::specs::list` returns, `unknown_capability` otherwise; add a test `show_refuses_a_capability_outside_the_specs`."
+recommendation: "Joining the argument to `specs/` (Layout::spec_file) lets `compagnon show \"../../x\"` or an absolute path read any `spec.md` outside `.compagnon/specs/`, without a prompt since the skills allow `Bash(compagnon:*)`. Accept a capability only if it is one of the names `compagnon_engine::specs::list` returns, `unknown_capability` otherwise; add a test `show_refuses_a_capability_outside_the_specs`."
 history:
   - status: open
     by: security

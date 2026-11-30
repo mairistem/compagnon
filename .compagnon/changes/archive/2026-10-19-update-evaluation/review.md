@@ -164,7 +164,7 @@ severity: low
 confidence: high
 location: "evals/tests/fixture.rs:104-126"
 evidence: |
-  write(&repo.join("_compagnon/specs/a/spec.md"), "before the change\n");
+  write(&repo.join(".compagnon/specs/a/spec.md"), "before the change\n");
 recommendation: "Reword the texts, extend the module doc, and extract the shared setup."
 history:
   - status: open

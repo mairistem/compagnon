@@ -71,7 +71,7 @@ French.
 
 `guides/approve-a-plan.md` SHALL explain, without Claude Code or a
 terminal, where a plan arrives — among the request's changed files, in
-`_compagnon/changes/<name>/`, on GitHub and GitLab alike — where its points to discuss are, and how
+`.compagnon/changes/<name>/`, on GitHub and GitLab alike — where its points to discuss are, and how
 to comment, ask for changes and approve on GitHub and on GitLab; it MUST
 hold no fenced shell block. `guides/start-from-nothing.md` SHALL say what
 to get first — Claude Code and a folder for the project — and its fenced
@@ -84,7 +84,7 @@ run `compagnon init`.
   `guides/start-from-nothing.md`
 - **WHEN** the test suite of `compagnon-cli` runs
 - **THEN** the approving page holds no fenced shell block, names GitHub
-  and GitLab, and names `_compagnon/changes/` as where the plan is
+  and GitLab, and names `.compagnon/changes/` as where the plan is
 - **AND** in French, each quoted button label stands between parentheses
   after its action, never as inline code
 - **AND** the starting page names Claude Code before its first shell

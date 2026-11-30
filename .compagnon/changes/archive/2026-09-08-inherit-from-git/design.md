@@ -79,7 +79,7 @@ can empty `~/.cache/compagnon/` when in doubt.
 
 ### Decision: TOML lock, an accepted new dependency
 
-`_compagnon/compagnon.lock` in TOML:
+`.compagnon/compagnon.lock` in TOML:
 
 ```toml
 version = 1
@@ -155,7 +155,7 @@ validation by extension is already used elsewhere in the code.
 - **Corrupted cache** (SHA locked but `content/<sha>/` folder incomplete
   because a previous command was interrupted).
   → **Mitigation**: the folder's presence is not taken as sufficient
-  proof; the loader checks that it contains at least a `_compagnon/` or a
+  proof; the loader checks that it contains at least a `.compagnon/` or a
   `.md` — otherwise a `cache_incomplete` warning invites the user to rerun
   `sources update`.
 - **SSH URLs with `~` in the path** are not affected: nothing is expanded

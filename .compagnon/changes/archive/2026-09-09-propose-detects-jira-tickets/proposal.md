@@ -51,7 +51,7 @@ Decided with Ludovic after a `/compagnon-explore` exploration
   `mcp__claude_ai_Atlassian__getJiraIssue`. No other MCP tool is
   added — the skill has no need to search or modify tickets.
 - **No boundary change** — the skill remains unable to write outside
-  `_compagnon/changes/<name>/`.
+  `.compagnon/changes/<name>/`.
 
 ## Capabilities
 
@@ -96,5 +96,5 @@ None.
     the first detected ticket; the others are just mentioned.
     Deferrable if the pattern becomes recurrent.
   - **Project configuration of the pattern** — no `ticket_pattern:`
-    field in `_compagnon/config.yaml` for V1. The generic pattern
+    field in `.compagnon/config.yaml` for V1. The generic pattern
     `[A-Z]{2,}-\d+` is enough for all standard Atlassian orgs.

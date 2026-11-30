@@ -29,7 +29,7 @@ that in its own pull request; covering `sync`, `archive` or `apply` outside
 
 ### Decision: A case carries its change folder, laid on the state before the change
 
-The case holds `change/`, the files of `_compagnon/changes/<change>/` as the
+The case holds `change/`, the files of `.compagnon/changes/<change>/` as the
 archive keeps them: the proposal, the delta specs, the design and the
 tasks as the author approved them. They are laid on `ref`, the commit
 before the change was merged, where the main specs are those the deltas

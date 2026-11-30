@@ -144,8 +144,8 @@ has no effect: the decisions it lists keep their place in the index.
 ### Requirement: Inherited decisions taken into account
 
 When a project declares `inherits: path: <path>` in its
-`_compagnon/config.yaml`, the validator MUST also parse the ADRs of
-`<path>/_compagnon/decisions/` and merge them into the index with their
+`.compagnon/config.yaml`, the validator MUST also parse the ADRs of
+`<path>/.compagnon/decisions/` and merge them into the index with their
 `origin` visible.
 
 #### Scenario: ADR from an inherited source appears in the index
@@ -217,19 +217,19 @@ can be written before it is accepted with `compagnon decision accept`.
 
 #### Scenario: Creation in a project without ADRs
 
-- **GIVEN** a project whose `_compagnon/decisions/` directory is empty
+- **GIVEN** a project whose `.compagnon/decisions/` directory is empty
 - **WHEN** the user runs `compagnon decision new "A first choice"`
-- **THEN** the file `_compagnon/decisions/0001-a-first-choice.md` is created
+- **THEN** the file `.compagnon/decisions/0001-a-first-choice.md` is created
 - **AND** its frontmatter carries `id: "0001"`, `title: "A first choice"`,
   `status: proposed`, and a date in `YYYY-MM-DD` format
-- **AND** `_compagnon/decisions/seal.yaml` carries no entry for `0001`
+- **AND** `.compagnon/decisions/seal.yaml` carries no entry for `0001`
 
 #### Scenario: Sequential numbering
 
-- **GIVEN** a project whose `_compagnon/decisions/` directory already contains
+- **GIVEN** a project whose `.compagnon/decisions/` directory already contains
   six ADRs numbered `0001` to `0006`
 - **WHEN** the user runs `compagnon decision new "A seventh choice"`
-- **THEN** the file `_compagnon/decisions/0007-a-seventh-choice.md` is created
+- **THEN** the file `.compagnon/decisions/0007-a-seventh-choice.md` is created
 - **AND** its `id` is `"0007"`
 
 #### Scenario: Customizable status
@@ -238,7 +238,7 @@ can be written before it is accepted with `compagnon decision accept`.
 - **WHEN** the user runs `compagnon decision new "Settled choice"
   --status accepted`
 - **THEN** the created ADR carries `status: accepted`
-- **AND** its body is sealed in `_compagnon/decisions/seal.yaml`
+- **AND** its body is sealed in `.compagnon/decisions/seal.yaml`
 
 #### Scenario: Empty title rejected
 
@@ -316,11 +316,11 @@ exits with code 1.
 #### Scenario: Header of a local decision
 
 - **GIVEN** a local ADR `0001` titled `Foundation`, `accepted`, tagged
-  `arch`, at `_compagnon/decisions/0001-foundation.md`
+  `arch`, at `.compagnon/decisions/0001-foundation.md`
 - **WHEN** the user runs `compagnon decision show 0001`
 - **THEN** the output starts with `ID:     0001 (project/0001)`, then the
   title, status, date and `Tags:   arch` lines
-- **AND** `File:` gives `_compagnon/decisions/0001-foundation.md`
+- **AND** `File:` gives `.compagnon/decisions/0001-foundation.md`
 - **AND** the file's content follows, unchanged
 
 #### Scenario: An inherited decision
@@ -422,13 +422,13 @@ Compagnon contract.
 ### Requirement: Inheritance from a remote git repository
 
 A project SHALL be able to declare `inherits: git:` in its
-`_compagnon/config.yaml` to inherit from a remote git repository. The
+`.compagnon/config.yaml` to inherit from a remote git repository. The
 declaration supports the fields `git` (URL, mandatory), `ref` (branch or
 tag, mandatory), and `subpath` (path within the repository, optional).
 
 #### Scenario: Decisions from a git repository inherited and indexed
 
-- **GIVEN** a project whose `_compagnon/config.yaml` declares `inherits: [{git:
+- **GIVEN** a project whose `.compagnon/config.yaml` declares `inherits: [{git:
   "git@github.com:acme/compagnon-shared.git", ref: main}]`
 - **AND** a `compagnon.lock` file locking a SHA `9f2c1ab7`
 - **AND** a local cache under `~/.cache/compagnon/content/9f2c1ab7/` containing
@@ -450,7 +450,7 @@ tag, mandatory), and `subpath` (path within the repository, optional).
 ### Requirement: A git source is never read from a floating branch
 
 The validator MUST refuse to expose the content of a `git:` source until
-a SHA has been locked in `_compagnon/compagnon.lock`. No everyday command
+a SHA has been locked in `.compagnon/compagnon.lock`. No everyday command
 (`list`, `show`, `status`, `instructions`, `validate`, `sync`, `archive`)
 SHALL contact an inherited source's remote — only `compagnon sources update`
 moves a pin. The daily update check of `compagnon status`, a request to the
@@ -481,7 +481,7 @@ network access of an everyday command.
 The `compagnon sources update` command MUST, for each declared `git:` source,
 resolve the requested `ref` to a SHA via `git ls-remote`, download the
 content if the SHA is not in the cache, and write a new
-`_compagnon/compagnon.lock` in which the SHA of each source matches the current
+`.compagnon/compagnon.lock` in which the SHA of each source matches the current
 resolution. It MUST display a diff of the SHA changes before
 writing.
 
@@ -491,7 +491,7 @@ writing.
 - **WHEN** the user runs `compagnon sources update`
 - **THEN** `git ls-remote` is called to resolve the `ref`
 - **AND** a cache is populated with the content of the SHA
-- **AND** a new `_compagnon/compagnon.lock` is written carrying the resolved
+- **AND** a new `.compagnon/compagnon.lock` is written carrying the resolved
   line
 
 #### Scenario: Update without changes
@@ -552,14 +552,14 @@ an inherited source.
 
 #### Scenario: A script in the inherited repository is ignored
 
-- **GIVEN** an inherited git repository that contains `_compagnon/decisions/hook.sh`
+- **GIVEN** an inherited git repository that contains `.compagnon/decisions/hook.sh`
 - **WHEN** the validator computes the index
 - **THEN** no element of the index references `hook.sh`
 - **AND** no Compagnon command runs that file
 
 ### Requirement: Body seal recorded by the CLI
 
-The CLI SHALL maintain a `_compagnon/decisions/seal.yaml` file — versioned
+The CLI SHALL maintain a `.compagnon/decisions/seal.yaml` file — versioned
 with the project — that records the sealed local decisions, with, for
 each entry, the `id` of the decision, the SHA-256 hash of the ADR's
 **body** (everything that follows the `---` separator closing the
@@ -573,17 +573,17 @@ a seal is an `id`, a `bodySha256` prefixed with `sha256:`, and a
 
 #### Scenario: Seal written when a decision is created
 
-- **GIVEN** a project in which `_compagnon/decisions/seal.yaml` does not exist
+- **GIVEN** a project in which `.compagnon/decisions/seal.yaml` does not exist
 - **WHEN** the user runs `compagnon decision new "A first choice" --status
   accepted`
-- **THEN** the file `_compagnon/decisions/seal.yaml` is created
+- **THEN** the file `.compagnon/decisions/seal.yaml` is created
 - **AND** it contains an entry whose `id` is `"0001"` and whose
   `bodySha256` matches the hexadecimal SHA-256 of the body of the file
   `0001-a-first-choice.md` (prefixed with `sha256:`)
 
 #### Scenario: Seal file format
 
-- **GIVEN** the `_compagnon/decisions/seal.yaml` file created by the CLI
+- **GIVEN** the `.compagnon/decisions/seal.yaml` file created by the CLI
 - **WHEN** a human opens it
 - **THEN** it contains a `version: 1` key at the top
 - **AND** a `seals` key carrying a list in which each entry has
@@ -595,17 +595,17 @@ a seal is an `id`, a `bodySha256` prefixed with `sha256:`, and a
 When `compagnon decision new <title>` creates a decision with the status
 `accepted` or `superseded`, the operation MUST produce an effect plan
 that writes both the ADR **and** the corresponding entry in
-`_compagnon/decisions/seal.yaml`. If either one fails, neither is written
+`.compagnon/decisions/seal.yaml`. If either one fails, neither is written
 — the command never leaves an ADR without a seal nor a seal without an
 ADR. A decision created with another status, `proposed` included, is
 written without a seal entry.
 
 #### Scenario: A failed seal write cancels the creation
 
-- **GIVEN** a project in which `_compagnon/decisions/seal.yaml` is
+- **GIVEN** a project in which `.compagnon/decisions/seal.yaml` is
   write-locked by the system
 - **WHEN** the user runs `compagnon decision new "Title" --status accepted`
-- **THEN** no ADR file is written to `_compagnon/decisions/`
+- **THEN** no ADR file is written to `.compagnon/decisions/`
 - **AND** the `seal.yaml` file remains unchanged
 
 #### Scenario: A proposed decision is created without a seal
@@ -613,12 +613,12 @@ written without a seal entry.
 - **GIVEN** a project
 - **WHEN** the user runs `compagnon decision new "Title"`
 - **THEN** the ADR is written with `status: proposed`
-- **AND** `_compagnon/decisions/seal.yaml` is neither created nor modified
+- **AND** `.compagnon/decisions/seal.yaml` is neither created nor modified
 
 ### Requirement: Accepting a supersession seals the new ADR without touching the old one's seal
 
 `compagnon decision supersede <id> <title>` MUST NOT write
-`_compagnon/decisions/seal.yaml`: the ADR it creates is `proposed`. When
+`.compagnon/decisions/seal.yaml`: the ADR it creates is `proposed`. When
 that ADR is accepted with `compagnon decision accept`, the operation MUST
 add a seal entry for it and MUST NOT modify the seal entry of the old
 one — since the old one's body remains identical down to the character
@@ -654,7 +654,7 @@ to report discrepancies between ADRs and their seal:
   message names the ADR concerned and recalls that a deliberate
   modification goes through `compagnon decision seal --force`.
 - `decision_orphan_seal` — **warning** emitted for any `seal.yaml` entry
-  whose referenced ADR no longer exists in `_compagnon/decisions/`.
+  whose referenced ADR no longer exists in `.compagnon/decisions/`.
 
 #### Scenario: Detection of a body modified in place
 
@@ -779,9 +779,9 @@ The command MUST refuse:
 - **WHEN** the user runs
   `compagnon decision deviate path:~/shared/0100 "Our local alternative"`
 - **THEN** a new local ADR is created under
-  `_compagnon/decisions/NNNN-our-local-alternative.md` with
+  `.compagnon/decisions/NNNN-our-local-alternative.md` with
   `deviates_from: ["path:~/shared/0100"]` and `status: proposed`
-- **AND** `_compagnon/decisions/seal.yaml` is neither created nor modified
+- **AND** `.compagnon/decisions/seal.yaml` is neither created nor modified
 - **AND** `path:~/shared/0100` is still in effect and carries no
   `deviatedBy`
 - **AND** the output names `compagnon decision accept NNNN` as the next step
@@ -791,7 +791,7 @@ The command MUST refuse:
 - **GIVEN** the same project, after the deviation `NNNN` was created
 - **WHEN** the user runs `compagnon decision accept NNNN`
 - **THEN** `NNNN` carries `status: accepted` and an entry is added to
-  `_compagnon/decisions/seal.yaml` for it
+  `.compagnon/decisions/seal.yaml` for it
 - **AND** `compagnon decision list --json` shows `path:~/shared/0100` with
   `deviatedBy: "project/NNNN"` and `inEffect: false`
 
@@ -885,7 +885,7 @@ transparency takes precedence over hiding.
 ### Requirement: The `compagnon decision promote` command extracts a design block into an ADR
 
 `compagnon decision promote <change> <title>` MUST create a new local ADR
-under `_compagnon/decisions/NNNN-<slug>.md`, with `status: proposed` and
+under `.compagnon/decisions/NNNN-<slug>.md`, with `status: proposed` and
 without a seal entry, whose body reproduces **verbatim** the content of
 the `### Decision: <title>` block found under the `## Decisions` section
 of the change's `design.md`. The new ADR contains a `## Decision` section
@@ -918,11 +918,11 @@ Explicit refusals — stable codes:
 - **WHEN** the user runs `compagnon decision promote add-auth
   "Use JWT"`
 - **THEN** a new ADR is created under
-  `_compagnon/decisions/NNNN-use-jwt.md` with `status: proposed`, the current
+  `.compagnon/decisions/NNNN-use-jwt.md` with `status: proposed`, the current
   `date`, and a valid frontmatter
 - **AND** its body contains a `## Decision` section with the two
   paragraphs of rationale, byte for byte
-- **AND** `_compagnon/decisions/seal.yaml` is neither created nor modified
+- **AND** `.compagnon/decisions/seal.yaml` is neither created nor modified
 - **AND** the output invites the user to review the ADR, then run
   `compagnon decision accept NNNN`
 
@@ -940,7 +940,7 @@ Explicit refusals — stable codes:
 
 #### Scenario: Refusal of an archived change
 
-- **GIVEN** a change that lives under `_compagnon/changes/archive/…-<name>/`
+- **GIVEN** a change that lives under `.compagnon/changes/archive/…-<name>/`
 - **WHEN** the user runs `compagnon decision promote <name> "..."`
 - **THEN** no file is written
 - **AND** the error message names the stable code
@@ -977,7 +977,7 @@ line** of textual quotation referencing the new ADR:
 ```
 ### Decision: <title>
 
-> Promoted to ADR **NNNN** — see `_compagnon/decisions/NNNN-<slug>.md`.
+> Promoted to ADR **NNNN** — see `.compagnon/decisions/NNNN-<slug>.md`.
 ```
 
 The reference is plain text (`` ` `` for the path), not a markdown
@@ -995,7 +995,7 @@ promoted.
   ```
   ### Decision: Use JWT
 
-  > Promoted to ADR **NNNN** — see `_compagnon/decisions/NNNN-use-jwt.md`.
+  > Promoted to ADR **NNNN** — see `.compagnon/decisions/NNNN-use-jwt.md`.
 
   ```
 - **AND** the rest of the file (other sections, other `###` blocks,
@@ -1021,7 +1021,7 @@ single command through which a decision created by `decision new`,
 `decision supersede`, `decision deviate` or `decision promote` takes
 effect. The operation MUST produce a single effect plan that rewrites
 the frontmatter `status` to `accepted` **and** writes the decision's
-entry in `_compagnon/decisions/seal.yaml`; if the plan cannot be computed,
+entry in `.compagnon/decisions/seal.yaml`; if the plan cannot be computed,
 nothing is written. The body of the ADR — everything after the
 frontmatter — MUST stay byte for byte identical, so the recorded hash is
 the hash of the text the user wrote. A frontmatter field Compagnon does not
@@ -1140,7 +1140,7 @@ array listing each predecessor marked superseded (its `id`,
 #### Scenario: Status and seal are written together or not at all
 
 - **GIVEN** a project containing a local `proposed` ADR `0007`
-- **AND** a `_compagnon/decisions/seal.yaml` that cannot be read as a seal
+- **AND** a `.compagnon/decisions/seal.yaml` that cannot be read as a seal
   file
 - **WHEN** the user runs `compagnon decision accept 0007`
 - **THEN** the command fails
@@ -1207,7 +1207,7 @@ apply to it the same verbatim extraction and the same refusals as to a
 
 ### Requirement: A seal file of a newer format is refused with a way out
 
-`_compagnon/decisions/seal.yaml` is written by Compagnon, and its `version` is its
+`.compagnon/decisions/seal.yaml` is written by Compagnon, and its `version` is its
 format: a newer Compagnon that adds a field or a value to it raises the
 `version`. Every command that reads `seal.yaml` — `compagnon validate`,
 `compagnon decision new`, `compagnon decision accept`, `compagnon decision seal` —
@@ -1221,7 +1221,7 @@ seal file of a known version is a corruption, not a newer format.
 
 #### Scenario: A seal file from a newer Compagnon
 
-- **GIVEN** a project whose `_compagnon/decisions/seal.yaml` holds `version: 2`
+- **GIVEN** a project whose `.compagnon/decisions/seal.yaml` holds `version: 2`
 - **WHEN** the user runs `compagnon validate --json`
 - **THEN** the exit code is 1 and `status[0].code` is
   `seal_version_unsupported`

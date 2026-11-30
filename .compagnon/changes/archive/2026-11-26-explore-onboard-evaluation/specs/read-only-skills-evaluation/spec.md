@@ -60,9 +60,9 @@ is not UTF-8 text or is larger than 64 KiB.
 
 For an explore or onboard case, `compagnon-evals run` SHALL make a new git
 repository holding `base/`, install the skills of the Compagnon under
-test into it without changing the case's `_compagnon/config.yaml`, and
-commit; when `base/` holds no `_compagnon/`, it SHALL remove the
-`_compagnon/` the installation wrote before the commit. It SHALL then run
+test into it without changing the case's `.compagnon/config.yaml`, and
+commit; when `base/` holds no `.compagnon/`, it SHALL remove the
+`.compagnon/` the installation wrote before the commit. It SHALL then run
 Claude Code with a prompt naming the skill — `compagnon-explore` with the
 case's `request`, or `compagnon-onboard` — and the evaluation mode: the
 user cannot answer, so ask nothing and, where the skill would ask, end as
@@ -86,10 +86,10 @@ project, `.git` excepted.
 
 #### Scenario: An onboard case without Compagnon
 
-- **GIVEN** an onboard case whose `base/` holds no `_compagnon/`
+- **GIVEN** an onboard case whose `base/` holds no `.compagnon/`
 - **WHEN** the runner prepares it
 - **THEN** the case's directory holds the skill under
-  `.claude/skills/compagnon-onboard/` and no `_compagnon/` folder
+  `.claude/skills/compagnon-onboard/` and no `.compagnon/` folder
 
 #### Scenario: Selecting the explore cases
 
@@ -107,7 +107,7 @@ project, `.git` excepted.
 
 Scoring an explore or onboard run SHALL apply these checks, without a
 model: no file of the project is modified, created or removed; no folder
-appears under `_compagnon/changes/`; each `contains` text is in the
+appears under `.compagnon/changes/`; each `contains` text is in the
 agent's final message; and no `absent` text is. Texts SHALL be compared
 ignoring case and runs of whitespace. A run SHALL be given its checks
 passed and failed, and it passes when every check passes. The measures of

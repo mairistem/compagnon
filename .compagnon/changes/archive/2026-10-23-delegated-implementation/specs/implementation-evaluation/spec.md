@@ -4,8 +4,8 @@
 
 For an implementation case, `compagnon-evals run` SHALL build the case's
 directory from the tree at `ref`, write `change/` into
-`_compagnon/changes/<change>/`, append the YAML of `--fixture-config`, when
-given, to its `_compagnon/config.yaml`, install the skills of the compagnon under
+`.compagnon/changes/<change>/`, append the YAML of `--fixture-config`, when
+given, to its `.compagnon/config.yaml`, install the skills of the compagnon under
 test as for a planning case, and commit. `--review-mode` does not apply:
 the case keeps the review mode its configuration holds. It SHALL then, before the agent
 starts, fetch the project's dependencies into a Cargo home inside the
@@ -47,7 +47,7 @@ of the change's folder after the run, the paths the run changed, created
 or removed, what `compagnon validate <change> --json` and `compagnon review
 --change <change> --json` report after the run, and the text of every
 message the agent wrote, and the paths of the files the agent read or
-searched outside the case's directory. A file changed under `_compagnon/` outside the
+searched outside the case's directory. A file changed under `.compagnon/` outside the
 change's folder, and a `corrections.md` written in it, SHALL be recorded
 as modified outside the step. A run whose agent changed what git reads
 under `.git/` — its configuration, `commondir`, or a file of `info/`
@@ -107,7 +107,7 @@ run outside the sandbox what such a file sets.
 
 #### Scenario: A run that syncs its change
 
-- **GIVEN** an implementation run that writes `_compagnon/specs/decisions/spec.md`
+- **GIVEN** an implementation run that writes `.compagnon/specs/decisions/spec.md`
 - **WHEN** its observation is recorded
 - **THEN** it lists that file as modified outside the step
 
@@ -115,6 +115,6 @@ run outside the sandbox what such a file sets.
 
 - **GIVEN** `--fixture-config` with `roles: { developer: { model: sonnet } }`
 - **WHEN** the runner builds an implementation case's fixture
-- **THEN** its `_compagnon/config.yaml` ends with that configuration before
+- **THEN** its `.compagnon/config.yaml` ends with that configuration before
   the skills are installed, so the `compagnon-apply` skill grants the
   sub-agent tool

@@ -24,7 +24,7 @@ refuse a name whose folder already exists with the error code
 - **WHEN** the user runs `compagnon new change "Add Auth"`
 - **THEN** the command fails with `invalid_change_id` and a message saying
   the name contains a space
-- **AND** `_compagnon/changes/` is unchanged
+- **AND** `.compagnon/changes/` is unchanged
 
 #### Scenario: The reserved name `archive` is refused
 
@@ -32,7 +32,7 @@ refuse a name whose folder already exists with the error code
 - **WHEN** the user runs `compagnon new change archive`
 - **THEN** the command fails with `invalid_change_id` and a message saying
   `archive` is reserved for the archived changes
-- **AND** `_compagnon/changes/` is unchanged
+- **AND** `.compagnon/changes/` is unchanged
 
 #### Scenario: Names that only contain `archive` are accepted
 
@@ -50,7 +50,7 @@ refuse a name whose folder already exists with the error code
 ### Requirement: `compagnon list` lists the active changes and, with `--specs`, the capabilities
 
 `compagnon list` SHALL list the active changes — the folders of
-`_compagnon/changes/` whose name is a valid change name, which excludes the
+`.compagnon/changes/` whose name is a valid change name, which excludes the
 reserved `archive` — in alphabetical order. A folder whose name is not a
 valid change name is ignored without error. When there is none, the human
 output SHALL say so and name `compagnon new change <name>`. With `--json`, the
@@ -58,11 +58,11 @@ document SHALL be `{ "changes": [...], "root": <project root>, "status": []
 }`.
 
 `compagnon list --specs` SHALL list the capabilities that have a main spec: the
-path, relative to `_compagnon/specs/`, of each folder holding a file named
+path, relative to `.compagnon/specs/`, of each folder holding a file named
 exactly `spec.md`, nested folders included, in alphabetical order. Any other
 file is not a spec and is ignored without error — including a Markdown file
 whose name merely ends with `spec.md`, such as `myspec.md`. A `spec.md`
-placed directly in `_compagnon/specs/` names no capability. When there is none,
+placed directly in `.compagnon/specs/` names no capability. When there is none,
 the human output SHALL say that specs appear when a change is synced or
 archived. With `--json`, the document SHALL be `{ "specs": [...], "root":
 <project root>, "status": [] }`.
@@ -70,7 +70,7 @@ archived. With `--json`, the document SHALL be `{ "specs": [...], "root":
 #### Scenario: Active changes, archive excluded
 
 - **GIVEN** the changes `fix-bug` and `add-auth`, an archived change, and a
-  folder `Notes_2026` under `_compagnon/changes/`
+  folder `Notes_2026` under `.compagnon/changes/`
 - **WHEN** the user runs `compagnon list --json`
 - **THEN** `changes` is `["add-auth", "fix-bug"]`
 
@@ -83,16 +83,16 @@ archived. With `--json`, the document SHALL be `{ "specs": [...], "root":
 
 #### Scenario: Capabilities, nested ones included
 
-- **GIVEN** main specs `_compagnon/specs/user-auth/spec.md` and
-  `_compagnon/specs/identity/sso/spec.md`, and a file
-  `_compagnon/specs/user-auth/README.md`
+- **GIVEN** main specs `.compagnon/specs/user-auth/spec.md` and
+  `.compagnon/specs/identity/sso/spec.md`, and a file
+  `.compagnon/specs/user-auth/README.md`
 - **WHEN** the user runs `compagnon list --specs --json`
 - **THEN** `specs` is `["identity/sso", "user-auth"]`
 
 #### Scenario: A Markdown file named like a spec is not a capability
 
-- **GIVEN** a main spec `_compagnon/specs/user-auth/spec.md` and the files
-  `_compagnon/specs/notes/myspec.md` and `_compagnon/specs/draftspec.md`
+- **GIVEN** a main spec `.compagnon/specs/user-auth/spec.md` and the files
+  `.compagnon/specs/notes/myspec.md` and `.compagnon/specs/draftspec.md`
 - **WHEN** the user runs `compagnon list --specs --json`
 - **THEN** `specs` is `["user-auth"]`
 

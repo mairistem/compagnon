@@ -132,7 +132,7 @@ reason, suggests no domain, and does not fail because of it.
 Before matching, compagnon SHALL leave out of every trigger the files whose
 path is:
 
-- under the project's planning directory (`_compagnon/`) or a compagnon-generated
+- under the project's planning directory (`.compagnon/`) or a compagnon-generated
   skill (`.claude/skills/compagnon-*/`) — category `planning`;
 - under a directory named `node_modules`, `vendor`, `third_party`,
   `third-party` or `.yarn` — category `vendored`;
@@ -167,7 +167,7 @@ the files skipped per category.
 #### Scenario: Vendored and planning files suggest nothing
 
 - **GIVEN** a change whose diff adds `vendor/auth/token.go` and
-  `_compagnon/changes/<name>/design.md`, both holding `password`
+  `.compagnon/changes/<name>/design.md`, both holding `password`
 - **WHEN** the user runs `compagnon roles --change <name> --json`
 - **THEN** `suggestions` is empty and `diff.skipped` counts one `vendored`
   and one `planning` file
@@ -280,7 +280,7 @@ line per suggested domain with its state and its first match.
 
 ### Requirement: The project adds its own triggers under `triggers:`
 
-`_compagnon/config.yaml` SHALL accept a top-level `triggers:` list of groups
+`.compagnon/config.yaml` SHALL accept a top-level `triggers:` list of groups
 of the same shape as an expert's — `domain`, `paths`, `manifests`,
 `patterns` — whose matches have the source `project`. They are evaluated
 whatever the project's or the change's role settings. The `triggers:` key
@@ -310,7 +310,7 @@ used without that key.
   `domain: secrets` and a group whose pattern is `(unclosed`
 - **WHEN** the user runs `compagnon validate`
 - **THEN** two `invalid_trigger` errors are reported on
-  `_compagnon/config.yaml`, one naming `secrets`, one naming `(unclosed`
+  `.compagnon/config.yaml`, one naming `secrets`, one naming `(unclosed`
 - **AND** `compagnon roles --change <name> --json` succeeds with an
   `invalid_trigger` warning in `status`
 

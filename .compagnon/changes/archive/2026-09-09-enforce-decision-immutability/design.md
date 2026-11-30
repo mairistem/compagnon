@@ -16,7 +16,7 @@ decisions from `design.md` (that is K7).
 
 ## Decisions
 
-### Decision: seal in a separate file `_compagnon/decisions/seal.yaml`
+### Decision: seal in a separate file `.compagnon/decisions/seal.yaml`
 
 Two options considered:
 
@@ -28,7 +28,7 @@ Two options considered:
 **Chosen: B.** The pattern goes beyond this case — compagnon already has a
 source-of-truth file kept by the CLI (`compagnon.lock` for sources), we
 repeat the pattern instead of inventing a new mode. The `seal.yaml` file
-lives under `_compagnon/decisions/` to stay as close as possible to its
+lives under `.compagnon/decisions/` to stay as close as possible to its
 subject, and `serde_norway` parses it like the rest of the YAML —
 consistent with decision
 [0006](../../decisions/0006-serde-norway-for-yaml.md).
@@ -144,5 +144,5 @@ After delivery:
 2. Short loop: `compagnon decision list --json | jq -r '.decisions[] |
    select(.origin == "project") | .id' | while read id; do compagnon
    decision seal "$id"; done`. A single commit carries the 6 seals
-   added in `_compagnon/decisions/seal.yaml`.
+   added in `.compagnon/decisions/seal.yaml`.
 3. `compagnon validate` returns to 0 warnings on the decisions side.

@@ -2,7 +2,7 @@
 
 ## Context
 
-`commands::init` in `compagnon-cli` writes `_compagnon/config.yaml` only when it is
+`commands::init` in `compagnon-cli` writes `.compagnon/config.yaml` only when it is
 missing, from `compagnon_core::config::from_detected` and `render` (a hand-written
 YAML renderer with provenance comments), then executes the scaffolding plan
 and the skills plan of `compagnon-agents::claude::ClaudeCode`. `compagnon update`
@@ -16,7 +16,7 @@ Inherited sources are declared as `inherits:` entries with `path:` or
 without one; `GitSourceInput::from_inherits` ignores it). The existing code
 cannot resolve a remote's default branch: `run_sources_update` runs
 `git ls-remote <url> <ref>`, fetches the SHA into a bare cache and writes
-`_compagnon/compagnon.lock`. It is the only code path that spawns `git`, and it
+`.compagnon/compagnon.lock`. It is the only code path that spawns `git`, and it
 returns an error as soon as one source fails.
 
 The init probe (`compagnon_engine::detect::run`) is read-only and spawns no
@@ -62,7 +62,7 @@ opt-out it has no record of. For the workflow file, which compagnon owns
 entirely, the marker is a first line `# compagnon:managed`; a file without it
 belongs to the user.
 
-Following `_compagnon/decisions/0001-functional-core-imperative-shell.md`, the
+Following `.compagnon/decisions/0001-functional-core-imperative-shell.md`, the
 splice decides and the plan carries the result as an `Overwrite` or
 `CreateOnly` write; `apply::execute` stays the only writer.
 
@@ -84,7 +84,7 @@ files with pure functions over those facts. Forge detection from the git
 config text is a pure parser in `compagnon_core::detect::forge`. The CLI
 combines the three plans into one and reports each step as an
 `IntegrationStep { step, action, path, reason }`. This follows the crate
-graph of `_compagnon/decisions/0002-crate-graph-as-dependency-rule.md`.
+graph of `.compagnon/decisions/0002-crate-graph-as-dependency-rule.md`.
 
 `--no-detect` does not disable this probe: it reads only the files the
 integration is about to write or must not overwrite, as the skills plan
@@ -135,9 +135,9 @@ skills resolve the configuration (so that resolution already sees the pins
 and raises no `git_source_unlocked` warning), init calls the existing
 `sources::run_sources_update` with the git sources it has just written,
 through the `ProcessRunner` port now carried by `Ctx`. Following
-`_compagnon/decisions/0005-read-only-inherited-sources.md`, which makes
+`.compagnon/decisions/0005-read-only-inherited-sources.md`, which makes
 `compagnon sources update` the only command that **moves** a pin, init pins
-only when `_compagnon/compagnon.lock` does not exist yet: it can add pins, never
+only when `.compagnon/compagnon.lock` does not exist yet: it can add pins, never
 move one. Any error becomes the `inherit_pin_failed` warning and the human
 output adds `help: run compagnon sources update`. Inherited content stays
 read-only, pinned by SHA, and markdown/YAML only — nothing here changes
@@ -182,7 +182,7 @@ GitHub, which keeps three statuses).
 The onboard workflow adds one step after the state commands. It already
 has `Bash(compagnon:*)`, so no permission changes, and it relays the `fix`
 strings instead of re-deriving them: the CLI stays the single source of
-truth (`_compagnon/decisions/0004-single-identity-for-skill-and-command.md`:
+truth (`.compagnon/decisions/0004-single-identity-for-skill-and-command.md`:
 no new skill).
 
 **Alternatives considered**: a `/compagnon-doctor` skill (a second entry point

@@ -10,7 +10,7 @@ suffix is removed; anything else is a local path. A git source MAY carry an
 of a user name before the host (`git@github.com:…`) is not a ref
 separator. Without a suffix the ref is `main`.
 
-When `compagnon init` writes `_compagnon/config.yaml`, it MUST declare every
+When `compagnon init` writes `.compagnon/config.yaml`, it MUST declare every
 source under `inherits:`, in the order given, as `git:` + `ref:` or as
 `path:`, with the comment `# set with compagnon init --inherit` above the
 key. A relative local path MUST be written as an absolute path, so that it
@@ -24,7 +24,7 @@ The command MUST refuse, before writing anything, with the stable code
 - a git source with an empty ref (`…/conventions.git@`) or an empty URL;
 - a local path that does not exist or is not a folder.
 
-When `_compagnon/config.yaml` already exists, `compagnon init` MUST NOT modify it:
+When `.compagnon/config.yaml` already exists, `compagnon init` MUST NOT modify it:
 the sources are not written, and a warning with the code
 `inherit_not_written` names them and tells the user to add them under
 `inherits:` by hand.
@@ -36,7 +36,7 @@ No source is declared when `--inherit` is absent.
 - **GIVEN** a new project and an existing folder `/home/you/conventions`
 - **WHEN** the user runs `compagnon init --yes --inherit
   git@github.com:acme/conventions.git@v2 --inherit /home/you/conventions`
-- **THEN** `_compagnon/config.yaml` contains, under `inherits:`, an entry
+- **THEN** `.compagnon/config.yaml` contains, under `inherits:`, an entry
   `git: git@github.com:acme/conventions.git` with `ref: v2`, then an entry
   `path: /home/you/conventions`
 - **AND** the line above `inherits:` reads
@@ -52,22 +52,22 @@ No source is declared when `--inherit` is absent.
 
 #### Scenario: An invalid value is refused before anything is written
 
-- **GIVEN** a folder without `_compagnon/`
+- **GIVEN** a folder without `.compagnon/`
 - **WHEN** the user runs `compagnon init --yes --inherit ./does-not-exist`
 - **THEN** the command fails with the code `invalid_inherit`
 - **AND** no file or folder has been created
 
 #### Scenario: An existing configuration is left untouched
 
-- **GIVEN** a project whose `_compagnon/config.yaml` already exists
+- **GIVEN** a project whose `.compagnon/config.yaml` already exists
 - **WHEN** the user runs `compagnon init --yes --inherit /home/you/conventions`
-- **THEN** `_compagnon/config.yaml` is identical byte for byte
+- **THEN** `.compagnon/config.yaml` is identical byte for byte
 - **AND** a warning `inherit_not_written` names the source
 
 ### Requirement: `compagnon init` pins inherited git sources without failing on the network
 
 After writing the configuration, `compagnon init` SHALL pin every declared git
-source in `_compagnon/compagnon.lock` and fetch its content into the cache, with
+source in `.compagnon/compagnon.lock` and fetch its content into the cache, with
 the same result as `compagnon sources update`. Local paths are not pinned.
 
 If pinning fails — `git` missing, network or authentication failure,
@@ -79,9 +79,9 @@ says `help: run compagnon sources update`.
 #### Scenario: A reachable git source is pinned
 
 - **GIVEN** a reachable git repository whose `main` branch contains a
-  `_compagnon/config.yaml`
+  `.compagnon/config.yaml`
 - **WHEN** the user runs `compagnon init --yes --inherit <its URL>`
-- **THEN** `_compagnon/compagnon.lock` contains an entry for the URL and ref
+- **THEN** `.compagnon/compagnon.lock` contains an entry for the URL and ref
   `main` with the commit of `main`
 - **AND** `compagnon sources list` reports the source as `locked`
 - **AND** `compagnon instructions` exposes the inherited context with the
@@ -92,7 +92,7 @@ says `help: run compagnon sources update`.
 - **GIVEN** a git URL that cannot be reached
 - **WHEN** the user runs `compagnon init --yes --inherit <that URL>`
 - **THEN** the command exits with code 0 and the skills are installed
-- **AND** the source is declared in `_compagnon/config.yaml`
+- **AND** the source is declared in `.compagnon/config.yaml`
 - **AND** a warning `inherit_pin_failed` is reported, followed by
   `help: run compagnon sources update`
 - **AND** `compagnon sources list` reports the source as `unlocked`
@@ -104,8 +104,8 @@ the skills:
 
 - **`CLAUDE.md`** at the project root, created if missing, holding a compagnon
   section that tells Claude Code, in English: the repository follows
-  spec-driven development with compagnon; `_compagnon/specs/` describes the current
-  behavior and is authoritative; `_compagnon/decisions/` holds accepted
+  spec-driven development with compagnon; `.compagnon/specs/` describes the current
+  behavior and is authoritative; `.compagnon/decisions/` holds accepted
   decisions that are not re-debated; any change of behavior starts with
   `/compagnon-propose` and is implemented with `/compagnon-apply` (or by following
   the change's `tasks.md` when `/compagnon-apply` is not installed), never
@@ -129,7 +129,7 @@ the skills:
   (file name `pull_request_template.md`, in any case), or in a new
   `.github/PULL_REQUEST_TEMPLATE.md` holding only the section. The section
   has a "compagnon change" line, to fill with the folder under
-  `_compagnon/changes/` or "trivial fix, no change", and a checkbox
+  `.compagnon/changes/` or "trivial fix, no change", and a checkbox
   "`compagnon validate --strict` passes".
 
 The flags `--no-claude-md`, `--no-ci` and `--no-pr-template` MUST skip the

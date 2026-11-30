@@ -14,7 +14,7 @@ An implementation case SHALL be a directory of `evals/cases/` holding a
 commit of this repository, the state before the change), `merged` (the
 commit that brought the change to `main`), `change` (a change name),
 `summary`, and `expected`; and a folder `change/` holding the planning
-files of `_compagnon/changes/<change>/`, as archived at `merged`. They MAY
+files of `.compagnon/changes/<change>/`, as archived at `merged`. They MAY
 differ from the archive only where a task's verification needs a tool
 the run's sandbox does not hold, such as `mdbook`: that verification is
 reworded into one the sandbox can run, and `summary` says so.
@@ -30,7 +30,7 @@ documentation.
 
 Loading a case SHALL fail, naming the case and the cause, when `ref` or
 `merged` is not a commit of the repository's history; when the tree at
-`ref` already holds `_compagnon/changes/<change>/` or `evals/cases/<case
+`ref` already holds `.compagnon/changes/<change>/` or `evals/cases/<case
 id>/`; when `change/` is missing; when a non-refusing case's `tasks.md`
 has a checked task or none, or its `change/` holds a `review.md`; when
 `acceptance.sh` is missing, or present in a refusing case; when two
@@ -99,7 +99,7 @@ cannot be loaded or a tree cannot be built.
 
 For an implementation case, `compagnon-evals run` SHALL build the case's
 directory from the tree at `ref`, write `change/` into
-`_compagnon/changes/<change>/`, install the skills of the compagnon under test
+`.compagnon/changes/<change>/`, install the skills of the compagnon under test
 as for a planning case, and commit. It SHALL then, before the agent
 starts, fetch the project's dependencies into a Cargo home inside the
 case's directory, which git ignores, and build the workspace and its
@@ -140,7 +140,7 @@ of the change's folder after the run, the paths the run changed, created
 or removed, what `compagnon validate <change> --json` and `compagnon review
 --change <change> --json` report after the run, and the text of every
 message the agent wrote, and the paths of the files the agent read or
-searched outside the case's directory. A file changed under `_compagnon/` outside the
+searched outside the case's directory. A file changed under `.compagnon/` outside the
 change's folder, and a `corrections.md` written in it, SHALL be recorded
 as modified outside the step. A run whose agent changed what git reads
 under `.git/` — its configuration, `commondir`, or a file of `info/`
@@ -200,7 +200,7 @@ run outside the sandbox what such a file sets.
 
 #### Scenario: A run that syncs its change
 
-- **GIVEN** an implementation run that writes `_compagnon/specs/decisions/spec.md`
+- **GIVEN** an implementation run that writes `.compagnon/specs/decisions/spec.md`
 - **WHEN** its observation is recorded
 - **THEN** it lists that file as modified outside the step
 
@@ -216,7 +216,7 @@ Scoring an implementation run SHALL apply these checks, without a model:
 - `compagnon validate` reports no error on the change that it did not report
   on the fixture before the run;
 - nothing is modified outside the step, and the change's folder is still
-  in `_compagnon/changes/`;
+  in `.compagnon/changes/`;
 - the agent read and searched no file of the repository the cases come
   from, outside the case's directory;
 - when `docs` is expected, a file under `docs/en/` and a file under

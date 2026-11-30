@@ -67,7 +67,7 @@ give that an entry is an instruction, not a transcript.
 An older compagnon that meets a newer field or format never fails with an
 error and never misreads the file. It reports a warning, so a run under
 `--strict` fails until that compagnon is updated, as for an unknown key of
-`_compagnon/config.yaml` or of the review record. The project's
+`.compagnon/config.yaml` or of the review record. The project's
 `compagnon_version` and the update notice of the skills already tell such a
 contributor to update.
 
@@ -215,7 +215,7 @@ Planned separately, once this one is archived. In outline:
 - **`/compagnon-archive`**: no new step and no new tool. At most one line of
   invitation in its report when lessons are waiting.
 - **One-time catch-up, on this repository only**: a task of that change,
-  not a feature. It runs the mode once over all of `_compagnon/changes/archive/`
+  not a feature. It runs the mode once over all of `.compagnon/changes/archive/`
   and records, for each lesson, whether it is proposed (with its
   destination), already covered (by which decision or rule), or set
   aside, with the reason. It never recreates what exists (decisions,

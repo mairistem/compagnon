@@ -80,7 +80,7 @@ single command through which a decision created by `decision new`,
 `decision supersede`, `decision deviate` or `decision promote` takes
 effect. The operation MUST produce a single effect plan that rewrites
 the frontmatter `status` to `accepted` **and** writes the decision's
-entry in `_compagnon/decisions/seal.yaml`; if the plan cannot be computed,
+entry in `.compagnon/decisions/seal.yaml`; if the plan cannot be computed,
 nothing is written. The body of the ADR — everything after the
 frontmatter — MUST stay byte for byte identical, so the recorded hash is
 the hash of the text the user wrote. A frontmatter field compagnon does not
@@ -199,7 +199,7 @@ array listing each predecessor marked superseded (its `id`,
 #### Scenario: Status and seal are written together or not at all
 
 - **GIVEN** a project containing a local `proposed` ADR `0007`
-- **AND** a `_compagnon/decisions/seal.yaml` that cannot be read as a seal
+- **AND** a `.compagnon/decisions/seal.yaml` that cannot be read as a seal
   file
 - **WHEN** the user runs `compagnon decision accept 0007`
 - **THEN** the command fails
@@ -221,7 +221,7 @@ array listing each predecessor marked superseded (its `id`,
 
 ### Requirement: A seal file of a newer format is refused with a way out
 
-`_compagnon/decisions/seal.yaml` is written by compagnon, and its `version` is its
+`.compagnon/decisions/seal.yaml` is written by compagnon, and its `version` is its
 format: a newer compagnon that adds a field or a value to it raises the
 `version`. Every command that reads `seal.yaml` — `compagnon validate`,
 `compagnon decision new`, `compagnon decision accept`, `compagnon decision seal` —
@@ -235,7 +235,7 @@ seal file of a known version is a corruption, not a newer format.
 
 #### Scenario: A seal file from a newer compagnon
 
-- **GIVEN** a project whose `_compagnon/decisions/seal.yaml` holds `version: 2`
+- **GIVEN** a project whose `.compagnon/decisions/seal.yaml` holds `version: 2`
 - **WHEN** the user runs `compagnon validate --json`
 - **THEN** the exit code is 1 and `status[0].code` is
   `seal_version_unsupported`

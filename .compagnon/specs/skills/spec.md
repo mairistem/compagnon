@@ -181,7 +181,7 @@ change active where it is.
 
 - **GIVEN** a change whose merge succeeds
 - **WHEN** the user types `/compagnon-sync`
-- **THEN** the `_compagnon/changes/<name>/` directory still exists at its
+- **THEN** the `.compagnon/changes/<name>/` directory still exists at its
   original location
 
 #### Scenario: Sync suggests archiving after a change
@@ -213,7 +213,7 @@ change active where it is.
 The catalog SHALL expose an `archive` workflow — installed under
 `.claude/skills/compagnon-archive/SKILL.md`, invocable as `/compagnon-archive` —
 whose role is to merge the delta and then move the change to
-`_compagnon/changes/archive/<date>-<name>/`. The skill MUST refuse to act if
+`.compagnon/changes/archive/<date>-<name>/`. The skill MUST refuse to act if
 `compagnon archive` reports a failed validation pre-flight.
 
 #### Scenario: Archiving a validated change
@@ -342,7 +342,7 @@ silently out of agreement.
 ### Requirement: The `update` skill stays within the planning boundary
 
 The `update` workflow MUST limit itself to files under
-`_compagnon/changes/<name>/` and MUST NOT:
+`.compagnon/changes/<name>/` and MUST NOT:
 
 - modify project code;
 - create a missing artifact (proposal, specs, design, tasks) — that is
@@ -380,8 +380,8 @@ discovering it, in three blocks:
    only when non-zero, so as not to clutter the output on a new
    project).
 3. The recommended next action, adapted to the state:
-   - `_compagnon/` missing → `compagnon init`.
-   - Project initialized, no change, **and `_compagnon/config.yaml`
+   - `.compagnon/` missing → `compagnon init`.
+   - Project initialized, no change, **and `.compagnon/config.yaml`
      thin** (no entry in `rules:`) → `/compagnon-configure` first, with a
      sentence explaining the benefit ("Claude will enrich the config
      from the project"), then `/compagnon-propose <idea>` second.
@@ -424,12 +424,12 @@ general `Bash`.
 #### Scenario: The "here you have" block mentions archived changes when there are some
 
 - **GIVEN** a project containing at least one change in
-  `_compagnon/changes/archive/`
+  `.compagnon/changes/archive/`
 - **WHEN** the user runs `/compagnon-onboard`
 - **THEN** the "here you have" block contains a line stating the
   number of archived changes
 - **AND** that number matches the number of directories of the form
-  `<date>-<name>/` under `_compagnon/changes/archive/`
+  `<date>-<name>/` under `.compagnon/changes/archive/`
 
 #### Scenario: The "here you have" block adds no archived line on a new project
 
@@ -442,7 +442,7 @@ general `Bash`.
 #### Scenario: Configure recommendation when the config has no rules
 
 - **GIVEN** an initialized project with no active change, whose
-  `_compagnon/config.yaml` has no entry in `rules:`
+  `.compagnon/config.yaml` has no entry in `rules:`
 - **WHEN** the user runs `/compagnon-onboard`
 - **THEN** the "what's next" block cites `/compagnon-configure` first,
   with a sentence about the expected benefit
@@ -451,7 +451,7 @@ general `Bash`.
 #### Scenario: Default recommendation cites README.md when the config has rules
 
 - **GIVEN** an initialized project with no active change whose
-  `_compagnon/config.yaml` carries at least one entry in `rules:`
+  `.compagnon/config.yaml` carries at least one entry in `rules:`
 - **WHEN** the user runs `/compagnon-onboard`
 - **THEN** the "what's next" block invites the user to read `README.md`
   before creating a change
@@ -506,7 +506,7 @@ regular expression `[A-Z]{2,}-\d+` (for example `PROJ-123`,
 When at least one ticket is detected, the skill MUST:
 
 1. **Attempt to call** the MCP tool whose name is declared on the
-   project side via `_compagnon/config.yaml.mcp.jira_tool`. This name is
+   project side via `.compagnon/config.yaml.mcp.jira_tool`. This name is
    injected when the skill is installed, into the `allowed-tools`
    frontmatter and into the body — the user/organization chooses
    **its own** MCP (`mcp__claude_ai_Atlassian__getJiraIssue`,
@@ -533,7 +533,7 @@ The workflow CATALOG MUST use a textual placeholder
 is substituted when the installation frontmatter is rendered by
 `ClaudeCode::render`.
 
-When `_compagnon/config.yaml.mcp.jira_tool` is **absent** or empty,
+When `.compagnon/config.yaml.mcp.jira_tool` is **absent** or empty,
 rendering MUST:
 
 - cleanly remove `{{JIRA_MCP_TOOL}}` from `allowed_tools` **and** the
@@ -545,7 +545,7 @@ rendering MUST:
 
 #### Scenario: `mcp.jira_tool` configuration present → functional skill
 
-- **GIVEN** a project whose `_compagnon/config.yaml` declares
+- **GIVEN** a project whose `.compagnon/config.yaml` declares
   `mcp: { jira_tool: mcp__claude_ai_Atlassian_Rovo__getJiraIssue }`
 - **WHEN** the user runs `compagnon update`
 - **THEN** the file `.claude/skills/compagnon-propose/SKILL.md` carries
@@ -557,7 +557,7 @@ rendering MUST:
 
 #### Scenario: `mcp.jira_tool` configuration absent → clean fallback
 
-- **GIVEN** a project whose `_compagnon/config.yaml` has no `mcp:` block
+- **GIVEN** a project whose `.compagnon/config.yaml` has no `mcp:` block
 - **WHEN** the user runs `compagnon update`
 - **THEN** the file `.claude/skills/compagnon-propose/SKILL.md` carries
   `allowed-tools: "Bash(compagnon:*), Read, Write, Edit, Glob, Grep"`
@@ -603,7 +603,7 @@ rendering MUST:
 
 The skills that write planning content — `propose`, `update` and
 `configure` — SHALL write their prose in the language set by `language:` in
-`_compagnon/config.yaml` (`en` when absent), whatever language the conversation
+`.compagnon/config.yaml` (`en` when absent), whatever language the conversation
 is in. `compagnon instructions --json` MUST expose that language as `language`.
 The `propose` and `update` skills SHALL write the structural keywords —
 the template's headings, delta section headings, requirement and scenario
@@ -1112,7 +1112,7 @@ tools are unchanged — `compagnon self-update` runs under `Bash(compagnon:*)`. 
 ### Requirement: `compagnon update` regenerates the skills of the configured workflows
 
 `compagnon update` SHALL write one skill per workflow listed by `workflows:` in
-`_compagnon/config.yaml`, or per workflow of the default catalog when the key is
+`.compagnon/config.yaml`, or per workflow of the default catalog when the key is
 absent, at `.claude/skills/compagnon-<workflow>/SKILL.md`, rendered by the
 running Compagnon:
 
@@ -1132,7 +1132,7 @@ An unknown workflow name SHALL be ignored with a warning `unknown_workflow`
 listing the workflows this Compagnon provides; the other skills are written.
 The skill of a workflow no longer listed SHALL be left in place: `compagnon
 update` deletes no skill. `Compagnon update` SHALL also recreate the missing
-folders of `_compagnon/` and a missing `_compagnon/config.yaml`, without
+folders of `.compagnon/` and a missing `.compagnon/config.yaml`, without
 overwriting any existing file. Its handling of Compagnon's managed sections is
 specified by the `init` capability. Outside a Compagnon project it fails with
 `no_compagnon_root` and writes nothing.
@@ -1184,16 +1184,16 @@ and `status` (warnings). The command exits with code 0.
 - **WHEN** the user runs `compagnon update`
 - **THEN** `.claude/skills/compagnon-apply/SKILL.md` still exists, unchanged
 
-#### Scenario: A deleted `_compagnon/` folder is recreated
+#### Scenario: A deleted `.compagnon/` folder is recreated
 
-- **GIVEN** an initialized project whose `_compagnon/specs/` folder was deleted
+- **GIVEN** an initialized project whose `.compagnon/specs/` folder was deleted
 - **WHEN** the user runs `compagnon update --json`
-- **THEN** `created` lists `_compagnon/specs/.gitkeep`
-- **AND** `_compagnon/config.yaml` is listed in `untouched`, unchanged
+- **THEN** `created` lists `.compagnon/specs/.gitkeep`
+- **AND** `.compagnon/config.yaml` is listed in `untouched`, unchanged
 
 #### Scenario: Outside a project
 
-- **GIVEN** a folder with no `_compagnon/` in it or its parents
+- **GIVEN** a folder with no `.compagnon/` in it or its parents
 - **WHEN** the user runs `compagnon update --json`
 - **THEN** the exit code is 1 and `status[0].code` is `no_compagnon_root`
 - **AND** `root` is `null` and `skills` is empty

@@ -23,7 +23,7 @@ structural keywords in" (`both_languages_document_the_keyword_language`);
 and that `introduction.md` holds "compagnonnage"
 (`site_and_introductions_name_compagnon`). The rewrite keeps both phrases. The distribution spec requires the README's
 "Getting started" section to show the `curl … | sh` and `iwr … | iex`
-one-liners. No decision in `_compagnon/decisions/` governs the
+one-liners. No decision in `.compagnon/decisions/` governs the
 documentation's structure.
 
 ## Goals / Non-Goals

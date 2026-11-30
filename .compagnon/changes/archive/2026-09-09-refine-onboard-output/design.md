@@ -9,7 +9,7 @@ body; no code structure is touched.
 
 ### Decision: the "archived changes" line is **conditional**
 
-On a freshly initialized project, `_compagnon/changes/archive/` may be
+On a freshly initialized project, `.compagnon/changes/archive/` may be
 empty (or contain only `.gitkeep`). Displaying "0 archived changes"
 would be noise — the line is displayed **only if the count is
 strictly positive**. Consistent with the skill's principle of compact
@@ -19,7 +19,7 @@ output.
 
 `compagnon list --archived` does not exist (E6 in the roadmap, not
 delivered). The skill therefore counts the folders directly via a
-shell command equivalent to `ls _compagnon/changes/archive/ | grep -v '^\.'`.
+shell command equivalent to `ls .compagnon/changes/archive/ | grep -v '^\.'`.
 It is robust: it filters out hidden files (`.gitkeep`), and the other
 folders have the form `<date>-<name>/`. Deferrable until E6 ships —
 the substitution will then be trivial.

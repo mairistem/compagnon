@@ -383,7 +383,7 @@ locales, en lecture seule.
 
 | Vérification | Réussie lorsque | Correction |
 |---|---|---|
-| `planning_root` | git n'ignore pas `.compagnon/`, et aucun ancien dossier (`_compagnon/`) n'est à côté ; un avertissement quand git ne peut pas répondre | ajouter `!.compagnon/` au `.gitignore` ; retirer l'ancien dossier et faire lancer `compagnon self-update` à chaque membre de l'équipe |
+| `planning_root` | git n'ignore pas `.compagnon/`, et aucun ancien dossier de planification n'est à côté ; un avertissement quand git ne peut pas répondre | ajouter `!.compagnon/` au `.gitignore` ; retirer l'ancien dossier et faire lancer `compagnon self-update` à chaque membre de l'équipe |
 | `config.rules` | `rules:` a au moins une entrée, héritées comprises | `/compagnon-configure` |
 | `config.language` | `language:` est défini | ajouter `language: <code>` |
 | `config.keys` | `.compagnon/config.yaml` ne contient aucune clé que ce Compagnon ignore — simple avertissement | corriger ou retirer la clé, ou `compagnon self-update` |

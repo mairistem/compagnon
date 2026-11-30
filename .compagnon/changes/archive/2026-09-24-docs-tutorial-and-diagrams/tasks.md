@@ -34,7 +34,7 @@
       Expected output (`text` block):
       ```
       Change "add-list-json" created
-        Location  <path>/_compagnon/changes/add-list-json
+        Location  <path>/.compagnon/changes/add-list-json
         Schema    spec-driven
       ```
 - [x] 2.4 Step 2 — **write the artifacts**. Redirect to §3.1

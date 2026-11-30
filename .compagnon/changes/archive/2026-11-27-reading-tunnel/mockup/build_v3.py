@@ -66,26 +66,26 @@ JIRA_SESSION = cc("préparer un plan pour PROJ-123", [
     ("user", "Prépare un plan pour PROJ-123"),
     ("say", "Je pars du ticket Jira, puis j'écris le plan."),
     ("tool", "atlassian - getJiraIssue (MCP)", 'issueIdOrKey: "PROJ-123"', ['Mode sombre du tableau de bord · Story · <span class="cc-y">In Progress</span>']),
-    ("tool", "Write", "_compagnon/changes/mode-sombre/proposal.md", ["Wrote 41 lines to _compagnon/changes/mode-sombre/proposal.md"]),
-    ("say", "Le plan est prêt dans <code>_compagnon/changes/mode-sombre/</code> : pourquoi, ce qui change, comment, et 7 tâches. Rien n'est construit avant votre accord — lisez d'abord <code>proposal.md</code>."),
+    ("tool", "Write", ".compagnon/changes/mode-sombre/proposal.md", ["Wrote 41 lines to .compagnon/changes/mode-sombre/proposal.md"]),
+    ("say", "Le plan est prêt dans <code>.compagnon/changes/mode-sombre/</code> : pourquoi, ce qui change, comment, et 7 tâches. Rien n'est construit avant votre accord — lisez d'abord <code>proposal.md</code>."),
 ], "Réalise-le")
 
 FIRST_SESSION = cc("une première modification, de la demande au rangement", [
     ("user", "Ajoute un mode sombre qui suit le réglage du système"),
     ("tool", "Bash", "compagnon new change mode-sombre", ["Change `mode-sombre` created"]),
-    ("say", "Le plan est prêt dans <code>_compagnon/changes/mode-sombre/</code>. Lisez d'abord <code>proposal.md</code>."),
+    ("say", "Le plan est prêt dans <code>.compagnon/changes/mode-sombre/</code>. Lisez d'abord <code>proposal.md</code>."),
     ("user", "Réalise-le"),
     ("tool", "Update", "src/theme.ts", ["Updated src/theme.ts with 18 additions and 2 removals"]),
     ("tool", "Bash", "npm test", ['<span class="cc-g">✓</span> 42 tests passed']),
     ("say", "7 tâches sur 7 faites · 2 remarques de relecture, rien à trancher."),
     ("user", "Range-le"),
-    ("tool", "Bash", "compagnon archive --change mode-sombre", ["✓ Archived · moved to _compagnon/changes/archive/2026-11-27-mode-sombre"]),
+    ("tool", "Bash", "compagnon archive --change mode-sombre", ["✓ Archived · moved to .compagnon/changes/archive/2026-11-27-mode-sombre"]),
 ], "Où en suis-je ?")
 
 HOME_SESSION = cc("préparer un plan pour PROJ-123", [
     ("user", "Prépare un plan pour PROJ-123"),
     ("tool", "atlassian - getJiraIssue (MCP)", 'issueIdOrKey: "PROJ-123"', ['Mode sombre du tableau de bord · <span class="cc-y">In Progress</span>']),
-    ("tool", "Write", "_compagnon/changes/mode-sombre/proposal.md", ["Wrote 41 lines"]),
+    ("tool", "Write", ".compagnon/changes/mode-sombre/proposal.md", ["Wrote 41 lines"]),
     ("say", "Le plan est prêt pour votre relecture. Rien n'est construit avant votre accord."),
 ], "Réalise-le")
 
@@ -145,7 +145,7 @@ JIRA = f"""<article class="doc" id="jira" data-view>
 <ol class="checks"><li><b>Vous dites</b> « Prépare un plan pour PROJ-123 ».</li><li><b>Claude lit le ticket</b> une fois, sans rien changer dans Jira.</li><li><b>Vous obtenez un plan qui le cite</b> sur sa première ligne.</li></ol>
 {figure("docs/fr/src/guides/mcp.md")}
 <section class="example" aria-label="Exemple"><p class="eyebrow vert"><span class="sq" aria-hidden="true"></span>Exemple</p>{JIRA_SESSION}</section>
-<div class="accs">{hood("Sous le capot : le mettre en place", "Compagnon a besoin du nom de l'outil de lecture de ticket de votre connecteur Jira, dans <code>_compagnon/config.yaml</code> ; <code>compagnon init</code> le remplit s'il trouve un serveur Jira ou Atlassian dans votre configuration de Claude Code.")}{hood("Sous le capot : ce que Claude peut faire avec Jira", "Une lecture du premier ticket nommé. Jamais de recherche, de commentaire ni de changement de statut.")}</div>
+<div class="accs">{hood("Sous le capot : le mettre en place", "Compagnon a besoin du nom de l'outil de lecture de ticket de votre connecteur Jira, dans <code>.compagnon/config.yaml</code> ; <code>compagnon init</code> le remplit s'il trouve un serveur Jira ou Atlassian dans votre configuration de Claude Code.")}{hood("Sous le capot : ce que Claude peut faire avec Jira", "Une lecture du premier ticket nommé. Jamais de recherche, de commentaire ni de changement de statut.")}</div>
 {next_card("page 3 sur 5", "Relire un plan", "Ce qu'il faut vérifier dans un plan avant de dire oui, fichier par fichier.")}
 <p class="prev"><a class="link-arrow gris" href="#">Précédent : Parler à Claude<span aria-hidden="true">→</span></a></p>
 </div></article>"""

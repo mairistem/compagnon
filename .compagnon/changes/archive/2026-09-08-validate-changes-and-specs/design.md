@@ -110,7 +110,7 @@ is for the JSON — same "exactly one document on stdout" rule as the
 existing contract.
 
 **Rationale**: a change → file → finding hierarchy looks clean, but a
-`_compagnon/specs/x/spec.md` has no parent "change". A flat model, with an
+`.compagnon/specs/x/spec.md` has no parent "change". A flat model, with an
 explicit `kind`, serves both cases without a conditional branch in the
 consumer.
 

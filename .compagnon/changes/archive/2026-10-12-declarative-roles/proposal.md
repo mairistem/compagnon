@@ -22,7 +22,7 @@ when" criteria, without forking the skills.
 - A schema artifact may declare a structured `role:` (id, name, question,
   done when). The default schema's instructions no longer start with a
   `Role:` / `Done when:` prose block: the role comes as data.
-- New `roles:` key in `_compagnon/config.yaml`: per role, `always` or `never`
+- New `roles:` key in `.compagnon/config.yaml`: per role, `always` or `never`
   (short form), or `when:` plus extra `done_when:` criteria added to the
   built-in ones, with the origin `project`. Artifact roles and the
   `developer` cannot be disabled; their criteria can be extended. Inherited
@@ -96,7 +96,7 @@ None.
 
 ## Release note
 
-- Added: Roles are configurable: `roles:` in `_compagnon/config.yaml` turns a
+- Added: Roles are configurable: `roles:` in `.compagnon/config.yaml` turns a
   review role on or off (`always` / `never`) and adds your own "done when"
   criteria; `roles:` in a change's `change.yaml` overrides the activation
   for that change.

@@ -2,7 +2,7 @@
 
 ### Requirement: The commands that give a verdict refuse a compagnon outside `compagnon_version`
 
-When `_compagnon/config.yaml` sets `compagnon_version` and the running compagnon does
+When `.compagnon/config.yaml` sets `compagnon_version` and the running compagnon does
 not satisfy it, `compagnon validate`, `compagnon sync` and `compagnon archive` SHALL
 refuse to run: they check and write nothing, exit with code 1 and report
 the code `compagnon_version_unsatisfied`. The message MUST name the
@@ -34,7 +34,7 @@ this compagnon, and the design records what it does instead.
   `add-auth` that passes validation
 - **WHEN** the user runs `compagnon archive add-auth`
 - **THEN** the command fails with `compagnon_version_unsatisfied`
-- **AND** `_compagnon/changes/add-auth/` is still in place and the main specs
+- **AND** `.compagnon/changes/add-auth/` is still in place and the main specs
   are unchanged
 
 #### Scenario: Sync refused, specs unchanged

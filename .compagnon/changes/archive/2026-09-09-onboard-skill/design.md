@@ -24,7 +24,7 @@ it.
 **Rejected alternative**: keep `DEFAULT_WORKFLOWS = ["propose",
 "explore"]` and leave `onboard` as opt-in. Rejected — it breaks the
 very principle of the skill. A new user does not think of editing
-`_compagnon/config.yaml` before invoking a skill.
+`.compagnon/config.yaml` before invoking a skill.
 
 ### Decision: `allowed-tools = Bash(compagnon:*), Read, Glob`
 
@@ -41,8 +41,8 @@ Comparison with the six others:
 | **`onboard`** | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ |
 
 `Read` + `Glob` without `Grep`: the skill does not search for patterns
-in code — it looks at well-known paths (`_compagnon/config.yaml`,
-`_compagnon/decisions/`, listing of active changes). No need for grep.
+in code — it looks at well-known paths (`.compagnon/config.yaml`,
+`.compagnon/decisions/`, listing of active changes). No need for grep.
 **The rule "only `apply` has general `Bash`"** is preserved.
 
 ### Decision: the skill reads the CLI's **human** output
@@ -72,7 +72,7 @@ archive.
 
 ### Decision: the skill copes with an uninitialized repository
 
-A `compagnon list` on a folder without `_compagnon/` surfaces an error with a
+A `compagnon list` on a folder without `.compagnon/` surfaces an error with a
 known stable code (`no_compagnon_root`). The skill intercepts this case as
 **information** — not an error — and switches to the "suggest
 `compagnon init`" branch. The final rendering stays useful.
@@ -82,7 +82,7 @@ known stable code (`no_compagnon_root`). The skill intercepts this case as
 Five branches, mutually exclusive, resolved in order:
 
 ```
-no _compagnon/             → compagnon init
+no .compagnon/             → compagnon init
 no active change       → /compagnon-propose <idea>
 1 change, planning OK  → /compagnon-apply <name>
 1 change, planning KO  → /compagnon-propose <name> (continue)

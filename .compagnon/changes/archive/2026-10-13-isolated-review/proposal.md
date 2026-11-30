@@ -12,7 +12,7 @@ it is measured.
 
 ## What Changes
 
-- A new `review:` key in `_compagnon/config.yaml`, `review: { mode: inline |
+- A new `review:` key in `.compagnon/config.yaml`, `review: { mode: inline |
   isolated }`, and the same key in a change's `change.yaml` to override
   it for that change. The default is `inline`, today's behavior. An
   unknown value fails with the new stable code `invalid_review_mode`,
@@ -83,7 +83,7 @@ None.
 - `compagnon-cli`: `RolesV1.review`, `ReviewV1` additions (additive in v1),
   `compagnon doctor`'s new code, the human rendering.
 - `assets/workflows/` and the regenerated `.claude/skills/`.
-- `_compagnon/config.yaml` of this repository.
+- `.compagnon/config.yaml` of this repository.
 - Documentation, `docs/en` and `docs/fr`: `roles.md`, `skills.md`,
   `faq.md`, `reference/configuration.md`, `reference/file-formats.md`,
   `reference/json-output.md`, `guides/review-record.md`.
@@ -100,7 +100,7 @@ None.
 ## Release note
 
 - Added: Isolated review. Set `review: { mode: isolated }` in
-  `_compagnon/config.yaml`, or in a change's `change.yaml`, and
+  `.compagnon/config.yaml`, or in a change's `change.yaml`, and
   `/compagnon-propose` and `/compagnon-apply` run each reviewing role as a
   separate sub-agent that sees only its role, the project's rules and
   the material — never the conversation — then merge their findings,
@@ -116,4 +116,4 @@ None.
   release or a later one everywhere it is read, CI included: an older
   compagnon warns about the unknown key (and fails with `--strict`), and
   refuses a `change.yaml` that sets it. Raise `compagnon_version` in
-  `_compagnon/config.yaml` to this release when you set the mode.
+  `.compagnon/config.yaml` to this release when you set the mode.

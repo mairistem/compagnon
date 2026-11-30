@@ -52,7 +52,7 @@ None.
   in its examples block; the default catalog (`DEFAULT_WORKFLOWS`) stays
   `[propose, explore]` — adding `apply` by default is not required for the
   skill to exist; it appears as soon as a project declares it in
-  `_compagnon/config.yaml`.
+  `.compagnon/config.yaml`.
 - **Out of scope**:
   - **`update`, `sync`, `archive`** as skills — these workflows already
     exist as CLI commands (`compagnon sync`, `compagnon archive`) directly

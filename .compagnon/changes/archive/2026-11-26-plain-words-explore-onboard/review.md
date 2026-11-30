@@ -169,14 +169,14 @@ Mode: isolated.
 
 ### accessibility
 
-#### R-accessibility-4 With no _compagnon/, onboard ends on a bare command
+#### R-accessibility-4 With no .compagnon/, onboard ends on a bare command
 
 ```yaml
 severity: medium
 confidence: high
 location: "assets/workflows/onboard.md:100"
 evidence: |
-  | `_compagnon/` missing | `compagnon init`, for the user to type in a terminal |
+  | `.compagnon/` missing | `compagnon init`, for the user to type in a terminal |
 recommendation: 'Say first in plain words what is missing and what the command does, state this case as the exception to the closing rule (a command the user types, Claude may not run it), and give an example reply.'
 history:
   - status: open

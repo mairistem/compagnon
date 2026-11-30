@@ -34,7 +34,7 @@ dependency of `compagnon-core`.
   instructions, skill text, the ADR template): the follow-up change.
 - The review record's markers (`Mode:`, `No finding.`…), which the skills
   write and compagnon reads as a machine record.
-- A project-defined language or override file under `_compagnon/`.
+- A project-defined language or override file under `.compagnon/`.
 
 ## Decisions
 
@@ -56,7 +56,7 @@ cannot fail in a release build.
 
 - A Rust `match` table per language: no parsing, but a translator has to
   edit Rust, which is what the user asked to avoid.
-- Files read from `_compagnon/` at run time: lets a project add a language,
+- Files read from `.compagnon/` at run time: lets a project add a language,
   but puts I/O in the core (decision 0001) and makes every reader fallible;
   left as a possible extension through the engine's ports.
 
@@ -151,7 +151,7 @@ four normative words.
   that is no keyword stays text" is tested.
 - [A team writes French keywords, a teammate runs an older compagnon, which
   rejects them] → The documentation tells such a project to raise
-  `compagnon_version` in `_compagnon/config.yaml` to the release that ships this
+  `compagnon_version` in `.compagnon/config.yaml` to the release that ships this
   change; `compagnon doctor` and the skills already enforce that setting.
 - [The folding table misses a letter of a future language] → Adding the
   language's file comes with its letters in the table; the catalog test
@@ -167,6 +167,6 @@ keywords put back in English.
 
 ## Open Questions
 
-- Should a project be able to add its own language file under `_compagnon/`?
+- Should a project be able to add its own language file under `.compagnon/`?
   Deferred: the catalog's shape allows it later without changing the
   readers.

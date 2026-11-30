@@ -39,7 +39,7 @@ release tooling.
   text outside it is never rewritten. With `--release`, the section becomes
   a dated version block and a new empty managed `[Unreleased]` takes its
   place.
-- `_compagnon/config.yaml` accepts `changelog.exclude`, the archived changes
+- `.compagnon/config.yaml` accepts `changelog.exclude`, the archived changes
   already described by hand in `CHANGELOG.md`, which `compagnon changelog`
   leaves out.
 - `compagnon doctor` gains a `changelog` check (warning only): `CHANGELOG.md`
@@ -82,7 +82,7 @@ None.
   contract v1 gains `ChangelogV1`), doctor facts.
 - `assets/`: proposal template and instruction, `propose` workflow; the
   installed skills are regenerated.
-- `.github/workflows/release.yml`, `CHANGELOG.md`, `_compagnon/config.yaml`.
+- `.github/workflows/release.yml`, `CHANGELOG.md`, `.compagnon/config.yaml`.
 - Documentation in English and French: CLI reference, configuration, file
   formats, JSON output, skills, the repository integration and doctor guide,
   a new "Release notes and CHANGELOG" guide, CONTRIBUTING (release process);
@@ -101,5 +101,5 @@ None.
   (`release_note_invalid`).
 - Added: `compagnon doctor` checks that `CHANGELOG.md` matches what
   `compagnon changelog` generates (`changelog`, a warning only).
-- Added: `changelog.exclude` in `_compagnon/config.yaml` leaves out archived
+- Added: `changelog.exclude` in `.compagnon/config.yaml` leaves out archived
   changes already described by hand in `CHANGELOG.md`.

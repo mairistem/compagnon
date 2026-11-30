@@ -120,10 +120,10 @@ JIRA = f"""
  ("user", "Prepare a plan for PROJ-123"),
  ("say", "I'll start from the Jira ticket, then write the plan."),
  ("tool", "atlassian - getJiraIssue (MCP)", 'issueIdOrKey: "PROJ-123"', ['Dark mode for the dashboard · Story · <span class="cc-y">In Progress</span>']),
- ("tool", "Write", "_compagnon/changes/dark-mode/proposal.md", ['Wrote 41 lines to _compagnon/changes/dark-mode/proposal.md', '<span class="cc-m"># Proposal: Dark mode for the dashboard</span>', '<span class="cc-m">&gt; Source: ticket **PROJ-123** — "Dark mode for the dashboard" (In Progress)</span>']),
- ("say", "The plan is ready in <code>_compagnon/changes/dark-mode/</code>: why, what changes, how, and 7 tasks. Nothing is built until you approve it — read <code>proposal.md</code> first."),
+ ("tool", "Write", ".compagnon/changes/dark-mode/proposal.md", ['Wrote 41 lines to .compagnon/changes/dark-mode/proposal.md', '<span class="cc-m"># Proposal: Dark mode for the dashboard</span>', '<span class="cc-m">&gt; Source: ticket **PROJ-123** — "Dark mode for the dashboard" (In Progress)</span>']),
+ ("say", "The plan is ready in <code>.compagnon/changes/dark-mode/</code>: why, what changes, how, and 7 tasks. Nothing is built until you approve it — read <code>proposal.md</code> first."),
 ], "Implement it")}</div>
-<details class="hood"><summary>Under the hood: set it up</summary><p>Compagnon needs the name of your Jira connector's ticket tool in <code>_compagnon/config.yaml</code>; <code>compagnon init</code> fills it in when it finds a Jira or Atlassian server in your Claude Code setup.</p></details>
+<details class="hood"><summary>Under the hood: set it up</summary><p>Compagnon needs the name of your Jira connector's ticket tool in <code>.compagnon/config.yaml</code>; <code>compagnon init</code> fills it in when it finds a Jira or Atlassian server in your Claude Code setup.</p></details>
 <details class="hood"><summary>Under the hood: what Claude may do with Jira</summary><p>One read of the first ticket named. Never a search, a comment or a status change.</p></details>
 {next_card("Reviewing a plan", "What to check in a plan before you say yes, file by file.", "page 3 of 5", "Asking Claude")}
 </article>"""
@@ -141,13 +141,13 @@ FIRST = f"""
 {cc("your first change, from the request to the archive", [
  ("user", "Add a dark mode that follows the system setting"),
  ("tool", "Bash", "compagnon new change dark-mode", ["Change `dark-mode` created"]),
- ("say", "The plan is ready in <code>_compagnon/changes/dark-mode/</code>. Read <code>proposal.md</code> first — it says why and what changes."),
+ ("say", "The plan is ready in <code>.compagnon/changes/dark-mode/</code>. Read <code>proposal.md</code> first — it says why and what changes."),
  ("user", "Implement it"),
  ("tool", "Update", "src/theme.ts", ["Updated src/theme.ts with 18 additions and 2 removals"]),
  ("tool", "Bash", "npm test", ['<span class="cc-g">✓</span> 42 tests passed']),
  ("say", "7 of 7 tasks done · 2 review notes, nothing to decide."),
  ("user", "Archive it"),
- ("tool", "Bash", "compagnon archive --change dark-mode", ["✓ Archived · moved to _compagnon/changes/archive/2026-11-27-dark-mode"]),
+ ("tool", "Bash", "compagnon archive --change dark-mode", ["✓ Archived · moved to .compagnon/changes/archive/2026-11-27-dark-mode"]),
 ], "Try \"Where am I?\"")}</div>
 <details class="hood"><summary>Under the hood: the commands behind each request</summary><p><code>/compagnon-propose</code>, <code>/compagnon-apply</code>, <code>/compagnon-archive</code> — the same steps, typed as commands.</p></details>
 {next_card("Asking Claude", "What to say to Claude at each step, in your own words.", "step 3 · Every day", "Installation")}
@@ -180,7 +180,7 @@ def home():
     term = cc("prepare a plan for PROJ-123", [
         ("user", "Prepare a plan for PROJ-123"),
         ("tool", "atlassian - getJiraIssue (MCP)", 'issueIdOrKey: "PROJ-123"', ['Dark mode for the dashboard · <span class="cc-y">In Progress</span>']),
-        ("tool", "Write", "_compagnon/changes/dark-mode/proposal.md", ["Wrote 41 lines"]),
+        ("tool", "Write", ".compagnon/changes/dark-mode/proposal.md", ["Wrote 41 lines"]),
         ("say", "The plan is ready for your review. Nothing is built until you approve it."),
     ], "Implement it")
     return f"""<div class="home" id="home" data-home hidden>

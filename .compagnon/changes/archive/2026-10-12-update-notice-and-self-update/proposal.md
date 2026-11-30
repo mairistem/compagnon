@@ -33,7 +33,7 @@ user's back.
   the latest version for 7 days. Failures carry stable codes
   (`update_check_failed`, `update_download_failed`,
   `update_checksum_mismatch`, `update_not_writable`, …).
-- `_compagnon/config.yaml` accepts an optional `compagnon_version` — a semver
+- `.compagnon/config.yaml` accepts an optional `compagnon_version` — a semver
   requirement such as `">=0.5"` — that every teammate's compagnon must satisfy;
   an invalid requirement fails with `invalid_compagnon_version`.
 - `compagnon doctor` gains a `compagnon_version` check: `missing` when the running
@@ -45,7 +45,7 @@ user's back.
   Later"; "Now" runs `compagnon self-update --yes` and resumes, "Later" snoozes
   and resumes. Never in the middle of an action.
 - `/compagnon-configure` preserves `compagnon_version`.
-- compagnon's own `_compagnon/config.yaml` requires `compagnon_version: ">=0.5"`.
+- compagnon's own `.compagnon/config.yaml` requires `compagnon_version: ">=0.5"`.
 
 ## Capabilities
 
@@ -83,7 +83,7 @@ None.
 - `compagnon-cli`: the `self-update` command, `update` and `versionRequirement`
   in `StatusV1`, a new `SelfUpdateV1` document, doctor facts, Windows
   cleanup of the previous binary. New dependency: `semver` (pure).
-- `_compagnon/config.yaml`, `CHANGELOG.md`.
+- `.compagnon/config.yaml`, `CHANGELOG.md`.
 - Documentation in English and French: installation (upgrading), CLI
   reference, configuration, JSON output, skills, FAQ (privacy, CI,
   disabling the check), repository integration (doctor).
@@ -99,6 +99,6 @@ None.
   most one anonymous request to GitHub per day, never in CI or with
   `COMPAGNON_NO_UPDATE_CHECK=1` — and `compagnon status --json` exposes it in an
   `update` object; the skills offer to update at the start of an action.
-- Added: `compagnon_version` in `_compagnon/config.yaml` sets the compagnon versions a
+- Added: `compagnon_version` in `.compagnon/config.yaml` sets the compagnon versions a
   team accepts; `compagnon doctor` reports a `compagnon_version` check when the
   running compagnon does not satisfy it, or when a newer release is known.

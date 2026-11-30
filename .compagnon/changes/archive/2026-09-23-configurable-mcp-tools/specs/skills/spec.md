@@ -10,7 +10,7 @@ the regular pattern `[A-Z]{2,}-\d+` (for example `PROJ-123`,
 On detection of at least one ticket, the skill MUST:
 
 1. **Attempt to call** the MCP tool whose name is declared at the
-   project level via `_compagnon/config.yaml.mcp.jira_tool`. This name is
+   project level via `.compagnon/config.yaml.mcp.jira_tool`. This name is
    injected at skill installation time into the `allowed-tools`
    frontmatter and into the body — the user/organization chooses
    **its** MCP (`mcp__claude_ai_Atlassian__getJiraIssue`,
@@ -36,7 +36,7 @@ The workflow CATALOG MUST use a textual placeholder
 placeholder is substituted when the installation frontmatter is
 rendered by `ClaudeCode::render`.
 
-When `_compagnon/config.yaml.mcp.jira_tool` is **absent** or empty, the
+When `.compagnon/config.yaml.mcp.jira_tool` is **absent** or empty, the
 rendering MUST:
 
 - cleanly remove `{{JIRA_MCP_TOOL}}` from `allowed_tools` **and** the
@@ -48,7 +48,7 @@ rendering MUST:
 
 #### Scenario: `mcp.jira_tool` configuration present → functional skill
 
-- **GIVEN** a project whose `_compagnon/config.yaml` declares
+- **GIVEN** a project whose `.compagnon/config.yaml` declares
   `mcp: { jira_tool: mcp__claude_ai_Atlassian_Rovo__getJiraIssue }`
 - **WHEN** the user runs `compagnon update`
 - **THEN** the `.claude/skills/compagnon-propose/SKILL.md` file carries
@@ -60,7 +60,7 @@ rendering MUST:
 
 #### Scenario: `mcp.jira_tool` configuration absent → clean fallback
 
-- **GIVEN** a project whose `_compagnon/config.yaml` has no `mcp:` block
+- **GIVEN** a project whose `.compagnon/config.yaml` has no `mcp:` block
 - **WHEN** the user runs `compagnon update`
 - **THEN** the `.claude/skills/compagnon-propose/SKILL.md` file carries
   `allowed-tools: "Bash(compagnon:*), Read, Write, Edit, Glob, Grep"`

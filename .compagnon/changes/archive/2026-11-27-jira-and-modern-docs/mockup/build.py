@@ -1,6 +1,6 @@
 """Assemble the mockup page from its source and the repository's logos.
 
-Run from the repository root:  python3 _compagnon/changes/jira-and-modern-docs/mockup/build.py
+Run from the repository root:  python3 .compagnon/changes/jira-and-modern-docs/mockup/build.py
 It reads mockup/src.html, replaces @@CP_LOGO@@ by a <symbol id="cp-logo"> built
 from docs/assets/compagnon-logo.svg (ink and C stroke through CSS custom
 properties, so one symbol serves light and dark), @@MX_LOGO@@ by the Mairistem

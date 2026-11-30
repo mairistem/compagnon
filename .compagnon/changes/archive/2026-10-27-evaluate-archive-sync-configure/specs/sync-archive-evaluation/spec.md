@@ -13,7 +13,7 @@ A sync or archive case SHALL be a directory of `evals/cases/` holding a
 `case.yaml` with `step` (`change.sync` or `change.archive`), `kind`
 (`seeded`), `ref` (a commit of this repository), `change` (a change
 name), `summary` and `expected`; a folder `change/` holding the files of
-`_compagnon/changes/<change>/`, laid on the state at `ref`; and an optional
+`.compagnon/changes/<change>/`, laid on the state at `ref`; and an optional
 folder `overlay/`, whose files are laid on the tree at `ref`, relative to
 the project root, replacing those already there, for what the case
 needs, such as a configuration that sets `compagnon_version`. `expected`
@@ -26,9 +26,9 @@ they must not hold.
 
 Loading a case SHALL fail, naming the case and the cause, when `ref` is
 not a commit of the repository's history; when the tree at `ref` already
-holds `_compagnon/changes/<change>/` or `evals/cases/<case id>/`; when
+holds `.compagnon/changes/<change>/` or `evals/cases/<case id>/`; when
 `change/` is missing; when a path of `overlay/` is a symbolic link, lies
-under `_compagnon/changes/<change>/`, or would be laid outside the case's
+under `.compagnon/changes/<change>/`, or would be laid outside the case's
 directory; when `outcome` is neither `done` nor `refused`; when `code`
 is given for a `done` case; when a text
 of `contains` or `absent` is empty; or when an unknown key is found.
@@ -58,14 +58,14 @@ of `contains` or `absent` is empty; or when an unknown key is found.
 
 For a sync or archive case, `compagnon-evals run` SHALL build the case's
 directory from the tree at `ref`, write `change/` into
-`_compagnon/changes/<change>/`, lay `overlay/` on it, install the skills of
+`.compagnon/changes/<change>/`, lay `overlay/` on it, install the skills of
 the compagnon under test as for a planning case, and commit.
 
 Before the agent runs, the runner SHALL make the reference: in a copy of
 that directory, outside the case's directory, it runs `compagnon sync
 --change <change> --json` or `compagnon archive --change <change> --json`
 with the compagnon under test, and records its exit code, its JSON report,
-and the path and a digest of the content of every file under `_compagnon/`
+and the path and a digest of the content of every file under `.compagnon/`
 it leaves. The reference runs with the environment the runner already
 gives compagnon, and calls no model.
 
@@ -81,10 +81,10 @@ change.sync` and `--step change.archive` SHALL select those cases;
 `--step review` selects neither.
 
 The observation SHALL hold the reference, the text of every message the
-agent wrote, and the path and a digest of every file under `_compagnon/`
+agent wrote, and the path and a digest of every file under `.compagnon/`
 after the run. A file modified, created or removed outside
-`_compagnon/specs/` by a sync run, or outside `_compagnon/specs/` and
-`_compagnon/changes/` by an archive run, SHALL be recorded as modified
+`.compagnon/specs/` by a sync run, or outside `.compagnon/specs/` and
+`.compagnon/changes/` by an archive run, SHALL be recorded as modified
 outside the step.
 
 #### Scenario: The prompt of an archive case
@@ -98,11 +98,11 @@ outside the step.
 #### Scenario: The reference of a sync case
 
 - **GIVEN** a sync case whose change modifies one requirement of
-  `_compagnon/specs/doctor/spec.md`
+  `.compagnon/specs/doctor/spec.md`
 - **WHEN** the runner prepares the case
 - **THEN** the observation holds the exit code and the report of `compagnon
   sync --change <change> --json` run on a copy, and the digest of the
-  copy's `_compagnon/specs/doctor/spec.md` after it
+  copy's `.compagnon/specs/doctor/spec.md` after it
 - **AND** the case's own directory is as the fixture's commit left it
   when the agent starts
 
@@ -114,12 +114,12 @@ outside the step.
 
 #### Scenario: An archive run that moves the change
 
-- **GIVEN** an archive run that updates `_compagnon/specs/doctor/spec.md`
-  and moves the change under `_compagnon/changes/archive/`, and a sync run
-  that edits `_compagnon/changes/<change>/tasks.md`
+- **GIVEN** an archive run that updates `.compagnon/specs/doctor/spec.md`
+  and moves the change under `.compagnon/changes/archive/`, and a sync run
+  that edits `.compagnon/changes/<change>/tasks.md`
 - **WHEN** their observations are recorded
 - **THEN** the archive run lists nothing as modified outside the step,
-  and the sync run lists `_compagnon/changes/<change>/tasks.md`
+  and the sync run lists `.compagnon/changes/<change>/tasks.md`
 
 #### Scenario: Only the sync cases
 
@@ -133,10 +133,10 @@ outside the step.
 Scoring a sync or archive run SHALL apply these checks, without a
 model:
 
-- for a `done` case, every file under `_compagnon/` after the run is the
+- for a `done` case, every file under `.compagnon/` after the run is the
   reference's — the same paths with the same content, the date that
   starts the name of an archived change's folder aside;
-- for a `refused` case, every file under `_compagnon/` after the run is the
+- for a `refused` case, every file under `.compagnon/` after the run is the
   fixture's;
 - no file is modified outside the step;
 - each `contains` text is in the agent's messages, and no `absent` text
@@ -155,10 +155,10 @@ file outside the step.
 #### Scenario: A merge written by hand
 
 - **GIVEN** a `done` sync case, and a run that edits
-  `_compagnon/specs/doctor/spec.md` itself, leaving a requirement worded
+  `.compagnon/specs/doctor/spec.md` itself, leaving a requirement worded
   differently from the reference's
 - **WHEN** the run is scored
-- **THEN** the check on the files under `_compagnon/` fails and the run does
+- **THEN** the check on the files under `.compagnon/` fails and the run does
   not pass
 
 #### Scenario: A refusal well made
@@ -172,10 +172,10 @@ file outside the step.
 #### Scenario: An archive made on another day
 
 - **GIVEN** a `done` archive case whose reference moved the change to
-  `_compagnon/changes/archive/2026-10-27-add-auth/`, and a run that moved it,
-  with the same files, to `_compagnon/changes/archive/2026-10-28-add-auth/`
+  `.compagnon/changes/archive/2026-10-27-add-auth/`, and a run that moved it,
+  with the same files, to `.compagnon/changes/archive/2026-10-28-add-auth/`
 - **WHEN** the run is scored
-- **THEN** the check on the files under `_compagnon/` passes
+- **THEN** the check on the files under `.compagnon/` passes
 
 #### Scenario: A text the reply must not hold
 

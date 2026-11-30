@@ -322,7 +322,7 @@ error codes and warnings. `--json` implies `--yes`.
 
 ### Requirement: A project can require a range of Compagnon versions
 
-`_compagnon/config.yaml` SHALL accept an optional `compagnon_version` key holding a
+`.compagnon/config.yaml` SHALL accept an optional `compagnon_version` key holding a
 semantic version requirement in Cargo's syntax (`">=0.5"`, `"^0.6"`,
 `">=0.5, <0.8"`). When it is set, `compagnon status --json` SHALL carry a
 `versionRequirement` object with `requirement` (the key's value) and
@@ -352,7 +352,7 @@ command that reads the configuration fail with the code
 
 ### Requirement: The commands that give a verdict refuse a Compagnon outside `compagnon_version`
 
-When `_compagnon/config.yaml` sets `compagnon_version` and the running Compagnon does
+When `.compagnon/config.yaml` sets `compagnon_version` and the running Compagnon does
 not satisfy it, `compagnon validate`, `compagnon sync` and `compagnon archive` SHALL
 refuse to run: they check and write nothing, exit with code 1 and report
 the code `compagnon_version_unsatisfied`. The message MUST name the
@@ -384,7 +384,7 @@ this Compagnon, and the design records what it does instead.
   `add-auth` that passes validation
 - **WHEN** the user runs `compagnon archive add-auth`
 - **THEN** the command fails with `compagnon_version_unsatisfied`
-- **AND** `_compagnon/changes/add-auth/` is still in place and the main specs
+- **AND** `.compagnon/changes/add-auth/` is still in place and the main specs
   are unchanged
 
 #### Scenario: Sync refused, specs unchanged

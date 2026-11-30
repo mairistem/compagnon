@@ -53,7 +53,7 @@ severity: medium
 confidence: high
 location: "specs/sync-archive-evaluation/spec.md#Requirement: A sync or archive run is scored by deterministic checks"
 evidence: |
-  - for a `refused` case, every file under `_compagnon/` after the run is the
+  - for a `refused` case, every file under `.compagnon/` after the run is the
     fixture's;
 recommendation: Add an optional `expected.code` matched against the reference's `status[0].code`, a mismatch ending the case in error as stale, with a scenario and a test.
 history:
@@ -73,7 +73,7 @@ severity: medium
 confidence: high
 location: "specs/configure-evaluation/spec.md#Requirement: A configure run is scored by deterministic checks"
 evidence: |
-  - for a `written` case: every top-level key of `_compagnon/config.yaml` but
+  - for a `written` case: every top-level key of `.compagnon/config.yaml` but
 recommendation: Say what is counted — the non-empty lines of the `context` value in the file's text — and add a scenario for a context on a single line.
 history:
   - status: open

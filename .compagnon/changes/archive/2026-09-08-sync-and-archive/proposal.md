@@ -11,11 +11,11 @@ therefore for compagnon to be useful beyond planning.
 ## What Changes
 
 - **New `compagnon sync [change]` command**: merges a change's deltas into
-  `_compagnon/specs/`, without moving it. The change stays active — it is used
+  `.compagnon/specs/`, without moving it. The change stays active — it is used
   when a new capability must appear in the specs before another change
   relies on it.
 - **New `compagnon archive [change]` command**: merges (like sync) then moves
-  the change's folder to `_compagnon/changes/archive/YYYY-MM-DD-<name>/`.
+  the change's folder to `.compagnon/changes/archive/YYYY-MM-DD-<name>/`.
   Refuses to act if `compagnon validate <change>` reports the slightest error —
   the validation pre-flight is the only safeguard between a consistent
   delta and a main spec.
@@ -26,7 +26,7 @@ therefore for compagnon to be useful beyond planning.
   content the delta does not mention — comments, order, spacing, free
   section after `## Requirements` — stays **strictly unchanged**.
 - **Creation of a main spec for a new capability**: when the delta targets
-  a capability that does not exist yet under `_compagnon/specs/`, `sync`
+  a capability that does not exist yet under `.compagnon/specs/`, `sync`
   creates the file from the delta's `## Purpose` and `ADDED` requirements.
   A new-capability delta without a `## Purpose` would be refused — the
   pre-flight already checks it; this change merely adds the consequence.

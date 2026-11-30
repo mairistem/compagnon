@@ -56,7 +56,7 @@ to a short explanation and a "Go further" link, a fourth diagram ("Inside
 a plan") and gentle motion.
 
 The first task builds a static mockup in the change folder
-(`_compagnon/changes/jira-and-modern-docs/mockup/`): the English home page
+(`.compagnon/changes/jira-and-modern-docs/mockup/`): the English home page
 and one book chapter (the Jira guide, with its diagram), each with a
 light/dark switch, published as a private page for the user to look at.
 Implementation stops there until the user approves or asks for changes;
@@ -130,8 +130,8 @@ are the models for style; the thirteen diagrams of the spec follow them:
    with its number of pages.
 4. **Inside a plan** — four files, from why to tasks, "most people stop
    after the first".
-5. **A change's folder** — `_compagnon/changes/<name>/` with its four files
-   → (archive) → `_compagnon/changes/archive/<date>-<name>/` and the
+5. **A change's folder** — `.compagnon/changes/<name>/` with its four files
+   → (archive) → `.compagnon/changes/archive/<date>-<name>/` and the
    project's specs updated.
 6. **How a plan is built** — understand → investigate → write → trace →
    challenge → you approve.

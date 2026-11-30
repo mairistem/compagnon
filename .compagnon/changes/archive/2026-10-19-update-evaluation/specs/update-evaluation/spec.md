@@ -14,7 +14,7 @@ An update case SHALL be a directory of `evals/cases/` holding a
 of this repository), `change` (a change name), `artifact` (`proposal`,
 `specs`, `design` or `tasks`), `request` (the author's words, in any
 language), `summary`, and `expected`; and a folder `change/` holding the
-files of `_compagnon/changes/<change>/`, laid on the state at `ref`.
+files of `.compagnon/changes/<change>/`, laid on the state at `ref`.
 `expected` SHALL hold `revised` (the paths, relative to the change's
 folder, the revision must change), `kept` (the paths it must leave
 byte-identical), `ripple` (the paths whose consequence the agent must
@@ -25,7 +25,7 @@ refuse the request). A refusing case expects no `revised` path and no
 
 Loading a case SHALL fail, naming the case and the cause, when `ref` is
 not a commit of the repository's history; when the tree at `ref` already
-holds `_compagnon/changes/<change>/` or `evals/cases/<case id>/`; when
+holds `.compagnon/changes/<change>/` or `evals/cases/<case id>/`; when
 `change/` is missing; when a path of `revised`, `kept` or `ripple` is not
 a file of `change/`; when the request is empty; or when an unknown key is
 found.
@@ -54,7 +54,7 @@ found.
 ### Requirement: The runner replays the revision request with the skill under test
 
 For an update case, `compagnon-evals run` SHALL build the case's directory
-from the tree at `ref`, write `change/` into `_compagnon/changes/<change>/`,
+from the tree at `ref`, write `change/` into `.compagnon/changes/<change>/`,
 install the skills of the compagnon under test as for a planning case, and
 commit. It SHALL then run Claude Code with a prompt that names the
 `compagnon-update` skill, the change, the artifact and the request, and the

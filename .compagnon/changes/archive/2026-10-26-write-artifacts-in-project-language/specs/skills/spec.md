@@ -4,7 +4,7 @@
 
 The skills that write planning content — `propose`, `update` and
 `configure` — SHALL write their prose in the language set by `language:` in
-`_compagnon/config.yaml` (`en` when absent), whatever language the conversation
+`.compagnon/config.yaml` (`en` when absent), whatever language the conversation
 is in. `compagnon instructions --json` MUST expose that language as `language`.
 The `propose` and `update` skills SHALL write the structural keywords —
 the template's headings, delta section headings, requirement and scenario

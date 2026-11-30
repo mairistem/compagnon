@@ -5,7 +5,7 @@
 See `proposal.md` for the motivation. The pattern is the one already
 proven by the five existing skills: an entry in the `CATALOG` and a
 markdown file under `assets/workflows/`. The specific point is that
-the skill reads **and** writes under `_compagnon/changes/`, like `apply`
+the skill reads **and** writes under `.compagnon/changes/`, like `apply`
 — but without ever touching the project's code.
 
 ## Goals / Non-Goals

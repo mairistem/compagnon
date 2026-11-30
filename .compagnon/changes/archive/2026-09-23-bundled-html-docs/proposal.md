@@ -85,7 +85,7 @@ None.
   JSON, and a `--json` would make no sense.
 - **File written**: only the HTML at the chosen path
   (`temp_dir()` by default, or `--write <PATH>`). No write into
-  `_compagnon/`, no system write. Idempotent: calling again overwrites
+  `.compagnon/`, no system write. Idempotent: calling again overwrites
   the file.
 - **Migration**: none. A purely additive feature.
 - **Out of scope**:

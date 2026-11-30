@@ -39,5 +39,5 @@ None.
 
 ## Impact
 
-- `_compagnon/specs/decisions/spec.md`, `_compagnon/specs/docs/spec.md`,
-  `_compagnon/specs/init/spec.md` only.
+- `.compagnon/specs/decisions/spec.md`, `.compagnon/specs/docs/spec.md`,
+  `.compagnon/specs/init/spec.md` only.

@@ -92,13 +92,13 @@ with several missing levels).
 
 ### Requirement: `compagnon docs` is independent of an initialized repository
 
-`compagnon docs` MUST NOT read `_compagnon/config.yaml` nor any other
+`compagnon docs` MUST NOT read `.compagnon/config.yaml` nor any other
 project state. The command works in any directory, even without a
 compagnon repository, even without `.git`.
 
 #### Scenario: Works outside a compagnon repository
 
-- **GIVEN** a user in a directory that has no `_compagnon/`
+- **GIVEN** a user in a directory that has no `.compagnon/`
 - **WHEN** they run `compagnon docs --print`
 - **THEN** the markdown is printed normally
-- **AND** no error message mentions `_compagnon`
+- **AND** no error message mentions `.compagnon`

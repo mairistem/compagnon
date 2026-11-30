@@ -112,7 +112,7 @@ Outline of the documentation, to be written in `docs/compagnon.md`:
    (`ADDED`, `MODIFIED`, `REMOVED`, `RENAMED`).
 6. **The CLI** — every command with an example, grouped by family
    (project, changes, decisions, sources, validation, docs).
-7. **Configuration** — `_compagnon/config.yaml`: schema, workflows,
+7. **Configuration** — `.compagnon/config.yaml`: schema, workflows,
    context, rules, inherits, mcp.
 8. **Architecture decisions** — the 6 root ADRs, K3/K6/K7.
 9. **MCP extensions** — Jira/Atlassian today, how to add other

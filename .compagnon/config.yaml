@@ -63,7 +63,7 @@ rules:
     - A spec describes observable behavior, never an implementation. If the
       code can change without the spec changing, the spec is at the right level.
   design:
-    - Cite the decision(s) in _compagnon/decisions/ that constrain the approach,
+    - Cite the decision(s) in .compagnon/decisions/ that constrain the approach,
       rather than re-debating a choice already settled.
   tasks:
     # Quoted: a ": " inside a plain scalar would make YAML read this line as a

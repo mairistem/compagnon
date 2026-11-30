@@ -3,7 +3,7 @@
 ### Requirement: `compagnon decision promote` command extracts a design block into an ADR
 
 `compagnon decision promote <change> <title>` MUST create a new local ADR
-under `_compagnon/decisions/NNNN-<slug>.md`, with `status: accepted`,
+under `.compagnon/decisions/NNNN-<slug>.md`, with `status: accepted`,
 sealed by K3, whose body reproduces **verbatim** the content of the
 `### Decision: <title>` block found under the `## Decisions` section of
 the change's `design.md`. The new ADR contains a `## Decision` section
@@ -34,16 +34,16 @@ Explicit refusals — stable codes:
 - **WHEN** the user runs `compagnon decision promote add-auth
   "Use JWT"`
 - **THEN** a new ADR is created under
-  `_compagnon/decisions/NNNN-use-jwt.md` with `status: accepted`, today's
+  `.compagnon/decisions/NNNN-use-jwt.md` with `status: accepted`, today's
   `date`, and a valid frontmatter
 - **AND** its body contains a `## Decision` section with the two
   paragraphs of rationale, byte for byte
-- **AND** an entry is added to `_compagnon/decisions/seal.yaml` for this
+- **AND** an entry is added to `.compagnon/decisions/seal.yaml` for this
   ADR — consistent with K3
 
 #### Scenario: Refusal of an archived change
 
-- **GIVEN** a change that lives under `_compagnon/changes/archive/…-<name>/`
+- **GIVEN** a change that lives under `.compagnon/changes/archive/…-<name>/`
 - **WHEN** the user runs `compagnon decision promote <name> "..."`
 - **THEN** no file is written
 - **AND** the error message names the stable code
@@ -80,7 +80,7 @@ line** of textual quote referencing the new ADR:
 ```
 ### Decision: <title>
 
-> Promoted to ADR **NNNN** — see `_compagnon/decisions/NNNN-<slug>.md`.
+> Promoted to ADR **NNNN** — see `.compagnon/decisions/NNNN-<slug>.md`.
 ```
 
 The reference is plain text (`` ` `` for the path), not a markdown
@@ -98,7 +98,7 @@ promoted.
   ```
   ### Decision: Use JWT
 
-  > Promoted to ADR **NNNN** — see `_compagnon/decisions/NNNN-use-jwt.md`.
+  > Promoted to ADR **NNNN** — see `.compagnon/decisions/NNNN-use-jwt.md`.
 
   ```
 - **AND** the rest of the file (other sections, other `###` blocks,

@@ -29,7 +29,7 @@
       `empty_title`), no plan produced. Verified by
       `actions::titre_vide_refuse`.
 - [x] 2.5 The plan produces a single write, `WriteMode::CreateOnly` on
-      `_compagnon/decisions/<id>-<slug>.md`. If the file already exists, the
+      `.compagnon/decisions/<id>-<slug>.md`. If the file already exists, the
       exec will fail with the port error `already_exists` — handled by the
       existing `apply::execute`. Verified by
       `actions::plan_new_est_create_only`.
@@ -114,7 +114,7 @@
 ## 7. Dogfooding and integration
 
 - [x] 7.1 Run `compagnon decision new "A first test of the commands"`
-      in this repository, check that `_compagnon/decisions/0007-a-first-test-…md`
+      in this repository, check that `.compagnon/decisions/0007-a-first-test-…md`
       is created with the right frontmatter. **Then delete it** — this
       decision is a test artifact, not a real architecture choice.
 - [x] 7.2 `compagnon decision list` on this repository shows the six existing

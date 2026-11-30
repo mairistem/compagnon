@@ -5,14 +5,14 @@
 `compagnon validate` — without argument, with `--all` or with `--specs` — SHALL
 validate exactly the main specs of the capabilities that `compagnon list
 --specs` lists, and `compagnon validate <name>` SHALL find a spec under the same
-names. A file under `_compagnon/specs/` that is not a capability's `spec.md`
+names. A file under `.compagnon/specs/` that is not a capability's `spec.md`
 SHALL be ignored without finding: it is neither validated nor reported, and
 it never makes the command fail.
 
 #### Scenario: A stray Markdown file is ignored
 
-- **GIVEN** a project with a valid main spec `_compagnon/specs/user-auth/spec.md`
-  and a file `_compagnon/specs/notes/myspec.md`
+- **GIVEN** a project with a valid main spec `.compagnon/specs/user-auth/spec.md`
+  and a file `.compagnon/specs/notes/myspec.md`
 - **WHEN** the user runs `compagnon validate --specs --json`
 - **THEN** the exit code is 0
 - **AND** `items` holds one spec item, `user-auth`, and no item mentions

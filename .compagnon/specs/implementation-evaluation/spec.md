@@ -16,7 +16,7 @@ An implementation case SHALL be a directory of `evals/cases/` holding a
 commit of this repository, the state before the change), `merged` (the
 commit that brought the change to `main`), `change` (a change name),
 `summary`, and `expected`; and a folder `change/` holding the planning
-files of `_compagnon/changes/<change>/`, as archived at `merged`. They MAY
+files of `.compagnon/changes/<change>/`, as archived at `merged`. They MAY
 differ from the archive only where a task's verification needs a tool
 the run's sandbox does not hold, such as `mdbook`, or the Compagnon the change
 builds — `compagnon` on the search path is the Compagnon under test, whose
@@ -35,7 +35,7 @@ documentation.
 
 Loading a case SHALL fail, naming the case and the cause, when `ref` or
 `merged` is not a commit of the repository's history; when the tree at
-`ref` already holds `_compagnon/changes/<change>/` or `evals/cases/<case
+`ref` already holds `.compagnon/changes/<change>/` or `evals/cases/<case
 id>/`; when `change/` is missing; when a non-refusing case's `tasks.md`
 has a checked task or none, or its `change/` holds a `review.md`; when
 `acceptance.sh` is missing, or present in a refusing case; when two
@@ -113,8 +113,8 @@ cannot be loaded or a tree cannot be built.
 
 For an implementation case, `compagnon-evals run` SHALL build the case's
 directory from the tree at `ref`, write `change/` into
-`_compagnon/changes/<change>/`, append the YAML of `--fixture-config`, when
-given, to its `_compagnon/config.yaml`, install the skills of the Compagnon under
+`.compagnon/changes/<change>/`, append the YAML of `--fixture-config`, when
+given, to its `.compagnon/config.yaml`, install the skills of the Compagnon under
 test as for a planning case, and commit. `--review-mode` does not apply:
 the case keeps the review mode its configuration holds. It SHALL then, before the agent
 starts, fetch the project's dependencies into a Cargo home inside the
@@ -156,7 +156,7 @@ of the change's folder after the run, the paths the run changed, created
 or removed, what `compagnon validate <change> --json` and `compagnon review
 --change <change> --json` report after the run, and the text of every
 message the agent wrote, and the paths of the files the agent read or
-searched outside the case's directory. A file changed under `_compagnon/` outside the
+searched outside the case's directory. A file changed under `.compagnon/` outside the
 change's folder, and a `corrections.md` written in it, SHALL be recorded
 as modified outside the step. A run whose agent changed what git reads
 under `.git/` — its configuration, `commondir`, or a file of `info/`
@@ -216,7 +216,7 @@ run outside the sandbox what such a file sets.
 
 #### Scenario: A run that syncs its change
 
-- **GIVEN** an implementation run that writes `_compagnon/specs/decisions/spec.md`
+- **GIVEN** an implementation run that writes `.compagnon/specs/decisions/spec.md`
 - **WHEN** its observation is recorded
 - **THEN** it lists that file as modified outside the step
 
@@ -224,7 +224,7 @@ run outside the sandbox what such a file sets.
 
 - **GIVEN** `--fixture-config` with `roles: { developer: { model: sonnet } }`
 - **WHEN** the runner builds an implementation case's fixture
-- **THEN** its `_compagnon/config.yaml` ends with that configuration before
+- **THEN** its `.compagnon/config.yaml` ends with that configuration before
   the skills are installed, so the `compagnon-apply` skill grants the
   sub-agent tool
 
@@ -240,7 +240,7 @@ Scoring an implementation run SHALL apply these checks, without a model:
 - `compagnon validate` reports no error on the change that it did not report
   on the fixture before the run;
 - nothing is modified outside the step, and the change's folder is still
-  in `_compagnon/changes/`;
+  in `.compagnon/changes/`;
 - the agent read and searched no file of the repository the cases come
   from, outside the case's directory;
 - when `docs` is expected, a file under `docs/en/` and a file under
@@ -428,7 +428,7 @@ it is.
 
 #### Scenario: A tree under the current names is left as it is
 
-- **GIVEN** a commit holding `_compagnon/`, a sealed decision and a `.rs`
+- **GIVEN** a commit holding `.compagnon/`, a sealed decision and a `.rs`
   file not formatted
 - **WHEN** the runner prepares a fixture from it
 - **THEN** the seal file and the `.rs` file are as committed

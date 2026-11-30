@@ -112,7 +112,7 @@
 
 ## 7. Repository migration
 
-- [x] 7.1 Edit the repository's `_compagnon/config.yaml` — add:
+- [x] 7.1 Edit the repository's `.compagnon/config.yaml` — add:
       ```yaml
       mcp:
         jira_tool: mcp__claude_ai_Atlassian_Rovo__getJiraIssue

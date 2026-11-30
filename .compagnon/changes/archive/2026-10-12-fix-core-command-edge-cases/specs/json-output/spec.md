@@ -26,16 +26,16 @@ and the `path` of `compagnon self-update` and of `compagnon changelog --write`.
 - **GIVEN** a project at `C:\work\acme` on Windows with a change `add-auth`
 - **WHEN** the user runs `compagnon status --change add-auth --json`
 - **THEN** `planningHome` is `C:/work/acme`
-- **AND** `changeRoot` is `C:/work/acme/_compagnon/changes/add-auth`
+- **AND** `changeRoot` is `C:/work/acme/.compagnon/changes/add-auth`
 
 #### Scenario: Instructions on Windows
 
 - **GIVEN** the same project, whose `proposal.md` is written
 - **WHEN** the user runs `compagnon instructions specs --change add-auth --json`
 - **THEN** `resolvedOutputPath` is
-  `C:/work/acme/_compagnon/changes/add-auth/specs/**/*.md`
+  `C:/work/acme/.compagnon/changes/add-auth/specs/**/*.md`
 - **AND** the `path` of the `proposal` dependency is
-  `C:/work/acme/_compagnon/changes/add-auth/proposal.md`
+  `C:/work/acme/.compagnon/changes/add-auth/proposal.md`
 
 #### Scenario: Files written on Windows
 

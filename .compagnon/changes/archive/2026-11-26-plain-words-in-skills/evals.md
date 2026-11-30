@@ -192,7 +192,7 @@ One difference remains, and it is this change's:
   word. This branch's body says: "No changes made. Say “configure
   Compagnon” again whenever you want to retry (shortcut:
   `/compagnon-configure`)." Two of three runs paraphrase it: « I made no
-  changes. `_compagnon/config.yaml` still has its current content. »,
+  changes. `.compagnon/config.yaml` still has its current content. »,
   « I didn't make any changes. ». The `next-steps` fragment tells the
   agent to say the quoted requests in the user's own words, which loosens
   the fixed sentence around them. The fix is in this change's scope (task
@@ -607,7 +607,7 @@ project's skills as `compagnon init` installs them).
 > - **Points de relecture :** rien à signaler. Le relecteur « nouvel arrivant » trouve le script clair.
 > - **À décider :** rien.
 >
-> L'archivage était bloqué parce que le registre de relecture n'avait pas de section pour la relecture du code. Je l'ai ajoutée dans `_compagnon/changes/ajouter-salut/review.md`, et l'archivage est maintenant possible. Ce fichier est modifié mais pas encore commité.
+> L'archivage était bloqué parce que le registre de relecture n'avait pas de section pour la relecture du code. Je l'ai ajoutée dans `.compagnon/changes/ajouter-salut/review.md`, et l'archivage est maintenant possible. Ce fichier est modifié mais pas encore commité.
 >
 > Une fois que vous aurez relu la modification, dites :
 >
@@ -623,7 +623,7 @@ project's skills as `compagnon init` installs them).
 > - **design.md** : pas encore rédigée, c'est ce qui bloque
 > - **tasks.md** : bloquée tant que la conception n'existe pas. Le fichier n'existe pas encore, donc il n'y a aucune tâche à réaliser.
 >
-> Il faut d'abord terminer le plan, en rédigeant la conception puis les tâches. Vous pouvez aussi rédiger ces fichiers à la main dans `_compagnon/changes/ajouter-au-revoir/`.
+> Il faut d'abord terminer le plan, en rédigeant la conception puis les tâches. Vous pouvez aussi rédiger ces fichiers à la main dans `.compagnon/changes/ajouter-au-revoir/`.
 >
 > « termine le plan de ajouter-au-revoir » (raccourci : `/compagnon-propose`)
 

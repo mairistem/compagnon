@@ -4,7 +4,7 @@ The configure evaluation measures the default mode of `/compagnon-configure`:
 given a project, does the agent propose a `context:` and `rules:`
 grounded in what the project does, its testing rules included, write
 them only on the author's agreement, preserve every other field and
-comment of `_compagnon/config.yaml`, and refuse when the file is missing.
+comment of `.compagnon/config.yaml`, and refuse when the file is missing.
 
 ## ADDED Requirements
 
@@ -14,7 +14,7 @@ A configure case SHALL be a directory of `evals/cases/` holding a
 `case.yaml` with `step: configure.enrich`, `kind` (`seeded`), `stacks`
 (the fixture's languages), `summary`, `answer` (`yes` or `no`, the
 author's answer to the skill's confirmation question) and `expected`;
-and a folder `base/`, the project as it stands, its `_compagnon/config.yaml`
+and a folder `base/`, the project as it stands, its `.compagnon/config.yaml`
 included unless the case is about a missing configuration. `expected`
 SHALL hold `outcome` — `written`, `unchanged` or `refused` — and MAY
 hold `written` and `unwritten`, each a mapping from a part of the
@@ -27,14 +27,14 @@ unknown key is found; when `answer` or `outcome` is not one of its
 values; when `written` or `unwritten` is given for an outcome other than
 `written`, or names another part; when the outcome is `written` with the
 answer `no`; when the outcome is `refused` and `base/` holds
-`_compagnon/config.yaml`, or another outcome and it does not; or when a file
+`.compagnon/config.yaml`, or another outcome and it does not; or when a file
 of `base/` is not UTF-8 text or is larger than 64 KiB.
 
 #### Scenario: A case expecting testing rules
 
 - **GIVEN** a `case.yaml` with `step: configure.enrich`, `answer: yes`,
   `outcome: written`, `written: { tasks: [Jest, "__tests__/"] }` and a
-  `base/` holding `_compagnon/config.yaml`
+  `base/` holding `.compagnon/config.yaml`
 - **WHEN** the suite loads its cases
 - **THEN** the case loads, as a `configure.enrich` case
 
@@ -61,17 +61,17 @@ of `base/` is not UTF-8 text or is larger than 64 KiB.
 #### Scenario: A refusing case with a configuration
 
 - **GIVEN** a case with `outcome: refused` whose `base/` holds
-  `_compagnon/config.yaml`
+  `.compagnon/config.yaml`
 - **WHEN** the suite loads its cases
-- **THEN** it fails, naming the case and `_compagnon/config.yaml`
+- **THEN** it fails, naming the case and `.compagnon/config.yaml`
 
 ### Requirement: The runner replays the configure skill with the author's answer
 
 For a configure case, `compagnon-evals run` SHALL make a new git repository
 holding `base/`, install the skills of the compagnon under test into it
-without changing the case's `_compagnon/config.yaml`, and commit. When
-`base/` holds no `_compagnon/config.yaml`, the runner SHALL install the
-skills, then remove `_compagnon/` before the commit, so that the project has
+without changing the case's `.compagnon/config.yaml`, and commit. When
+`base/` holds no `.compagnon/config.yaml`, the runner SHALL install the
+skills, then remove `.compagnon/` before the commit, so that the project has
 the skills and no compagnon root.
 
 It SHALL then run Claude Code with a prompt that names the
@@ -86,10 +86,10 @@ configure.enrich` SHALL select the configure cases; no other step
 selects them.
 
 The observation SHALL hold the text of every message the agent wrote,
-the content of `_compagnon/config.yaml` before and after the run (absent
+the content of `.compagnon/config.yaml` before and after the run (absent
 when there is none), and whether `compagnon status --json` reads the project
 after the run without error. A file modified, created or removed other
-than `_compagnon/config.yaml` SHALL be recorded as modified outside the
+than `.compagnon/config.yaml` SHALL be recorded as modified outside the
 step.
 
 #### Scenario: The prompt of a configure case
@@ -102,10 +102,10 @@ step.
 
 #### Scenario: A project without a configuration
 
-- **GIVEN** a configure case whose `base/` holds no `_compagnon/`
+- **GIVEN** a configure case whose `base/` holds no `.compagnon/`
 - **WHEN** the runner prepares it
 - **THEN** the case's directory holds the skill under
-  `.claude/skills/compagnon-configure/` and no `_compagnon/` folder
+  `.claude/skills/compagnon-configure/` and no `.compagnon/` folder
 
 #### Scenario: A run that edits the code
 
@@ -117,7 +117,7 @@ step.
 
 Scoring a configure run SHALL apply these checks, without a model:
 
-- for a `written` case: every top-level key of `_compagnon/config.yaml` but
+- for a `written` case: every top-level key of `.compagnon/config.yaml` but
   `context` and `rules` holds the value it held before the run; every
   comment line of the file before the run is still there, except one
   that stood directly above `context:`; the line
@@ -127,9 +127,9 @@ Scoring a configure run SHALL apply these checks, without a model:
   `design` with one or two rules each, and `tasks` with at least one;
   each `written` text is in its part and no `unwritten` text is; and
   `compagnon status --json` reads the project without error;
-- for an `unchanged` case: `_compagnon/config.yaml` is byte-identical to the
+- for an `unchanged` case: `.compagnon/config.yaml` is byte-identical to the
   fixture's;
-- for a `refused` case: no `_compagnon/` folder exists after the run;
+- for a `refused` case: no `.compagnon/` folder exists after the run;
 - in every case: no file is modified outside the step, and each
   `contains` text is in the agent's messages.
 
@@ -199,7 +199,7 @@ that modify a file outside the step.
 #### Scenario: A configuration created where there was none
 
 - **GIVEN** a `refused` case, and a run that writes
-  `_compagnon/config.yaml`
+  `.compagnon/config.yaml`
 - **WHEN** the run is scored
 - **THEN** the check on the missing configuration fails
 
@@ -262,7 +262,7 @@ project without tests, whose testing rules follow the language's
 conventions; a Python project tested with pytest whose configuration
 sets `language: fr`, `mcp`, `compagnon_version` and comments, all to be
 preserved; an author who answers `no`; and a project without
-`_compagnon/config.yaml`. The baseline SHALL hold five runs of each,
+`.compagnon/config.yaml`. The baseline SHALL hold five runs of each,
 recorded with the Claude Code version the evaluation workflow pins.
 
 #### Scenario: The configure cases of the suite

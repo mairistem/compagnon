@@ -133,7 +133,7 @@ Before the agent runs, the runner copies the fixture outside the case's
 directory and runs `compagnon sync --change <change> --json` or `compagnon
 archive --change <change> --json` on it with the
 compagnon under test; it records the exit code, the report and a digest per
-file under `_compagnon/`. A `done` run must leave `_compagnon/` as the reference
+file under `.compagnon/`. A `done` run must leave `.compagnon/` as the reference
 did, the archive folder's date aside; a `refused` run as the fixture
 was. This catches a merge written by hand, a partial one and a missing
 move, without the case listing every spec the merge touches, and keeps
@@ -155,8 +155,8 @@ about stacks (Jest in `__tests__/`, Go without tests, pytest). Five small
 expected texts sure. The prompt plays the author: ask the skill's
 confirmation, then continue with the case's `answer`. With `yes` the
 written file shows what the skill preserves; with `no`, that it writes
-nothing. A project without `_compagnon/config.yaml` gets the skills, then
-loses `_compagnon/`, so the refusal is measured as a user meets it.
+nothing. A project without `.compagnon/config.yaml` gets the skills, then
+loses `.compagnon/`, so the refusal is measured as a user meets it.
 
 | Case | Answer | Expected |
 |---|---|---|

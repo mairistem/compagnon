@@ -50,7 +50,7 @@ the `developer` cannot be disabled.
 
 ### Requirement: The project configures roles under `roles:`
 
-`_compagnon/config.yaml` SHALL accept a top-level `roles:` mapping from a role
+`.compagnon/config.yaml` SHALL accept a top-level `roles:` mapping from a role
 id to either an activation (`always` or `never`), or a mapping with an
 optional `when:` (the same values, `always` when absent) and an optional
 `done_when:` list. The `done_when:` entries SHALL be added after the role's
@@ -104,7 +104,7 @@ this change only.
 
 ### Requirement: Invalid role settings are reported with stable codes
 
-A role setting, in `_compagnon/config.yaml` or in a change's `change.yaml`,
+A role setting, in `.compagnon/config.yaml` or in a change's `change.yaml`,
 SHALL be reported:
 
 - with `unknown_role` when its id is neither a built-in step role nor an
@@ -116,7 +116,7 @@ SHALL be reported:
 
 The message MUST name the role and the file. `compagnon validate` SHALL report
 each one as an error finding with its code — under the `config` item for
-`_compagnon/config.yaml`, under the change's item for its `change.yaml`. Project
+`.compagnon/config.yaml`, under the change's item for its `change.yaml`. Project
 settings are checked against the configured schema; a change's settings
 against the change's schema. `compagnon status`, `compagnon instructions` and
 `compagnon roles` SHALL fail with exit code 1 and the code of the first
@@ -221,7 +221,7 @@ shape, with `roles` empty.
 
 ### Requirement: `roles` is a known configuration key
 
-`roles` SHALL be a known top-level key of `_compagnon/config.yaml`: it never
+`roles` SHALL be a known top-level key of `.compagnon/config.yaml`: it never
 produces an `unknown_config_key` warning.
 
 #### Scenario: No warning for `roles`

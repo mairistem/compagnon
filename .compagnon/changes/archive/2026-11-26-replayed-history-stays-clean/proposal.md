@@ -16,7 +16,7 @@ rename is brought through it (`bring_through_rename` in
 name pushes lines past rustfmt's width (`crates/compagnon-agents/src/claude.rs`:
 `"/p/.claude/skills/compagnon-propose/SKILL.md"`), and it rewrites the
 bodies of accepted decisions, whose hashes in
-`_compagnon/decisions/seal.yaml` no longer match
+`.compagnon/decisions/seal.yaml` no longer match
 (`decision_seal_mismatch` on 0001–0006). Every implementation case, and
 every planning, update or merge case replayed from before the rename,
 starts from a tree its own checks reject.

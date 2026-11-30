@@ -84,9 +84,9 @@ now asks for — fewer tokens, the same quality of answer.
   `docs/{en,fr}/src/reliability.md`, regenerated from the new baseline:
   it gains the planning figures and where compagnon's tokens go, by source
   and per call, in both languages.
-- `_compagnon/specs/role-evaluation/spec.md`: the scenario "A report of
+- `.compagnon/specs/role-evaluation/spec.md`: the scenario "A report of
   another run", cut by an earlier merge, is restored.
-- `_compagnon/decisions/0008-*`: the decision above, promoted from the
+- `.compagnon/decisions/0008-*`: the decision above, promoted from the
   design and accepted.
 - No change to compagnon's own behavior: no crate of `crates/` changes, no
   skill, no JSON contract.

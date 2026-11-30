@@ -36,7 +36,7 @@ requirement.
 
 #### Scenario: Main spec with no requirement
 
-- **GIVEN** a main spec `_compagnon/specs/x/spec.md` with `## Purpose`
+- **GIVEN** a main spec `.compagnon/specs/x/spec.md` with `## Purpose`
   but whose `## Requirements` is empty
 - **WHEN** the validator inspects the spec
 - **THEN** a finding with code `spec_no_requirement` reports that the spec

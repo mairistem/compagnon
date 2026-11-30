@@ -35,14 +35,14 @@ single spaces. A `None` note MUST produce no changelog item.
 
 ### Requirement: `compagnon changelog` selects the changes archived between two git refs
 
-`compagnon changelog` SHALL list the changes present in `_compagnon/changes/archive/`
+`compagnon changelog` SHALL list the changes present in `.compagnon/changes/archive/`
 at `--until` — by default, in the working tree — and absent from it at
 `--since`. Presence at a ref MUST be read from git, never from dates. The
 default `--since` is the highest `v*` tag by version order, excluding
 `--until` and any tag of a higher version when `--until` names a version
 tag; with no such tag, every archived change is in range. Changes are
 listed in archive order. Changes named under `changelog.exclude` in
-`_compagnon/config.yaml` are left out without a warning.
+`.compagnon/config.yaml` are left out without a warning.
 
 Outside a git repository, every archived change of the working tree SHALL
 be listed with the warning `not_a_git_repository`; passing `--since` or

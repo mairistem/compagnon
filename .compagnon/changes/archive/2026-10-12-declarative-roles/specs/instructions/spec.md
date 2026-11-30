@@ -35,7 +35,7 @@ The command reads files and writes none. It exits with code 0.
 - **GIVEN** a `spec-driven` change whose `proposal.md` exists
 - **WHEN** the user runs `compagnon instructions --change add-auth --json`
 - **THEN** `artifact` is `specs`
-- **AND** `resolvedOutputPath` ends with `_compagnon/changes/add-auth/specs/**/*.md`
+- **AND** `resolvedOutputPath` ends with `.compagnon/changes/add-auth/specs/**/*.md`
 - **AND** `dependencies` is one entry `proposal` with `done: true` and the
   path of `proposal.md`, and `unlocks` is `["tasks"]`
 
@@ -45,7 +45,7 @@ The command reads files and writes none. It exits with code 0.
 - **WHEN** the user runs `compagnon instructions proposal --change add-auth --json`
 - **THEN** `instruction` is the `proposal` instruction of the schema and
   `template` its template, which holds `## Why`
-- **AND** `resolvedOutputPath` ends with `_compagnon/changes/add-auth/proposal.md`
+- **AND** `resolvedOutputPath` ends with `.compagnon/changes/add-auth/proposal.md`
 
 #### Scenario: Dependencies not written yet
 

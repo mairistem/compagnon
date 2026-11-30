@@ -47,7 +47,7 @@ which prefers fixed data over premature extension points.
 
 **Accepted cost**: a project that wants a different decision skeleton will
 have to write it by hand. Templating the file via
-`_compagnon/templates/decision.md` will be a future change at the first real
+`.compagnon/templates/decision.md` will be a future change at the first real
 need.
 
 ### Decision: `supersede` rewrites the predecessor's frontmatter, never its body

@@ -36,7 +36,7 @@ In Claude Code:
 Or with the pure CLI:
 
     compagnon new change add-list-json --goal "…"
-    $EDITOR _compagnon/changes/add-list-json/proposal.md
+    $EDITOR .compagnon/changes/add-list-json/proposal.md
 ```
 
 This avoids duplicating the tutorial in two versions, and it shows that

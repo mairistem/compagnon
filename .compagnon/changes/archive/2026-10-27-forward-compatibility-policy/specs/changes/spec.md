@@ -9,7 +9,7 @@ report one warning with the code `change_unknown_key` per unknown key. The
 warning MUST name the key (`review.<key>` for a key of `review`) and the
 change's `change.yaml`, say that the change may have been written by a
 newer compagnon, quote the project's `compagnon_version` requirement when
-`_compagnon/config.yaml` sets one, and point to `compagnon self-update`, or to
+`.compagnon/config.yaml` sets one, and point to `compagnon self-update`, or to
 correcting the key if it is a typo. Commands that report configuration
 warnings MUST report it the same way, in their human output and in the
 `status` array of their JSON output.

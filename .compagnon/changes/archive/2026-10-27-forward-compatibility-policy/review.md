@@ -35,7 +35,7 @@ history:
 ```yaml
 severity: medium
 confidence: high
-location: "_compagnon/decisions/0013-a-file-written-for-a-newer-compagnon-warns-unless-ignoring-it-would-weaken-a-check.md:19-60"
+location: ".compagnon/decisions/0013-a-file-written-for-a-newer-compagnon-warns-unless-ignoring-it-would-weaken-a-check.md:19-60"
 evidence: |
   `schema.yaml`, an ADR frontmatter, `review.md` and `corrections.md`, a
 recommendation: Say which changes to review.md and corrections.md fall under point 1 (a field an older compagnon may ignore) and which under point 3 (a format change), and word point 3 as the current behavior — a newer format is not checked, the gate refuses it — or add tasks aligning the code.
@@ -74,7 +74,7 @@ history:
 ```yaml
 severity: low
 confidence: high
-location: "_compagnon/decisions/0013-a-file-written-for-a-newer-compagnon-warns-unless-ignoring-it-would-weaken-a-check.md:19-60"
+location: ".compagnon/decisions/0013-a-file-written-for-a-newer-compagnon-warns-unless-ignoring-it-would-weaken-a-check.md:19-60"
 evidence: |
   `compagnon archive`) refuse to run when the running compagnon does not satisfy
 recommendation: Reword point 2 to say what is guaranteed — the verdict commands refuse, other commands may proceed without the key — and that a key misleading non-verdict commands needs per-command strictness.

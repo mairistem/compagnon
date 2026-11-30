@@ -42,7 +42,7 @@ missing is the transition that gives it one.
 
 ### Decision: Creation plans write no seal and never touch the predecessor
 
-Following `_compagnon/decisions/0001-functional-core-imperative-shell.md`,
+Following `.compagnon/decisions/0001-functional-core-imperative-shell.md`,
 each creation stays a pure plan. `plan_supersede`, `plan_deviate` and
 `plan_promote` render a `proposed` frontmatter and drop the `seal.yaml`
 write; `plan_supersede` also drops the rewrite of the predecessor, so its
@@ -77,7 +77,7 @@ plan:
 - no entry with that id → `unknown_decision_id`, naming the predecessor;
 - the id only exists in an inherited source →
   `cannot_supersede_inherited` — inherited sources are read-only
-  (`_compagnon/decisions/0005-read-only-inherited-sources.md`), a hand-written
+  (`.compagnon/decisions/0005-read-only-inherited-sources.md`), a hand-written
   `supersedes` cannot reach into them;
 - a local entry whose status is not `accepted` →
   `predecessor_not_accepted`, whose message names the predecessor, its

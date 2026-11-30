@@ -3,7 +3,7 @@
 ### Requirement: `compagnon init` prompts for `/compagnon-configure` when the generated config is thin
 
 At the end of `compagnon init`, the **human** output SHALL evaluate whether
-the freshly written or already present `_compagnon/config.yaml` is
+the freshly written or already present `.compagnon/config.yaml` is
 **thin** — that is, one whose `rules:` key is missing or empty.
 
 The `context:` field no longer enters the definition of "thin" — the
@@ -18,7 +18,7 @@ the user to run `/compagnon-configure`:
 
 ```
 → Recommended next step: in Claude Code, type /compagnon-configure.
-  Claude will analyze the project and enrich _compagnon/config.yaml
+  Claude will analyze the project and enrich .compagnon/config.yaml
   (context, per-artifact rules) — ~30 seconds.
 
 Or skip this step and type /compagnon-propose <an-idea> directly.
@@ -42,7 +42,7 @@ not affect scripts that consume the machine report.
 
 #### Scenario: Config with rules does not trigger the hint
 
-- **GIVEN** a project whose `_compagnon/config.yaml` already exists and
+- **GIVEN** a project whose `.compagnon/config.yaml` already exists and
   carries at least one entry in `rules:` (for example
   `rules: { specs: [...] }`)
 - **WHEN** the user runs `compagnon init --yes` (idempotence)

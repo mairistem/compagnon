@@ -21,7 +21,7 @@ reviewer's.
 ## Decision
 
 A role may carry a model, set by the project under `roles:` in
-`_compagnon/config.yaml` (`model: opus | sonnet | haiku | inherit`); no
+`.compagnon/config.yaml` (`model: opus | sonnet | haiku | inherit`); no
 built-in role sets one, so every role runs on the session's model until a
 project chooses otherwise. The model applies where a role runs as its own
 sub-agent, in the isolated review mode.

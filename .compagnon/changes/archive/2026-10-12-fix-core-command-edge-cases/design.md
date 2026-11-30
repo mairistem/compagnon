@@ -35,7 +35,7 @@ Goals: fix the five defects with a regression test each, written first and
 seen failing; make the JSON path rule hard to break again.
 
 Non-goals: validating project schemas in `compagnon validate`; reporting stray
-files under `_compagnon/specs/`; reworking the human output's paths (they stay
+files under `.compagnon/specs/`; reworking the human output's paths (they stay
 native, which is what a person expects to copy into their shell);
 re-parsing `change.yaml` files already written with a wrong schema name
 (see Migration Plan).

@@ -33,7 +33,7 @@ final status" with no review of what was written.
 
 Each instruction starts with a `Role: <role> — owns <what>.` line and a
 `Done when:` list, then keeps its existing text. The schema is where a
-project already customizes artifacts (`_compagnon/schemas/`), so a custom schema
+project already customizes artifacts (`.compagnon/schemas/`), so a custom schema
 defines its own roles — or none — without compagnon imposing them. Roles are
 written as ownership plus checkable criteria, not as role-play: a criterion
 can be verified, a persona cannot.
@@ -84,7 +84,7 @@ output; the artifacts keep following `language`.
 **Alternatives considered**: no cap (the block grows into a second review
 document); a mandatory minimum of points (invites invented findings).
 
-The approach follows `_compagnon/decisions/0004-single-identity-for-skill-and-command.md`:
+The approach follows `.compagnon/decisions/0004-single-identity-for-skill-and-command.md`:
 the steps are added to the existing `compagnon-propose` skill, not shipped as a
 new skill or command.
 

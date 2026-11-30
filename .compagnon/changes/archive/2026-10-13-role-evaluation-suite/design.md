@@ -6,7 +6,7 @@ The reviewing roles are built-in markdown files (`assets/roles/*.md`)
 served by `compagnon roles`; the skills apply them at `plan.trace` (the
 tracer, which fixes gaps directly), `plan.challenge` (the skeptic and the
 active experts) and `code.review` (the newcomer and the active experts).
-At the two review steps, findings go to `_compagnon/changes/<name>/review.md`,
+At the two review steps, findings go to `.compagnon/changes/<name>/review.md`,
 which `compagnon review --json` parses into `ReviewV1` (`findings[]` with
 role, step, severity, confidence, location; `issues[]` whose messages
 start with the finding's id; decision 0002 makes that JSON the public
@@ -94,7 +94,7 @@ kind: seeded
 summary: The spec's expired-link scenario has no task.
 checks:
   fixed:
-    - path: _compagnon/changes/add-magic-links/tasks.md
+    - path: .compagnon/changes/add-magic-links/tasks.md
       contains: expired link
   unchanged: []
 ```
@@ -127,7 +127,7 @@ temporary directory, removed unless `--keep`):
    (`git -c user.name=compagnon-evals -c user.email=evals@compagnon.invalid`,
    `commit.gpgsign=false`);
 2. `git switch -c change`; copy `change/` over; write
-   `_compagnon/changes/<change>/change.yaml` — `schema`, `created`,
+   `.compagnon/changes/<change>/change.yaml` — `schema`, `created`,
    `skip_specs: true` when the change has no `specs/`, and `roles:` with
    every role returned by `compagnon roles --at <step> --change <change>
    --json` other than the evaluated one set to `never`; commit;
@@ -174,7 +174,7 @@ edit the code under review.
   "durationMs": 81234,
   "strayed": [],
   "review": { "...": "the ReviewV1 document, as compagnon printed it" },
-  "files": { "_compagnon/changes/add-magic-links/tasks.md": "..." }
+  "files": { ".compagnon/changes/add-magic-links/tasks.md": "..." }
 }
 ```
 

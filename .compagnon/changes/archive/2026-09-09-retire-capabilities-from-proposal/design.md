@@ -45,7 +45,7 @@ Rationale:
 - **deletions before moves**: `archive` moves the change folder at
   the end — a file deleted during sync must not come back to life
   because it lived in the change folder (it does not — deletions
-  target `_compagnon/specs/`, `move` targets `_compagnon/changes/`).
+  target `.compagnon/specs/`, `move` targets `.compagnon/changes/`).
 
 **Rejected alternative**: deletions before writes. No spec deletion
 depends on a write, but we prefer "write what is new, remove what no

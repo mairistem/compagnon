@@ -54,7 +54,7 @@
       `compagnon completions zsh | head -20` — visually check that the
       output is a coherent zsh script.
 - [x] 5.2 Actually install into the shell (`compagnon completions zsh
-      > "${fpath[1]}/_compagnon"` then `compinit`), type `compagnon de<TAB>`
+      > "${fpath[1]}/.compagnon"` then `compinit`), type `compagnon de<TAB>`
       in a new shell — completion must list `decision`,
       `deviate`, etc.
 - [x] 5.3 `cargo test --workspace` stays green, gains at least 1 test

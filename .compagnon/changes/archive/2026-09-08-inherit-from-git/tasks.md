@@ -83,7 +83,7 @@
 
 ## 6. Integration into `config::resolve`
 
-- [x] 6.1 Extend `config::resolve` to read `_compagnon/compagnon.lock` and
+- [x] 6.1 Extend `config::resolve` to read `.compagnon/compagnon.lock` and
       resolve each `inherits: git:` into a `<cache>/content/<sha>/` path.
       Verified by
       `config::inherits_git_est_resolu_depuis_le_lock`.
@@ -101,7 +101,7 @@
 
 - [x] 7.1 The decision index loader already filters by `.md` (already in
       place via `walk_files` + filter). Add a dedicated test that checks
-      that a `_compagnon/decisions/hook.sh` file placed in an inherited source
+      that a `.compagnon/decisions/hook.sh` file placed in an inherited source
       does not appear in the index. Verified by
       `decisions::hook_sh_dans_source_heritee_est_ignore` (the spec's
       scenario of the same name).

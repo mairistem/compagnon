@@ -5,7 +5,7 @@
 One repository is read by several compagnon versions at once — teammates who
 updated at different times, a CI pinned to a release — and nothing ever
 decided what a compagnon does with a file written for a newer one. Each change
-chose on its own: `_compagnon/config.yaml` warns on an unknown key, but
+chose on its own: `.compagnon/config.yaml` warns on an unknown key, but
 `change.yaml`, a project `schema.yaml`, a role's settings and an ADR
 frontmatter refuse it, and the migration reviewer raised the same problem
 in four changes (`R-migration-*` of `expert-triggers-and-stack-filter`,
@@ -29,7 +29,7 @@ case.
   included, is ignored with a `schema_unknown_key` warning instead of
   making the schema unusable. The built-in schema stays strict.
 - An unknown key inside a role's mapping under `roles:` in
-  `_compagnon/config.yaml` is ignored with an `unknown_config_key` warning
+  `.compagnon/config.yaml` is ignored with an `unknown_config_key` warning
   naming `roles.<id>.<key>`, instead of failing every command.
 - An unknown field in an ADR frontmatter is reported as a
   `decision_unknown_field` warning, and the decision is read, instead of
@@ -99,7 +99,7 @@ case.
 ## Release note
 
 - Changed: An unknown key in a change's `change.yaml`, a project
-  `schema.yaml`, a role's settings in `_compagnon/config.yaml` or an ADR
+  `schema.yaml`, a role's settings in `.compagnon/config.yaml` or an ADR
   frontmatter is now ignored with a warning naming it and pointing to
   `compagnon self-update`, instead of failing; `compagnon validate --strict` still
   fails on it. A file written for a newer compagnon no longer stops an older

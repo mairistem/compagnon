@@ -60,7 +60,7 @@ enregistrement, pull request → demande de fusion. The English word MAY
 appear only between parentheses, placed after its French equivalent so that
 a reader can match the screen ("une compétence (skill)"), and stays
 untouched in inline code, fenced code, "Under the hood" blocks, command
-names and paths (`/compagnon-apply`, `_compagnon/changes/`). The example
+names and paths (`/compagnon-apply`, `.compagnon/changes/`). The example
 requests the French edition gives to say to Claude follow the same lexicon
 (« réalise la modification », not « applique le change »).
 
@@ -89,7 +89,7 @@ requests the French edition gives to say to Claude follow the same lexicon
 #### Scenario: The English word between parentheses, in code or in a path is allowed
 
 - **GIVEN** a French chapter saying « une compétence (skill) », and
-  naming `/compagnon-apply` and `_compagnon/changes/`
+  naming `/compagnon-apply` and `.compagnon/changes/`
 - **WHEN** the check runs on it
 - **THEN** it passes
 

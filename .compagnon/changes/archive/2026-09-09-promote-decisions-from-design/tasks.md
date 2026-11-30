@@ -70,7 +70,7 @@
       `change::load` — the `UnknownChange` error is surfaced today).
       **New**: `compagnon list` alone shows the active ones; we add a
       manual pass that checks for the existence of a folder under
-      `_compagnon/changes/archive/*-<name>/` to distinguish the two cases
+      `.compagnon/changes/archive/*-<name>/` to distinguish the two cases
       and return the right stable code.
 - [x] 4.3 `design_missing`: if `<change_dir>/design.md` does not exist
       → dedicated code.
@@ -90,9 +90,9 @@
 - [x] 5.3 Human rendering:
       ```
       ✓ Promoted decision "<title>" to ADR 0007: <title>
-        File:      _compagnon/decisions/0007-<slug>.md
+        File:      .compagnon/decisions/0007-<slug>.md
         Hash:      sha256:...
-        Source:    _compagnon/changes/<change>/design.md
+        Source:    .compagnon/changes/<change>/design.md
 
       Split the body into Context / Decision / Consequences /
       Rejected Alternatives before archiving the change.

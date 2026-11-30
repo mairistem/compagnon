@@ -18,7 +18,7 @@ pre-flight of `sync` and `archive` and the count behind `compagnon doctor`'s
 (`compagnon-engine::detect`): root manifests only, first found wins.
 
 Decisions in force: 0001 (the core decides on strings, the engine
-reads), 0002 (crate graph; effects through ports), 0003 (`_compagnon/` is the
+reads), 0002 (crate graph; effects through ports), 0003 (`.compagnon/` is the
 planning root), 0005 (inherited sources are read-only; their `roles:` is
 already ignored), 0006 (`serde_norway` for YAML).
 

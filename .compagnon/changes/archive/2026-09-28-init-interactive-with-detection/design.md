@@ -48,7 +48,7 @@ lives in `compagnon-cli::commands::init`.
 `compagnon-engine`, it would mix detection and effects, whereas detection
 is precisely the kind of computation a pure core knows how to do.
 
-### Decision: generating `_compagnon/config.yaml` is a **manual YAML rendering**, not `serde_norway::to_string`
+### Decision: generating `.compagnon/config.yaml` is a **manual YAML rendering**, not `serde_norway::to_string`
 
 The generated file carries **provenance comments** above certain keys
 (`# detected from Cargo.toml`). No YAML serialization library

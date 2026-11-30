@@ -98,21 +98,21 @@ requirements.
 ### Requirement: Creation of a main spec for a new capability
 
 When the delta targets a capability that does not yet have a main spec
-under `_compagnon/specs/`, a sync SHALL create the file `_compagnon/specs/<path>/spec.md`
+under `.compagnon/specs/`, a sync SHALL create the file `.compagnon/specs/<path>/spec.md`
 from the delta's `## Purpose` and its `ADDED` requirements.
 
 #### Scenario: New capability created from Purpose and ADDED
 
-- **GIVEN** no main spec under `_compagnon/specs/user-auth/`
+- **GIVEN** no main spec under `.compagnon/specs/user-auth/`
 - **AND** a delta carrying `## Purpose` and an `ADDED: Login` requirement
 - **WHEN** the user runs `compagnon sync <change>`
-- **THEN** the file `_compagnon/specs/user-auth/spec.md` now exists
+- **THEN** the file `.compagnon/specs/user-auth/spec.md` now exists
 - **AND** it starts with the delta's `## Purpose` section
 - **AND** it contains the delta's `Login` requirement under `## Requirements`
 
 #### Scenario: New capability without Purpose is rejected
 
-- **GIVEN** no main spec under `_compagnon/specs/x/`
+- **GIVEN** no main spec under `.compagnon/specs/x/`
 - **AND** a delta carrying only `ADDED` operations without `## Purpose`
 - **WHEN** the user runs `compagnon sync <change>`
 - **THEN** no write takes place
@@ -148,22 +148,22 @@ write at all. A single unresolved operation blocks all the others.
 ### Requirement: Sync leaves the change active; archive moves it
 
 A sync SHALL leave the change directory where it is; an archive MUST move
-it to `_compagnon/changes/archive/<date>-<name>/`, where `<date>` is the local
+it to `.compagnon/changes/archive/<date>-<name>/`, where `<date>` is the local
 date in `YYYY-MM-DD` format and `<name>` is the change identifier.
 
 #### Scenario: Sync does not move the change
 
 - **GIVEN** a change `add-auth` whose merge succeeds
 - **WHEN** the user runs `compagnon sync add-auth`
-- **THEN** the `_compagnon/changes/add-auth/` directory still exists at that location
+- **THEN** the `.compagnon/changes/add-auth/` directory still exists at that location
 - **AND** its contents are identical to what they were before the sync
 
 #### Scenario: Archive moves the change to the dated archive
 
 - **GIVEN** a change `add-auth` whose merge succeeds on `2026-09-08`
 - **WHEN** the user runs `compagnon archive add-auth`
-- **THEN** `_compagnon/changes/add-auth/` no longer exists
-- **AND** `_compagnon/changes/archive/2026-09-08-add-auth/` exists, with all the
+- **THEN** `.compagnon/changes/add-auth/` no longer exists
+- **AND** `.compagnon/changes/archive/2026-09-08-add-auth/` exists, with all the
   files of the change preserved
 
 ### Requirement: Validation pre-flight before sync and archive
@@ -217,7 +217,7 @@ errors.
 When a change carries `retire_capabilities: true` in its
 `change.yaml`, and a `## REMOVED Requirements` delta removes **all**
 the requirements of a main spec, `compagnon sync` MUST write a plan that
-**deletes** the file `_compagnon/specs/<capability>/spec.md` in a single
+**deletes** the file `.compagnon/specs/<capability>/spec.md` in a single
 atomic operation, rather than leaving it empty or rejecting it.
 
 Without the marker, the behavior remains the current one: rejection with
@@ -226,12 +226,12 @@ the stable code `would_leave_spec_without_requirement`.
 #### Scenario: Retiring a capability with the marker → file deleted
 
 - **GIVEN** a project containing a main spec
-  `_compagnon/specs/user-auth/spec.md` with a single requirement `Login`
+  `.compagnon/specs/user-auth/spec.md` with a single requirement `Login`
 - **AND** a change whose `change.yaml` carries `retire_capabilities: true`
-- **AND** a delta `_compagnon/changes/<c>/specs/user-auth/spec.md` that
+- **AND** a delta `.compagnon/changes/<c>/specs/user-auth/spec.md` that
   lists the `Login` requirement under `## REMOVED Requirements`
 - **WHEN** the user runs `compagnon sync <c>`
-- **THEN** the file `_compagnon/specs/user-auth/spec.md` no longer exists
+- **THEN** the file `.compagnon/specs/user-auth/spec.md` no longer exists
   after execution
 - **AND** the sync report lists the file in `deleted[]`
 
@@ -239,7 +239,7 @@ the stable code `would_leave_spec_without_requirement`.
 
 - **GIVEN** the same context, but **without** `retire_capabilities: true`
 - **WHEN** the user runs `compagnon sync <c>`
-- **THEN** no write or deletion takes place in `_compagnon/specs/`
+- **THEN** no write or deletion takes place in `.compagnon/specs/`
 - **AND** the error message names the stable code
   `would_leave_spec_without_requirement`
 
@@ -249,7 +249,7 @@ the stable code `would_leave_spec_without_requirement`.
 - **AND** a `retire_capabilities: true` change whose delta removes
   only `Login`
 - **WHEN** the user runs `compagnon sync <c>`
-- **THEN** the file `_compagnon/specs/<capability>/spec.md` still exists,
+- **THEN** the file `.compagnon/specs/<capability>/spec.md` still exists,
   still contains `Logout`, and does not appear in `deleted[]`
 - **AND** the marker triggered nothing beyond a normal merge
 
@@ -330,7 +330,7 @@ copied verbatim, whatever their language.
 
 #### Scenario: New capability created from a French delta
 
-- **GIVEN** no main spec under `_compagnon/specs/conges/`
+- **GIVEN** no main spec under `.compagnon/specs/conges/`
 - **AND** a delta holding `## Objet` and `## Exigences AJOUTÉES` with
   `### Exigence : Annulation`
 - **WHEN** the user runs `compagnon sync <change>`

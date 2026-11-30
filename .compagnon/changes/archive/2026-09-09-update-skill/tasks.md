@@ -74,7 +74,7 @@
       `crates/compagnon-engine/src/scaffold.rs::DEFAULT_CONFIG` to also
       list `update` in the commented-out `# workflows:` block.
 - [x] 3.3 Add `- update` to the `workflows` list of this project's
-      `_compagnon/config.yaml`.
+      `.compagnon/config.yaml`.
 
 ## 4. Dogfooding
 

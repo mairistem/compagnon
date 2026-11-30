@@ -46,7 +46,7 @@ them (`roles_at_a_step_as_json`, `roles_at_plan_write_are_the_artifact_roles`,
 
 - [x] 6.1 `roles.md` (triggers and the built-in outline, the diff and its exclusions and caps, the states and the justification, `domain_suggested`, the project's `triggers:`, the stack filter and `--all-stacks`) and `reference/configuration.md` (`triggers`), in `docs/en` and `docs/fr`, verified by the new test in `compagnon-cli::docs` `roles_chapters_document_triggers_and_the_stack_filter` ("Both languages document them", "A chapter that forgets the flag")
 - [x] 6.2 `reference/cli.md` (`compagnon roles --all-stacks`, help copied from the binary), `reference/json-output.md` (`stacks`, `diff`, `suggestions`, `domain_suggested`, `invalid_trigger`), `reference/file-formats.md` (the justification on a `## Domains` line and the two codes; the triggers of a role file, a built-in asset, are documented in `roles.md`), `skills.md` (the suggestions in the propose and apply steps), in both languages, verified by `both_languages_have_the_same_chapters` and an mdbook build of both books without warnings
-- [x] 6.3 This repository's `_compagnon/config.yaml` adds a project trigger for the JSON contract (`crates/compagnon-cli/src/contract.rs` suggests `migration`), verified by `compagnon roles --change expert-triggers-and-stack-filter --json` listing a `project` match on that file
+- [x] 6.3 This repository's `.compagnon/config.yaml` adds a project trigger for the JSON contract (`crates/compagnon-cli/src/contract.rs` suggests `migration`), verified by `compagnon roles --change expert-triggers-and-stack-filter --json` listing a `project` match on that file
 
 ## 7. Verification
 

@@ -4,14 +4,14 @@
 
 The previous batch (`init-interactive-with-detection`) made good progress
 on the first invocation: `compagnon init` probes the environment, asks two
-questions, writes a prefilled `_compagnon/config.yaml`. But in practice,
+questions, writes a prefilled `.compagnon/config.yaml`. But in practice,
 the file often stays **thin**: on a fresh project with just a
 `Cargo.toml` without comments, we get a `context: | Rust project,
 2024.` — useful but very poor for steering the skills.
 
 Two limits the CLI cannot cross on its own:
 
-- **It does not talk to an LLM** — that is a principle (`_compagnon/decisions/0001`).
+- **It does not talk to an LLM** — that is a principle (`.compagnon/decisions/0001`).
   The CLI therefore cannot read the README, guess the project's code
   style, or synthesize rules.
 - **It ignores unstructured context** — conventions live in
@@ -30,7 +30,7 @@ compagnon, `propose` plans a change, but nothing tells Claude
 
 An **8th skill**, opt-out like the other 7, which:
 
-1. Reads the existing `_compagnon/config.yaml`.
+1. Reads the existing `.compagnon/config.yaml`.
 2. Explores the project read-only — `README.md`, `CONTRIBUTING.md`,
    `docs/`, a sample of the most edited source files according to
    `git log`, the folder structure.
@@ -41,7 +41,7 @@ An **8th skill**, opt-out like the other 7, which:
    (`specs:`, `design:`, `tasks:` — 1-2 rules each, grounded in
    what the project does).
 4. Shows the diff to the user.
-5. Writes the new `_compagnon/config.yaml` on confirmation — while
+5. Writes the new `.compagnon/config.yaml` on confirmation — while
    **preserving** the schema, the workflows, the `mcp:` key and the
    provenance comments already present.
 
@@ -76,7 +76,7 @@ when `is_config_thin(&resolved_config)` is true:
 ✓ compagnon initialized — 7 skills ready.
 
 → Recommended next step: in Claude Code, type /compagnon-configure.
-  Claude will analyze the project and enrich _compagnon/config.yaml
+  Claude will analyze the project and enrich .compagnon/config.yaml
   (context, per-artifact rules) — ~30 seconds.
 
 Or skip this step and type /compagnon-propose <an-idea> directly.
@@ -90,7 +90,7 @@ output.
 
 The `onboard` skill (spec `skills`, requirement "presents compagnon and
 recommends the next action") gains a new branch in
-its decision table: **if `_compagnon/config.yaml` has a thin context,
+its decision table: **if `.compagnon/config.yaml` has a thin context,
 the recommendation becomes `/compagnon-configure` before `/compagnon-propose`**.
 
 On a project whose user has filled in the context, `onboard` behaves
@@ -135,7 +135,7 @@ but its absence would force a reinstall later.
   - The Requirement "`onboard` is part of the default catalog"
     (already rewritten in the previous batch) explicitly becomes "the
     **8 workflows** — `configure` included — are in the default".
-  - An ADDED one: "`configure` skill enriches `_compagnon/config.yaml` by
+  - An ADDED one: "`configure` skill enriches `.compagnon/config.yaml` by
     analyzing the project".
   - A MODIFIED one on the `onboard` Requirement: adds the branch
     "if the config is thin, recommend `/compagnon-configure` before
@@ -165,7 +165,7 @@ None.
   - Update of `DEFAULT_WORKFLOWS` and the associated tests.
 - **JSON contract**: nothing changes. The hints live in human
   output only.
-- **Backward compat**: on an existing project with a `_compagnon/config.yaml`
+- **Backward compat**: on an existing project with a `.compagnon/config.yaml`
   already well filled in, no hint is shown — the existing user's
   experience is identical. On a project whose user
   has filled in neither `context:` nor `rules:`, a hint appears the next

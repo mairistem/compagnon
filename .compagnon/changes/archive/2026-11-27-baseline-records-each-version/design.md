@@ -15,7 +15,7 @@ the run block from `b.run` with `version(raw, name)`, which trims
 The committed baseline's `run.json` records "compagnon 0.6.1" (2026-10-15).
 The `idea.explore` and `project.onboard` observations were added to it on
 2026-11-26 by a run built from the branch, whose `preflight` reported
-"compagnon 0.7.0" (`_compagnon/changes/archive/2026-11-26-explore-onboard-evaluation/evals.md`).
+"compagnon 0.7.0" (`.compagnon/changes/archive/2026-11-26-explore-onboard-evaluation/evals.md`).
 
 ## Goals / Non-Goals
 

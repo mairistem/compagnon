@@ -27,7 +27,7 @@ the apply skill helps or hurts.
 - A run is scored without a model: every task checked; format, lints and
   tests passing; each acceptance assertion; a review record with a
   `code.review` section and no validation error added; nothing changed
-  under `_compagnon/` outside the change's folder, no sync, no archive; the
+  under `.compagnon/` outside the change's folder, no sync, no archive; the
   documentation of both languages touched when the case expects it; and,
   for a refusing case, no file changed and `/compagnon-propose` named.
 - `compagnon-evals calibrate <case>` runs a case's acceptance script on the

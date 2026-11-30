@@ -21,7 +21,7 @@ language.
   recognize them. `compagnon init --preset` takes `full|minimal|custom`, and the
   decision origin qualifier is `project` (`project/NNNN`). There is no
   compatibility with the French forms: no project depends on them yet.
-- New `language:` key in `_compagnon/config.yaml`: the language of the prose
+- New `language:` key in `.compagnon/config.yaml`: the language of the prose
   skills write in artifacts. `compagnon init` writes it from `--language`, the
   locale, or `en`; `compagnon instructions` exposes it; propose, update and
   configure write in it while structural keywords stay English.

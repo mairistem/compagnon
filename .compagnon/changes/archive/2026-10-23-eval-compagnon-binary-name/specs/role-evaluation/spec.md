@@ -38,7 +38,7 @@ outside the repository:
   cache and read from the cache, and the output tokens, each summed over
   every model the run used, the models it used, the number of
   permission denials, the number of tool calls, and how many of them
-  came before the run first wrote a file under `_compagnon/changes/` (its
+  came before the run first wrote a file under `.compagnon/changes/` (its
   orientation; absent when it wrote none), and every call to the model —
   or the error that stopped it. For each call, the observation SHALL hold
   the tokens it wrote to the cache, read from it, read without it and
@@ -184,7 +184,7 @@ stopped.
 #### Scenario: Tool calls and orientation are recorded
 
 - **GIVEN** a run whose events hold 27 tool calls, the twelfth of which
-  writes `_compagnon/changes/add-search/proposal.md`
+  writes `.compagnon/changes/add-search/proposal.md`
 - **WHEN** its observation is recorded
 - **THEN** it holds 27 tool calls and an orientation of 11
 
@@ -200,7 +200,7 @@ stopped.
 
 #### Scenario: A run that writes nothing under the changes
 
-- **GIVEN** a run whose agent writes no file under `_compagnon/changes/`
+- **GIVEN** a run whose agent writes no file under `.compagnon/changes/`
 - **WHEN** its observation is recorded
 - **THEN** its orientation is absent, not zero
 

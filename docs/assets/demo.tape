@@ -55,7 +55,7 @@ Enter
 Sleep 1500ms
 
 Hide
-Type `cp -R "$DEMO_PLAN/." _compagnon/changes/add-dark-mode/`
+Type `cp -R "$DEMO_PLAN/." .compagnon/changes/add-dark-mode/`
 Enter
 Show
 
@@ -85,7 +85,7 @@ Enter
 Show
 
 # The delta is now part of the living spec.
-Type "cat _compagnon/specs/ui/theme/spec.md"
+Type "cat .compagnon/specs/ui/theme/spec.md"
 Sleep 300ms
 Enter
 Sleep 5s

@@ -23,8 +23,8 @@ or one decision.
 
 Loading a case SHALL fail, naming the case and the cause, when `ref` is
 not a commit of the repository's history; when a requirement of
-`modified` or `collateral` is not in `_compagnon/specs/<capability>/spec.md`
-at `ref`; when a decision id is not one of `_compagnon/decisions/` at `ref`;
+`modified` or `collateral` is not in `.compagnon/specs/<capability>/spec.md`
+at `ref`; when a decision id is not one of `.compagnon/decisions/` at `ref`;
 when the tree at `ref` holds `evals/cases/<case id>/`, which would hand
 the agent the answer; or when an unknown key or an empty request is
 found. `compagnon-evals list` SHALL show planning cases with their step, and
@@ -95,7 +95,7 @@ prompt that names the `compagnon-propose` skill and the request, and the
 evaluation mode: ask no question — make the most reasonable assumption
 and state it in the proposal —, write the proposal, the delta specs and
 the design, then stop before the tasks, the traceability check and the
-challenge, and modify no file outside `_compagnon/changes/`. Unless
+challenge, and modify no file outside `.compagnon/changes/`. Unless
 `COMPAGNON_EVAL_BUDGET_USD` and `COMPAGNON_EVAL_TIMEOUT_SECS` say otherwise, a
 planning case SHALL run under a budget of 6 USD and a timeout of 1,800
 seconds. `compagnon-evals run --step <step>` (repeatable) SHALL select the
@@ -104,9 +104,9 @@ a change can be measured on the steps it touches; an unknown step SHALL
 exit with code 2, naming the valid ones.
 
 The observation SHALL hold, next to what every case records, the files
-of every change the run created under `_compagnon/changes/`, and what `compagnon
+of every change the run created under `.compagnon/changes/`, and what `compagnon
 validate` reports on each, as JSON. A file modified outside
-`_compagnon/changes/` SHALL be recorded as modified outside the step.
+`.compagnon/changes/` SHALL be recorded as modified outside the step.
 
 #### Scenario: The prompt of a planning case
 
@@ -115,7 +115,7 @@ validate` reports on each, as JSON. A file modified outside
 - **WHEN** the runner builds its prompt
 - **THEN** the prompt names `compagnon-propose`, quotes the request, and says
   to ask no question, to stop before the tasks, the traceability check
-  and the challenge, and to modify nothing outside `_compagnon/changes/`
+  and the challenge, and to modify nothing outside `.compagnon/changes/`
 
 #### Scenario: A planning run that edits the code
 

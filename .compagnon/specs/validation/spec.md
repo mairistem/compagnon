@@ -45,7 +45,7 @@ requirement.
 
 #### Scenario: Main spec with no requirement
 
-- **GIVEN** a main spec `_compagnon/specs/x/spec.md` with `## Purpose`
+- **GIVEN** a main spec `.compagnon/specs/x/spec.md` with `## Purpose`
   but whose `## Requirements` is empty
 - **WHEN** the validator inspects the spec
 - **THEN** a finding with code `spec_no_requirement` reports that the spec
@@ -154,7 +154,7 @@ errors land (root not found, unknown item).
 
 #### Scenario: JSON output when the root cannot be found
 
-- **GIVEN** a directory outside any `_compagnon/` root
+- **GIVEN** a directory outside any `.compagnon/` root
 - **WHEN** the user runs `compagnon validate --json`
 - **THEN** stdout carries a single JSON document with the shape of the
   report, with its item lists empty, and a root `status` carrying an error
@@ -311,14 +311,14 @@ changes MUST NOT be checked: their history is not rewritten.
 `compagnon validate` — without argument, with `--all` or with `--specs` — SHALL
 validate exactly the main specs of the capabilities that `compagnon list
 --specs` lists, and `compagnon validate <name>` SHALL find a spec under the same
-names. A file under `_compagnon/specs/` that is not a capability's `spec.md`
+names. A file under `.compagnon/specs/` that is not a capability's `spec.md`
 SHALL be ignored without finding: it is neither validated nor reported, and
 it never makes the command fail.
 
 #### Scenario: A stray Markdown file is ignored
 
-- **GIVEN** a project with a valid main spec `_compagnon/specs/user-auth/spec.md`
-  and a file `_compagnon/specs/notes/myspec.md`
+- **GIVEN** a project with a valid main spec `.compagnon/specs/user-auth/spec.md`
+  and a file `.compagnon/specs/notes/myspec.md`
 - **WHEN** the user runs `compagnon validate --specs --json`
 - **THEN** the exit code is 0
 - **AND** `items` holds one spec item, `user-auth`, and no item mentions

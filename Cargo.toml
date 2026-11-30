@@ -18,7 +18,7 @@ categories = ["command-line-utilities", "development-tools"]
 [workspace.dependencies]
 # Internal crates. The dependency graph is strictly acyclic and Cargo checks it
 # at compile time: this is how the dependency rule is enforced
-# (see _compagnon/decisions/0002).
+# (see .compagnon/decisions/0002).
 compagnon-core = { path = "crates/compagnon-core" }
 compagnon-engine = { path = "crates/compagnon-engine" }
 compagnon-agents = { path = "crates/compagnon-agents" }
@@ -40,7 +40,7 @@ rust-stemmers = "1.2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 # serde_yaml is deprecated upstream; serde_norway is the maintained fork.
-# See _compagnon/decisions/0006.
+# See .compagnon/decisions/0006.
 serde_norway = "0.9"
 # Cargo's version and requirement syntax, for `compagnon_version` and the update
 # check. Pure, no dependencies.

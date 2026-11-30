@@ -1,7 +1,7 @@
 """Build docs/site/index.html and docs/site/fr.html from the approved mockup.
 
 Run from the repository root:
-    python3 _compagnon/changes/jira-and-modern-docs/site/build_home.py
+    python3 .compagnon/changes/jira-and-modern-docs/site/build_home.py
 
 It keeps from the current pages what is theirs (the head up to the styles,
 the sprites, the copy script) and takes the diagrams from the chapters that
@@ -272,7 +272,7 @@ T = {
             '<span class="p">&gt;</span> <span class="u">Prepare a plan for PROJ-123</span>',
             "",
             '<span class="c">●</span> Reading ticket <span class="y">PROJ-123</span> — “Dark mode for the dashboard”',
-            '<span class="c">●</span> Writing the plan in <span class="m">_compagnon/changes/</span>dark-mode/',
+            '<span class="c">●</span> Writing the plan in <span class="m">.compagnon/changes/</span>dark-mode/',
             '    <span class="c">✓</span> proposal.md   <span class="m">why, and what changes</span>',
             '    <span class="c">✓</span> specs/        <span class="m">the expected behavior</span>',
             '    <span class="c">✓</span> design.md     <span class="m">how it will be built</span>',
@@ -337,7 +337,7 @@ T = {
             ("Your team’s language", "Plans are written in the language your team sets; their structure stays machine-readable."),
             ("Measured, not assumed", "Every change to the skills is evaluated for quality and cost before it ships."),
         ],
-        "why_links": '<a href="en/workflow.html">How it works <span aria-hidden="true">→</span></a><a href="en/roles.html">Roles <span aria-hidden="true">→</span></a><a href="en/reliability.html">Reliability of the roles <span aria-hidden="true">→</span></a><a href="https://github.com/mairistem/compagnon/tree/main/_compagnon">Compagnon is developed with Compagnon <span aria-hidden="true">→</span></a>',
+        "why_links": '<a href="en/workflow.html">How it works <span aria-hidden="true">→</span></a><a href="en/roles.html">Roles <span aria-hidden="true">→</span></a><a href="en/reliability.html">Reliability of the roles <span aria-hidden="true">→</span></a><a href="https://github.com/mairistem/compagnon/tree/main/.compagnon">Compagnon is developed with Compagnon <span aria-hidden="true">→</span></a>',
         "footer_logo": "Mairistem by JVS",
         "footer_text": 'Compagnon — an open-source project by <a href="https://www.jvs-mairistem.fr/">Mairistem</a> · <a href="https://github.com/mairistem/compagnon/blob/main/LICENSE">MIT License</a>',
         "footer_links": '<li><a href="en/">Documentation</a></li><li><a href="fr.html" hreflang="fr" lang="fr">Accueil en français</a></li><li><a href="https://github.com/mairistem/compagnon/releases/latest">Releases</a></li><li><a href="https://github.com/mairistem/compagnon">GitHub</a></li>',
@@ -360,7 +360,7 @@ T = {
             '<span class="p">&gt;</span> <span class="u">Prépare un plan pour PROJ-123</span>',
             "",
             '<span class="c">●</span> Lecture du ticket <span class="y">PROJ-123</span> — « Mode sombre du tableau de bord »',
-            '<span class="c">●</span> Rédaction du plan dans <span class="m">_compagnon/changes/</span>mode-sombre/',
+            '<span class="c">●</span> Rédaction du plan dans <span class="m">.compagnon/changes/</span>mode-sombre/',
             '    <span class="c">✓</span> proposal.md   <span class="m">pourquoi, et ce qui change</span>',
             '    <span class="c">✓</span> specs/        <span class="m">le comportement attendu</span>',
             '    <span class="c">✓</span> design.md     <span class="m">comment ce sera construit</span>',
@@ -425,7 +425,7 @@ T = {
             ("La langue de votre équipe", "Les plans sont écrits dans la langue choisie par votre équipe ; leur structure reste lisible par les outils."),
             ("Mesuré, pas supposé", "Chaque modification des compétences est évaluée en qualité et en coût avant d’être publiée."),
         ],
-        "why_links": '<a href="fr/workflow.html">Comment ça marche <span aria-hidden="true">→</span></a><a href="fr/roles.html">Rôles <span aria-hidden="true">→</span></a><a href="fr/reliability.html">Fiabilité des rôles <span aria-hidden="true">→</span></a><a href="https://github.com/mairistem/compagnon/tree/main/_compagnon">Compagnon est développé avec Compagnon <span aria-hidden="true">→</span></a>',
+        "why_links": '<a href="fr/workflow.html">Comment ça marche <span aria-hidden="true">→</span></a><a href="fr/roles.html">Rôles <span aria-hidden="true">→</span></a><a href="fr/reliability.html">Fiabilité des rôles <span aria-hidden="true">→</span></a><a href="https://github.com/mairistem/compagnon/tree/main/.compagnon">Compagnon est développé avec Compagnon <span aria-hidden="true">→</span></a>',
         "footer_logo": "Mairistem par JVS",
         "footer_text": 'Compagnon — un projet libre de <a href="https://www.jvs-mairistem.fr/">Mairistem</a> · <a href="https://github.com/mairistem/compagnon/blob/main/LICENSE">Licence MIT</a>',
         "footer_links": '<li><a href="fr/">Documentation</a></li><li><a href="./" hreflang="en" lang="en">Home in English</a></li><li><a href="https://github.com/mairistem/compagnon/releases/latest">Versions publiées</a></li><li><a href="https://github.com/mairistem/compagnon">GitHub</a></li>',

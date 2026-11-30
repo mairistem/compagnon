@@ -2,11 +2,11 @@
 
 ## Why
 
-Today, `compagnon init` does the bare minimum: it creates the `_compagnon/`
+Today, `compagnon init` does the bare minimum: it creates the `.compagnon/`
 tree, writes a template `config.yaml` with the workflows **commented
 out**, and installs **three** skills — `propose`, `explore`,
 `onboard`. The four others (`apply`, `sync`, `archive`, `update`) are
-opt-in: one has to edit `_compagnon/config.yaml` by hand, uncomment the
+opt-in: one has to edit `.compagnon/config.yaml` by hand, uncomment the
 list, and rerun `compagnon update`.
 
 This default breaks discovery: a user who installs compagnon naturally
@@ -143,7 +143,7 @@ flow:
 - **Interactive**: question 1 offers "Full (7)" as the default; the
   user can choose minimal.
 - **`--yes`**: applies the new default → 7 workflows.
-- **Missing from `_compagnon/config.yaml`**: `compagnon update` on an existing
+- **Missing from `.compagnon/config.yaml`**: `compagnon update` on an existing
   project applies the default → 7 workflows as well.
 
 The `skills` spec must be updated accordingly.

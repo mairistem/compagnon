@@ -15,7 +15,7 @@ developer fills in with the change's folder
 `review.md`; `compagnon doctor` reports "no main spec" on a project
 without specs and suggests planning a change to document existing
 behavior (`crates/compagnon-core/src/doctor.rs`); `compagnon_version` in
-`_compagnon/config.yaml` sets the version a project requires;
+`.compagnon/config.yaml` sets the version a project requires;
 `CONTRIBUTING.md` holds the build, test and check commands.
 
 ## Goals / Non-Goals
@@ -83,7 +83,7 @@ in English, about Compagnon itself, far from a reader's product.
 A reviewer without Claude Code reads and answers the plan where the team
 already works: the pull request (GitHub) or merge request (GitLab). The
 page says where to find the plan: among the request's changed files, in
-the folder `_compagnon/changes/<name>/` — on every site — and, on GitHub,
+the folder `.compagnon/changes/<name>/` — on every site — and, on GitHub,
 also in the Compagnon section of the description when the developer has
 filled it in; where the points to discuss are (`review.md` in that
 folder); how to comment on a line, how to ask for changes and how to

@@ -87,7 +87,7 @@ event as `json` does, plus every message: the runner keeps the raw stream
 (`claude.jsonl`, ignored by git like `claude.json`), reads the result as
 before, counts the tool calls, and finds the orientation — the calls
 before the first `Write`, `Edit` or `MultiEdit` of a file under
-`_compagnon/changes/`. Both are optional fields of the observation's
+`.compagnon/changes/`. Both are optional fields of the observation's
 `consumption`, so earlier observations stay readable and the format stays
 2. The stream holds the whole transcript, and its first event
 (`system/init`) the session's settings, whose paths name the operator's
@@ -136,7 +136,7 @@ which refuse it.
 
 ### Decision: Every change to the workflow is evaluated, per call, for quality and tokens
 
-> Promoted to ADR **0008** — see `_compagnon/decisions/0008-every-change-to-the-workflow-is-evaluated-per-call-for-quality-and-tokens.md`.
+> Promoted to ADR **0008** — see `.compagnon/decisions/0008-every-change-to-the-workflow-is-evaluated-per-call-for-quality-and-tokens.md`.
 
 ### Decision: Planning measures sit next to the roles, by step
 

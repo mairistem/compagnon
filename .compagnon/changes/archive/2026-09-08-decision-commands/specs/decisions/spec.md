@@ -10,18 +10,18 @@ including `status: accepted` and today's date.
 
 #### Scenario: Creation in a project without ADRs
 
-- **GIVEN** a project whose `_compagnon/decisions/` folder is empty
+- **GIVEN** a project whose `.compagnon/decisions/` folder is empty
 - **WHEN** the user runs `compagnon decision new "A first choice"`
-- **THEN** the file `_compagnon/decisions/0001-a-first-choice.md` is created
+- **THEN** the file `.compagnon/decisions/0001-a-first-choice.md` is created
 - **AND** its frontmatter carries `id: "0001"`, `title: "A first choice"`,
   `status: accepted`, and a date in the `YYYY-MM-DD` format
 
 #### Scenario: Sequential numbering
 
-- **GIVEN** a project whose `_compagnon/decisions/` folder already contains six
+- **GIVEN** a project whose `.compagnon/decisions/` folder already contains six
   ADRs numbered `0001` to `0006`
 - **WHEN** the user runs `compagnon decision new "A seventh choice"`
-- **THEN** the file `_compagnon/decisions/0007-a-seventh-choice.md` is created
+- **THEN** the file `.compagnon/decisions/0007-a-seventh-choice.md` is created
 - **AND** its `id` is `"0007"`
 
 #### Scenario: Customizable status

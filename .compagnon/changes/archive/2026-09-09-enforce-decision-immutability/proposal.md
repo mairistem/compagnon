@@ -4,7 +4,7 @@
 
 An `accepted` decision must be a frozen trace: "here is the choice we
 settled and that we rely on". Today, this immutability is only social —
-the file `_compagnon/decisions/0003-*.md` can be edited in place, silently,
+the file `.compagnon/decisions/0003-*.md` can be edited in place, silently,
 without either the CLI or `validate` noticing. A `git blame` will
 eventually see it, but all of the tool's reasoning that relies on the
 decisions in effect (injection into the `design` instructions, index,
@@ -17,7 +17,7 @@ base.
 
 ## What Changes
 
-- **New file `_compagnon/decisions/seal.yaml`** — versioned with the
+- **New file `.compagnon/decisions/seal.yaml`** — versioned with the
   project, kept up to date by the CLI. One entry per local `accepted` or
   `superseded` ADR, carrying the `id`, the SHA-256 hash of the ADR's
   **body** (what follows the frontmatter), and the date on which the
@@ -65,7 +65,7 @@ None.
   `decision` entry of `decision new --json` and `decision seal --json`.
   The `status` array gains the three new `code`s, following the format
   already versioned.
-- **File written**: `_compagnon/decisions/seal.yaml`, YAML format aligned
+- **File written**: `.compagnon/decisions/seal.yaml`, YAML format aligned
   with `compagnon.lock` (a source-of-truth file kept by the CLI, editable if
   needed but normally not handled by hand).
 - **Migration**: on the first `validate` after this delivery, the 6

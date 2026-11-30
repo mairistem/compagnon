@@ -3,7 +3,7 @@
 ### Requirement: A git source is never read from a floating branch
 
 The validator MUST refuse to expose the content of a `git:` source until
-a SHA has been locked in `_compagnon/compagnon.lock`. No everyday command
+a SHA has been locked in `.compagnon/compagnon.lock`. No everyday command
 (`list`, `show`, `status`, `instructions`, `validate`, `sync`, `archive`)
 SHALL contact an inherited source's remote — only `compagnon sources update`
 moves a pin. The daily update check of `compagnon status`, a request to the

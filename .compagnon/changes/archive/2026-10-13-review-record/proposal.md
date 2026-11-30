@@ -14,7 +14,7 @@ a record of its review; compagnon should too, and check what can be checked.
 - A shared **severity** scale (`high`, `medium`, `low`, each defined in one
   sentence) and a **confidence** (`high`, `low`). A low-confidence finding
   is kept in the record but not presented to the human.
-- A **review record** per change, `_compagnon/changes/<name>/review.md`:
+- A **review record** per change, `.compagnon/changes/<name>/review.md`:
   markdown a human reads, with a strict heading layout and one YAML block
   per finding. One section per step (`plan.challenge`, `code.review`) and
   per role: its findings, "No finding.", or "Disabled by configuration.".
@@ -115,4 +115,4 @@ None.
   that still has a high-severity finding open or disputed. For a change
   started with an earlier compagnon, run the review again or turn its review
   roles off in its `change.yaml`; a team that does not use the skills
-  turns `skeptic` and `newcomer` off in `_compagnon/config.yaml`.
+  turns `skeptic` and `newcomer` off in `.compagnon/config.yaml`.

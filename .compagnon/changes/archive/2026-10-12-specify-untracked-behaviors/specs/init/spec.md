@@ -10,7 +10,7 @@ suffix is removed; anything else is a local path. A git source MAY carry an
 of a user name before the host (`git@github.com:…`) is not a ref
 separator. Without a suffix the ref is `main`.
 
-When `compagnon init` writes `_compagnon/config.yaml`, it MUST declare every
+When `compagnon init` writes `.compagnon/config.yaml`, it MUST declare every
 source under `inherits:`, in the order given, as `git:` + `ref:` or as
 `path:`, with the comment `# set with compagnon init --inherit` above the
 key. A relative local path MUST be written as an absolute path, so that it
@@ -26,7 +26,7 @@ The command MUST refuse, before writing anything, with the stable code
 - a git source with an empty ref (`…/conventions.git@`) or an empty URL;
 - a local path that does not exist or is not a folder.
 
-When `_compagnon/config.yaml` already exists, `compagnon init` MUST NOT modify it:
+When `.compagnon/config.yaml` already exists, `compagnon init` MUST NOT modify it:
 the sources are not written, and a warning with the code
 `inherit_not_written` names them and tells the user to add them under
 `inherits:` by hand.
@@ -38,7 +38,7 @@ No source is declared when `--inherit` is absent.
 - **GIVEN** a new project and an existing folder `/home/you/conventions`
 - **WHEN** the user runs `compagnon init --yes --inherit
   git@github.com:acme/conventions.git@v2 --inherit /home/you/conventions`
-- **THEN** `_compagnon/config.yaml` contains, under `inherits:`, an entry
+- **THEN** `.compagnon/config.yaml` contains, under `inherits:`, an entry
   `git: git@github.com:acme/conventions.git` with `ref: v2`, then an entry
   `path: /home/you/conventions`
 - **AND** the line above `inherits:` reads
@@ -54,16 +54,16 @@ No source is declared when `--inherit` is absent.
 
 #### Scenario: An invalid value is refused before anything is written
 
-- **GIVEN** a folder without `_compagnon/`
+- **GIVEN** a folder without `.compagnon/`
 - **WHEN** the user runs `compagnon init --yes --inherit ./does-not-exist`
 - **THEN** the command fails with the code `invalid_inherit`
 - **AND** no file or folder has been created
 
 #### Scenario: An existing configuration is left untouched
 
-- **GIVEN** a project whose `_compagnon/config.yaml` already exists
+- **GIVEN** a project whose `.compagnon/config.yaml` already exists
 - **WHEN** the user runs `compagnon init --yes --inherit /home/you/conventions`
-- **THEN** `_compagnon/config.yaml` is identical byte for byte
+- **THEN** `.compagnon/config.yaml` is identical byte for byte
 - **AND** a warning `inherit_not_written` names the source
 
 #### Scenario: A relative local path is written with forward slashes

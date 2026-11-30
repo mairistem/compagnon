@@ -113,7 +113,7 @@ separators or line endings.
   by the CLI test `release_workflow_generates_the_body_with_compagnon_changelog`
   (distribution: both scenarios; publishing itself cannot run in CI
   without a tag, hence a static check of the workflow).
-- [x] 7.2 `changelog.exclude` in `_compagnon/config.yaml` for the five changes
+- [x] 7.2 `changelog.exclude` in `.compagnon/config.yaml` for the five changes
   described by hand since `v0.4.0`, and `compagnon changelog --write`, which
   adopts the hand-written `## [Unreleased]` heading; run it again right
   after archiving this change so the managed section holds its release note

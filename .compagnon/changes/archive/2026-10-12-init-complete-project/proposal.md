@@ -16,7 +16,7 @@ planned.
   optional `@<ref>` suffix, `main` by default) or a local path. Each source
   is written under `inherits:` in the generated `config.yaml` with the
   provenance comment `# set with compagnon init --inherit`. Git sources are then
-  pinned in `_compagnon/compagnon.lock` exactly as `compagnon sources update` does; if
+  pinned in `.compagnon/compagnon.lock` exactly as `compagnon sources update` does; if
   pinning fails (network, authentication, unknown ref), init still succeeds,
   warns, and points to `compagnon sources update`. An obviously invalid value
   (empty, a git URL with an empty ref, a local path that does not exist) is

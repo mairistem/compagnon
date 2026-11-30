@@ -95,4 +95,4 @@ new observable requirement on compagnon's behavior.)*
     added when there are numbers to show.
   - **Automating the CHANGELOG on each tag** — the V1 version is
     edited by hand at bump time; it will be automated from
-    `_compagnon/changes/archive/` in a dedicated cycle if the need arises.
+    `.compagnon/changes/archive/` in a dedicated cycle if the need arises.

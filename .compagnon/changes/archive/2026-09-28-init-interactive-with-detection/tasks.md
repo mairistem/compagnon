@@ -34,9 +34,9 @@
 ## 6. Rework of `compagnon-cli::commands::init`
 
 - [x] 6.1 Add the CLI flags in `crates/compagnon-cli/src/main.rs`: `--yes` (`-y`), `--no-detect`, `--preset <complet|minimal|personnalise>`. `--force` unchanged. Verified by `compagnon init --help` listing them.
-- [x] 6.2 Rework `commands::init` to orchestrate: `detect::run` (except with `--no-detect`) → `init_prompts::run` → `config::from_detected` → `render` → write `_compagnon/config.yaml` **before** the existing scaffolding, then call `install_skills`. The current logic relying on the commented template disappears.
-- [x] 6.3 "Project already initialized" case: if `_compagnon/config.yaml` exists, `compagnon init` **does not regenerate** the file; it continues with skill installation only (current idempotent behavior). Unit test *(covered by `relancer_init_ne_change_rien` and `init_respecte_les_workflows_deja_configures`)*.
-- [x] 6.4 End-to-end integration test via `MemoryFileSystem`: `compagnon init --yes` on a folder with a workspace `Cargo.toml` + an Atlassian `.mcp.json` produces a `_compagnon/config.yaml` containing the 7 workflows, the pre-filled `mcp.jira_tool` key, the `context:` with the detected stack, and the 7 skills installed.
+- [x] 6.2 Rework `commands::init` to orchestrate: `detect::run` (except with `--no-detect`) → `init_prompts::run` → `config::from_detected` → `render` → write `.compagnon/config.yaml` **before** the existing scaffolding, then call `install_skills`. The current logic relying on the commented template disappears.
+- [x] 6.3 "Project already initialized" case: if `.compagnon/config.yaml` exists, `compagnon init` **does not regenerate** the file; it continues with skill installation only (current idempotent behavior). Unit test *(covered by `relancer_init_ne_change_rien` and `init_respecte_les_workflows_deja_configures`)*.
+- [x] 6.4 End-to-end integration test via `MemoryFileSystem`: `compagnon init --yes` on a folder with a workspace `Cargo.toml` + an Atlassian `.mcp.json` produces a `.compagnon/config.yaml` containing the 7 workflows, the pre-filled `mcp.jira_tool` key, the `context:` with the detected stack, and the 7 skills installed.
 
 ## 7. Reversing `DEFAULT_WORKFLOWS`
 
@@ -51,7 +51,7 @@
 ## 9. Main spec — merging the deltas
 
 - [ ] 9.1 Check that `compagnon validate init-interactive-with-detection` is green before archiving (the two deltas — `init` ADDED and `skills` MODIFIED — are well-formed).
-- [ ] 9.2 No action here: the merge into `_compagnon/specs/init/spec.md` (new) and the update of `_compagnon/specs/skills/spec.md` are done by `compagnon archive`, not in `apply`.
+- [ ] 9.2 No action here: the merge into `.compagnon/specs/init/spec.md` (new) and the update of `.compagnon/specs/skills/spec.md` are done by `compagnon archive`, not in `apply`.
 
 ## 10. Documentation
 
@@ -64,7 +64,7 @@
 - [x] 11.1 `cargo test --workspace` green (all the new tests + the adapted existing tests).
 - [x] 11.2 `cargo clippy --workspace --all-targets` with no warning.
 - [x] 11.3 `compagnon validate --strict` green.
-- [x] 11.4 End-to-end manual test: in a blank scratchpad folder, `mkdir /tmp/compagnon-manual-test && cd /tmp/compagnon-manual-test && cargo init --lib` (creates a Cargo.toml), then `compagnon init --yes`, check that the produced `_compagnon/config.yaml` contains the 7 workflows and the `context:` with "Rust". *(Done — 7 skills, `context: | Rust project, 2024.`, `compagnon status` OK.)*
+- [x] 11.4 End-to-end manual test: in a blank scratchpad folder, `mkdir /tmp/compagnon-manual-test && cd /tmp/compagnon-manual-test && cargo init --lib` (creates a Cargo.toml), then `compagnon init --yes`, check that the produced `.compagnon/config.yaml` contains the 7 workflows and the `context:` with "Rust". *(Done — 7 skills, `context: | Rust project, 2024.`, `compagnon status` OK.)*
 - [ ] 11.5 Interactive manual test: in a TTY, `compagnon init` without a flag, answer the two prompts, check that the final YAML reflects the choices.
 
 ## 12. Delivery

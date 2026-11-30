@@ -58,7 +58,7 @@
 ## 4. This repository's config and dogfooding
 
 - [x] 4.1 Add `- apply` to the `workflows` list of this project's
-      `_compagnon/config.yaml`, so that `compagnon init` / `compagnon update` installs it.
+      `.compagnon/config.yaml`, so that `compagnon init` / `compagnon update` installs it.
 - [x] 4.2 Run `cargo install --path crates/compagnon-cli` then `compagnon update`
       in this repository. Check that `.claude/skills/compagnon-apply/SKILL.md`
       appears, with the right frontmatter and the expected body.

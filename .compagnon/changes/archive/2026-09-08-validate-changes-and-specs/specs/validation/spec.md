@@ -33,7 +33,7 @@ extractable requirement.
 
 #### Scenario: Main spec without a requirement
 
-- **GIVEN** a main spec `_compagnon/specs/x/spec.md` with `## Purpose`
+- **GIVEN** a main spec `.compagnon/specs/x/spec.md` with `## Purpose`
   but whose `## Requirements` is empty
 - **WHEN** the validator inspects the spec
 - **THEN** a finding with code `spec_no_requirement` reports that the spec
@@ -142,7 +142,7 @@ for each its list of findings with `code`, `severity`, `path`, `line`,
 
 #### Scenario: JSON output when the root cannot be found
 
-- **GIVEN** a folder outside any `_compagnon/` root
+- **GIVEN** a folder outside any `.compagnon/` root
 - **WHEN** the user runs `compagnon validate --json`
 - **THEN** stdout carries a single JSON document with the report's shape,
   with its item lists empty, and a root `status` carrying an error entry

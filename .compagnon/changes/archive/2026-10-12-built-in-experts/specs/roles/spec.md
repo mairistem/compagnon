@@ -56,7 +56,7 @@ Développeur, Newcomer / Nouvel arrivant. The experts are active
 
 ### Requirement: The project configures roles under `roles:`
 
-`_compagnon/config.yaml` SHALL accept a top-level `roles:` mapping from a role
+`.compagnon/config.yaml` SHALL accept a top-level `roles:` mapping from a role
 id to either an activation (`always`, `never` or `on_domain`), or a mapping
 with an optional `when:` (the same values, the role's default when absent)
 and an optional `done_when:` list. The `done_when:` entries SHALL be added
@@ -110,7 +110,7 @@ this change only.
 
 ### Requirement: Invalid role settings are reported with stable codes
 
-A role setting, in `_compagnon/config.yaml` or in a change's `change.yaml`,
+A role setting, in `.compagnon/config.yaml` or in a change's `change.yaml`,
 SHALL be reported:
 
 - with `unknown_role` when its id is neither a built-in role nor an
@@ -123,7 +123,7 @@ SHALL be reported:
 
 The message MUST name the role and the file. `compagnon validate` SHALL report
 each one as an error finding with its code — under the `config` item for
-`_compagnon/config.yaml`, under the change's item for its `change.yaml`. Project
+`.compagnon/config.yaml`, under the change's item for its `change.yaml`. Project
 settings are checked against the configured schema; a change's settings
 against the change's schema. `compagnon status`, `compagnon instructions` and
 `compagnon roles` SHALL fail with exit code 1 and the code of the first

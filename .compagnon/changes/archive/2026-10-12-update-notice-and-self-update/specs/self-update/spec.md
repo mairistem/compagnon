@@ -320,7 +320,7 @@ error codes and warnings. `--json` implies `--yes`.
 
 ### Requirement: A project can require a range of compagnon versions
 
-`_compagnon/config.yaml` SHALL accept an optional `compagnon_version` key holding a
+`.compagnon/config.yaml` SHALL accept an optional `compagnon_version` key holding a
 semantic version requirement in Cargo's syntax (`">=0.5"`, `"^0.6"`,
 `">=0.5, <0.8"`). When it is set, `compagnon status --json` SHALL carry a
 `versionRequirement` object with `requirement` (the key's value) and

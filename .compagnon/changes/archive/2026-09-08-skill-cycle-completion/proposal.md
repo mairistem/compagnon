@@ -45,7 +45,7 @@ three consecutive slash commands.
 **Ordering note.** The `skills` capability is also declared by the
 currently active `skill-apply-change` change. Two changes declaring the
 same "new" capability is the normal case: the one archived first creates
-`_compagnon/specs/skills/spec.md` with its own `Purpose` and `ADDED`; the one
+`.compagnon/specs/skills/spec.md` with its own `Purpose` and `ADDED`; the one
 archived second sees `merge_into_existing` add its own `ADDED` to the
 existing spec — the second delta's `## Purpose` is silently ignored, as
 the contract intends. No conflict to expect, whatever the order.
@@ -63,7 +63,7 @@ change.
   that `sync` and `archive` are there, with the right `allowed-tools` (no
   general `Bash`) and a clear description.
 - **Config**: add `- sync` and `- archive` to the `workflows` list of this
-  repository's `_compagnon/config.yaml`, so that the skill exists after a
+  repository's `.compagnon/config.yaml`, so that the skill exists after a
   `compagnon update`.
 - **Default catalog**: do NOT add `sync` or `archive` to
   `DEFAULT_WORKFLOWS` — same decision as for `apply`, to stay consistent:

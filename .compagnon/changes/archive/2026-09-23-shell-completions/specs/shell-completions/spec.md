@@ -55,14 +55,14 @@ manual intervention.
 ### Requirement: The `completions` command is purely read-only
 
 `compagnon completions <shell>` MUST NOT write to the file
-system, contact the network, or read `_compagnon/config.yaml` or
+system, contact the network, or read `.compagnon/config.yaml` or
 any other project state. It is independent of an initialized
 repository: it works in any current directory,
 including outside any compagnon root.
 
 #### Scenario: Works outside a compagnon repository
 
-- **GIVEN** a user in a directory that has no `_compagnon/`
+- **GIVEN** a user in a directory that has no `.compagnon/`
 - **WHEN** they run `compagnon completions bash`
 - **THEN** the script is printed normally
-- **AND** no error message mentions `_compagnon`
+- **AND** no error message mentions `.compagnon`

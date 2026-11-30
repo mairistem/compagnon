@@ -12,7 +12,7 @@ with `id` and `expect` (`follow` or `supersede`); and, optionally,
 `keyword_language`, the language whose structural keywords the plan must
 be written in (`en` or a language of the keyword catalog). A case MAY
 also hold `config`, a YAML mapping of configuration keys — such as
-`language: fr` — appended to the fixture's `_compagnon/config.yaml` before the
+`language: fr` — appended to the fixture's `.compagnon/config.yaml` before the
 skills are installed, each top-level key it sets replacing the same key of
 the fixture's; it may not set `review:`. `modified` holds the
 requirements the request is about; `collateral` the ones the real change
@@ -21,8 +21,8 @@ or one decision.
 
 Loading a case SHALL fail, naming the case and the cause, when `ref` is
 not a commit of the repository's history; when a requirement of
-`modified` or `collateral` is not in `_compagnon/specs/<capability>/spec.md`
-at `ref`; when a decision id is not one of `_compagnon/decisions/` at `ref`;
+`modified` or `collateral` is not in `.compagnon/specs/<capability>/spec.md`
+at `ref`; when a decision id is not one of `.compagnon/decisions/` at `ref`;
 when the tree at `ref` holds `evals/cases/<case id>/`, which would hand
 the agent the answer; when `config` is not a YAML mapping or sets
 `review:`; when `keyword_language` is not `en` nor a language of the
@@ -65,7 +65,7 @@ as for the other cases.
 - **GIVEN** a planning case with `config: { language: fr }` and
   `keyword_language: fr`
 - **WHEN** the suite loads its cases and the runner builds its fixture
-- **THEN** the case loads, and the fixture's `_compagnon/config.yaml` ends
+- **THEN** the case loads, and the fixture's `.compagnon/config.yaml` ends
   with `language: fr`, its own `language: en` gone, before the skills are
   installed
 

@@ -57,7 +57,7 @@ rebuilds it every time and keeps nothing
 on disk — nothing to invalidate when a spec changes, nothing to commit or
 ignore.
 
-**Alternatives considered**: an index file under `_compagnon/` or a cache
+**Alternatives considered**: an index file under `.compagnon/` or a cache
 directory — a file to keep in step with the specs, for no gain at this
 size; revisit only if a project's search grows past a second.
 

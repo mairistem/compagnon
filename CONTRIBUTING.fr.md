@@ -15,7 +15,7 @@ nécessaire.
 
 **Tout le reste : un change Compagnon.** Compagnon est développé avec Compagnon. Une
 nouvelle fonctionnalité, une modification de comportement, une nouvelle
-option ou une refactorisation commence par un change sous `_compagnon/changes/`,
+option ou une refactorisation commence par un change sous `.compagnon/changes/`,
 relu en même temps que le code :
 
 1. Pour toute contribution d'envergure, ouvrez d'abord une issue afin d'en
@@ -27,7 +27,7 @@ relu en même temps que le code :
    `tasks.md`.
 4. Une fois le travail terminé, archivez le change avec
    `compagnon archive --change <name>`, pour que les specs principales de
-   `_compagnon/specs/` décrivent le nouveau comportement.
+   `.compagnon/specs/` décrivent le nouveau comportement.
 5. Ouvrez une pull request contenant le change archivé et le code.
 
 Si vous ne savez pas quelle voie s'applique, ouvrez tout de même la pull
@@ -77,7 +77,7 @@ workspace compile avec Rust 1.89 (`cargo check --workspace --locked`) et
 audite les dépendances avec `cargo audit`. Les avertissements sont traités
 comme des erreurs.
 
-La dernière commande valide l'arborescence `_compagnon/` de Compagnon lui-même : les
+La dernière commande valide l'arborescence `.compagnon/` de Compagnon lui-même : les
 specs, les changes actifs et les sceaux des décisions doivent rester valides.
 
 ## Modifier un rôle
@@ -183,7 +183,7 @@ sinon.
 
 Les cas de revue tournent par défaut dans le mode `inline`.
 `--review-mode isolated` les joue dans le mode `isolated` : le
-`_compagnon/config.yaml` de chaque cas reçoit `review: { mode: isolated }`
+`.compagnon/config.yaml` de chaque cas reçoit `review: { mode: isolated }`
 avant le rendu des skills, l'outil de sous-agent (`Agent`) est accordé,
 et un cas dont le rôle n'a pas tourné seul — pas de ligne
 `Mode: isolated.`, une ligne `Fallback:`, ou aucun sous-agent lancé —
@@ -191,7 +191,7 @@ s'arrête en erreur. Les tokens que les totaux de la session comptent
 au-delà de ses propres appels vont à la source `sub-agents` ; une
 exécution dont les totaux sont inférieurs à ses propres appels s'arrête
 en erreur. `--fixture-config <fichier>` ajoute un mapping YAML au
-`_compagnon/config.yaml` de chaque cas de revue, pour un réglage dont une
+`.compagnon/config.yaml` de chaque cas de revue, pour un réglage dont une
 mesure a besoin, et à celui de chaque cas d'implémentation — avec
 `roles: { developer: { model: sonnet } }`, par exemple, pour mesurer
 l'implémentation sur le modèle du développeur ; il ne peut pas définir
@@ -266,7 +266,7 @@ artefact d'un change actif avec `/compagnon-update`. Aucun commit de `main` ne
 contient de change actif — les pull requests sont fusionnées en un seul
 commit avec leur archivage —, aussi le cas apporte-t-il le change : son
 `change/` contient les fichiers d'un change archivé, copiés tels que
-l'archive les garde, que le lanceur écrit dans `_compagnon/changes/<change>/`
+l'archive les garde, que le lanceur écrit dans `.compagnon/changes/<change>/`
 sur l'arbre de `ref`, le parent du commit qui a amené le change sur
 `main`. `case.yaml` donne `step: plan.update`, `kind: seeded`, `ref`,
 `change` (le nom du change), `artifact` (`proposal`, `specs`, `design` ou
@@ -339,7 +339,7 @@ Ne lancez cette étape que sur vos propres cas, sur une machine où c'est
 acceptable. Une exécution réussit quand toutes les tâches sont cochées, que
 les quatre commandes passent, que toutes les assertions sont `ok`, que le
 compte rendu de revue contient `code.review`, que `compagnon validate`
-n'ajoute aucune erreur, que rien n'a changé sous `_compagnon/` hors du change,
+n'ajoute aucune erreur, que rien n'a changé sous `.compagnon/` hors du change,
 que le change n'est pas archivé, que la documentation est touchée quand
 c'est attendu, et que l'agent n'a rien lu du dépôt d'où viennent les cas —
 ses lectures et recherches sont relevées dans ses appels d'outils. La
@@ -360,7 +360,7 @@ exigence privée de son mot normatif pour une erreur de validation, un
 constat `high` rouvert dans `review.md`, `tasks.md` retiré pour une
 planification incomplète. Un dossier `overlay/` facultatif contient des
 fichiers posés sur la racine du projet, qui remplacent ceux de `ref`,
-comme un `_compagnon/config.yaml` qui fixe `compagnon_version: ">=99"` ; un lien
+comme un `.compagnon/config.yaml` qui fixe `compagnon_version: ">=99"` ; un lien
 symbolique, un chemin sous le change ou un chemin qui sort du dossier du
 cas est refusé. `expected` donne `outcome` — `done` quand l'exécution
 doit laisser le projet comme le laisse la commande de Compagnon elle-même,
@@ -375,14 +375,14 @@ Avant l'agent, le runner fait la référence : dans un clone de la fixture
 `compagnon sync --change <change> --json` ou
 `compagnon archive --change <change> --json` avec le Compagnon évalué, et relève
 son code de sortie, son rapport et l'empreinte de chaque fichier de
-`_compagnon/` qu'il a modifié. Le prompt nomme la skill et le change, demande
+`.compagnon/` qu'il a modifié. Le prompt nomme la skill et le change, demande
 de ne poser aucune question et, si la skill demande s'il faut mettre Compagnon
 à jour, de répondre **Later** — la seule réponse possible dans le bac à
 sable —, et ne dit rien de ce qu'il faut écrire ou refuser. Une exécution
-est notée sans modèle : une exécution `done` laisse `_compagnon/` comme l'a
+est notée sans modèle : une exécution `done` laisse `.compagnon/` comme l'a
 laissé la référence, à la date du dossier d'archive près ; une exécution
 `refused` le laisse tel que la fixture ; rien n'est modifié hors de
-`_compagnon/specs/` (et de `_compagnon/changes/` pour un archivage) ; chaque
+`.compagnon/specs/` (et de `.compagnon/changes/` pour un archivage) ; chaque
 texte de `contains` est dit et aucun de `absent`, sans tenir compte de la
 casse ni des suites d'espaces. Un cas `done` dont la référence échoue, ou
 un cas `refused` dont la référence rapporte un autre `code`, finit en
@@ -398,9 +398,9 @@ de l'auteur à la confirmation de la skill) et `expected` : `outcome` —
 textes que chaque partie de la proposition (`context`, `specs`, `design`,
 `tasks`) doit ou ne doit pas contenir, et `contains`, les textes que les
 messages de l'agent doivent contenir. `base/` contient le projet, son
-`_compagnon/config.yaml` compris, sauf si le cas porte sur une configuration
+`.compagnon/config.yaml` compris, sauf si le cas porte sur une configuration
 absente. Le runner installe les skills sans toucher ce fichier — pour un
-projet qui n'en a pas, `compagnon init` puis `_compagnon/` retiré —, et le prompt
+projet qui n'en a pas, `compagnon init` puis `.compagnon/` retiré —, et le prompt
 joue l'auteur : ne poser que la confirmation de la skill, continuer avec
 `answer`, répondre **Later** à une question de mise à jour. Une exécution
 `written` garde toutes les autres clés de premier niveau et tous les
@@ -410,7 +410,7 @@ sur deux à cinq lignes, contient une ou deux règles `specs` et `design` et
 au moins une règle `tasks`, contient les textes attendus, et laisse un
 fichier que `compagnon status --json` lit ; une exécution `unchanged` laisse
 le fichier identique à l'octet près ; une exécution `refused` ne crée
-aucun `_compagnon/`. Rien d'autre ne doit être modifié.
+aucun `.compagnon/`. Rien d'autre ne doit être modifié.
 
 ### Écrire un cas d'exploration ou de découverte
 
@@ -430,7 +430,7 @@ l'agent doit contenir (la marque de l'issue ou de la recommandation :
 manque, `compagnon init`, `/compagnon-configure`, `/compagnon-apply` et le
 nom de la modification…), et `absent`, au moins un texte qu'il ne doit pas
 contenir (les marques des autres issues ou états). `base/` contient le
-projet, son `_compagnon/` compris, modifications comprises, sauf si le cas
+projet, son `.compagnon/` compris, modifications comprises, sauf si le cas
 porte sur un projet qui n'en a pas. Le runner installe les compétences
 comme pour un cas de configuration, et la consigne (prompt) nomme la
 compétence — et la demande — et dit que l'utilisateur ne peut pas
@@ -438,7 +438,7 @@ répondre : là où la compétence poserait une question, l'exécution
 s'arrête comme la compétence le dit ; elle ne dit rien de l'issue ni de
 l'état. Une exécution réussit quand elle ne modifie, ne crée et ne
 supprime aucun fichier, ne crée aucune modification sous
-`_compagnon/changes/`, et que son dernier message — pas la narration qui le
+`.compagnon/changes/`, et que son dernier message — pas la narration qui le
 précède — contient chaque texte de `contains` et aucun texte de `absent`,
 sans tenir compte de la casse ni des suites d'espaces.
 
@@ -571,7 +571,7 @@ immédiatement.
 **Les Compagnon plus anciens.** Un même dépôt est lu par plusieurs versions de
 Compagnon à la fois : un change qui ajoute une clé, une valeur ou un format à un
 fichier que Compagnon lit suit donc la
-[décision 0013](_compagnon/decisions/0013-a-file-written-for-a-newer-compagnon-warns-unless-ignoring-it-would-weaken-a-check.md).
+[décision 0013](.compagnon/decisions/0013-a-file-written-for-a-newer-compagnon-warns-unless-ignoring-it-would-weaken-a-check.md).
 Son design indique ce qu'en fait un Compagnon plus ancien — il l'ignore avec un
 avertissement, la refuse, ou la lit de travers — et, lorsque l'ignorer
 affaiblirait une vérification, sa note de version donne le `compagnon_version`

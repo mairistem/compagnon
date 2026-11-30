@@ -21,7 +21,7 @@ Three behaviors of the current code matter for the rename:
 - `root::discover` takes the first ancestor holding the planning root; with
   a renamed constant, a codev project would simply look like "no project".
 - `changelog` lists the archive with `git ls-tree` **at the current
-  path**: at a tag taken before the rename, `_compagnon/changes/archive/` does
+  path**: at a tag taken before the rename, `.compagnon/changes/archive/` does
   not exist, so every archived change would be listed as new.
 - `self-update` of an installed codev 0.6 asks the old repository's latest
   release for `codev-<version>-<target>.<ext>`; GitHub redirects the
@@ -120,8 +120,8 @@ nothing happens on a codev layout without being asked.
 ### Decision: Root discovery knows the former root only to refuse it
 
 `init` refuses with `legacy_root` when its target holds `_codev/` and no
-`_compagnon/`, so it never creates a second, empty root beside a codev one.
-`root::discover` checks, at each ancestor, `_compagnon/` first; if absent and
+`.compagnon/`, so it never creates a second, empty root beside a codev one.
+`root::discover` checks, at each ancestor, `.compagnon/` first; if absent and
 `_codev/` is present it returns `EngineError::LegacyRoot { dir }`
 (`legacy_root`), naming `compagnon migrate`. `compagnon migrate` uses its
 own discovery that accepts the former root. The sources loader applies the
@@ -170,7 +170,7 @@ build and maintain for a one-time move.
 
 ### Decision: `compagnon changelog` reads the former archive path at refs that predate the rename
 
-`ls_tree` at a ref first lists `_compagnon/changes/archive/`; when git reports
+`ls_tree` at a ref first lists `.compagnon/changes/archive/`; when git reports
 that path absent at that ref, it lists `_codev/changes/archive/`. This is
 history read from git, not a layout the user works in, so it does not
 contradict the no-silent-use rule. The one archived change whose folder
@@ -192,7 +192,7 @@ Order of operations on this repository:
 3. Run the freshly built `compagnon migrate` on this repository: the planning
    root, lock, key, markers, skills, `CLAUDE.md` and workflows move as any
    user project would — this change's own folder moves to
-   `_compagnon/changes/rename-to-compagnon/`.
+   `.compagnon/changes/rename-to-compagnon/`.
 4. Sweep every remaining text file with an ordered, case-aware mapping
    (`CODEV`→`COMPAGNON`, `Codev`→`Compagnon`, `codev`→`compagnon`), the exceptions
    above excluded, and rename every path holding `codev` with `git mv`.
@@ -228,7 +228,7 @@ archives untouched as history — contradicts the request.
 The runner (`compagnon-evals`) runs `compagnon migrate` on a case's directory
 right after building it from its `ref` when that tree holds `_codev/` —
 the same path a user takes — then writes the case's `change/`/`overlay/`
-files under `_compagnon/`. The sweep renames the cases and the baselines'
+files under `.compagnon/`. The sweep renames the cases and the baselines'
 recorded prompts. Because every skill text changes (0008), the PR pastes
 `compagnon-evals compare` for each step; a step whose quality leaves the
 baseline's range, or whose token counts move beyond the baseline's spread

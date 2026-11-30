@@ -24,7 +24,7 @@ stubs short.
 user who wrote `rules:` without `context:` has explicitly
 chosen their configuration.
 
-**Rejected alternative B**: threshold configurable via `_compagnon/config.yaml`.
+**Rejected alternative B**: threshold configurable via `.compagnon/config.yaml`.
 Rejected — over-engineering; the threshold is a default, not a policy.
 
 ### Decision: `configure` has `Bash(compagnon:*), Read, Glob, Grep, Write, Edit` — but not general Bash
@@ -32,7 +32,7 @@ Rejected — over-engineering; the threshold is a default, not a policy.
 The skill must:
 
 - Read files (`Read`, `Glob`, `Grep`).
-- Write a `_compagnon/config.yaml` (`Write`).
+- Write a `.compagnon/config.yaml` (`Write`).
 - Edit precisely — preserve comments — (`Edit`).
 - Call `compagnon status`, `compagnon list --specs` to get its bearings
   (`Bash(compagnon:*)`).
@@ -61,7 +61,7 @@ A skill that writes without confirmation would betray trust.
 
 **Rejected alternative**: an `--auto` mode that writes without confirmation
 for scripting. Rejected — this is precisely a skill, not a CLI. A
-user who wants to script edits `_compagnon/config.yaml` by hand
+user who wants to script edits `.compagnon/config.yaml` by hand
 via a template.
 
 ### Decision: the `is_config_thin` function lives in `compagnon-core::config`
@@ -103,7 +103,7 @@ that Claude does not read the whole project:
 - **Source files** — up to 8 files, prioritized by commit
   recency (`git log --since='6 months ago' --pretty=format: --name-only`)
   filtered by the usual extension of the detected language.
-- **Structure** — `ls _compagnon/`, `ls src/` or equivalent — a single
+- **Structure** — `ls .compagnon/`, `ls src/` or equivalent — a single
   level.
 
 This budget contains the token cost and output variability. Without a
@@ -122,7 +122,7 @@ otherwise we would already be in another branch.
 
 Final order:
 
-1. `_compagnon/` absent → `compagnon init`
+1. `.compagnon/` absent → `compagnon init`
 2. Thin config, no change → `/compagnon-configure` then `/compagnon-propose`
 3. No change → read README then `/compagnon-propose`
 4. One active change, planning incomplete → `/compagnon-propose <name>`
@@ -146,7 +146,7 @@ Final order:
   described sequence + the typed preserved/forbidden lists.
 - **`Bash(compagnon:*), Write, Edit` is almost `apply`** — the skill is
   powerful. → **Mitigation**: it touches only one file
-  (`_compagnon/config.yaml`) and the body states so. An invariant test
+  (`.compagnon/config.yaml`) and the body states so. An invariant test
   checks that the body explicitly cites this constraint.
 
 ## Migration Plan
@@ -155,7 +155,7 @@ No migration needed. An existing project:
 
 - Sees the 8th skill appear on the next `compagnon update`.
 - Receives the hint on its next `compagnon init` or `compagnon status`
-  **only** if its `_compagnon/config.yaml` is thin.
+  **only** if its `.compagnon/config.yaml` is thin.
 
 A project whose user filled in the config manually will
 never see the hint — the experience is exactly identical to

@@ -4,7 +4,7 @@
 
 The skills that write planning content — `propose`, `update` and
 `configure` — SHALL write their prose in the language set by `language:` in
-`_compagnon/config.yaml` (`en` when absent), whatever language the conversation
+`.compagnon/config.yaml` (`en` when absent), whatever language the conversation
 is in. `compagnon instructions --json` MUST expose that language as `language`.
 Structural keywords that compagnon parses — template headings such as `## Why`
 or `### Requirement:`, delta section headings, `**WHEN**` / `**THEN**`,
@@ -48,7 +48,7 @@ change active where it is.
 
 - **GIVEN** a change whose merge succeeds
 - **WHEN** the user types `/compagnon-sync`
-- **THEN** the `_compagnon/changes/<name>/` directory still exists at its
+- **THEN** the `.compagnon/changes/<name>/` directory still exists at its
   original location
 
 #### Scenario: Sync suggests archiving after a change

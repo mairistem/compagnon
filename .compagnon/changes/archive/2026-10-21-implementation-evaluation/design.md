@@ -7,7 +7,7 @@ fixture from `base/` and `change/`. Planning (`plan.write`) and update
 (`plan.update`) cases replay this repository's history:
 `Step::replays_history` sends them to `setup_plan`, which extracts the
 tree at `ref` with `git archive`, lays an update case's `change/` into
-`_compagnon/changes/<change>/`, commits, installs the skills of the compagnon
+`.compagnon/changes/<change>/`, commits, installs the skills of the compagnon
 under test with `compagnon update --force`, and commits again. `run_case`
 then runs Claude Code in the sandbox of `SANDBOX_SETTINGS`. Each case's
 directory and the temporary directory are writable; the only reachable
@@ -173,7 +173,7 @@ every `cargo` command waiting for an approval no one gives, as the
 first smoke run showed. It must ask no question and must not archive or
 sync. The review is part of what a developer pays for and of what may
 change with the model. Its mode is the one the fixture's
-`_compagnon/config.yaml` holds at `ref`, so a case keeps the review of its
+`.compagnon/config.yaml` holds at `ref`, so a case keeps the review of its
 own time. No role has a model by default (decision 0011), so the
 session's model, chosen with `COMPAGNON_EVAL_MODEL`, does all the work.
 That is what comparing Opus and Sonnet needs.

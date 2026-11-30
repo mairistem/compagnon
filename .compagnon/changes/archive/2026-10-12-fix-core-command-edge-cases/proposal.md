@@ -4,7 +4,7 @@
 
 Specifying the core commands (change `specify-core-commands`) surfaced five
 defects that were deliberately left out of the specs: a stray Markdown file
-under `_compagnon/specs/` breaks `compagnon validate`, a project schema whose `name:`
+under `.compagnon/specs/` breaks `compagnon validate`, a project schema whose `name:`
 differs from its folder produces a change no command can load, `archive` is
 accepted as a change name, a failed `compagnon instructions --json` loses a
 field, and JSON paths keep native separators on Windows although the
@@ -14,7 +14,7 @@ workflows start depending on these commands.
 ## What Changes
 
 - `compagnon list --specs` lists a capability only for a file named exactly
-  `spec.md`; any other Markdown file under `_compagnon/specs/` (`notes/myspec.md`,
+  `spec.md`; any other Markdown file under `.compagnon/specs/` (`notes/myspec.md`,
   a `README.md`) is ignored instead of producing a phantom capability
   (`notes/my`). `compagnon validate` (`--all`, `--specs`, a named item) validates
   exactly the capabilities that `compagnon list --specs` lists, so a stray file no
@@ -70,12 +70,12 @@ None.
   `schema_name_mismatch`, what `list --specs` lists), reference/json-output.md
   (the failure shape of `instructions`, `schema_name_mismatch`, portable
   paths), guides/custom-schemas.md (the folder is the schema's name),
-  reference/file-formats.md (what is a capability under `_compagnon/specs/`, the
+  reference/file-formats.md (what is a capability under `.compagnon/specs/`, the
   reserved change name).
 
 ## Release note
 
-- Fixed: `compagnon validate` no longer fails when `_compagnon/specs/` holds a
+- Fixed: `compagnon validate` no longer fails when `.compagnon/specs/` holds a
   Markdown file other than `spec.md`, and `compagnon list --specs` no longer
   shows such a file as a capability.
 - Fixed: A change created with a project schema whose `name:` differs from

@@ -14,8 +14,8 @@ discovering it, in three blocks:
    only if non-zero, so as not to clutter the output on a
    new project).
 3. The recommended next action, adapted to the state:
-   - `_compagnon/` absent → `compagnon init`.
-   - Project initialized, no change, **and `_compagnon/config.yaml`
+   - `.compagnon/` absent → `compagnon init`.
+   - Project initialized, no change, **and `.compagnon/config.yaml`
      thin** (context < 200 characters and empty `rules:`) →
      `/compagnon-configure` first, with a sentence explaining the
      benefit ("Claude will enrich the config from the project"),
@@ -60,12 +60,12 @@ to `Bash(compagnon:*), Read, Glob`. No `Write`, no `Edit`, no general
 #### Scenario: "Here you have" block mentions archived changes when there are some
 
 - **GIVEN** a project containing at least one change in
-  `_compagnon/changes/archive/`
+  `.compagnon/changes/archive/`
 - **WHEN** the user runs `/compagnon-onboard`
 - **THEN** the "here you have" block contains a line indicating the
   number of archived changes
 - **AND** this number matches the number of folders of the form
-  `<date>-<name>/` under `_compagnon/changes/archive/`
+  `<date>-<name>/` under `.compagnon/changes/archive/`
 
 #### Scenario: "Here you have" block adds no archived line on a new project
 
@@ -78,7 +78,7 @@ to `Bash(compagnon:*), Read, Glob`. No `Write`, no `Edit`, no general
 #### Scenario: Configure recommendation when the config is thin
 
 - **GIVEN** an initialized project with no active change, whose
-  `_compagnon/config.yaml` has a `context:` shorter than 200 characters and
+  `.compagnon/config.yaml` has a `context:` shorter than 200 characters and
   empty `rules:`
 - **WHEN** the user runs `/compagnon-onboard`
 - **THEN** the "what's next" block cites `/compagnon-configure` first,
@@ -88,7 +88,7 @@ to `Bash(compagnon:*), Read, Glob`. No `Write`, no `Edit`, no general
 #### Scenario: Default recommendation cites README.md when the config is not thin
 
 - **GIVEN** an initialized project with no active change whose
-  `_compagnon/config.yaml` has a `context:` ≥ 200 characters OR non-empty
+  `.compagnon/config.yaml` has a `context:` ≥ 200 characters OR non-empty
   `rules:`
 - **WHEN** the user runs `/compagnon-onboard`
 - **THEN** the "what's next" block invites the user to read `README.md` before

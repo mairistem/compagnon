@@ -29,7 +29,7 @@ inherits:
 ```
 
 - Merge precedence: `git` → local path → project, the project always winning.
-- The `ref` is resolved to a SHA and **pinned** in `_compagnon/compagnon.lock`,
+- The `ref` is resolved to a SHA and **pinned** in `.compagnon/compagnon.lock`,
   versioned with the project. Nothing is ever read from a floating branch at
   run time.
 - Git transport: a *bare* repository in a cache, fed by the `git` binary
@@ -51,7 +51,7 @@ Code's instructions on every inheriting project:
 ## Consequences
 
 - `--store` exists on no command, and root resolution stays "walk up until
-  `_compagnon/`".
+  `.compagnon/`".
 - Offline reading as soon as the SHA is cached.
 - Driving the `git` binary reuses the user's existing authentication (ssh key,
   credential helper), so private GitHub, self-hosted GitLab and Azure DevOps

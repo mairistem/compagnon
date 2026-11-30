@@ -422,7 +422,7 @@ without script. The home pages show no reader profile.
 
 `guides/approve-a-plan.md` SHALL explain, without Claude Code or a
 terminal, where a plan arrives — among the request's changed files, in
-`_compagnon/changes/<name>/`, on GitHub — where its points to discuss are, and how
+`.compagnon/changes/<name>/`, on GitHub — where its points to discuss are, and how
 to comment, ask for changes and approve on GitHub; it MUST
 hold no fenced shell block. The "Starting from nothing" section of
 `installation.md` (« Partir de rien » in French) SHALL say what to get
@@ -436,7 +436,7 @@ Compagnon or run `compagnon init`.
   `installation.md`
 - **WHEN** the test suite of `compagnon-cli` runs
 - **THEN** the approving page holds no fenced shell block, names GitHub,
-  and names `_compagnon/changes/` as where the plan is
+  and names `.compagnon/changes/` as where the plan is
 - **AND** in French, each quoted button label stands between parentheses
   after its action, never as inline code
 - **AND** the installation chapter's "Starting from nothing" section

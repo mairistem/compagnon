@@ -20,7 +20,7 @@ Sonnet, the quality was identical to Opus, every measure at 1.00, for
 ## Decision
 
 A role may carry a model, set by the project under `roles:` in
-`_compagnon/config.yaml` (`model: opus | sonnet | haiku | inherit`). No
+`.compagnon/config.yaml` (`model: opus | sonnet | haiku | inherit`). No
 built-in role sets one, so every role runs on the session's model until
 a project chooses otherwise. A reviewer's model applies where it runs as
 its own sub-agent, in the isolated review mode. The `developer`'s model

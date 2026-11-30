@@ -19,7 +19,7 @@ Observed on `implement-decision-accept-command` (merged commit
   `crates/compagnon-agents/src/claude.rs:230`;
 - `compagnon validate --strict` on the renamed tree reports
   `decision_seal_mismatch` on 0001–0006: their bodies name `codev`, and
-  `_compagnon/decisions/seal.yaml` holds the hashes of the bodies before
+  `.compagnon/decisions/seal.yaml` holds the hashes of the bodies before
   the rename.
 
 `compagnon_core::decisions::seal` offers `parse_seal_file`,

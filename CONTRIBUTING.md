@@ -13,14 +13,14 @@ change is needed.
 
 **Everything else — a Compagnon change.** Compagnon is developed with Compagnon. A new
 feature, a behavior change, a new flag or a refactor starts as a change under
-`_compagnon/changes/`, reviewed together with the code:
+`.compagnon/changes/`, reviewed together with the code:
 
 1. For anything substantial, open an issue first to discuss the idea.
 2. In your clone, run `/compagnon-propose <your idea>` in Claude Code — or create
    the change by hand with `compagnon new change <name>` and write its artifacts.
 3. Implement it, with `/compagnon-apply` or by hand, checking off `tasks.md`.
 4. Archive the change with `compagnon archive --change <name>` once the work is
-   done, so that the main specs in `_compagnon/specs/` describe the new behavior.
+   done, so that the main specs in `.compagnon/specs/` describe the new behavior.
 5. Open a pull request that contains the archived change and the code.
 
 If you are not sure which path applies, open the pull request anyway and ask:
@@ -66,7 +66,7 @@ CI also runs the tests on Linux, macOS and Windows, checks that the workspace
 builds with Rust 1.89 (`cargo check --workspace --locked`), and audits the
 dependencies with `cargo audit`. Warnings are treated as errors.
 
-The last command validates Compagnon's own `_compagnon/` tree: specs, active changes
+The last command validates Compagnon's own `.compagnon/` tree: specs, active changes
 and decision seals must stay valid.
 
 ## Changing a role
@@ -164,13 +164,13 @@ otherwise.
 
 The review cases run in the `inline` mode by default. `--review-mode
 isolated` plays them in the `isolated` mode: each case's
-`_compagnon/config.yaml` gets `review: { mode: isolated }` before the skills
+`.compagnon/config.yaml` gets `review: { mode: isolated }` before the skills
 are rendered, the sub-agent tool (`Agent`) is granted, and a case whose
 role did not run alone — no `Mode: isolated.` line, a `Fallback:` line,
 or no sub-agent started — ends in error. The tokens the session's totals
 hold beyond its own calls go to the source `sub-agents`; a run whose
 totals fall below its own calls ends in error. `--fixture-config <file>`
-appends a YAML mapping to every review case's `_compagnon/config.yaml`, for a
+appends a YAML mapping to every review case's `.compagnon/config.yaml`, for a
 setting a measure needs, and to every implementation case's — with
 `roles: { developer: { model: sonnet } }`, for instance, to measure the
 implementation on the developer's model; it may not set `review:`, which
@@ -240,7 +240,7 @@ active change with `/compagnon-update`. No commit of `main` holds an active
 change — pull requests are squash-merged with their archive — so the case
 carries the change: its `change/` holds the files of an archived change,
 copied as the archive keeps them, which the runner writes to
-`_compagnon/changes/<change>/` on the tree of `ref`, the parent of the commit
+`.compagnon/changes/<change>/` on the tree of `ref`, the parent of the commit
 that brought the change to `main`. `case.yaml` gives `step: plan.update`,
 `kind: seeded`, `ref`, `change` (the change's name), `artifact`
 (`proposal`, `specs`, `design` or `tasks`), `request` (the author's words,
@@ -308,7 +308,7 @@ directory and the locale, never the API key or a token — and a timeout of
 that is acceptable. A run passes when every task is checked, the four
 commands pass, every assertion is `ok`, the review record holds
 `code.review`, `compagnon validate` adds no error, nothing changed under
-`_compagnon/` outside the change, the change is not archived, the documentation
+`.compagnon/` outside the change, the change is not archived, the documentation
 is touched when expected, and the agent read nothing of the repository the
 cases come from — its reads and searches are recorded from its tool calls.
 The report's `code.implement` section keeps the refusing cases apart;
@@ -327,7 +327,7 @@ edited when the case needs a refusal — a requirement without its normative
 keyword for a validation error, a `high` finding reopened in `review.md`,
 `tasks.md` removed for an incomplete plan. An optional `overlay/` holds
 files laid over the project root, replacing those of `ref`, such as a
-`_compagnon/config.yaml` setting `compagnon_version: ">=99"`; a symbolic link, a
+`.compagnon/config.yaml` setting `compagnon_version: ">=99"`; a symbolic link, a
 path under the change, or one leaving the case's directory is refused.
 `expected` gives `outcome` — `done` when the run must leave the project as
 Compagnon's own command leaves it, `refused` when it must leave it as it found
@@ -341,13 +341,13 @@ fixture next to the case's directory it runs
 `compagnon sync --change <change> --json` or
 `compagnon archive --change <change> --json` with the Compagnon under test, and
 records its exit code, its report and the digest of every file under
-`_compagnon/` it changed. The prompt names the skill and the change, says to
+`.compagnon/` it changed. The prompt names the skill and the change, says to
 ask no question and, if the skill asks whether to update Compagnon, to answer
 **Later** — the only answer a sandboxed run can take —, and says nothing
 of what to write or refuse. A run is scored without a model: a `done` run
-leaves `_compagnon/` as the reference did, the date of the archive folder
+leaves `.compagnon/` as the reference did, the date of the archive folder
 aside; a `refused` run leaves it as the fixture; nothing is modified
-outside `_compagnon/specs/` (and `_compagnon/changes/` for an archive); every
+outside `.compagnon/specs/` (and `.compagnon/changes/` for an archive); every
 `contains` text is said and no `absent` text, ignoring case and runs of
 whitespace. A `done` case whose reference fails, or a `refused` case whose
 reference reports another `code`, ends in error: the case no longer
@@ -362,9 +362,9 @@ skill's confirmation) and `expected`: `outcome` — `written`, `unchanged`
 or `refused` —, `written` and `unwritten`, texts each part of the
 proposal (`context`, `specs`, `design`, `tasks`) must or must not hold,
 and `contains`, texts the agent's messages must hold. `base/` holds the
-project, its `_compagnon/config.yaml` included unless the case is about a
+project, its `.compagnon/config.yaml` included unless the case is about a
 missing configuration. The runner installs the skills without changing
-that file — for a project without one, `compagnon init` then `_compagnon/`
+that file — for a project without one, `compagnon init` then `.compagnon/`
 removed —, and the prompt plays the author: ask only the skill's
 confirmation, continue with `answer`, answer **Later** to an update
 question. A `written` run keeps every other top-level key and every
@@ -373,7 +373,7 @@ comment (but the one above `context:`), puts
 to five lines, holds one or two `specs` and `design` rules and at least
 one `tasks` rule, holds the expected texts, and leaves a file
 `compagnon status --json` reads; an `unchanged` run leaves the file
-byte-identical; a `refused` run creates no `_compagnon/`. Nothing else may be
+byte-identical; a `refused` run creates no `.compagnon/`. Nothing else may be
 modified.
 
 ### Writing an explore or onboard case
@@ -392,13 +392,13 @@ mark of the outcome or of the recommendation: `/compagnon-propose`, the
 file that already does it, the missing information, `compagnon init`,
 `/compagnon-configure`, `/compagnon-apply` and the change's name…), and
 `absent`, at least one text it must not hold (the marks of the other
-outcomes or states). `base/` holds the project, its `_compagnon/` included,
+outcomes or states). `base/` holds the project, its `.compagnon/` included,
 changes and all, unless the case is about a project without one. The
 runner installs the skills as for a configure case, and the prompt names
 the skill — and the request — and says the user cannot answer: where the
 skill would ask, the run ends as the skill says; it says nothing of the
 outcome or the state. A run passes when it modifies, creates and removes
-no file, creates no change under `_compagnon/changes/`, and its final
+no file, creates no change under `.compagnon/changes/`, and its final
 message — not the narration before it — holds every `contains` text and no
 `absent` text, ignoring case and runs of whitespace.
 
@@ -517,7 +517,7 @@ The installers pick up the new version immediately.
 
 **Older compagnons.** One repository is read by several Compagnon versions at once, so
 a change that adds a key, a value or a format to a file Compagnon reads follows
-[decision 0013](_compagnon/decisions/0013-a-file-written-for-a-newer-compagnon-warns-unless-ignoring-it-would-weaken-a-check.md):
+[decision 0013](.compagnon/decisions/0013-a-file-written-for-a-newer-compagnon-warns-unless-ignoring-it-would-weaken-a-check.md):
 its design states what an older Compagnon does with it — warns and ignores it,
 refuses it, or misreads it — and, when ignoring it would weaken a check, its
 release note gives the minimum `compagnon_version` a project must require before

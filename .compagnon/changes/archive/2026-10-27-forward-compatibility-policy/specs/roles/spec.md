@@ -2,7 +2,7 @@
 
 ### Requirement: The project configures roles under `roles:`
 
-`_compagnon/config.yaml` SHALL accept a top-level `roles:` mapping from a role
+`.compagnon/config.yaml` SHALL accept a top-level `roles:` mapping from a role
 id to either an activation (`always`, `never` or `on_domain`), or a mapping
 with an optional `when:` (the same values, the role's default when absent),
 an optional `done_when:` list and an optional `model:` (see the model

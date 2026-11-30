@@ -3,12 +3,12 @@
 ### Requirement: The runner can play the review cases in the isolated mode
 
 `compagnon-evals run --review-mode isolated` SHALL write `review: { mode:
-isolated }` into each review case's `_compagnon/config.yaml` before the
+isolated }` into each review case's `.compagnon/config.yaml` before the
 skills of the compagnon under test are rendered, so that the skill runs the
 evaluated role as its own sub-agent, as a project in that mode does; the
 sub-agent tool is then granted like `compagnon`. `--fixture-config <file>`
 SHALL append the YAML of `<file>` to each review case's
-`_compagnon/config.yaml` at the same moment, for a setting a measure needs,
+`.compagnon/config.yaml` at the same moment, for a setting a measure needs,
 and to each implementation case's, as the `implementation-evaluation`
 capability says. Planning, update, sync, archive and configure cases
 ignore both options; implementation cases ignore `--review-mode`. `--review-mode` accepts
@@ -100,5 +100,5 @@ ends in error.
 - **GIVEN** a `change.archive` case and a `configure.enrich` case
 - **WHEN** the user runs `compagnon-evals run --review-mode isolated
   --fixture-config <file>` on them
-- **THEN** neither case's `_compagnon/config.yaml` gains `review:` nor the
+- **THEN** neither case's `.compagnon/config.yaml` gains `review:` nor the
   file's text

@@ -31,7 +31,7 @@ and stay so.
   this lexicon, with a check, because a change to a skill's text goes
   through the evaluation that change already runs (decision 0008).
 - Renaming commands, folders or configuration keys (`/compagnon-apply`,
-  `_compagnon/changes/`, `workflows:`): they are identifiers.
+  `.compagnon/changes/`, `workflows:`): they are identifiers.
 - Measuring readability with a score: the review roles judge it, the
   checks guard only what a machine can tell.
 

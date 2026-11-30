@@ -47,7 +47,7 @@ holds no key compagnon does not know.
 - **WHEN** the user runs `compagnon status --change quick --json`
 - **THEN** the command succeeds and lists the artifacts of `lite`
 - **AND** `status` holds a `schema_unknown_key` warning naming `gates`,
-  `_compagnon/schemas/lite/schema.yaml` and `compagnon self-update`
+  `.compagnon/schemas/lite/schema.yaml` and `compagnon self-update`
 
 #### Scenario: A misspelled key in a project schema fails strict validation
 
@@ -55,7 +55,7 @@ holds no key compagnon does not know.
   `require` on line 9, and no other finding
 - **WHEN** the user runs `compagnon validate --strict --json`
 - **THEN** the `config` item holds a `warning` finding `schema_unknown_key`
-  naming `require`, located at line 9 of `_compagnon/schemas/lite/schema.yaml`
+  naming `require`, located at line 9 of `.compagnon/schemas/lite/schema.yaml`
 - **AND** the exit code is 1
 
 #### Scenario: A schema that is not YAML

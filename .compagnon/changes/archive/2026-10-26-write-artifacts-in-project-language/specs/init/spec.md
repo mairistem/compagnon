@@ -3,7 +3,7 @@
 ### Requirement: `compagnon init` records the artifact language
 
 `compagnon init` SHALL write a `language:` key in the generated
-`_compagnon/config.yaml`: the language in which skills write the artifacts —
+`.compagnon/config.yaml`: the language in which skills write the artifacts —
 their prose, and their structural keywords when the keyword catalog ships
 the language — as an ISO 639 code optionally followed by one subtag (`en`,
 `fr`, `pt-BR`). The comment above the key MUST say that the structural
@@ -20,7 +20,7 @@ invalid configuration.
 
 - **GIVEN** an environment where `LANG=fr_FR.UTF-8` and `LC_ALL` is unset
 - **WHEN** the user runs `compagnon init --yes`
-- **THEN** `_compagnon/config.yaml` contains `language: fr`
+- **THEN** `.compagnon/config.yaml` contains `language: fr`
 - **AND** the line above it reads `# detected from LANG=fr_FR.UTF-8`
 - **AND** the comment above the key says that the structural keywords
   follow the language
@@ -29,7 +29,7 @@ invalid configuration.
 
 - **GIVEN** an environment where `LANG=fr_FR.UTF-8`
 - **WHEN** the user runs `compagnon init --yes --language de`
-- **THEN** `_compagnon/config.yaml` contains `language: de`
+- **THEN** `.compagnon/config.yaml` contains `language: de`
 
 #### Scenario: An invalid language is refused
 
@@ -40,4 +40,4 @@ invalid configuration.
 
 - **GIVEN** an environment with no locale variable, or only `LC_ALL=C`
 - **WHEN** the user runs `compagnon init --yes`
-- **THEN** `_compagnon/config.yaml` contains `language: en`
+- **THEN** `.compagnon/config.yaml` contains `language: en`

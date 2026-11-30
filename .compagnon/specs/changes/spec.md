@@ -10,7 +10,7 @@ whether implementation can start.
 
 ### Requirement: `compagnon new change` creates a change and its metadata
 
-`compagnon new change <name>` SHALL create the folder `_compagnon/changes/<name>/`
+`compagnon new change <name>` SHALL create the folder `.compagnon/changes/<name>/`
 holding a single file, `change.yaml`, with:
 
 - `schema` — the schema of the change, chosen as the `schemas` capability
@@ -30,7 +30,7 @@ any). The command exits with code 0.
 
 - **GIVEN** an initialized project dated 2026-09-08 with no `schema:` key
 - **WHEN** the user runs `compagnon new change add-auth --goal "Add authentication"`
-- **THEN** `_compagnon/changes/add-auth/change.yaml` holds `schema: spec-driven`,
+- **THEN** `.compagnon/changes/add-auth/change.yaml` holds `schema: spec-driven`,
   `created: 2026-09-08` and `goal: Add authentication`
 - **AND** it is the only file in the folder
 - **AND** the output names `compagnon instructions --change add-auth`
@@ -45,7 +45,7 @@ any). The command exits with code 0.
 - **WHEN** the user runs `compagnon new change add-auth --json`
 - **THEN** stdout is one JSON document with `changeName: "add-auth"`,
   `schemaName: "spec-driven"`, a `changeRoot` ending with
-  `_compagnon/changes/add-auth`, `created` listing its `change.yaml`, and an
+  `.compagnon/changes/add-auth`, `created` listing its `change.yaml`, and an
   empty `status`
 
 ### Requirement: A change name is kebab-case and unique
@@ -72,7 +72,7 @@ refuse a name whose folder already exists with the error code
 - **WHEN** the user runs `compagnon new change "Add Auth"`
 - **THEN** the command fails with `invalid_change_id` and a message saying
   the name contains a space
-- **AND** `_compagnon/changes/` is unchanged
+- **AND** `.compagnon/changes/` is unchanged
 
 #### Scenario: The reserved name `archive` is refused
 
@@ -80,7 +80,7 @@ refuse a name whose folder already exists with the error code
 - **WHEN** the user runs `compagnon new change archive`
 - **THEN** the command fails with `invalid_change_id` and a message saying
   `archive` is reserved for the archived changes
-- **AND** `_compagnon/changes/` is unchanged
+- **AND** `.compagnon/changes/` is unchanged
 
 #### Scenario: Names that only contain `archive` are accepted
 
@@ -98,7 +98,7 @@ refuse a name whose folder already exists with the error code
 ### Requirement: `compagnon list` lists the active changes and, with `--specs`, the capabilities
 
 `compagnon list` SHALL list the active changes — the folders of
-`_compagnon/changes/` whose name is a valid change name, which excludes the
+`.compagnon/changes/` whose name is a valid change name, which excludes the
 reserved `archive` — in alphabetical order. A folder whose name is not a
 valid change name is ignored without error. When there is none, the human
 output SHALL say so and name `compagnon new change <name>`. With `--json`, the
@@ -106,11 +106,11 @@ document SHALL be `{ "changes": [...], "root": <project root>, "status": []
 }`.
 
 `compagnon list --specs` SHALL list the capabilities that have a main spec: the
-path, relative to `_compagnon/specs/`, of each folder holding a file named
+path, relative to `.compagnon/specs/`, of each folder holding a file named
 exactly `spec.md`, nested folders included, in alphabetical order. Any other
 file is not a spec and is ignored without error — including a Markdown file
 whose name merely ends with `spec.md`, such as `myspec.md`. A `spec.md`
-placed directly in `_compagnon/specs/` names no capability. When there is none,
+placed directly in `.compagnon/specs/` names no capability. When there is none,
 the human output SHALL say that specs appear when a change is synced or
 archived. With `--json`, the document SHALL be `{ "specs": [...], "root":
 <project root>, "status": [] }`.
@@ -118,7 +118,7 @@ archived. With `--json`, the document SHALL be `{ "specs": [...], "root":
 #### Scenario: Active changes, archive excluded
 
 - **GIVEN** the changes `fix-bug` and `add-auth`, an archived change, and a
-  folder `Notes_2026` under `_compagnon/changes/`
+  folder `Notes_2026` under `.compagnon/changes/`
 - **WHEN** the user runs `compagnon list --json`
 - **THEN** `changes` is `["add-auth", "fix-bug"]`
 
@@ -131,16 +131,16 @@ archived. With `--json`, the document SHALL be `{ "specs": [...], "root":
 
 #### Scenario: Capabilities, nested ones included
 
-- **GIVEN** main specs `_compagnon/specs/user-auth/spec.md` and
-  `_compagnon/specs/identity/sso/spec.md`, and a file
-  `_compagnon/specs/user-auth/README.md`
+- **GIVEN** main specs `.compagnon/specs/user-auth/spec.md` and
+  `.compagnon/specs/identity/sso/spec.md`, and a file
+  `.compagnon/specs/user-auth/README.md`
 - **WHEN** the user runs `compagnon list --specs --json`
 - **THEN** `specs` is `["identity/sso", "user-auth"]`
 
 #### Scenario: A Markdown file named like a spec is not a capability
 
-- **GIVEN** a main spec `_compagnon/specs/user-auth/spec.md` and the files
-  `_compagnon/specs/notes/myspec.md` and `_compagnon/specs/draftspec.md`
+- **GIVEN** a main spec `.compagnon/specs/user-auth/spec.md` and the files
+  `.compagnon/specs/notes/myspec.md` and `.compagnon/specs/draftspec.md`
 - **WHEN** the user runs `compagnon list --specs --json`
 - **THEN** `specs` is `["user-auth"]`
 
@@ -235,7 +235,7 @@ artifacts` and either `Next:` with the first ready artifact or
 - **GIVEN** a project at `/p` with a change `add-auth`
 - **WHEN** the user runs `compagnon status --json` from `/p/src`
 - **THEN** `planningHome` is `/p` and `changeRoot` is
-  `/p/_compagnon/changes/add-auth`
+  `/p/.compagnon/changes/add-auth`
 
 ### Requirement: The commands taking `--change` pick the change predictably
 
@@ -313,7 +313,7 @@ report one warning with the code `change_unknown_key` per unknown key. The
 warning MUST name the key (`review.<key>` for a key of `review`) and the
 change's `change.yaml`, say that the change may have been written by a
 newer Compagnon, quote the project's `compagnon_version` requirement when
-`_compagnon/config.yaml` sets one, and point to `compagnon self-update`, or to
+`.compagnon/config.yaml` sets one, and point to `compagnon self-update`, or to
 correcting the key if it is a typo. Commands that report configuration
 warnings MUST report it the same way, in their human output and in the
 `status` array of their JSON output.

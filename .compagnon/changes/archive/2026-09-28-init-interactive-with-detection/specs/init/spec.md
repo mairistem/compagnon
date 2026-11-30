@@ -2,7 +2,7 @@
 
 Describes the experience of initializing a project for the first time
 with `compagnon init`: silent detection of the environment, targeted
-interactive prompts, generation of a pre-filled `_compagnon/config.yaml`
+interactive prompts, generation of a pre-filled `.compagnon/config.yaml`
 with provenance comments. The capability contractualizes what no spec
 pinned down until now — the command's behavior was left to the
 implementation.
@@ -44,7 +44,7 @@ A `--no-detect` flag MUST short-circuit the probe entirely.
 - **GIVEN** a folder with a workspace `Cargo.toml` containing 4
   members and `[workspace.package].edition = "2024"`
 - **WHEN** the user runs `compagnon init --yes`
-- **THEN** the `context:` of the generated `_compagnon/config.yaml`
+- **THEN** the `context:` of the generated `.compagnon/config.yaml`
   mentions the Rust workspace stack, the 2024 edition, the number of
   crates
 - **AND** no prompt is displayed (`--yes` mode)
@@ -75,7 +75,7 @@ with no network call nor introspection of the MCP server itself.
 
 If a single unambiguous candidate emerges, interactive `compagnon init`
 MUST display it for confirmation with its source (`.mcp.json`,
-`~/.claude.json`, etc.), and the generated `_compagnon/config.yaml`
+`~/.claude.json`, etc.), and the generated `.compagnon/config.yaml`
 carries the tool_id under the `mcp.jira_tool` key with a **provenance
 comment** above it.
 
@@ -94,7 +94,7 @@ without confirmation.
 - **GIVEN** a root `.mcp.json` containing a server named
   `"claude.ai Atlassian Rovo"`
 - **WHEN** the user runs `compagnon init --yes`
-- **THEN** the generated `_compagnon/config.yaml` contains
+- **THEN** the generated `.compagnon/config.yaml` contains
   `mcp.jira_tool: mcp__claude_ai_Atlassian_Rovo__getJiraIssue`
 - **AND** a comment above it mentions `.mcp.json` as the source
 
@@ -102,7 +102,7 @@ without confirmation.
 
 - **GIVEN** a folder without any MCP config file
 - **WHEN** the user runs `compagnon init --yes`
-- **THEN** the generated `_compagnon/config.yaml` does not contain an
+- **THEN** the generated `.compagnon/config.yaml` does not contain an
   active `mcp:` key (it remains commented out in the template)
 - **AND** no warning is raised
 
@@ -169,7 +169,7 @@ pipeline.
 
 ### Requirement: The generated `config.yaml` carries provenance comments
 
-`compagnon init` MUST write a **pre-filled** `_compagnon/config.yaml` (and not
+`compagnon init` MUST write a **pre-filled** `.compagnon/config.yaml` (and not
 a commented template) in which each non-trivial key carries, on the
 line above, a comment indicating its source:
 
@@ -187,7 +187,7 @@ reading back.
 
 - **GIVEN** a Rust workspace + an Atlassian `.mcp.json`
 - **WHEN** the user runs `compagnon init --yes`
-- **THEN** the generated `_compagnon/config.yaml` carries
+- **THEN** the generated `.compagnon/config.yaml` carries
   `# detected from Cargo.toml` above the `context:` key
 - **AND** carries
   `# detected from .mcp.json → server "claude.ai Atlassian Rovo"`

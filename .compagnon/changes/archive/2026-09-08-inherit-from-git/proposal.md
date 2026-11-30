@@ -34,7 +34,7 @@ by SHA, read-only, aligned with decision
   `git/<url-hash>/`, the content extracted per SHA in `content/<sha>/`.
   Reads are fully offline as soon as the SHA is cached.
 
-- **Lock file `_compagnon/compagnon.lock`** versioned with the project, in TOML
+- **Lock file `.compagnon/compagnon.lock`** versioned with the project, in TOML
   format — like the `Cargo.lock` convention. Each `git:` entry carries the
   URL, the requested `ref`, the `subpath`, the resolved SHA, and the
   resolution time. `compagnon sources update` is **the only command that

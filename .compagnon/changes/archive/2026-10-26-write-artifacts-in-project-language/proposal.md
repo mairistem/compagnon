@@ -34,7 +34,7 @@ ready, so the writing side is the only missing half.
   write the structural keywords exactly as `template` and `keywords` give them, in `keywordLanguage`,
   instead of always in English; the citation line of a ticket follows the
   language too. `/compagnon-apply` is unchanged: it only checks boxes off.
-- The comment above `language:` in a generated `_compagnon/config.yaml` says
+- The comment above `language:` in a generated `.compagnon/config.yaml` says
   that the language applies to the structural keywords as well.
 - The planning evaluation can measure it: a planning case may append a
   configuration to its fixture (`language: fr`) and expect the language

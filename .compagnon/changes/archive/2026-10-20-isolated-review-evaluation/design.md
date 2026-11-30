@@ -25,7 +25,7 @@ compares two runs recorded the same day; isolated planning steps
 ### Decision: The mode and extra settings go into the fixture's configuration
 
 The runner appends `review: { mode: isolated }` and the `--fixture-config`
-text to `_compagnon/config.yaml`, then renders the skills again (`compagnon update
+text to `.compagnon/config.yaml`, then renders the skills again (`compagnon update
 --force`) before committing. The case is then a project in that mode, as a
 user's would be; nothing in the prompt changes. The evaluation's agent
 reads the skill file rather than invoking the skill, so the runner grants

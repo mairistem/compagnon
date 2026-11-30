@@ -16,13 +16,13 @@ confidence: high
 location: "design.md#Context"
 evidence: |
   Facts the pages rest on, from the code: on GitHub only, `compagnon init`
-recommendation: 'plan_pr_template is GitHub only and its line is a placeholder the developer fills in: a GitLab reviewer would look for a section that does not exist. Point every reviewer to the changed files under `_compagnon/changes/<name>/`, the description only as a GitHub extra, and check it.'
+recommendation: 'plan_pr_template is GitHub only and its line is a placeholder the developer fills in: a GitLab reviewer would look for a section that does not exist. Point every reviewer to the changed files under `.compagnon/changes/<name>/`, the description only as a GitHub extra, and check it.'
 history:
   - status: open
     by: skeptic
   - status: fixed
     by: architect
-    ref: "design.md Context and Decision: Approving through the pull request; specs/docs/spec.md (where a plan arrives; scenario names `_compagnon/changes/`)"
+    ref: "design.md Context and Decision: Approving through the pull request; specs/docs/spec.md (where a plan arrives; scenario names `.compagnon/changes/`)"
   - status: fixed
     by: skeptic
 ```

@@ -73,7 +73,7 @@
       Tests: project where seal.yaml is absent → every ADR surfaces
       `decision_unsealed`; project where seal.yaml was filled by hand
       but an ADR was modified → `decision_seal_mismatch`.
-- [x] 3.4 `_compagnon/decisions/seal.yaml` must be **created in the layout**
+- [x] 3.4 `.compagnon/decisions/seal.yaml` must be **created in the layout**
       on the engine side — list it as a known source-of-truth file,
       avoid it being mistakenly interpreted as an ADR (`.yaml` extension,
       so ignored anyway by the ADR reader which filters `.md`, but
@@ -115,7 +115,7 @@
       validate` — check that the 6 `decision_unsealed` warnings
       surface.
 - [x] 6.2 Loop `compagnon decision seal <id>` over the 6 ADRs; single
-      commit carrying `_compagnon/decisions/seal.yaml`.
+      commit carrying `.compagnon/decisions/seal.yaml`.
 - [x] 6.3 Check that a post-migration `compagnon validate` is completely
       green on the decisions side.
 - [x] 6.4 Deliberately edit the body of an ADR (for example add

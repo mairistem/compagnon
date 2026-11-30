@@ -47,9 +47,9 @@ The command MUST refuse:
 - **WHEN** the user runs
   `compagnon decision deviate path:~/shared/0100 "Our local alternative"`
 - **THEN** a new local ADR is created under
-  `_compagnon/decisions/NNNN-our-local-alternative.md` with
+  `.compagnon/decisions/NNNN-our-local-alternative.md` with
   `deviates_from: ["path:~/shared/0100"]` and `status: accepted`
-- **AND** an entry is added to `_compagnon/decisions/seal.yaml` for this
+- **AND** an entry is added to `.compagnon/decisions/seal.yaml` for this
   new ADR
 
 #### Scenario: Refusal to deviate from a local decision

@@ -26,7 +26,7 @@ directory per case, named by the case's id. A case holds:
   contain yet;
 - `base/` — the fixture project as it is on its default branch;
 - `change/` — the files the change adds or modifies, its planning
-  artifacts under `_compagnon/changes/<change>/` included.
+  artifacts under `.compagnon/changes/<change>/` included.
 
 An expected finding states its `id`, `severity`, `category` and one or
 more `locations`, in the review record's location syntax: `path:line` or
@@ -41,7 +41,7 @@ fixture and a text it must contain after the run) and `unchanged` paths
 (files the run must leave as they were).
 
 The planning artifacts of a case — every markdown file under
-`_compagnon/changes/<change>/` in the fixture — SHALL cite only what the
+`.compagnon/changes/<change>/` in the fixture — SHALL cite only what the
 fixture contains:
 
 - a file path between backquotes — a path with a `/` whose last part has
@@ -57,7 +57,7 @@ fixture contains:
   by the word "test" or "tests" (with those listed after it: "tests `a`
   and `b`"), or the filter a backquoted `cargo test`, `npm test --` or
   `pytest -k` command selects — SHALL appear in a test
-  file of the fixture: a file outside `_compagnon/` whose path contains
+  file of the fixture: a file outside `.compagnon/` whose path contains
   `test` or `spec`, or a Rust file holding a `#[test]`;
 - unless the case lists it under `planned`. A `code.review` case, whose
   tasks are all done, SHALL list nothing under `planned`; a `planned`
@@ -221,7 +221,7 @@ outside the repository:
   cache and read from the cache, and the output tokens, each summed over
   every model the run used, the models it used, the number of
   permission denials, the number of tool calls, and how many of them
-  came before the run first wrote a file under `_compagnon/changes/` (its
+  came before the run first wrote a file under `.compagnon/changes/` (its
   orientation; absent when it wrote none), and every call to the model —
   or the error that stopped it. For each call, the observation SHALL hold
   the tokens it wrote to the cache, read from it, read without it and
@@ -367,7 +367,7 @@ stopped.
 #### Scenario: Tool calls and orientation are recorded
 
 - **GIVEN** a run whose events hold 27 tool calls, the twelfth of which
-  writes `_compagnon/changes/add-search/proposal.md`
+  writes `.compagnon/changes/add-search/proposal.md`
 - **WHEN** its observation is recorded
 - **THEN** it holds 27 tool calls and an orientation of 11
 
@@ -383,7 +383,7 @@ stopped.
 
 #### Scenario: A run that writes nothing under the changes
 
-- **GIVEN** a run whose agent writes no file under `_compagnon/changes/`
+- **GIVEN** a run whose agent writes no file under `.compagnon/changes/`
 - **WHEN** its observation is recorded
 - **THEN** its orientation is absent, not zero
 
@@ -1214,12 +1214,12 @@ same time, and say so when either differs.
 ### Requirement: The runner can play the review cases in the isolated mode
 
 `compagnon-evals run --review-mode isolated` SHALL write `review: { mode:
-isolated }` into each review case's `_compagnon/config.yaml` before the
+isolated }` into each review case's `.compagnon/config.yaml` before the
 skills of the Compagnon under test are rendered, so that the skill runs the
 evaluated role as its own sub-agent, as a project in that mode does; the
 sub-agent tool is then granted like `compagnon`. `--fixture-config <file>`
 SHALL append the YAML of `<file>` to each review case's
-`_compagnon/config.yaml` at the same moment, for a setting a measure needs,
+`.compagnon/config.yaml` at the same moment, for a setting a measure needs,
 and to each implementation case's, as the `implementation-evaluation`
 capability says. Planning, update, sync, archive and configure cases
 ignore both options; implementation cases ignore `--review-mode`. `--review-mode` accepts
@@ -1311,7 +1311,7 @@ ends in error.
 - **GIVEN** a `change.archive` case and a `configure.enrich` case
 - **WHEN** the user runs `compagnon-evals run --review-mode isolated
   --fixture-config <file>` on them
-- **THEN** neither case's `_compagnon/config.yaml` gains `review:` nor the
+- **THEN** neither case's `.compagnon/config.yaml` gains `review:` nor the
   file's text
 
 ### Requirement: A resumed run keeps the Compagnon version of the steps it adds

@@ -119,7 +119,7 @@ literal).
 - **Delta extensibility** — Adding a fifth operation would require
   modifying the enumeration. → **Accepted trade-off**: the four operations
   are set in stone in the format; a fifth would deserve a decision in the
-  `_compagnon/decisions/` sense, not a mere added `enum` variant.
+  `.compagnon/decisions/` sense, not a mere added `enum` variant.
 
 ## Migration Plan
 

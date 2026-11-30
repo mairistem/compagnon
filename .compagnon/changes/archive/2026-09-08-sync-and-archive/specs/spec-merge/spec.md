@@ -85,23 +85,23 @@ requirements.
 ### Requirement: Creation of a main spec for a new capability
 
 When the delta targets a capability that does not yet have a main spec
-under `_compagnon/specs/`, a sync SHALL create the file
-`_compagnon/specs/<path>/spec.md` from the delta's `## Purpose` and its
+under `.compagnon/specs/`, a sync SHALL create the file
+`.compagnon/specs/<path>/spec.md` from the delta's `## Purpose` and its
 `ADDED` requirements.
 
 #### Scenario: New capability created from Purpose and ADDED
 
-- **GIVEN** no main spec under `_compagnon/specs/user-auth/`
+- **GIVEN** no main spec under `.compagnon/specs/user-auth/`
 - **AND** a delta carrying `## Purpose` and a requirement `ADDED: Login`
 - **WHEN** the user runs `compagnon sync <change>`
-- **THEN** the file `_compagnon/specs/user-auth/spec.md` now exists
+- **THEN** the file `.compagnon/specs/user-auth/spec.md` now exists
 - **AND** it starts with the delta's `## Purpose` section
 - **AND** it contains the delta's `Login` requirement under
   `## Requirements`
 
 #### Scenario: New capability without Purpose is refused
 
-- **GIVEN** no main spec under `_compagnon/specs/x/`
+- **GIVEN** no main spec under `.compagnon/specs/x/`
 - **AND** a delta carrying only `ADDED` entries without `## Purpose`
 - **WHEN** the user runs `compagnon sync <change>`
 - **THEN** no write takes place
@@ -137,14 +137,14 @@ slightest write. A single unresolved operation prevents all the others.
 ### Requirement: Sync leaves the change active; archive moves it
 
 A sync SHALL leave the change's folder in place; an archive MUST move it
-to `_compagnon/changes/archive/<date>-<name>/`, where `<date>` is the local
+to `.compagnon/changes/archive/<date>-<name>/`, where `<date>` is the local
 date in `YYYY-MM-DD` format and `<name>` the change's identifier.
 
 #### Scenario: Sync does not move the change
 
 - **GIVEN** a change `add-auth` whose merge succeeds
 - **WHEN** the user runs `compagnon sync add-auth`
-- **THEN** the folder `_compagnon/changes/add-auth/` still exists at that
+- **THEN** the folder `.compagnon/changes/add-auth/` still exists at that
   location
 - **AND** its content is identical to what it was before the sync
 
@@ -152,8 +152,8 @@ date in `YYYY-MM-DD` format and `<name>` the change's identifier.
 
 - **GIVEN** a change `add-auth` whose merge succeeds on date `2026-09-08`
 - **WHEN** the user runs `compagnon archive add-auth`
-- **THEN** `_compagnon/changes/add-auth/` no longer exists
-- **AND** `_compagnon/changes/archive/2026-09-08-add-auth/` exists, with all
+- **THEN** `.compagnon/changes/add-auth/` no longer exists
+- **AND** `.compagnon/changes/archive/2026-09-08-add-auth/` exists, with all
   the change's files preserved
 
 ### Requirement: Validation pre-flight before archive

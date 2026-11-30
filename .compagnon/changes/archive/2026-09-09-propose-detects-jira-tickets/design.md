@@ -19,7 +19,7 @@ or project configuration of the pattern.
 
 Direct alignment with the MCP strategy recorded in memory: the `compagnon`
 CLI stays **MCP-agnostic**. It knows neither Jira nor Atlassian; it
-manages `_compagnon/`, the artifact graph, the seal, the merge, the
+manages `.compagnon/`, the artifact graph, the seal, the merge, the
 archive. External integrations live at the Claude Code skill level —
 it is the agent that reads the body, spots the pattern, calls the
 MCP, and writes the proposal.
@@ -80,7 +80,7 @@ false positive. Adding project configuration
 `[A-Z]{2,}-\d+` are rare in practice.
 
 **Deferrable**: if a project regularly reports false positives, we
-will add `_compagnon/config.yaml.ticket_pattern`.
+will add `.compagnon/config.yaml.ticket_pattern`.
 
 ### Decision: without an MCP, an informational message — not silence
 

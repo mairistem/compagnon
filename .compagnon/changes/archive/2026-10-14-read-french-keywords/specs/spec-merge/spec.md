@@ -32,7 +32,7 @@ copied verbatim, whatever their language.
 
 #### Scenario: New capability created from a French delta
 
-- **GIVEN** no main spec under `_compagnon/specs/conges/`
+- **GIVEN** no main spec under `.compagnon/specs/conges/`
 - **AND** a delta holding `## Objet` and `## Exigences AJOUTÉES` with
   `### Exigence : Annulation`
 - **WHEN** the user runs `compagnon sync <change>`

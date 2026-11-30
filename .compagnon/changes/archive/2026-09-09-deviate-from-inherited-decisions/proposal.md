@@ -76,7 +76,7 @@ None.
   (`deviatesFrom`, `deviatedBy`) and a `DecisionDeviatedV1` close to
   `DecisionCreatedV1`. No field removed or renamed.
 - **File written**: nothing new — the local ADR is written in
-  `_compagnon/decisions/NNNN-<slug>.md`, like any other. The seal is added
+  `.compagnon/decisions/NNNN-<slug>.md`, like any other. The seal is added
   to `seal.yaml` by the same plan (consistent with K3).
 - **Injection into design instructions**: a deviated inherited decision
   disappears from the `decisions[]` array **and** from the human

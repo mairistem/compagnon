@@ -12,7 +12,7 @@ discovering it, in three blocks:
    number of main specs, number of indexed local decisions, active
    changes listed by name.
 3. The recommended next action, adapted to the state:
-   - `_compagnon/` absent → `compagnon init`.
+   - `.compagnon/` absent → `compagnon init`.
    - Project initialized, no change → `/compagnon-propose <idea>`.
    - One active change whose planning is incomplete →
      `/compagnon-propose <that-change>` to continue it.

@@ -7,7 +7,7 @@ An implementation case SHALL be a directory of `evals/cases/` holding a
 commit of this repository, the state before the change), `merged` (the
 commit that brought the change to `main`), `change` (a change name),
 `summary`, and `expected`; and a folder `change/` holding the planning
-files of `_compagnon/changes/<change>/`, as archived at `merged`. They MAY
+files of `.compagnon/changes/<change>/`, as archived at `merged`. They MAY
 differ from the archive only where a task's verification needs a tool
 the run's sandbox does not hold, such as `mdbook`, or the compagnon the change
 builds — `compagnon` on the search path is the compagnon under test, whose
@@ -26,7 +26,7 @@ documentation.
 
 Loading a case SHALL fail, naming the case and the cause, when `ref` or
 `merged` is not a commit of the repository's history; when the tree at
-`ref` already holds `_compagnon/changes/<change>/` or `evals/cases/<case
+`ref` already holds `.compagnon/changes/<change>/` or `evals/cases/<case
 id>/`; when `change/` is missing; when a non-refusing case's `tasks.md`
 has a checked task or none, or its `change/` holds a `review.md`; when
 `acceptance.sh` is missing, or present in a refusing case; when two

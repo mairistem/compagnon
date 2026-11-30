@@ -65,7 +65,7 @@ Développeur, Newcomer / Nouvel arrivant. The experts are active
 
 ### Requirement: The project configures roles under `roles:`
 
-`_compagnon/config.yaml` SHALL accept a top-level `roles:` mapping from a role
+`.compagnon/config.yaml` SHALL accept a top-level `roles:` mapping from a role
 id to either an activation (`always`, `never` or `on_domain`), or a mapping
 with an optional `when:` (the same values, the role's default when absent),
 an optional `done_when:` list and an optional `model:` (see the model
@@ -145,7 +145,7 @@ this change only.
 
 ### Requirement: Invalid role settings are reported with stable codes
 
-A role setting, in `_compagnon/config.yaml` or in a change's `change.yaml`,
+A role setting, in `.compagnon/config.yaml` or in a change's `change.yaml`,
 SHALL be reported:
 
 - with `unknown_role` when its id is neither a built-in role nor an
@@ -158,7 +158,7 @@ SHALL be reported:
 
 The message MUST name the role and the file. `compagnon validate` SHALL report
 each one as an error finding with its code — under the `config` item for
-`_compagnon/config.yaml`, under the change's item for its `change.yaml`. Project
+`.compagnon/config.yaml`, under the change's item for its `change.yaml`. Project
 settings are checked against the configured schema; a change's settings
 against the change's schema. `compagnon status`, `compagnon instructions` and
 `compagnon roles` SHALL fail with exit code 1 and the code of the first
@@ -340,7 +340,7 @@ shape, with `roles`, `disabled` and `suggestions` empty and `stacks` and
 
 ### Requirement: `roles` is a known configuration key
 
-`roles` SHALL be a known top-level key of `_compagnon/config.yaml`: it never
+`roles` SHALL be a known top-level key of `.compagnon/config.yaml`: it never
 produces an `unknown_config_key` warning.
 
 #### Scenario: No warning for `roles`
@@ -518,7 +518,7 @@ or none, meaning the model of the session that runs the skill. No built-in
 role sets one: every role runs on the session's model until the project
 chooses another.
 
-A role's mapping under `roles:` in `_compagnon/config.yaml` MAY set `model:`
+A role's mapping under `roles:` in `.compagnon/config.yaml` MAY set `model:`
 to one of `opus`, `sonnet`, `haiku`, or `inherit` for none; it replaces
 the role's default. Any other value SHALL be reported with the code
 `invalid_role_model`, naming the role, the file and the accepted values:

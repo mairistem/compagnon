@@ -4,7 +4,7 @@
 
 Describes the first-time initialization experience of a project through
 `compagnon init`: silent detection of the environment, targeted
-interactive prompts, and generation of a prefilled `_compagnon/config.yaml`
+interactive prompts, and generation of a prefilled `.compagnon/config.yaml`
 with provenance comments. The capability puts under contract what no
 spec previously pinned down — the command's behavior used to be left
 to the implementation.
@@ -46,7 +46,7 @@ A `--no-detect` flag MUST bypass the probe entirely.
 - **GIVEN** a directory with a workspace `Cargo.toml` containing 4
   members and `[workspace.package].edition = "2024"`
 - **WHEN** the user runs `compagnon init --yes`
-- **THEN** the `context:` of the generated `_compagnon/config.yaml` mentions
+- **THEN** the `context:` of the generated `.compagnon/config.yaml` mentions
   the Rust workspace stack, the 2024 edition, and the number of crates
 - **AND** no prompt is displayed (`--yes` mode)
 
@@ -78,7 +78,7 @@ no network call and no introspection of the MCP server itself.
 
 If a single unambiguous candidate emerges, interactive `compagnon init`
 MUST display it for confirmation along with its source (`.mcp.json`,
-`~/.claude.json`, etc.), and the generated `_compagnon/config.yaml` carries
+`~/.claude.json`, etc.), and the generated `.compagnon/config.yaml` carries
 the tool_id under the `mcp.jira_tool` key with a **provenance
 comment** above it.
 
@@ -97,7 +97,7 @@ without confirmation.
 - **GIVEN** a root `.mcp.json` containing a server named
   `"claude.ai Atlassian Rovo"`
 - **WHEN** the user runs `compagnon init --yes`
-- **THEN** the generated `_compagnon/config.yaml` contains
+- **THEN** the generated `.compagnon/config.yaml` contains
   `mcp.jira_tool: mcp__claude_ai_Atlassian_Rovo__getJiraIssue`
 - **AND** a comment above it cites `.mcp.json` as the source
 
@@ -105,7 +105,7 @@ without confirmation.
 
 - **GIVEN** a directory without any MCP config file
 - **WHEN** the user runs `compagnon init --yes`
-- **THEN** the generated `_compagnon/config.yaml` contains no active
+- **THEN** the generated `.compagnon/config.yaml` contains no active
   `mcp:` key (it remains commented out in the template)
 - **AND** no warning is reported
 
@@ -173,7 +173,7 @@ applied. This guarantees scriptability and pipeline behavior.
 
 ### Requirement: The generated `config.yaml` carries provenance comments
 
-`compagnon init` MUST write a **prefilled** `_compagnon/config.yaml` (rather
+`compagnon init` MUST write a **prefilled** `.compagnon/config.yaml` (rather
 than a commented-out template) in which each non-trivial key carries,
 on the line above it, a comment stating its source:
 
@@ -191,7 +191,7 @@ reading it back.
 
 - **GIVEN** a Rust workspace + an Atlassian `.mcp.json`
 - **WHEN** the user runs `compagnon init --yes`
-- **THEN** the generated `_compagnon/config.yaml` carries
+- **THEN** the generated `.compagnon/config.yaml` carries
   `# detected from Cargo.toml` above the `context:` key
 - **AND** carries
   `# detected from .mcp.json → server "claude.ai Atlassian Rovo"`
@@ -201,7 +201,7 @@ reading it back.
 ### Requirement: `compagnon init` hints at `/compagnon-configure` when the generated config is thin
 
 At the end of `compagnon init`, the **human** output SHALL evaluate whether
-the freshly written or already present `_compagnon/config.yaml` is
+the freshly written or already present `.compagnon/config.yaml` is
 **thin** — that is, whether its `rules:` key is absent or empty.
 
 The `context:` field is no longer part of the definition of "thin" —
@@ -218,7 +218,7 @@ Compagnon, with `/compagnon-configure` given as the shortcut:
 ```
 → Recommended next step: in Claude Code, ask
   "configure Compagnon for this project" (shortcut: /compagnon-configure).
-  Claude will analyze the project and enrich _compagnon/config.yaml
+  Claude will analyze the project and enrich .compagnon/config.yaml
   (context, per-artifact rules) — ~30 seconds.
 
 Or skip this step and describe your first change, for example
@@ -251,7 +251,7 @@ affect scripts that consume the machine report.
 
 #### Scenario: Config with rules does not trigger the hint
 
-- **GIVEN** a project whose `_compagnon/config.yaml` already exists and
+- **GIVEN** a project whose `.compagnon/config.yaml` already exists and
   carries at least one entry in `rules:` (for example
   `rules: { specs: [...] }`)
 - **WHEN** the user runs `compagnon init --yes` (idempotence)
@@ -279,7 +279,7 @@ affect scripts that consume the machine report.
 ### Requirement: `compagnon init` records the artifact language
 
 `compagnon init` SHALL write a `language:` key in the generated
-`_compagnon/config.yaml`: the language in which skills write the artifacts —
+`.compagnon/config.yaml`: the language in which skills write the artifacts —
 their prose, and their structural keywords when the keyword catalog ships
 the language — as an ISO 639 code optionally followed by one subtag (`en`,
 `fr`, `pt-BR`). The comment above the key MUST say that the structural
@@ -296,7 +296,7 @@ invalid configuration.
 
 - **GIVEN** an environment where `LANG=fr_FR.UTF-8` and `LC_ALL` is unset
 - **WHEN** the user runs `compagnon init --yes`
-- **THEN** `_compagnon/config.yaml` contains `language: fr`
+- **THEN** `.compagnon/config.yaml` contains `language: fr`
 - **AND** the line above it reads `# detected from LANG=fr_FR.UTF-8`
 - **AND** the comment above the key says that the structural keywords
   follow the language
@@ -305,7 +305,7 @@ invalid configuration.
 
 - **GIVEN** an environment where `LANG=fr_FR.UTF-8`
 - **WHEN** the user runs `compagnon init --yes --language de`
-- **THEN** `_compagnon/config.yaml` contains `language: de`
+- **THEN** `.compagnon/config.yaml` contains `language: de`
 
 #### Scenario: An invalid language is refused
 
@@ -316,7 +316,7 @@ invalid configuration.
 
 - **GIVEN** an environment with no locale variable, or only `LC_ALL=C`
 - **WHEN** the user runs `compagnon init --yes`
-- **THEN** `_compagnon/config.yaml` contains `language: en`
+- **THEN** `.compagnon/config.yaml` contains `language: en`
 
 ### Requirement: `compagnon init --inherit` declares inherited sources
 
@@ -328,7 +328,7 @@ suffix is removed; anything else is a local path. A git source MAY carry an
 of a user name before the host (`git@github.com:…`) is not a ref
 separator. Without a suffix the ref is `main`.
 
-When `compagnon init` writes `_compagnon/config.yaml`, it MUST declare every
+When `compagnon init` writes `.compagnon/config.yaml`, it MUST declare every
 source under `inherits:`, in the order given, as `git:` + `ref:` or as
 `path:`, with the comment `# set with compagnon init --inherit` above the
 key. A relative local path MUST be written as an absolute path, so that it
@@ -344,7 +344,7 @@ The command MUST refuse, before writing anything, with the stable code
 - a git source with an empty ref (`…/conventions.git@`) or an empty URL;
 - a local path that does not exist or is not a folder.
 
-When `_compagnon/config.yaml` already exists, `compagnon init` MUST NOT modify it:
+When `.compagnon/config.yaml` already exists, `compagnon init` MUST NOT modify it:
 the sources are not written, and a warning with the code
 `inherit_not_written` names them and tells the user to add them under
 `inherits:` by hand.
@@ -356,7 +356,7 @@ No source is declared when `--inherit` is absent.
 - **GIVEN** a new project and an existing folder `/home/you/conventions`
 - **WHEN** the user runs `compagnon init --yes --inherit
   git@github.com:acme/conventions.git@v2 --inherit /home/you/conventions`
-- **THEN** `_compagnon/config.yaml` contains, under `inherits:`, an entry
+- **THEN** `.compagnon/config.yaml` contains, under `inherits:`, an entry
   `git: git@github.com:acme/conventions.git` with `ref: v2`, then an entry
   `path: /home/you/conventions`
 - **AND** the line above `inherits:` reads
@@ -372,16 +372,16 @@ No source is declared when `--inherit` is absent.
 
 #### Scenario: An invalid value is refused before anything is written
 
-- **GIVEN** a folder without `_compagnon/`
+- **GIVEN** a folder without `.compagnon/`
 - **WHEN** the user runs `compagnon init --yes --inherit ./does-not-exist`
 - **THEN** the command fails with the code `invalid_inherit`
 - **AND** no file or folder has been created
 
 #### Scenario: An existing configuration is left untouched
 
-- **GIVEN** a project whose `_compagnon/config.yaml` already exists
+- **GIVEN** a project whose `.compagnon/config.yaml` already exists
 - **WHEN** the user runs `compagnon init --yes --inherit /home/you/conventions`
-- **THEN** `_compagnon/config.yaml` is identical byte for byte
+- **THEN** `.compagnon/config.yaml` is identical byte for byte
 - **AND** a warning `inherit_not_written` names the source
 
 #### Scenario: A relative local path is written with forward slashes
@@ -395,7 +395,7 @@ No source is declared when `--inherit` is absent.
 ### Requirement: `compagnon init` pins inherited git sources without failing on the network
 
 After writing the configuration, `compagnon init` SHALL pin every declared git
-source in `_compagnon/compagnon.lock` and fetch its content into the cache, with
+source in `.compagnon/compagnon.lock` and fetch its content into the cache, with
 the same result as `compagnon sources update`. Local paths are not pinned.
 
 If pinning fails — `git` missing, network or authentication failure,
@@ -407,9 +407,9 @@ says `help: run compagnon sources update`.
 #### Scenario: A reachable git source is pinned
 
 - **GIVEN** a reachable git repository whose `main` branch contains a
-  `_compagnon/config.yaml`
+  `.compagnon/config.yaml`
 - **WHEN** the user runs `compagnon init --yes --inherit <its URL>`
-- **THEN** `_compagnon/compagnon.lock` contains an entry for the URL and ref
+- **THEN** `.compagnon/compagnon.lock` contains an entry for the URL and ref
   `main` with the commit of `main`
 - **AND** `compagnon sources list` reports the source as `locked`
 - **AND** `compagnon instructions` exposes the inherited context with the
@@ -420,7 +420,7 @@ says `help: run compagnon sources update`.
 - **GIVEN** a git URL that cannot be reached
 - **WHEN** the user runs `compagnon init --yes --inherit <that URL>`
 - **THEN** the command exits with code 0 and the skills are installed
-- **AND** the source is declared in `_compagnon/config.yaml`
+- **AND** the source is declared in `.compagnon/config.yaml`
 - **AND** a warning `inherit_pin_failed` is reported, followed by
   `help: run compagnon sources update`
 - **AND** `compagnon sources list` reports the source as `unlocked`
@@ -432,8 +432,8 @@ the skills:
 
 - **`CLAUDE.md`** at the project root, created if missing, holding a Compagnon
   section that tells Claude Code, in English: the repository follows
-  spec-driven development with Compagnon; `_compagnon/specs/` describes the current
-  behavior and is authoritative; `_compagnon/decisions/` holds accepted
+  spec-driven development with Compagnon; `.compagnon/specs/` describes the current
+  behavior and is authoritative; `.compagnon/decisions/` holds accepted
   decisions that are not re-debated; any change of behavior starts with
   `/compagnon-propose` and is implemented with `/compagnon-apply` (or by following
   the change's `tasks.md` when `/compagnon-apply` is not installed), never
@@ -457,7 +457,7 @@ the skills:
   (file name `pull_request_template.md`, in any case), or in a new
   `.github/PULL_REQUEST_TEMPLATE.md` holding only the section. The section
   has a "Compagnon change" line, to fill with the folder under
-  `_compagnon/changes/` or "trivial fix, no change", and a checkbox
+  `.compagnon/changes/` or "trivial fix, no change", and a checkbox
   "`compagnon validate --strict` passes".
 
 The flags `--no-claude-md`, `--no-ci` and `--no-pr-template` MUST skip the

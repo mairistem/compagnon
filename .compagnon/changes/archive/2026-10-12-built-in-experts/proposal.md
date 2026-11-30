@@ -128,6 +128,6 @@ None.
   notes (formerly Readability notes), each tagged with its role; a
   high-severity security or privacy finding is never dropped.
 - Changed: **BREAKING** The `analyst` role can no longer be disabled:
-  remove `analyst: never` from `roles:` in `_compagnon/config.yaml` or a
+  remove `analyst: never` from `roles:` in `.compagnon/config.yaml` or a
   change's `change.yaml`.
 - Changed: `compagnon doctor` names the roles activated by domain.

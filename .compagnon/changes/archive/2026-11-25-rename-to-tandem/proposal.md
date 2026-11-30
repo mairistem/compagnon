@@ -24,8 +24,8 @@ acceptable and before more projects adopt the current names.
 
 - **BREAKING** The binary is `compagnon` (`compagnon.exe` on Windows); every
   command is `compagnon <command>`.
-- **BREAKING** The planning root is `_compagnon/` instead of `_codev/`; the
-  lock file is `_compagnon/compagnon.lock`; the configuration key
+- **BREAKING** The planning root is `.compagnon/` instead of `_codev/`; the
+  lock file is `.compagnon/compagnon.lock`; the configuration key
   `codev_version` is `compagnon_version`.
 - **BREAKING** The skills are `/compagnon-propose`, `/compagnon-apply`, … and
   are installed under `.claude/skills/compagnon-*/`; the managed markers
@@ -42,7 +42,7 @@ acceptable and before more projects adopt the current names.
 - **BREAKING** The release archives are `compagnon-<version>-<target>.<ext>`,
   the update check and the installers use `mairistem/compagnon`.
 - New: a project still laid out for codev (a `_codev/` root and no
-  `_compagnon/`) is detected. Compagnon refuses to work on it silently and
+  `.compagnon/`) is detected. Compagnon refuses to work on it silently and
   points to `compagnon migrate`.
 - New: `compagnon migrate` converts such a project in place: planning root,
   lock file, configuration key, skills, managed blocks of `CLAUDE.md` and
@@ -96,7 +96,7 @@ acceptable and before more projects adopt the current names.
 - The GitHub repository itself: renamed `mairistem/compagnon` by hand
   (GitHub redirects the old URLs).
 - Every planning file of this repository, moved from `_codev/` to
-  `_compagnon/`, including this change.
+  `.compagnon/`, including this change.
 - Documentation: README(.fr), CONTRIBUTING(.fr), CHANGELOG, ROADMAP,
   SECURITY, CODE_OF_CONDUCT, every chapter of `docs/en` and `docs/fr`
   (with a migration guide in both), the site, the theme and the favicon.
@@ -117,9 +117,9 @@ acceptable and before more projects adopt the current names.
 
 ## Release note
 
-- Changed: **BREAKING** codev is now **Compagnon**. The command is `compagnon`, the planning folder is `_compagnon/`, the skills are `/compagnon-*`, the configuration key is `compagnon_version` and environment variables start with `COMPAGNON_`. Run `compagnon migrate` once in each existing project.
+- Changed: **BREAKING** codev is now **Compagnon**. The command is `compagnon`, the planning folder is `.compagnon/`, the skills are `/compagnon-*`, the configuration key is `compagnon_version` and environment variables start with `COMPAGNON_`. Run `compagnon migrate` once in each existing project.
 - Added: `compagnon migrate` converts a project set up with codev — planning folder, lock file, configuration, skills, `CLAUDE.md` and CI workflow — and Compagnon tells you to run it when it finds a codev project.
-- Changed: **BREAKING** Release archives are named `compagnon-<version>-<target>`, the repository is `mairistem/compagnon` (installers and update check), the lock file is `_compagnon/compagnon.lock`, the generated CI workflow is `.github/workflows/compagnon.yml`, the update cache lives in a `compagnon` folder, and managed markers read `compagnon`. Scripts that download `codev-*` archives or read these paths must be updated; `compagnon migrate` handles the project files.
+- Changed: **BREAKING** Release archives are named `compagnon-<version>-<target>`, the repository is `mairistem/compagnon` (installers and update check), the lock file is `.compagnon/compagnon.lock`, the generated CI workflow is `.github/workflows/compagnon.yml`, the update cache lives in a `compagnon` folder, and managed markers read `compagnon`. Scripts that download `codev-*` archives or read these paths must be updated; `compagnon migrate` handles the project files.
 - Changed: **BREAKING** JSON error codes that contained `codev` are renamed (`no_codev_root` becomes `no_compagnon_root`, and so on).
 - Changed: Existing CI jobs that install codev with `CODEV_VERSION` keep installing codev; switch them to `COMPAGNON_VERSION` and `compagnon` when you migrate. GitLab jobs and hand-edited workflows are not changed by `compagnon migrate`.
 - Changed: A codev 0.6 binary can still `self-update` during the 0.7 series; it then tells you to rename it to `compagnon`.

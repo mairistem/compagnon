@@ -187,7 +187,7 @@ markdown files (`` `…` ``; fenced code blocks are skipped):
   `cargo test` that is neither a flag nor the value of `-p`, `--test`,
   `--features` and the like, the first non-flag word after
   `npm test --`, the word after `-k` in `pytest`. It resolves when a test file of the fixture contains it: outside
-  `_compagnon/`, a path containing `test` or `spec`, or a `.rs` file
+  `.compagnon/`, a path containing `test` or `spec`, or a `.rs` file
   containing `#[test]`.
 
 The rule is deliberately narrow: it catches the gaps the first baseline

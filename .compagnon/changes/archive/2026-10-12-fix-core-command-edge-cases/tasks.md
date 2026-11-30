@@ -106,7 +106,7 @@ below.
   `schema_name_mismatch` warning, portable paths for every path),
   guides/custom-schemas.md (the folder is the schema's name, the warning),
   reference/file-formats.md (the reserved change name, what is a capability
-  under `_compagnon/specs/`); verified by building both books with mdbook
+  under `.compagnon/specs/`); verified by building both books with mdbook
   without warnings.
 - [x] 6.2 Run `compagnon validate --strict` and `compagnon doctor --strict` on the
   repository; verified by both exiting with code 0.

@@ -105,16 +105,16 @@ a path with several missing levels).
 
 ### Requirement: `compagnon docs` does not depend on an initialized repository
 
-`compagnon docs` MUST NOT read `_compagnon/config.yaml` or any other
+`compagnon docs` MUST NOT read `.compagnon/config.yaml` or any other
 project state. The command works from any directory, even without
 a Compagnon repository, even without `.git`.
 
 #### Scenario: Works outside a Compagnon repository
 
-- **GIVEN** a user in a directory that has no `_compagnon/`
+- **GIVEN** a user in a directory that has no `.compagnon/`
 - **WHEN** they run `compagnon docs --print`
 - **THEN** the markdown is printed normally
-- **AND** no error message mentions `_compagnon`
+- **AND** no error message mentions `.compagnon`
 
 ### Requirement: The documentation exists in English and French with the same structure
 
@@ -620,7 +620,7 @@ MAY appear only between parentheses, placed after its French equivalent so
 that a reader can match the screen ("une compétence (skill)"), and stays
 untouched in inline code, fenced code, "Under the hood" blocks, command
 names, flags, configuration keys, JSON fields, error codes and paths
-(`/compagnon-apply`, `_compagnon/changes/`), and in headings that name an
+(`/compagnon-apply`, `.compagnon/changes/`), and in headings that name an
 identifier — a file name, a configuration key, a `compagnon` command.
 « artefact » and « delta », defined in the French glossary, are French
 terms of the edition; Compagnon's review is « relecture », not « revue ». The
@@ -679,7 +679,7 @@ lexicon (« réalise la modification », not « applique le change »).
 #### Scenario: The English word between parentheses, in code or in a path is allowed
 
 - **GIVEN** a French chapter saying « une compétence (skill) », and
-  naming `/compagnon-apply` and `_compagnon/changes/`
+  naming `/compagnon-apply` and `.compagnon/changes/`
 - **WHEN** the check runs on it
 - **THEN** it passes
 
@@ -778,7 +778,7 @@ French.
 
 `guides/approve-a-plan.md` SHALL explain, without Claude Code or a
 terminal, where a plan arrives — among the request's changed files, in
-`_compagnon/changes/<name>/`, on GitHub — where its points to discuss are, and how
+`.compagnon/changes/<name>/`, on GitHub — where its points to discuss are, and how
 to comment, ask for changes and approve on GitHub; it MUST
 hold no fenced shell block. The "Starting from nothing" section of
 `installation.md` (« Partir de rien » in French) SHALL say what to get
@@ -792,7 +792,7 @@ Compagnon or run `compagnon init`.
   `installation.md`
 - **WHEN** the test suite of `compagnon-cli` runs
 - **THEN** the approving page holds no fenced shell block, names GitHub,
-  and names `_compagnon/changes/` as where the plan is
+  and names `.compagnon/changes/` as where the plan is
 - **AND** in French, each quoted button label stands between parentheses
   after its action, never as inline code
 - **AND** the installation chapter's "Starting from nothing" section

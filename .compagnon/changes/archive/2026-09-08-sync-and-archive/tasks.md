@@ -155,10 +155,10 @@
 
 - [x] 8.1 After implementation, run `compagnon archive
       parse-specs-and-deltas` then `compagnon archive validate-changes-and-specs`
-      on this repository. Check that `_compagnon/specs/spec-parsing/spec.md` and
-      `_compagnon/specs/validation/spec.md` are created from the deltas'
+      on this repository. Check that `.compagnon/specs/spec-parsing/spec.md` and
+      `.compagnon/specs/validation/spec.md` are created from the deltas'
       Purpose, and that both change folders are under
-      `_compagnon/changes/archive/`.
+      `.compagnon/changes/archive/`.
 - [x] 8.2 After archiving both, run `compagnon validate --all`: must exit 0
       and list the two newly created main specs.
 - [x] 8.3 `cargo test --workspace` stays green and counts at least 30

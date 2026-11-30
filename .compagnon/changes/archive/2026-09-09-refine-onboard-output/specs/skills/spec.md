@@ -14,7 +14,7 @@ discovering it, in three blocks:
    (displayed only if non-zero, so as not to clutter the output on a
    new project).
 3. The recommended next action, adapted to the state:
-   - `_compagnon/` missing → `compagnon init`.
+   - `.compagnon/` missing → `compagnon init`.
    - Project initialized, no change → **invite reading `README.md` to
      get a feel for the project**, then `/compagnon-propose <idea>`;
      `/compagnon-explore <topic>` is still mentioned as an alternative if
@@ -54,12 +54,12 @@ The skill MUST be **strictly read-only**: `allowed-tools` limited to
 #### Scenario: "Here you have" block mentions archived changes when there are some
 
 - **GIVEN** a project containing at least one change in
-  `_compagnon/changes/archive/`
+  `.compagnon/changes/archive/`
 - **WHEN** the user runs `/compagnon-onboard`
 - **THEN** the "here you have" block contains a line indicating the
   number of archived changes
 - **AND** that number matches the number of folders of the form
-  `<date>-<name>/` under `_compagnon/changes/archive/`
+  `<date>-<name>/` under `.compagnon/changes/archive/`
 
 #### Scenario: "Here you have" block adds no archived line on a new project
 

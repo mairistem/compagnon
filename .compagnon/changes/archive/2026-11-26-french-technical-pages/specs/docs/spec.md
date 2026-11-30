@@ -13,7 +13,7 @@ MAY appear only between parentheses, placed after its French equivalent so
 that a reader can match the screen ("une compétence (skill)"), and stays
 untouched in inline code, fenced code, "Under the hood" blocks, command
 names, flags, configuration keys, JSON fields, error codes and paths
-(`/compagnon-apply`, `_compagnon/changes/`), and in headings that name an
+(`/compagnon-apply`, `.compagnon/changes/`), and in headings that name an
 identifier — a file name, a configuration key, a `compagnon` command.
 « artefact » and « delta », defined in the French glossary, are French
 terms of the edition; Compagnon's review is « relecture », not « revue ». The
@@ -72,7 +72,7 @@ lexicon (« réalise la modification », not « applique le change »).
 #### Scenario: The English word between parentheses, in code or in a path is allowed
 
 - **GIVEN** a French chapter saying « une compétence (skill) », and
-  naming `/compagnon-apply` and `_compagnon/changes/`
+  naming `/compagnon-apply` and `.compagnon/changes/`
 - **WHEN** the check runs on it
 - **THEN** it passes
 

@@ -14,8 +14,8 @@ blocks:
    (displayed only if non-zero, so as not to clutter the output on a
    new project).
 3. The recommended next action, adapted to the state:
-   - `_compagnon/` missing → `compagnon init`.
-   - Project initialized, no change, **and `_compagnon/config.yaml`
+   - `.compagnon/` missing → `compagnon init`.
+   - Project initialized, no change, **and `.compagnon/config.yaml`
      thin** (no entry in `rules:`) → `/compagnon-configure` first, with a
      sentence explaining the benefit ("Claude will enrich the config
      based on the project"), then `/compagnon-propose <idea>` second.
@@ -57,12 +57,12 @@ The skill MUST be **strictly read-only**: `allowed-tools` limited to
 #### Scenario: "Here's what you have" block mentions archived changes when there are some
 
 - **GIVEN** a project containing at least one change in
-  `_compagnon/changes/archive/`
+  `.compagnon/changes/archive/`
 - **WHEN** the user runs `/compagnon-onboard`
 - **THEN** the "here you have" block contains a line stating
   the number of archived changes
 - **AND** that number matches the number of folders of the form
-  `<date>-<name>/` under `_compagnon/changes/archive/`
+  `<date>-<name>/` under `.compagnon/changes/archive/`
 
 #### Scenario: "Here's what you have" block adds no archived line on a new project
 
@@ -75,7 +75,7 @@ The skill MUST be **strictly read-only**: `allowed-tools` limited to
 #### Scenario: Configure recommendation when the config has no rules
 
 - **GIVEN** an initialized project with no active change, whose
-  `_compagnon/config.yaml` has no entry in `rules:`
+  `.compagnon/config.yaml` has no entry in `rules:`
 - **WHEN** the user runs `/compagnon-onboard`
 - **THEN** the "what's next" block mentions `/compagnon-configure` first,
   with a sentence on the expected benefit
@@ -84,7 +84,7 @@ The skill MUST be **strictly read-only**: `allowed-tools` limited to
 #### Scenario: Default recommendation mentions README.md when the config has rules
 
 - **GIVEN** an initialized project with no active change whose
-  `_compagnon/config.yaml` carries at least one entry in `rules:`
+  `.compagnon/config.yaml` carries at least one entry in `rules:`
 - **WHEN** the user runs `/compagnon-onboard`
 - **THEN** the "what's next" block invites the user to read
   `README.md` before creating a change

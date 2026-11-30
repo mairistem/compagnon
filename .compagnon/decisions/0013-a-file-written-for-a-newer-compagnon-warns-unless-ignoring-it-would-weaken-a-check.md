@@ -8,7 +8,7 @@ date: 2026-10-26
 ## Context
 
 No decision said what a Compagnon does with a file written for another
-version, so each change chose: `_compagnon/config.yaml` warned on an unknown
+version, so each change chose: `.compagnon/config.yaml` warned on an unknown
 key, while `change.yaml`, a project `schema.yaml`, a role's settings and
 an ADR frontmatter refused it, and `inherits` and `changelog` refused it
 on purpose. The migration reviewer raised the same problem in four changes
@@ -23,7 +23,7 @@ updated at different times, a CI pinned to a release. What a Compagnon does
 with a file written for another version follows these rules.
 
 1. **A hand-written file shared by the team tolerates unknown keys.** In
-   `_compagnon/config.yaml`, a change's `change.yaml`, a project's
+   `.compagnon/config.yaml`, a change's `change.yaml`, a project's
    `schema.yaml` and an ADR frontmatter — and in the fields of a
    `review.md` or `corrections.md` of a format it reads — a key the
    running Compagnon does not know is ignored with a warning that names it
@@ -34,7 +34,7 @@ with a file written for another version follows these rules.
 2. **Fail closed, not open.** When ignoring a key or a value could weaken
    a check — the archive gate, inheritance, security — the verdict must
    not be given by a Compagnon that ignores it. A key of that kind requires a
-   minimum `compagnon_version` in `_compagnon/config.yaml`, and the commands whose
+   minimum `compagnon_version` in `.compagnon/config.yaml`, and the commands whose
    success is a verdict on the project (`compagnon validate`, `compagnon sync`,
    `compagnon archive`) refuse to run when the running Compagnon does not satisfy
    it. Other commands may still run without the key; a key whose ignoring

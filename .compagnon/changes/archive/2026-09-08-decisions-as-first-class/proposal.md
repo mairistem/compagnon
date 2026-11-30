@@ -2,7 +2,7 @@
 
 ## Why
 
-The repository already contains 6 ADRs under `_compagnon/decisions/` — written
+The repository already contains 6 ADRs under `.compagnon/decisions/` — written
 by hand, read by humans, cited by hand in the changes' `design.md`. This is
 the foundation the README announces and the reason compagnon exists rather than
 OpenSpec. Yet today no compagnon code *sees* them: they are not indexed, they
@@ -19,7 +19,7 @@ tool**.
 - **Pure parser** in `compagnon-core::decisions` — takes the text, returns a
   typed `Decision`, without I/O.
 - **Decision index** in `compagnon-engine::decisions` — reads the
-  `_compagnon/decisions/` of the project and of each `path:` inherited source,
+  `.compagnon/decisions/` of the project and of each `path:` inherited source,
   resolves the `supersedes` links → computes for each decision its effect
   state (`in_effect` / `superseded_by(<id>)` / `superseded_by(<source>/<id>)`).
 - **Recognized statuses**: `accepted`, `superseded`, `proposed`,
@@ -58,7 +58,7 @@ tool**.
   `serde_norway`, and section parsing uses the machinery of the `parser`
   module.
 - **Inherited sources**: when an `inherits: path: X` is declared, the ADRs
-  in `X/_compagnon/decisions/` are merged into the index, with visible
+  in `X/.compagnon/decisions/` are merged into the index, with visible
   provenance. Precedence order: project last (so it "wins" for the same
   `id` — a rare case, to be reported as a conflict).
 - **Out of scope**:

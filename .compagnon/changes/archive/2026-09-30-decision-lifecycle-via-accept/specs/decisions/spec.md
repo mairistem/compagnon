@@ -100,7 +100,7 @@ The command MUST refuse, without writing anything:
 ### Requirement: Accepting a supersession seals the new ADR without touching the old one's seal
 
 `compagnon decision supersede <id> <title>` MUST NOT write
-`_compagnon/decisions/seal.yaml`: the ADR it creates is `proposed`. When
+`.compagnon/decisions/seal.yaml`: the ADR it creates is `proposed`. When
 that ADR is accepted with `compagnon decision accept`, the operation MUST
 add a seal entry for it and MUST NOT modify the seal entry of the old
 one — since the old one's body remains identical down to the character
@@ -149,9 +149,9 @@ The command MUST refuse:
 - **WHEN** the user runs
   `compagnon decision deviate path:~/shared/0100 "Our local alternative"`
 - **THEN** a new local ADR is created under
-  `_compagnon/decisions/NNNN-our-local-alternative.md` with
+  `.compagnon/decisions/NNNN-our-local-alternative.md` with
   `deviates_from: ["path:~/shared/0100"]` and `status: proposed`
-- **AND** `_compagnon/decisions/seal.yaml` is neither created nor modified
+- **AND** `.compagnon/decisions/seal.yaml` is neither created nor modified
 - **AND** `path:~/shared/0100` is still in effect and carries no
   `deviatedBy`
 - **AND** the output names `compagnon decision accept NNNN` as the next step
@@ -161,7 +161,7 @@ The command MUST refuse:
 - **GIVEN** the same project, after the deviation `NNNN` was created
 - **WHEN** the user runs `compagnon decision accept NNNN`
 - **THEN** `NNNN` carries `status: accepted` and an entry is added to
-  `_compagnon/decisions/seal.yaml` for it
+  `.compagnon/decisions/seal.yaml` for it
 - **AND** `compagnon decision list --json` shows `path:~/shared/0100` with
   `deviatedBy: "project/NNNN"` and `inEffect: false`
 
@@ -184,7 +184,7 @@ The command MUST refuse:
 ### Requirement: The `compagnon decision promote` command extracts a design block into an ADR
 
 `compagnon decision promote <change> <title>` MUST create a new local ADR
-under `_compagnon/decisions/NNNN-<slug>.md`, with `status: proposed` and
+under `.compagnon/decisions/NNNN-<slug>.md`, with `status: proposed` and
 without a seal entry, whose body reproduces **verbatim** the content of
 the `### Decision: <title>` block found under the `## Decisions` section
 of the change's `design.md`. The new ADR contains a `## Decision` section
@@ -217,11 +217,11 @@ Explicit refusals — stable codes:
 - **WHEN** the user runs `compagnon decision promote add-auth
   "Use JWT"`
 - **THEN** a new ADR is created under
-  `_compagnon/decisions/NNNN-use-jwt.md` with `status: proposed`, the current
+  `.compagnon/decisions/NNNN-use-jwt.md` with `status: proposed`, the current
   `date`, and a valid frontmatter
 - **AND** its body contains a `## Decision` section with the two
   paragraphs of rationale, byte for byte
-- **AND** `_compagnon/decisions/seal.yaml` is neither created nor modified
+- **AND** `.compagnon/decisions/seal.yaml` is neither created nor modified
 - **AND** the output invites the user to review the ADR, then run
   `compagnon decision accept NNNN`
 
@@ -239,7 +239,7 @@ Explicit refusals — stable codes:
 
 #### Scenario: Refusal of an archived change
 
-- **GIVEN** a change that lives under `_compagnon/changes/archive/…-<name>/`
+- **GIVEN** a change that lives under `.compagnon/changes/archive/…-<name>/`
 - **WHEN** the user runs `compagnon decision promote <name> "..."`
 - **THEN** no file is written
 - **AND** the error message names the stable code
@@ -275,7 +275,7 @@ single command through which a decision created by `decision new`,
 `decision supersede`, `decision deviate` or `decision promote` takes
 effect. The operation MUST produce a single effect plan that rewrites
 the frontmatter `status` to `accepted` **and** writes the decision's
-entry in `_compagnon/decisions/seal.yaml`; if the plan cannot be computed,
+entry in `.compagnon/decisions/seal.yaml`; if the plan cannot be computed,
 nothing is written. The body of the ADR — everything after the
 frontmatter — MUST stay byte for byte identical, so the recorded hash is
 the hash of the text the user wrote.
@@ -392,7 +392,7 @@ array listing each predecessor marked superseded (its `id`,
 #### Scenario: Status and seal are written together or not at all
 
 - **GIVEN** a project containing a local `proposed` ADR `0007`
-- **AND** a `_compagnon/decisions/seal.yaml` that cannot be read as a seal
+- **AND** a `.compagnon/decisions/seal.yaml` that cannot be read as a seal
   file
 - **WHEN** the user runs `compagnon decision accept 0007`
 - **THEN** the command fails

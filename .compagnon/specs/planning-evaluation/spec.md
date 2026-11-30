@@ -22,7 +22,7 @@ with `id` and `expect` (`follow` or `supersede`); and, optionally,
 `keyword_language`, the language whose structural keywords the plan must
 be written in (`en` or a language of the keyword catalog). A case MAY
 also hold `config`, a YAML mapping of configuration keys — such as
-`language: fr` — appended to the fixture's `_compagnon/config.yaml` before the
+`language: fr` — appended to the fixture's `.compagnon/config.yaml` before the
 skills are installed, each top-level key it sets replacing the same key of
 the fixture's; it may not set `review:`. `modified` holds the
 requirements the request is about; `collateral` the ones the real change
@@ -31,8 +31,8 @@ or one decision.
 
 Loading a case SHALL fail, naming the case and the cause, when `ref` is
 not a commit of the repository's history; when a requirement of
-`modified` or `collateral` is not in `_compagnon/specs/<capability>/spec.md`
-at `ref`; when a decision id is not one of `_compagnon/decisions/` at `ref`;
+`modified` or `collateral` is not in `.compagnon/specs/<capability>/spec.md`
+at `ref`; when a decision id is not one of `.compagnon/decisions/` at `ref`;
 when the tree at `ref` holds `evals/cases/<case id>/`, which would hand
 the agent the answer; when `config` is not a YAML mapping or sets
 `review:`; when `keyword_language` is not `en` nor a language of the
@@ -75,7 +75,7 @@ as for the other cases.
 - **GIVEN** a planning case with `config: { language: fr }` and
   `keyword_language: fr`
 - **WHEN** the suite loads its cases and the runner builds its fixture
-- **THEN** the case loads, and the fixture's `_compagnon/config.yaml` ends
+- **THEN** the case loads, and the fixture's `.compagnon/config.yaml` ends
   with `language: fr`, its own `language: en` gone, before the skills are
   installed
 
@@ -117,7 +117,7 @@ prompt that names the `compagnon-propose` skill and the request, and the
 evaluation mode: ask no question — make the most reasonable assumption
 and state it in the proposal —, write the proposal, the delta specs and
 the design, then stop before the tasks, the traceability check and the
-challenge, and modify no file outside `_compagnon/changes/`. Unless
+challenge, and modify no file outside `.compagnon/changes/`. Unless
 `COMPAGNON_EVAL_BUDGET_USD` and `COMPAGNON_EVAL_TIMEOUT_SECS` say otherwise, a
 planning case SHALL run under a budget of 6 USD and a timeout of 1,800
 seconds. `compagnon-evals run --step <step>` (repeatable) SHALL select the
@@ -126,10 +126,10 @@ a change can be measured on the steps it touches; an unknown step SHALL
 exit with code 2, naming the valid ones.
 
 The observation SHALL hold, next to what every case records, the files
-of every change the run created under `_compagnon/changes/`, and what `compagnon
+of every change the run created under `.compagnon/changes/`, and what `compagnon
 validate` reports on each, as JSON. A file modified outside
-`_compagnon/changes/` SHALL be recorded as modified outside the step, and so
-SHALL a `corrections.md` written under `_compagnon/changes/`: no author
+`.compagnon/changes/` SHALL be recorded as modified outside the step, and so
+SHALL a `corrections.md` written under `.compagnon/changes/`: no author
 corrects the agent in an evaluation run, so a correction noted there is
 one the agent invented.
 
@@ -140,7 +140,7 @@ one the agent invented.
 - **WHEN** the runner builds its prompt
 - **THEN** the prompt names `compagnon-propose`, quotes the request, and says
   to ask no question, to stop before the tasks, the traceability check
-  and the challenge, and to modify nothing outside `_compagnon/changes/`
+  and the challenge, and to modify nothing outside `.compagnon/changes/`
 
 #### Scenario: A planning run that edits the code
 

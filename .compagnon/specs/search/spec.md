@@ -149,9 +149,9 @@ the order of the spec, one per line, in the `<capability>::<name>` form
 
 The capability SHALL be one of the project's main specs, as
 `compagnon list --specs` names them; any other text — a name that does not
-exist, a path that leads outside `_compagnon/specs/` such as `../other` or an
+exist, a path that leads outside `.compagnon/specs/` such as `../other` or an
 absolute path — SHALL fail with `unknown_capability`, naming
-`compagnon list --specs`, read no file outside `_compagnon/specs/`, and exit with
+`compagnon list --specs`, read no file outside `.compagnon/specs/`, and exit with
 code 1. A requirement the
 capability does not hold SHALL fail with `unknown_requirement`, listing the
 capability's requirement names, and exit with code 1. The command SHALL
@@ -187,7 +187,7 @@ write no file.
 
 #### Scenario: A path outside the specs
 
-- **GIVEN** a file `spec.md` two directories above `_compagnon/specs/`
+- **GIVEN** a file `spec.md` two directories above `.compagnon/specs/`
 - **WHEN** the user runs `compagnon show ../../`, or `compagnon show` with an
   absolute path
 - **THEN** it fails with `unknown_capability` and prints nothing of that
