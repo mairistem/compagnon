@@ -50,8 +50,10 @@ floor, for ordered steps) or `files` (folders and files in volume, for a
 plan and a folder). The steps that are yours stay coral, Claude's stay
 navy blue, and what is kept for later stays neutral. A diagram MUST hold
 no gradient, no blur and no `filter`: its shadow is a flat shape. The
-contrast requirement above applies to every color the style adds — the
-faces, the accent colors, the grid and the outlines — in both themes.
+contrast requirement above applies to every color the style adds that
+carries meaning — the faces, the accent colors, the rails and the
+outlines — in both themes; the grid and the shadow are decoration, carry
+no meaning, and are exempt from it.
 
 #### Scenario: Every diagram has a text alternative and no external file
 

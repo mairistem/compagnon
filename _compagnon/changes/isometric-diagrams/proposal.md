@@ -17,7 +17,8 @@ brand, now that the mark and the home pages already follow it.
   background grid, volumes with light faces and a thin navy outline,
   colored faces in the Mairistem palette, small capital labels set along
   the slanted edges, flow rails with round markers (filled or hollow) and
-  rounded pills for named items, and a soft drop shadow.
+  rounded pills for named items, and a flat drop shadow
+  (no blur).
 - The style is adapted to what each diagram shows rather than applied
   uniformly, following four figure families: a stack of slabs for layers
   and dependencies, rails for flows and life cycles, floor tiles for
@@ -29,7 +30,8 @@ brand, now that the mark and the home pages already follow it.
 - In the dark theme, faces become shades of navy with light outlines, and
   the accent colors are lightened so that every contrast requirement still
   holds.
-- The diagram color check covers the new colors (faces, grid, accents):
+- The diagram color check covers the new colors that carry meaning (faces,
+  accents, rails, outlines; the grid and the shadow are decoration):
   every text color it draws on a face, and every rail and outline, is
   checked in both themes of the books, the home pages and the offline
   manual.
