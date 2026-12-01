@@ -57,6 +57,12 @@ they slant with the face, as on the reference illustration. Coordinates
 inside a face stay simple (width, height of the face), which keeps the
 SVG readable and editable by hand, as it is today.
 
+Node names (the word that identifies a step, a file or a crate) stay
+upright, drawn above or in front of their volume, at 15 units or more;
+only short `cap` labels along an edge slant, at 13 units or more. Slanted
+capitals lose about 13 % of their height and are harder to read; keeping
+the names upright keeps the diagram legible at the 560 px minimum width.
+
 **Alternatives considered**: precomputing every polygon's projected
 points — unreadable and impossible to edit by hand; a generator script
 producing the SVG — a new tool to maintain for sixteen static figures,
@@ -122,6 +128,14 @@ green for rails — fails the 3:1 line requirement in the light theme.
 The diagram declares its family with `class="iso <family>"` on its
 `<svg>`; the stylesheet uses it only for spacing, never for color.
 
+Yellow, green and the filled or hollow rail markers are decoration unless
+the diagram says what they mean in words: a marker that means "done" or
+a face that means "yours" carries a visible word ("done", "you") and is
+named in the `aria-label` and the `<figcaption>`, in both editions, so
+that neither a reader who cannot tell the colors apart nor a screen
+reader user loses it. The mockup applies this rule before the chapters
+do.
+
 **Alternatives considered**: one family for every diagram — what the user
 asked to avoid; a family chosen per page rather than per diagram — a
 page can hold diagrams of different natures (`workflow.md`).
@@ -143,9 +157,21 @@ French check and the `--print` captions would read shouting text; a
 
 ### Decision: The checks follow the spec, not the drawing
 
-`diagram_problems` gains two problems for an `<svg>` of a
-`<figure class="diagram">`: no `iso` class with a known family, and the
-presence of `gradient`, `blur` or `filter`. `contrast_problems` gains the
+`diagram_problems` gains these problems for an `<svg>` of a
+`<figure class="diagram">`: no `iso` class with a known family; no grid
+`<pattern id="dg-…">`; no face drawn with a `matrix(0.866` transform; the
+presence of `gradient`, `blur` or `filter`; and a `<text>` inside a face
+group `<g class="face coral|yellow|green">` not filled with
+`--dg-on-accent`, or inside `<g class="face navy">` not filled with
+`--dg-on-navy`. Every colored face is drawn in such a classed group, which
+lets the check tie a label to the face it sits on. The subjective parts
+of the style (how faint the grid, how thin the outline) are held by the
+approved mockup, not by a check.
+
+A new `missing_tokens` check reads each theme of the four sources and
+reports every `--dg-*` token of the design's table, and of the existing
+set, that it does not define — the grid and the shadow included, which no
+contrast pair would otherwise require. `contrast_problems` gains the
 pairs of the table above (text on each face at 4.5:1, outline and rails
 on page and side at 3:1). The four stylesheets each define the new tokens
 for both themes, or the existing test fails naming the missing token.
@@ -179,9 +205,11 @@ rejected style would then need to be reverted inside the docs.
   family-check and the existing checks cover both editions.
 - [The thin outline disappears in the dark theme] → `--dg-outline` is
   checked at 3:1 against the page in both themes.
-- [The home pages and the books define the tokens separately] → the
-  existing contrast test reads all four stylesheets, so a token missing
-  from one fails.
+- [The home pages and the books define the tokens separately] →
+  `missing_tokens` reads all four sources and fails naming the token a
+  theme lacks, including those no contrast pair uses.
+- [A label copied from a flat diagram keeps `--dg-ink` on a navy face] →
+  the face-label rule of `diagram_problems` fails naming the diagram.
 
 ## Migration Plan
 

@@ -38,17 +38,24 @@ against the page background. Every word of the French diagrams is
 French.
 
 Each diagram MUST be drawn in the isometric style of the Mairistem
-illustrations: a 30° axonometric view over a faint background grid,
-volumes whose faces are light (dark in the dark theme) with a thin
-outline, colored faces in the Mairistem palette, small capital labels set
-along the slanted edges, and a flat drop shadow. It MUST belong to the one
-of four families that fits what it shows, and declare it on its `<svg>`
-as the class `iso` followed by the family: `stack` (slabs piled up, for
+illustrations, as the approved mockup shows it: a 30° axonometric view
+over a background grid, volumes with light faces (dark in the dark theme)
+and an outline, colored faces in the Mairistem palette, small capital
+labels set along the slanted edges, and a flat drop shadow. What a check
+can observe is required of every diagram: its `<svg>` declares a grid
+`<pattern>` whose id starts with `dg-`, and draws at least one face in
+the isometric projection (a `matrix(0.866 …)` transform). It MUST belong
+to the one of four families that fits what it shows, and declare it on
+its `<svg>` as the class `iso` followed by the family: `stack` (slabs piled up, for
 layers and dependencies), `rails` (colored rails with round markers and
 rounded pills, for flows and life cycles), `tiles` (tiles laid on the
 floor, for ordered steps) or `files` (folders and files in volume, for a
 plan and a folder). The steps that are yours stay coral, Claude's stay
-navy blue, and what is kept for later stays neutral. A diagram MUST hold
+navy blue, and what is kept for later stays neutral. A color, or a
+filled or hollow marker, that carries meaning MUST also be said in words
+in the diagram and in its `aria-label`; otherwise it is decoration. A
+label drawn on a colored face MUST use the text color made for that face.
+A diagram MUST hold
 no gradient, no blur and no `filter`: its shadow is a flat shape. The
 contrast requirement above applies to every color the style adds that
 carries meaning — the faces, the accent colors, the rails and the
@@ -94,15 +101,21 @@ no meaning, and are exempt from it.
 - **GIVEN** every chapter of both editions and both home pages
 - **WHEN** the test suite of `compagnon-cli` runs
 - **THEN** each `<svg>` of a `<figure class="diagram">` carries the class
-  `iso` and one of `stack`, `rails`, `tiles` or `files`
+  `iso` and one of `stack`, `rails`, `tiles` or `files`, declares a grid
+  `<pattern>` with a `dg-` id, and draws a face with a `matrix(0.866 …)`
+  transform
+- **AND** a label on a coral, yellow or green face uses the text color of
+  the accents, and one on a navy face the text color of the navy face
 - **AND** none holds `gradient`, `blur` or `filter`
 - **AND** the data charts of the reliability chapter, which are not
   diagrams, are not concerned
 
 #### Scenario: A flat or unclassed diagram is caught
 
-- **GIVEN** a chapter whose diagram `<svg>` carries no `iso` class, and a
-  home page whose diagram holds a `<linearGradient>`
+- **GIVEN** a chapter whose diagram `<svg>` carries no `iso` class, a
+  chapter whose diagram is classed `iso tiles` but draws no isometric
+  face, a navy face holding a label in the ink color, and a home page
+  whose diagram holds a `<linearGradient>`
 - **WHEN** the check runs on them
 - **THEN** each fails naming its page and the diagram
 
@@ -115,6 +128,9 @@ no meaning, and are exempt from it.
   accent face (coral, navy, yellow, green) reaches 4.5:1
 - **AND** the outlines and the rails reach 3:1 against the page
   background, while the grid, which is decoration, is not checked
+- **AND** a theme of one of these sources that does not define one of the
+  diagram colors, the grid and the shadow included, fails naming the
+  source, the theme and the color
 
 ## ADDED Requirements
 
