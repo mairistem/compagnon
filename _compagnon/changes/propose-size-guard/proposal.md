@@ -1,0 +1,72 @@
+# Proposal: Propose offers to split a change that is too large
+
+## Why
+
+`/compagnon-propose` writes a plan of any size in one pass, and nothing
+warns when a plan grows beyond what one change can carry. A user's plan of
+150 scenarios in 16 groups of tasks used almost a whole weekly quota and
+showed no result for two and a half days. Compagnon's own changes stay
+under about 50 scenarios and 8 groups. Pausing between groups of tasks
+(`apply-pause-per-group`) makes a large change readable, but does not make
+it smaller. Now, because the same oversized plans keep the cost high.
+
+## What Changes
+
+- `/compagnon-propose` estimates the size of the change once the proposal
+  is written and before it writes the specs: the scenarios, the groups of
+  tasks and the files touched it expects, from the proposal and its
+  investigation. When an estimate exceeds its limit, it stops before
+  writing the specs and offers a split: two or more smaller changes, each
+  with a name, its scope and the order to build them in. The user
+  chooses to split, in which case the current change keeps the first part
+  and the others are listed for later plans, or to keep the change whole.
+- Once `tasks.md` is written, `compagnon status --json` gives the measured
+  size of the change — scenarios in its delta specs, groups and tasks in
+  `tasks.md` — with the limits that apply. When the measure exceeds a
+  limit the user did not accept, the `propose` summary says so under
+  **To decide** and names the split it would suggest.
+- A run without a user never stops on size: the summary reports it.
+- A new optional configuration key, `propose.split_above`, sets the
+  limits: `scenarios` (default 60), `groups` (default 8) and `files`
+  (default 40). An unknown key under it is an `unknown_config_key`
+  warning; a value that is not a positive whole number is an
+  `unknown_config_value` warning, and the default applies.
+
+## Capabilities
+
+### New Capabilities
+
+### Modified Capabilities
+
+- skills
+- configuration
+
+### Removed Capabilities
+
+## Impact
+
+- `assets/workflows/propose.md`: the size check after the proposal, the
+  size check after the tasks, the summary; the rendered skills under
+  `.claude/skills/`.
+- `crates/compagnon-core`: the size of a change (pure count) and the
+  limits; `crates/compagnon-engine/src/config.rs`: the `propose` key;
+  `crates/compagnon-cli/src/contract.rs` and `commands.rs`: the `size`
+  object of `status --json`.
+- Depends on `apply-pause-per-group`, which introduces
+  `unknown_config_value`: build it after that change is archived.
+- Documentation, `docs/en` and `docs/fr`: `reference/configuration.md`,
+  `reference/json-output.md`, `skills.md`, `workflow.md`.
+
+## Domains
+
+- [ ] security
+- [ ] personal-data
+- [ ] user-interface
+- [ ] performance
+- [ ] operations
+- [x] migration
+
+## Release note
+
+- Added: `/compagnon-propose` estimates the size of a change before writing its specs, and offers to split it into smaller changes when it exceeds 60 scenarios, 8 groups of tasks or 40 files; set the limits with `propose: { split_above: { scenarios, groups, files } }`. You can always keep the change whole.
+- Added: `compagnon status --json` reports the measured size of a change and its limits, under `size`. The `propose` key needs Compagnon 0.9: Compagnon 0.6 to 0.8 warn on it (`unknown_config_key`), so `compagnon validate --strict` fails there, and Compagnon 0.5 and earlier reject the file; raise `compagnon_version` to `">=0.9"` before setting it.
