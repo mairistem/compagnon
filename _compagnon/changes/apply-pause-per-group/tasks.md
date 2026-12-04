@@ -19,7 +19,10 @@
   - `apply_pauses_after_a_group_without_committing`;
   - `apply_does_not_pause_in_a_run_without_a_user_or_with_pause_none`;
   - `apply_resumes_at_the_first_unchecked_task_and_reviews_only_at_the_end`;
-  - `apply_does_not_pause_on_a_group_stopped_by_a_blocker`.
+  - `apply_does_not_pause_on_a_group_stopped_by_a_blocker`;
+  - `apply_final_review_and_summary_cover_every_group` (diff of the whole change, tasks counted from `tasks.md`);
+  - `apply_pause_recommends_a_branch_on_the_default_branch`;
+  - `apply_pause_lists_uncommitted_work_of_earlier_groups`.
 
   These assertions check the skill's text. An automated test of the agent actually pausing, and of a user continuing in a new session, is not possible: the evaluation suite runs each case as one headless session without a user, which by design never pauses. Task 5.1 checks that this path is unchanged.
 - [ ] 3.2 In the same file, when the `developer` has a model and the pause applies, the sub-agent's brief names the current group's tasks only, and it stops after the group's last task. A sub-agent restarted after a stop gets the rest of the current group only. The review and the summary still run once, when every task is checked. Verified by `apply_hands_one_group_at_a_time_to_the_developer_model` and `apply_restarts_the_developer_on_the_rest_of_the_group_after_a_stop` in `workflows.rs` tests, and by the existing apply tests still passing.
@@ -29,13 +32,13 @@
 ## 4. Documentation
 
 - [ ] 4.1 In `docs/en` and `docs/fr` (same chapters, French in vouvoiement):
-  - `reference/configuration.md`: the `apply.pause` key;
+  - `reference/configuration.md`: the `apply.pause` key, with the paragraph "Compagnon 0.7 and earlier do not know this key", which explains that 0.6 and 0.7 warn and fail `validate --strict`, that 0.5 and earlier reject the file, and to raise `compagnon_version` to `">=0.8"` first;
   - `reference/json-output.md`: the `apply` object of `status`;
   - `reference/errors.md`: `unknown_config_value`;
   - `skills.md` and `workflow.md`: the pause after each group and the advice to continue in a fresh session.
 
   Verified by the docs checks (`cargo test -p compagnon-cli docs_checks`) and `compagnon docs --print --lang fr` showing the new sections.
-- [ ] 4.2 Check that the release note of the proposal reaches the changelog through `compagnon changelog`. Verified by `compagnon changelog --json` listing the four items of the proposal's release note: the pause, the `propose` advice, `apply` in `status` with the minimum release, and `unknown_config_value`.
+- [ ] 4.2 Check that the release note of the proposal reaches the changelog through `compagnon changelog`. Verified by `compagnon changelog --json` listing the four items of the proposal's release note: the pause marked **BREAKING** with its two ways out, the `propose` advice, `apply` in `status` with Compagnon 0.8 and what older versions do, and `unknown_config_value`.
 
 ## 5. Evaluation and checks
 

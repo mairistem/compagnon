@@ -145,10 +145,24 @@ not measure it.
 
 ## Migration Plan
 
-- An older Compagnon reading `apply:` reports an `unknown_config_key`
-  warning, and its skills never pause. Nothing breaks, so no
-  `compagnon_version` is required (decision 0013, point 5): the release note
-  says the key needs this release to take effect.
+- The key ships in Compagnon 0.8, the next release (CHANGELOG
+  `[Unreleased]` after 0.7.0). A project that does not set `apply` is
+  unchanged for every version.
+- A project that sets `apply:` is read differently by older versions. On
+  Compagnon 0.6 and 0.7, every command warns (`unknown_config_key`) and the
+  skills never pause, but `compagnon validate --strict` fails, CI included.
+  Compagnon 0.5 and earlier reject the file. The release note and the
+  configuration reference therefore say: raise `compagnon_version` to
+  `">=0.8"`, and any CI pin, before setting the key (decision 0013, point
+  5). This follows what the `review:` and `triggers:` keys did.
+- Scripted runs of `/compagnon-apply` whose prompt does not say to ask no
+  question would now stop after the first group, without the review. The
+  release note marks this **BREAKING** and gives the two ways out: say so
+  in the prompt, or set `apply: { pause: none }`. The evaluation runner's
+  prompts already say it.
+- A group committed on the default branch would fall outside the final
+  review's diff (merge-base of `HEAD` and the default branch). The pause
+  recommends a branch when it runs on the default branch.
 - Skills rendered before this change ignore the new `apply` object of
   `compagnon status --json` (additive field). `compagnon update` re-renders
   them.

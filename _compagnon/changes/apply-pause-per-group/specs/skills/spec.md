@@ -130,8 +130,13 @@ never pauses. At the pause, the skill SHALL, in the user's language:
 - say which group it finished, and how many groups and tasks remain;
 - summarize what the group produced, in a few lines, and how to see it:
   the test or command to run, or what to look at;
-- propose a commit message for the group and list the files it changed,
-  without running any git command that writes;
+- propose a commit message for the group and list the uncommitted files,
+  without running any git command that writes. When an earlier group was
+  not committed, the skill says that the list also holds that group's
+  work, and the message covers every uncommitted group;
+- when the current branch is the repository's default branch, recommend
+  creating a branch for the change before committing, so that the final
+  review still sees every group;
 - recommend continuing in a fresh session, because the change's state is
   in `tasks.md` and `review.md` and a fresh session reads only what the
   next group needs;
@@ -141,7 +146,11 @@ never pauses. At the pause, the skill SHALL, in the user's language:
 The skill SHALL then wait for the user. Saying to continue, in this
 session or in a new one, resumes at the first unchecked task. The pause
 SHALL NOT run the review (`code.review`) or the final summary: they run
-once, when every task is checked, as before.
+once, when every task is checked, as before. They SHALL cover every group
+of the change, whichever session implemented it: the review reads the
+change's diff, which holds the groups committed on the change's branch
+as well as the uncommitted work, and the summary counts the tasks checked
+in `tasks.md`, not those of the current session.
 
 When `apply.pause` is `none`, the skill SHALL run through every task
 without pausing, as before. In a run without a user — a session told to
@@ -173,6 +182,30 @@ finish.
 - **THEN** the skill starts with task 2.1
 - **AND** after task 2.2, with every task checked, it runs the review and
   the final summary instead of pausing
+
+#### Scenario: The final review covers a group committed in an earlier session
+
+- **GIVEN** the same change on a branch `feat/parser`, group 1 committed
+  there after the pause, and group 2 implemented in a fresh session
+- **WHEN** the skill checks task 2.2
+- **THEN** its review reads the files of group 1 and of group 2
+- **AND** its summary counts four tasks done
+
+#### Scenario: Pausing on the default branch
+
+- **GIVEN** the same change, worked on directly on the repository's
+  default branch
+- **WHEN** the skill pauses after group 1
+- **THEN** it recommends creating a branch for the change before
+  committing
+
+#### Scenario: The earlier group was not committed
+
+- **GIVEN** the same change with three groups, the user continuing after
+  the pause of group 1 without committing
+- **WHEN** the skill pauses after group 2
+- **THEN** it lists the uncommitted files of groups 1 and 2, says that
+  the list also holds group 1's work, and proposes one message for both
 
 #### Scenario: The project turns the pause off
 

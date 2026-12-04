@@ -2,20 +2,23 @@
 
 ## Why
 
-Field feedback from a team that used Compagnon on a 16-group change: after
-2.5 days, they had used 98 % of their weekly quota and still felt they had
-seen nothing. Their session logs show the main session re-read about
-430,000 tokens of context on every call. One session had carried planning,
-five implementation steps and the verification, without ever being
-cleared. `/compagnon-apply` runs through every task in one go. Nothing in
-it says that its state already lives on disk (`tasks.md`, `review.md`),
-so a group can be finished, committed, and the next one started in a fresh
-session. The team rebuilt that pause by hand. Compagnon should offer it by
-default.
+A team that used Compagnon on a 16-group change saw no result they could
+check for 2.5 days. `/compagnon-apply` runs through every task in one go,
+and nothing in it says that its state already lives on disk (`tasks.md`,
+`review.md`). So nothing suggests that a group can be finished,
+committed, and the next one started in a fresh session. The team rebuilt
+that pause by hand. This change is accountable for that visibility: a
+result to look at after each group, and a natural point to stop.
+
+The same team used 98 % of its weekly quota. Its session logs show one
+session that carried planning, five implementation steps and the
+verification, re-reading about 430,000 tokens of context on every call.
+That motivates the advice to continue in a fresh session. This change
+does not measure a saving, and does not claim one (design.md).
 
 ## What Changes
 
-- `/compagnon-apply` stops, by default, when it has checked the last task
+- **BREAKING** for scripted runs: `/compagnon-apply` stops, by default, when it has checked the last task
   of a group (a `## N. …` section of `tasks.md`) and unchecked tasks
   remain. At that pause it:
   - summarizes what the group produced;
@@ -78,16 +81,20 @@ default.
 
 ## Release note
 
-- Changed: `/compagnon-apply` now pauses after each group of tasks. It
-  summarizes the group, proposes a commit message, and recommends
-  continuing in a fresh session. Set `apply: { pause: none }` in
-  `_compagnon/config.yaml` to keep running through every task at once.
+- Changed: **BREAKING** `/compagnon-apply` now pauses after each group of
+  tasks. It summarizes the group, proposes a commit message, and
+  recommends continuing in a fresh session. A script or CI job that runs
+  it without a user must say in its prompt to ask no question, or the
+  project must set `apply: { pause: none }`. Otherwise the run stops after
+  the first group, without the review. `apply: { pause: none }` also keeps
+  the previous behavior for interactive use.
 - Changed: `/compagnon-propose` recommends starting the implementation in
   a fresh session.
 - Added: `compagnon status --json` reports the pause that applies, under
-  `apply`. The `apply` key needs this release to take effect: an older
-  Compagnon only reports it with an `unknown_config_key` warning, and its
-  skills never pause.
+  `apply`. The `apply` key needs Compagnon 0.8. Compagnon 0.6 and 0.7 warn
+  on it (`unknown_config_key`), so `compagnon validate --strict` fails
+  there; Compagnon 0.5 and earlier reject the file. Before setting it,
+  raise `compagnon_version` to `">=0.8"` and update any CI pin.
 - Added: an `apply.pause` value this Compagnon does not know is reported
   with the new `unknown_config_value` warning by `compagnon status`,
   `compagnon validate` (which fails with `--strict`) and `compagnon doctor`,
