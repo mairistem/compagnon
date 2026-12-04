@@ -92,13 +92,19 @@ before the first one has taught anything.
 - Creating empty change folders for the later parts. Empty changes fail
   `compagnon validate` (`zero_delta_without_marker`) until planned.
 
-### Decision: Defaults of 60 scenarios, 8 groups and 40 files
+### Decision: Defaults of 60 scenarios, 10 groups and 40 files
 
-Among Compagnon's 81 archived changes, the largest holds 88 scenarios and
-12 groups, and nine in ten stay under about 50 scenarios and 8 groups.
-60 and 8 leave Compagnon's usual changes untouched, flag its largest few,
-and stop the 150-scenario, 16-group plan well before its specs. 40 files
-is an estimate of the same order for a change of 8 groups. A project
+Counted over Compagnon's 81 archived changes (scenario headings of their
+delta specs, group headings of their `tasks.md`): the median change holds
+14 scenarios and 6 groups, nine in ten stay at or under 54 scenarios and
+8 groups, and the largest hold 88 scenarios (in 8 groups) and 12 groups
+(with 10 or 11 scenarios). With 60 scenarios and 10 groups, 8 of the 81
+changes would have stopped, about one in ten, against 12 with a limit of
+8 groups, which would stop small changes with many short groups. The
+150-scenario, 16-group plan stops well before its specs. The archive
+records no files touched per change: 40 files is an assumption, of the
+order of a change of 10 groups of a few files each, to revise once the
+`files` estimates of real plans can be compared with their diffs. A project
 sets its own with `propose: { split_above: { … } }`.
 
 **Alternatives considered**:
@@ -138,9 +144,17 @@ baseline (decision 0008).
 ## Migration Plan
 
 The key is optional: a project that does not set it gets the defaults
-and nothing to migrate. A project that sets it needs Compagnon 0.9:
-Compagnon 0.6 to 0.8 warn `unknown_config_key`, which fails their
+and nothing to migrate. The key ships in Compagnon 0.8, the next release,
+with `apply-pause-per-group`. A project that sets it needs Compagnon 0.8:
+Compagnon 0.6 and 0.7 warn `unknown_config_key`, which fails their
 `validate --strict`, and Compagnon 0.5 and earlier reject the file. The
-documentation says to raise `compagnon_version` to `">=0.9"` first. The
+documentation says to raise `compagnon_version` to `">=0.8"` first.
+
+The stop is a change of default behavior for a script or CI job that runs
+`/compagnon-propose` without saying, in its prompt, to ask no question:
+for a change above the limits, it now gets only the proposal and an
+unanswered question. The release note marks it **BREAKING** with its two
+ways out: tell the session to ask no question, or raise
+`propose.split_above`. The
 `size` object of `status --json` is additive. Rollback: remove the key;
 the defaults apply.

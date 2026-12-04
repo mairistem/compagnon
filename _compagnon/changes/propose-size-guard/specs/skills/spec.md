@@ -14,9 +14,11 @@ When at least one estimate exceeds its limit, the skill SHALL stop before
 writing the specs and, in the user's language:
 
 - give each estimate that exceeds its limit, with the limit;
-- propose a split into two or more changes, each with a kebab-case name,
-  its scope in one or two sentences and its estimated size, in the order
-  to build them, each change under every limit when the scope allows it;
+- propose a split into two or more parts, in the order to build them,
+  each with its scope in one or two sentences and its estimated size,
+  each under every limit when the scope allows it: the first part is the
+  current change, under its existing name; each later part gets a new
+  kebab-case name;
 - end on one request, alone on the last line, quoted: the plain words to
   split the change as proposed; name keeping the change whole as the
   other choice, before that line.
@@ -57,7 +59,7 @@ exceeds its limit.
 - **THEN** the skill writes the proposal, then stops before writing the
   specs
 - **AND** gives the estimates of 150 scenarios and 16 groups against the
-  limits of 60 and 8
+  limits of 60 and 10
 - **AND** proposes at least two changes, each with a name, a scope and an
   estimated size
 - **AND** its last line is the plain request to split the change as
@@ -73,11 +75,13 @@ exceeds its limit.
 
 #### Scenario: The user splits the change
 
-- **GIVEN** the skill stopped on a change estimated too large, proposing
-  `debt-summary-v2` then `debt-detail-v2`
+- **GIVEN** the skill stopped on the change `debt-v2` estimated too large,
+  proposing the summary screens as its first part, under the name
+  `debt-v2`, then the detail screens as `debt-detail-v2`
 - **WHEN** the user asks to split it as proposed
-- **THEN** the proposal covers `debt-summary-v2`'s scope only, and lists
-  `debt-detail-v2` under its Impact as a later change
+- **THEN** the proposal of `debt-v2` covers the summary screens only, and
+  lists `debt-detail-v2` under its Impact as a later change, with its
+  scope
 - **AND** the skill writes the plan of that first part
 - **AND** creates no other change folder
 

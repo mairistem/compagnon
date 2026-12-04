@@ -7,7 +7,7 @@ never produces an `unknown_config_key` warning. Its `split_above` key SHALL
 hold up to three limits, each a whole number of at least 1:
 
 - `scenarios`, default 60: the scenarios of the change's delta specs;
-- `groups`, default 8: the groups of tasks of its `tasks.md`, the
+- `groups`, default 10: the groups of tasks of its `tasks.md`, the
   `## N. …` headings;
 - `files`, default 40: the files of the project its implementation
   touches.
@@ -44,7 +44,7 @@ it. Without `--change`, `status` carries no `size` object.
   specs hold 12 scenarios and whose `tasks.md` holds 3 groups holding
   9 tasks in all
 - **WHEN** the user runs `compagnon status --change <name> --json`
-- **THEN** `size.limits` is `{ scenarios: 60, groups: 8, files: 40,
+- **THEN** `size.limits` is `{ scenarios: 60, groups: 10, files: 40,
   origin: default }`
 - **AND** `size.measured` is `{ scenarios: 12, groups: 3, tasks: 9 }`
 - **AND** `size.over` is empty
@@ -54,7 +54,7 @@ it. Without `--change`, `status` carries no `size` object.
 - **GIVEN** `propose: { split_above: { scenarios: 30 } }`, and a change
   whose delta specs hold 35 scenarios
 - **WHEN** the user runs `compagnon status --change <name> --json`
-- **THEN** `size.limits` is `{ scenarios: 30, groups: 8, files: 40,
+- **THEN** `size.limits` is `{ scenarios: 30, groups: 10, files: 40,
   origin: project }`
 - **AND** `size.over` is `["scenarios"]`
 
@@ -68,7 +68,7 @@ it. Without `--change`, `status` carries no `size` object.
 
 - **GIVEN** `propose: { split_above: { groups: many } }`
 - **WHEN** the user runs `compagnon status --change <name> --json`
-- **THEN** the command succeeds and `size.limits.groups` is `8`
+- **THEN** the command succeeds and `size.limits.groups` is `10`
 - **AND** `status` holds one `unknown_config_value` warning naming
   `propose.split_above.groups` and quoting `many`
 - **AND** `compagnon validate --strict` fails on it at its line
