@@ -56,7 +56,9 @@ Pour aller plus loin : [Relire un plan](guides/review-a-plan.md).
 <details><summary>4. Claude réalise</summary>
 
 Claude réalise les tâches dans l'ordre et lance le test de chacune. Il
-s'arrête au premier doute au lieu de deviner.
+s'arrête au premier doute au lieu de deviner, et fait une pause après
+chaque groupe de tâches pour que vous puissiez regarder le résultat,
+l'enregistrer et continuer dans une nouvelle session.
 Pour aller plus loin : [Rôles](roles.md).
 
 </details>
@@ -160,7 +162,10 @@ s'arrête une fois le plan rédigé et attend votre retour.
    périmètre.
 6. **Vous approuvez.** Le résumé se termine par au plus cinq **points à
    discuter**, les plus graves d'abord, puis ce que **vous seul pouvez
-   décider**. Commencez votre propre relecture par là.
+   décider**. Commencez votre propre relecture par là. Il conseille de
+   réaliser le plan dans une nouvelle session : le plan est enregistré
+   dans le dossier de la modification, et la réalisation n'a pas besoin
+   de la conversation de planification.
 
 Quel rôle travaille à chaque étape, et ce qu'il vérifie : voir
 [Rôles](roles.md).

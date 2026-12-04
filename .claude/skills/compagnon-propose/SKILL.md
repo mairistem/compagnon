@@ -1,12 +1,12 @@
 ---
 name: compagnon-propose
-description: "Create a compagnon change and write all its planning artifacts in one pass — proposal, specs, design, tasks. Use when the user describes what they want to build or fix and a plan ready for implementation is needed. Modifies no code. Detects a ticket identifier (pattern [A-Z]{2,}-\\d+) mentioned in the prompt and enriches the proposal through the Jira MCP configured for the project, if available."
+description: "Create a compagnon change and write all its planning artifacts in one pass — proposal, specs, design, tasks. Use when the user describes what they want to build or fix and a plan ready for implementation is needed. Modifies no code. Detects a ticket identifier (pattern [A-Z]{2,}-\\d+) mentioned in the prompt and enriches the proposal through the Jira MCP configured for the project, if available. Use for requests like \"plan a dark mode\", \"write a proposal for PDF export\", « prépare un plan pour un mode sombre », « rédige une proposition »."
 allowed-tools: "Bash(compagnon:*), Read, Write, Edit, Glob, Grep, mcp__claude_ai_Atlassian_Rovo__getJiraIssue, Agent"
 license: MIT
 metadata:
   generator: compagnon
   version: "0.7.0"
-  checksum: "661f52611fca4188452b82f5f57ca772b7751619706ba23b672cddad2af15c5f"
+  checksum: "0e2dc90af53756cd4a7b2d434e643faaf900739043fa6e82a08e87c2a43d6180"
 ---
 
 Create a change and write its planning artifacts, in one pass.
@@ -18,6 +18,25 @@ complete, stop and present them. Do not move on to implementation in the same
 response: wait for a new request from the user.
 
 ---
+
+## Suggesting the next step
+
+Whenever you tell the user what to do next — the step after this one, the
+way out of a refusal, the fix for a problem you report — give first the
+words to say to you, in plain language and in the language the user writes
+in, then the command in parentheses as a shortcut: say “archive it”
+(shortcut: `/compagnon-archive`). The quoted requests below are written in
+English: say them in the user's language. In French, use French words:
+« modification » (not change), « compétence » (not skill), « spécification »
+(not spec), « déroulé » (not workflow) — say « réalise la modification »,
+not « applique le change ». Never present a command as the
+only way, and never drop the command a reply below names: it stays, as the
+shortcut.
+
+When your reply ends with a next step, end it on that step alone: the last
+line holds one quoted request with its shortcut — one request, never a
+list of options — so that the user can send it as it is. Name any other
+choice before that last line.
 
 ## Input
 
@@ -528,7 +547,12 @@ Summarize:
   instead;
 - **To decide** — from step 7: what only the user can decide, or
   "Nothing to decide";
-- "Review them. When you are ready, ask me to apply this change."
+- the advice to implement in a fresh session — a new session, or the
+  conversation cleared: the plan is saved in the change's folder, and a
+  fresh session does not carry the planning's context into every step of
+  the implementation;
+- "Review them. When you are ready, say “the plan is good, build it”
+  (shortcut: `/compagnon-apply`)." — alone, on the last line.
 
 ## Guardrails
 

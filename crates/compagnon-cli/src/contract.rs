@@ -102,7 +102,30 @@ pub struct StatusV1 {
     /// The project's `compagnon_version`; absent when it sets none.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub version_requirement: Option<VersionRequirementV1>,
+    /// The pause `/compagnon-apply` follows between groups of tasks.
+    /// Additive: skills generated before it ignore it.
+    pub apply: ApplyV1,
     pub status: Vec<StatusEntry>,
+}
+
+/// `apply` in `compagnon status --json`: the pause that applies, and where it
+/// comes from (`project` or `default`).
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ApplyV1 {
+    pub pause: &'static str,
+    pub origin: &'static str,
+}
+
+impl ApplyV1 {
+    /// From the project's valid `apply.pause`, `None` when it sets none.
+    pub fn new(project: Option<compagnon_core::apply::ApplyPause>) -> Self {
+        let (pause, origin) = compagnon_core::apply::resolve(project);
+        Self {
+            pause: pause.as_str(),
+            origin: origin.as_str(),
+        }
+    }
 }
 
 /// `update` in `compagnon status --json`.
@@ -213,6 +236,7 @@ impl StatusV1 {
                 .collect(),
             update: None,
             version_requirement: None,
+            apply: ApplyV1::new(None),
             status: statuses(warnings),
         }
     }
@@ -228,6 +252,12 @@ impl StatusV1 {
                 requirement: requirement.clone(),
                 satisfied: *satisfied,
             });
+        self
+    }
+
+    /// Sets the pause from the project's valid `apply.pause`.
+    pub fn with_apply_pause(mut self, project: Option<compagnon_core::apply::ApplyPause>) -> Self {
+        self.apply = ApplyV1::new(project);
         self
     }
 }
@@ -1964,6 +1994,7 @@ apply:
             "applyRequires",
             "isPlanningComplete",
             "artifacts",
+            "apply",
             "status",
         ] {
             assert!(json.get(field).is_some(), "missing field `{field}`");

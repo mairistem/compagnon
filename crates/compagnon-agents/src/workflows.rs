@@ -284,6 +284,7 @@ pub fn select(requested: Option<&[String]>) -> (Vec<&'static Workflow>, Vec<Warn
 
 #[cfg(test)]
 mod tests {
+    use super::plain_words::{body, plain_request_before};
     use super::*;
 
     #[test]
@@ -1506,6 +1507,171 @@ mod tests {
         );
     }
 
+    /// The pause between groups of the apply skill, as rendered, flattened.
+    fn apply_pause() -> String {
+        let body = body("apply");
+        flat(section(
+            &body,
+            "**The pause between groups.**",
+            "**When the `developer` has a model**",
+        ))
+    }
+
+    fn assert_contains_all(text: &str, needles: &[&str]) {
+        for needle in needles {
+            assert!(text.contains(needle), "missing {needle}: {text}");
+        }
+    }
+
+    #[test]
+    fn apply_pauses_after_a_group_without_committing() {
+        let skill = body("apply");
+        let resolve_step = flat(section(&skill, "### 1. Resolve", "### 2. Read"));
+        assert!(
+            resolve_step.contains("Keep `apply.pause` from the same JSON"),
+            "{resolve_step}"
+        );
+        let pause = apply_pause();
+        assert_contains_all(
+            &pause,
+            &[
+                "The pause applies when `apply.pause` is `group` or absent",
+                "once you have checked the last task of a group while a later group still has unchecked tasks, stop before the next task",
+                "say which group is done, and how many groups and tasks remain",
+                "propose a commit message for the group",
+                "Run no git command that writes — no `git add`, no `git commit`",
+                "recommend continuing in a fresh session",
+                "Then wait for the user.",
+            ],
+        );
+        assert!(plain_request_before(
+            &skill,
+            &["recommend continuing in a fresh session", "last line"],
+            "/compagnon-apply <name>"
+        ));
+        let guardrails = flat(skill.split("## Guardrails").nth(1).unwrap_or_default());
+        assert!(
+            guardrails.contains("it never runs `git add` or `git commit`"),
+            "{guardrails}"
+        );
+    }
+
+    #[test]
+    fn apply_does_not_pause_in_a_run_without_a_user_or_with_pause_none() {
+        let skill = body("apply");
+        let resolve_step = flat(section(&skill, "### 1. Resolve", "### 2. Read"));
+        assert!(
+            resolve_step.contains("`none` means it does not"),
+            "{resolve_step}"
+        );
+        assert_contains_all(
+            &apply_pause(),
+            &[
+                "in a run without a user — a session told to ask no question, such as an evaluation run — never pause, whatever `apply.pause` says, and go on with the next group",
+                "A `tasks.md` with a single group, or with no group heading, never pauses.",
+                "A group whose tasks were all checked before this run started does not cause a pause",
+            ],
+        );
+    }
+
+    #[test]
+    fn apply_resumes_at_the_first_unchecked_task_and_reviews_only_at_the_end() {
+        assert_contains_all(
+            &apply_pause(),
+            &[
+                "resumes at the first unchecked task",
+                "The pause runs neither the review (step 5) nor the summary (step 6): they run once, when every task is checked",
+            ],
+        );
+    }
+
+    #[test]
+    fn apply_does_not_pause_on_a_group_stopped_by_a_blocker() {
+        assert!(
+            apply_pause().contains(
+                "a group stopped by an ambiguity or a blocker is not finished: step 4 applies, not the pause"
+            ),
+            "{}",
+            apply_pause()
+        );
+    }
+
+    #[test]
+    fn apply_final_review_and_summary_cover_every_group() {
+        let body = flat(&body("apply"));
+        assert_contains_all(
+            &body,
+            &[
+                "its diff against the default branch, which holds the groups committed on the change's branch as well as the uncommitted work",
+                "number of tasks done, counted from the boxes checked in `tasks.md` — every group, whichever session implemented it",
+            ],
+        );
+        assert!(
+            apply_pause()
+                .contains("cover every group of the change, whichever session implemented it"),
+            "{}",
+            apply_pause()
+        );
+    }
+
+    #[test]
+    fn apply_pause_recommends_a_branch_on_the_default_branch() {
+        assert!(
+            apply_pause().contains(
+                "when the current branch is the repository's default branch, recommend creating a branch for the change before committing"
+            ),
+            "{}",
+            apply_pause()
+        );
+    }
+
+    #[test]
+    fn apply_pause_lists_uncommitted_work_of_earlier_groups() {
+        assert_contains_all(
+            &apply_pause(),
+            &[
+                "list the uncommitted files",
+                "When an earlier group was not committed, say that the list also holds that group's work, and make the message cover every uncommitted group",
+            ],
+        );
+    }
+
+    #[test]
+    fn apply_hands_one_group_at_a_time_to_the_developer_model() {
+        assert_contains_all(
+            &implement_step(),
+            &[
+                "(when the pause applies, the current group's tasks only, telling it to stop after the group's last task, otherwise every remaining task)",
+                "when the pause applies and the sub-agent has checked the last task of its group, pause as above, without starting a sub-agent for the next group",
+            ],
+        );
+    }
+
+    #[test]
+    fn apply_restarts_the_developer_on_the_rest_of_the_group_after_a_stop() {
+        assert!(
+            implement_step().contains(
+                "start a new sub-agent on the same model for the remaining tasks, with that answer — when the pause applies, the rest of the current group only"
+            ),
+            "{}",
+            implement_step()
+        );
+    }
+
+    #[test]
+    fn propose_recommends_a_fresh_session_for_the_implementation() {
+        let propose = body("propose");
+        let output = flat(section(&propose, "## Output", "## Guardrails"));
+        let advice = output
+            .find("the advice to implement in a fresh session")
+            .expect("the fresh-session advice");
+        assert!(
+            output.contains("the plan is saved in the change's folder"),
+            "{output}"
+        );
+        assert!(advice < output.find("Review them.").unwrap(), "{output}");
+    }
+
     #[test]
     fn the_apply_skill_falls_back_after_two_failures() {
         let step = implement_step();
@@ -1637,7 +1803,7 @@ mod plain_words {
 
     /// Whether a paragraph of `body` holding every one of `markers` gives a
     /// quoted plain request before `command`, which it names as a shortcut.
-    fn plain_request_before(body: &str, markers: &[&str], command: &str) -> bool {
+    pub(super) fn plain_request_before(body: &str, markers: &[&str], command: &str) -> bool {
         body.split("\n\n").any(|paragraph| {
             let flat = paragraph.split_whitespace().collect::<Vec<_>>().join(" ");
             let Some(at) = flat.find(command) else {
@@ -1650,7 +1816,7 @@ mod plain_words {
     }
 
     /// A skill as installed, without its frontmatter.
-    fn body(id: &str) -> String {
+    pub(super) fn body(id: &str) -> String {
         let rendered = crate::claude::ClaudeCode::render(
             find(id).unwrap(),
             "0.6.0",

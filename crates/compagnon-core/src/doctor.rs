@@ -135,6 +135,9 @@ pub struct DoctorFacts {
     /// Keys of the project's `config.yaml` the running compagnon ignores
     /// (`mcp.<key>` inside `mcp`).
     pub unknown_config_keys: Vec<String>,
+    /// Values of the project's `config.yaml` the running compagnon does not
+    /// know under keys it knows, as `key: value` (`apply.pause: task`).
+    pub unknown_config_values: Vec<String>,
     pub roles: RolesFacts,
     /// `(skill name, state)` for every configured workflow.
     pub skills: Vec<(String, SkillState)>,
@@ -265,35 +268,7 @@ pub fn evaluate(facts: &DoctorFacts) -> Vec<Check> {
 
     let version = &facts.version;
     let requirement_unsatisfied = matches!(version.requirement, Some((_, false)));
-    checks.push(if facts.unknown_config_keys.is_empty() {
-        ok(
-            "config.keys",
-            Configuration,
-            "no unknown key in _compagnon/config.yaml",
-        )
-    } else {
-        let keys = facts
-            .unknown_config_keys
-            .iter()
-            .map(|k| format!("`{k}`"))
-            .collect::<Vec<_>>()
-            .join(", ");
-        not_ok(
-            "config.keys",
-            Configuration,
-            Warning,
-            "unknown_config_key",
-            format!("_compagnon/config.yaml has key(s) this compagnon ignores: {keys}"),
-            if requirement_unsatisfied {
-                "compagnon self-update".to_string()
-            } else {
-                format!(
-                    "correct or remove {keys} in _compagnon/config.yaml, \
-                     or run `compagnon self-update` if a newer compagnon added it"
-                )
-            },
-        )
-    });
+    checks.push(config_keys_check(facts, requirement_unsatisfied));
 
     checks.push(roles_check(&facts.roles));
 
@@ -588,6 +563,64 @@ pub fn evaluate(facts: &DoctorFacts) -> Vec<Check> {
     checks
 }
 
+/// `config.keys`: the keys of `_compagnon/config.yaml` this compagnon ignores,
+/// and the values it does not know under keys it knows. One check, so that
+/// the report keeps its ids; its code says which kind it holds, keys first.
+fn config_keys_check(facts: &DoctorFacts, requirement_unsatisfied: bool) -> Check {
+    use CheckGroup::Configuration;
+    use CheckStatus::Warning;
+    if facts.unknown_config_keys.is_empty() && facts.unknown_config_values.is_empty() {
+        return ok(
+            "config.keys",
+            Configuration,
+            "no unknown key in _compagnon/config.yaml",
+        );
+    }
+    let quote = |items: &[String]| {
+        items
+            .iter()
+            .map(|k| format!("`{k}`"))
+            .collect::<Vec<_>>()
+            .join(", ")
+    };
+    let keys = quote(&facts.unknown_config_keys);
+    let values = quote(&facts.unknown_config_values);
+    let mut parts = Vec::new();
+    if !keys.is_empty() {
+        parts.push(format!("key(s) this compagnon ignores: {keys}"));
+    }
+    if !values.is_empty() {
+        parts.push(format!(
+            "value(s) this compagnon does not know, replaced by their default: {values}"
+        ));
+    }
+    let code = if keys.is_empty() {
+        "unknown_config_value"
+    } else {
+        "unknown_config_key"
+    };
+    let named = [keys, values]
+        .into_iter()
+        .filter(|s| !s.is_empty())
+        .collect::<Vec<_>>()
+        .join(", ");
+    not_ok(
+        "config.keys",
+        Configuration,
+        Warning,
+        code,
+        format!("_compagnon/config.yaml has {}", parts.join("; ")),
+        if requirement_unsatisfied {
+            "compagnon self-update".to_string()
+        } else {
+            format!(
+                "correct or remove {named} in _compagnon/config.yaml, \
+                 or run `compagnon self-update` if a newer compagnon added it"
+            )
+        },
+    )
+}
+
 /// `config.roles`: informational — it lists the roles in effect, and only
 /// warns when a setting is invalid, which `validate` already counts.
 fn roles_check(roles: &RolesFacts) -> Check {
@@ -669,6 +702,7 @@ mod tests {
                 latest_known: Some("0.6.0".into()),
             },
             unknown_config_keys: Vec::new(),
+            unknown_config_values: Vec::new(),
             roles: RolesFacts {
                 active: vec!["analyst".into(), "developer".into()],
                 on_domain: Vec::new(),
@@ -1081,6 +1115,43 @@ mod tests {
         let fix = keys.fix.as_deref().unwrap();
         assert!(fix.starts_with("correct or remove"), "{fix}");
         assert_eq!(summary(&checks).1, 0, "never counted as missing");
+    }
+
+    #[test]
+    fn unknown_config_values_are_a_warning() {
+        let facts = DoctorFacts {
+            unknown_config_values: vec!["apply.pause: task".into()],
+            ..complete()
+        };
+        let checks = evaluate(&facts);
+        let keys = check(&checks, "config.keys");
+        assert_eq!(keys.status, CheckStatus::Warning);
+        assert_eq!(keys.code, "unknown_config_value");
+        assert!(
+            keys.message.contains("`apply.pause: task`"),
+            "{}",
+            keys.message
+        );
+        assert!(
+            keys.fix
+                .as_deref()
+                .unwrap()
+                .starts_with("correct or remove")
+        );
+        assert_eq!(summary(&checks).1, 0, "never counted as missing");
+
+        let both = evaluate(&DoctorFacts {
+            unknown_config_keys: vec!["review_policy".into()],
+            unknown_config_values: vec!["apply.pause: task".into()],
+            ..complete()
+        });
+        let keys = check(&both, "config.keys");
+        assert_eq!(keys.code, "unknown_config_key", "keys first");
+        assert!(
+            keys.message.contains("`apply.pause: task`"),
+            "{}",
+            keys.message
+        );
     }
 
     #[test]

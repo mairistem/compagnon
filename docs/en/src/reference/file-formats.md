@@ -611,6 +611,7 @@ may be reworded between versions; codes are not.
 | `delta_section_empty` | warning | A delta section has no entry, so nothing of it is merged |
 | `decision_unsealed` | warning | An accepted or superseded local decision has no seal |
 | `unknown_config_key` | warning | `_compagnon/config.yaml` holds a top-level or `mcp` key this Compagnon does not know — see [Unknown keys](configuration.md#unknown-keys) |
+| `unknown_config_value` | warning | `_compagnon/config.yaml` gives `apply.pause` a value this Compagnon does not know; `group` applies — see [apply](configuration.md#apply) |
 | `decision_orphan_seal` | warning | A seal has no matching decision |
 | `decision_supersedes_unknown` | warning | `supersedes` names an unknown decision |
 | `decision_id_collision` | warning | A local and an inherited decision share an id |

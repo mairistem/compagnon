@@ -176,7 +176,7 @@ tableau ci-dessous ; `pr_template` n'apparaît que pour un dépôt GitHub.
 |---|---|---|
 | `config.rules` | `configuration` | `rules_missing` |
 | `config.language` | `configuration` | `language_missing` |
-| `config.keys` | `configuration` | `unknown_config_key` (avertissement) |
+| `config.keys` | `configuration` | `unknown_config_key` (avertissement) ; `unknown_config_value` (avertissement) quand seules des valeurs sont inconnues |
 | `config.roles` | `configuration` | `roles_invalid` (avertissement) ; lorsqu'il est `ok`, `message` liste les rôles actifs, les rôles actifs selon le domaine avec leurs domaines, et les rôles désactivés |
 | `skills` | `configuration` | `skills_missing`, `skills_outdated`, `skills_review_mode` |
 | `sources` | `configuration` | `source_unpinned`, `lock_stale` (avertissement) |
@@ -358,6 +358,10 @@ son code dans `status`.
     "requirement": ">=0.5",
     "satisfied": true
   },
+  "apply": {
+    "pause": "group",
+    "origin": "default"
+  },
   "status": []
 }
 ```
@@ -375,6 +379,13 @@ jamais réussi. `versionRequirement` est présent lorsque `_compagnon/config.yam
 définit `compagnon_version` : `requirement` est sa valeur, `satisfied` indique si
 la version en cours la respecte. Ces deux objets s'ajoutent sans rien
 changer : un consommateur qui les ignore lit le document comme avant.
+
+`apply` est toujours présent : `pause` est la pause entre groupes de
+tâches que suit `/compagnon-apply`, `group` ou `none`, et `origin` vaut
+`project` quand `_compagnon/config.yaml` définit un `apply.pause` valide,
+`default` sinon. Une valeur inconnue donne `group` et `default`, avec un
+avertissement `unknown_config_value` dans `status`. L'objet apparaît avec
+Compagnon 0.8 et s'ajoute sans rien changer.
 
 ### self-update
 

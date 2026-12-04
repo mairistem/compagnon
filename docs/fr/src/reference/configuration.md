@@ -68,6 +68,9 @@ triggers:
 
 review:
   mode: isolated
+
+apply:
+  pause: group
 ```
 
 ## schema
@@ -403,6 +406,45 @@ définit. Lorsque vous la définissez, relevez `compagnon_version` jusqu'à la
 version qui l'a introduite, pour que chaque Compagnon qui lit le dépôt,
 intégration continue comprise, la comprenne.
 
+## apply
+
+Le rythme de la réalisation par `/compagnon-apply`. Projet uniquement,
+jamais héritée.
+
+| Clé | Signification |
+|---|---|
+| `pause` | `group` (par défaut) : la compétence s'arrête après la dernière tâche de chaque groupe de `tasks.md` — les tâches sous un même titre `## N. …` — tant qu'un groupe suivant a des tâches non cochées. `none` : elle enchaîne toutes les tâches sans pause |
+
+```yaml
+apply:
+  pause: none
+```
+
+À la pause, la compétence dit quel groupe est terminé et ce qu'il reste,
+comment voir le résultat, liste les fichiers non enregistrés dans git et
+propose un message d'[enregistrement](../glossary.md#enregistrement) —
+elle n'enregistre jamais rien elle-même —, conseille de créer une
+branche si vous êtes sur la branche par défaut, et conseille de continuer
+dans une nouvelle session. Une exécution sans utilisateur, comme une
+évaluation, ne fait jamais de pause, pas plus qu'un `tasks.md` d'un seul
+groupe. La relecture et le résumé ont lieu une seule fois, à la fin, sur
+tous les groupes. Voir [Demander à Claude](../skills.md#pour-réaliser-une-modification-planifiée-compagnon-apply).
+
+`compagnon status --json` donne la pause en vigueur et son origine
+(`apply.pause`, `apply.origin`). Une valeur inconnue, comme
+`pause: task`, ou un `apply` qui n'est pas une table, produit
+l'avertissement `unknown_config_value`, et `group` s'applique ; une clé
+inconnue sous `apply` produit l'avertissement `unknown_config_key`
+(`apply.<clé>`).
+
+**Compagnon 0.7 et les versions antérieures ne connaissent pas cette
+clé.** Compagnon 0.6 et 0.7 émettent l'avertissement
+`unknown_config_key`, qui fait échouer leur `compagnon validate --strict`,
+et enchaînent toutes les tâches comme avant ; Compagnon 0.5 et les versions
+antérieures rejettent le fichier. Avant de la définir, relevez
+`compagnon_version` à `">=0.8"`, pour que chaque Compagnon qui lit le dépôt,
+intégration continue comprise, la comprenne.
+
 ## Clés inconnues
 
 Une version plus récente de Compagnon peut ajouter des clés qu'une version plus
@@ -415,6 +457,7 @@ inconnues sont traitées selon ce que produirait le fait de les ignorer :
 | premier niveau | avertissement `unknown_config_key`, clé ignorée | chaque clé est une fonctionnalité indépendante : le reste de la configuration s'applique |
 | `mcp` | avertissement `unknown_config_key` (`mcp.<clé>`), clé ignorée | un outil inconnu laisse seulement cette intégration non configurée |
 | `review` | avertissement `unknown_config_key` (`review.<clé>`), clé ignorée | un réglage de relecture inconnu laisse la relecture telle qu'elle était |
+| `apply` | avertissement `unknown_config_key` (`apply.<clé>`), clé ignorée | un réglage inconnu laisse la pause telle qu'elle était |
 | une entrée de `inherits` | erreur `invalid` | l'ignorer ferait lire une autre source que celle que vous avez décrite |
 | `changelog` | erreur `invalid` | l'ignorer ferait écrire un autre fichier à `compagnon changelog --write` |
 | une entrée de `roles` | avertissement `unknown_config_key` (`roles.<id>.<clé>`), clé ignorée | le reste de la table du rôle s'applique ; une clé dont l'oubli ferait disparaître une relecture s'accompagne d'un `compagnon_version` relevé |
@@ -446,7 +489,10 @@ avec son propre code, pour que vous sachiez quel fichier ouvrir :
 
 Une *valeur* que Compagnon ne connaît pas — un `review.mode`, une activation de
 rôle, un `status` d'ADR — reste une erreur : on ne peut pas l'ignorer sans
-deviner ce que vous vouliez dire. Les fichiers que Compagnon écrit lui-même
+deviner ce que vous vouliez dire. L'exception est `apply.pause` : aucune
+vérification n'en dépend, donc une valeur inconnue produit l'avertissement
+`unknown_config_value` et la pause reste `group`, au pire une pause de
+trop. Les fichiers que Compagnon écrit lui-même
 portent leur format : un `_compagnon/decisions/seal.yaml` d'une `version` plus
 récente est refusé avec `seal_version_unsupported`, qui renvoie à
 `compagnon self-update`. Cette politique est la décision 0013 du dépôt de Compagnon.

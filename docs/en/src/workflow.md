@@ -53,7 +53,8 @@ Go further: [Reviewing a plan](guides/review-a-plan.md).
 <details><summary>4. Claude builds</summary>
 
 Claude does the tasks in order and runs each one's test. It stops at the
-first doubt instead of guessing.
+first doubt instead of guessing, and pauses after each group of tasks so
+you can look at the result, commit it and continue in a fresh session.
 Go further: [Roles](roles.md).
 
 </details>
@@ -150,7 +151,9 @@ and waits for you.
    reviewer checks each answer once. This pass never adds scope.
 6. **You approve.** The summary ends with up to five **points to
    discuss**, most serious first, then what **only you can decide**.
-   Start your own review there.
+   Start your own review there. It recommends building the plan in a
+   fresh session: the plan is saved in the change's folder, and the
+   implementation does not need the planning's conversation.
 
 Which role works at each step, and what it checks, is in [Roles](roles.md).
 

@@ -2,6 +2,7 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 use compagnon_core::Layout;
+use compagnon_core::apply::ApplyPause;
 use compagnon_core::config::DEFAULT_LANGUAGE;
 use compagnon_core::detect::locale::is_valid_language_code;
 use compagnon_core::review::ReviewMode;
@@ -31,6 +32,7 @@ pub const PROJECT_KEYS: &[&str] = &[
     "roles",
     "triggers",
     "review",
+    "apply",
 ];
 
 /// The keys of the `review:` section this compagnon knows. Each file applies
@@ -42,7 +44,15 @@ pub const REVIEW_KEYS: &[&str] = &["mode"];
 
 /// The sections of `_compagnon/config.yaml` whose unknown keys warn, with the
 /// keys this compagnon knows in each.
-const SECTION_KEYS: &[(&str, &[&str])] = &[("mcp", MCP_KEYS), ("review", REVIEW_KEYS)];
+const SECTION_KEYS: &[(&str, &[&str])] = &[
+    ("mcp", MCP_KEYS),
+    ("review", REVIEW_KEYS),
+    ("apply", APPLY_KEYS),
+];
+
+/// The keys of the `apply:` section this compagnon knows. Tolerant like
+/// `review`: a newer compagnon may add a setting there.
+pub const APPLY_KEYS: &[&str] = &["pause"];
 
 /// The keys of the `mcp:` section this compagnon knows. The section grows one
 /// tool per integration, and ignoring an unknown tool only leaves that
@@ -52,6 +62,26 @@ pub const MCP_KEYS: &[&str] = &["jira_tool"];
 /// The code of the warning (and of the validate finding, and of the doctor
 /// check) for a key this compagnon ignores.
 pub const UNKNOWN_CONFIG_KEY: &str = "unknown_config_key";
+
+/// The code of the warning (and of the validate finding, and of the doctor
+/// check) for a value this compagnon does not know, under a key it knows.
+/// Only for a value whose ignoring weakens no check (decision 0013):
+/// `apply.pause`.
+pub const UNKNOWN_CONFIG_VALUE: &str = "unknown_config_value";
+
+/// A value of `_compagnon/config.yaml` this compagnon does not know, under a
+/// key it knows; the default applies instead.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct UnknownValue {
+    /// The key, dotted: `apply.pause`.
+    pub key: String,
+    /// The value as written.
+    pub value: String,
+    /// The values this compagnon accepts, for the message: `group or none`.
+    pub accepted: String,
+    /// The 1-based line of the key.
+    pub line: usize,
+}
 
 /// A key of `_compagnon/config.yaml` this compagnon does not know — `mcp.<key>`
 /// inside `mcp`, `roles.<id>.<key>` inside a role's mapping.
@@ -118,6 +148,18 @@ pub struct ProjectConfig {
     /// not read.
     #[serde(skip)]
     pub review_mode: Option<ReviewMode>,
+    /// `apply:` as written; read by [`load`] into `apply_pause`, leniently:
+    /// an unknown value is a warning, never an error.
+    #[serde(default)]
+    pub apply: Option<serde_norway::Value>,
+    /// `apply.pause`, when the project sets a value this compagnon knows —
+    /// project only: an inherited source's is not read.
+    #[serde(skip)]
+    pub apply_pause: Option<ApplyPause>,
+    /// Values this compagnon does not know under keys it knows, in file
+    /// order.
+    #[serde(skip)]
+    pub unknown_values: Vec<UnknownValue>,
     /// Top-level, `mcp`, `review` and role-mapping keys this compagnon
     /// ignored, in file order.
     #[serde(skip)]
@@ -220,6 +262,12 @@ pub struct ResolvedConfig {
     /// The project's `review.mode`; `None` when not set. An inherited
     /// source's is not read: the way the team reviews is its own.
     pub review_mode: Option<ReviewMode>,
+    /// The project's `apply.pause`; `None` when not set, or set to a value
+    /// this compagnon does not know (reported in `unknown_values`). An
+    /// inherited source's is not read: how the team implements is its own.
+    pub apply_pause: Option<ApplyPause>,
+    /// The project's unknown values under known keys.
+    pub unknown_values: Vec<UnknownValue>,
     /// The project's unknown keys — inherited sources' are not reported:
     /// only their context and rules are read.
     pub unknown_keys: Vec<UnknownKey>,
@@ -265,7 +313,74 @@ pub fn load(fs: &dyn FileSystem, path: &Path) -> Result<Option<ProjectConfig>> {
             reason,
         }
     })?;
+    let (pause, unknown) = read_apply_pause(config.apply.as_ref(), &raw);
+    config.apply_pause = pause;
+    config.unknown_values = unknown.into_iter().collect();
     Ok(Some(config))
+}
+
+/// `apply.pause` from the `apply:` value as written: the pause when it is
+/// one this compagnon knows, `None` when it is absent, and the unknown
+/// value otherwise — an `apply` that is not a mapping included. Lenient
+/// on purpose (decision 0013): ignoring the value only means one pause too
+/// many, which weakens no check.
+pub fn read_apply_pause(
+    apply: Option<&serde_norway::Value>,
+    raw: &str,
+) -> (Option<ApplyPause>, Option<UnknownValue>) {
+    let unknown = |value: &serde_norway::Value, line: usize| UnknownValue {
+        key: "apply.pause".to_string(),
+        value: yaml_text(value),
+        accepted: ApplyPause::allowed(),
+        line,
+    };
+    let Some(apply) = apply.filter(|value| !value.is_null()) else {
+        return (None, None);
+    };
+    let Some(mapping) = apply.as_mapping() else {
+        return (None, Some(unknown(apply, key_line(raw, None, "apply"))));
+    };
+    match mapping.get("pause") {
+        None | Some(serde_norway::Value::Null) => (None, None),
+        Some(value) => match value.as_str().and_then(ApplyPause::parse) {
+            Some(pause) => (Some(pause), None),
+            None => (
+                None,
+                Some(unknown(value, key_line(raw, Some("apply"), "pause"))),
+            ),
+        },
+    }
+}
+
+/// A YAML value on one line, for a message: a string as written, anything
+/// else as YAML.
+fn yaml_text(value: &serde_norway::Value) -> String {
+    match value.as_str() {
+        Some(text) => text.to_string(),
+        None => serde_norway::to_string(value)
+            .map(|text| text.trim().replace('\n', " "))
+            .unwrap_or_default(),
+    }
+}
+
+/// The message of a warning or finding about a value this compagnon does not
+/// know, under a key it knows: the key, the value, the accepted values, the
+/// default that applies, and the way out (decision 0013).
+pub fn unknown_value_message(
+    file: &str,
+    unknown: &UnknownValue,
+    default: &str,
+    compagnon_version: Option<&str>,
+) -> String {
+    let requirement = compagnon_version
+        .map(|r| format!(" (it requires compagnon_version: \"{r}\")"))
+        .unwrap_or_default();
+    format!(
+        "{file}: `{}: {}` is not a value this compagnon knows; it accepts {}, \
+         and uses `{default}` meanwhile. The project may need a newer compagnon{requirement} \
+         — run `compagnon self-update`, or correct the value if it is a typo",
+        unknown.key, unknown.value, unknown.accepted
+    )
 }
 
 /// Reads an inherited source's `config.yaml`. Neither the review mode nor
@@ -525,6 +640,17 @@ pub fn resolve(fs: &dyn FileSystem, env: &dyn Env, layout: &Layout) -> Result<Re
             )
         })
         .collect();
+    warnings.extend(project.unknown_values.iter().map(|u| {
+        Warning::new(
+            UNKNOWN_CONFIG_VALUE,
+            unknown_value_message(
+                CONFIG_FILE,
+                u,
+                ApplyPause::default().as_str(),
+                project.compagnon_version.as_deref(),
+            ),
+        )
+    }));
 
     // Sources first, in declared order: they are more general than the
     // project, which must be able to refine them last.
@@ -642,6 +768,8 @@ pub fn resolve(fs: &dyn FileSystem, env: &dyn Env, layout: &Layout) -> Result<Re
         triggers: project.triggers.clone(),
         triggers_line: project.triggers_line,
         review_mode: project.review_mode,
+        apply_pause: project.apply_pause,
+        unknown_values: project.unknown_values.clone(),
         unknown_keys: project.unknown_keys.clone(),
         warnings,
     })
@@ -835,12 +963,13 @@ mod tests {
              mcp:\n  jira_tool: t\nchangelog:\n  exclude: []\ncompagnon_version: \">=0.5\"\n\
              roles:\n  newcomer: never\n\
              triggers:\n  - domain: security\n    paths: [src/auth/**]\n\
-             review:\n  mode: isolated\n",
+             review:\n  mode: isolated\n\
+             apply:\n  pause: none\n",
         )
         .unwrap()
         .unwrap();
         assert!(config.unknown_keys.is_empty(), "{:?}", config.unknown_keys);
-        assert_eq!(PROJECT_KEYS.len(), 12, "a new key belongs in this test too");
+        assert_eq!(PROJECT_KEYS.len(), 13, "a new key belongs in this test too");
     }
 
     #[test]
@@ -1113,6 +1242,113 @@ mod tests {
             );
         let config = resolve(&fs, &env_with_home(), &Layout::new("/p")).unwrap();
         assert_eq!(config.review_mode, None);
+        assert_eq!(config.context.len(), 1);
+    }
+
+    #[test]
+    fn apply_pause_defaults_to_group() {
+        let fs =
+            MemoryFileSystem::new().with_file("/p/_compagnon/config.yaml", "schema: spec-driven\n");
+        let config = resolve(&fs, &env_with_home(), &Layout::new("/p")).unwrap();
+        assert_eq!(
+            config.apply_pause, None,
+            "no project value: the default applies"
+        );
+        assert!(config.unknown_values.is_empty());
+        assert!(config.warnings.is_empty(), "{:?}", config.warnings);
+        let empty = load_str("apply:\n").unwrap().unwrap();
+        assert_eq!(empty.apply_pause, None, "an empty `apply:` sets nothing");
+        assert!(empty.unknown_values.is_empty());
+    }
+
+    #[test]
+    fn apply_pause_none_is_read_from_the_project() {
+        let config = load_str("apply:\n  pause: none\n").unwrap().unwrap();
+        assert_eq!(config.apply_pause, Some(ApplyPause::Never));
+        let config = load_str("apply:\n  pause: group\n").unwrap().unwrap();
+        assert_eq!(config.apply_pause, Some(ApplyPause::Group));
+        assert!(config.unknown_keys.is_empty());
+    }
+
+    #[test]
+    fn an_unknown_apply_pause_value_warns_and_falls_back_to_group() {
+        let fs = MemoryFileSystem::new().with_file(
+            "/p/_compagnon/config.yaml",
+            "compagnon_version: \">=0.8\"\nschema: spec-driven\napply:\n  pause: task\n",
+        );
+        let config = resolve(&fs, &env_with_home(), &Layout::new("/p")).unwrap();
+        assert_eq!(config.apply_pause, None);
+        assert_eq!(
+            config.unknown_values,
+            [UnknownValue {
+                key: "apply.pause".into(),
+                value: "task".into(),
+                accepted: "group or none".into(),
+                line: 4,
+            }]
+        );
+        assert_eq!(config.warnings.len(), 1, "{:?}", config.warnings);
+        let warning = &config.warnings[0];
+        assert_eq!(warning.code, UNKNOWN_CONFIG_VALUE);
+        for part in [
+            "`apply.pause: task`",
+            "group or none",
+            "`group`",
+            ">=0.8",
+            "compagnon self-update",
+        ] {
+            assert!(
+                warning.message.contains(part),
+                "{part}: {}",
+                warning.message
+            );
+        }
+
+        let scalar = load_str("apply: none\n").unwrap().unwrap();
+        assert_eq!(
+            scalar.apply_pause, None,
+            "an `apply` that is not a mapping sets nothing"
+        );
+        assert_eq!(scalar.unknown_values.len(), 1);
+        assert_eq!(scalar.unknown_values[0].value, "none");
+        assert_eq!(scalar.unknown_values[0].line, 1);
+    }
+
+    #[test]
+    fn an_unknown_apply_key_warns() {
+        let fs = MemoryFileSystem::new().with_file(
+            "/p/_compagnon/config.yaml",
+            "apply:\n  pause: group\n  budget: 3\n",
+        );
+        let config = resolve(&fs, &env_with_home(), &Layout::new("/p")).unwrap();
+        assert_eq!(config.apply_pause, Some(ApplyPause::Group));
+        assert_eq!(
+            config.unknown_keys,
+            [UnknownKey {
+                key: "apply.budget".into(),
+                line: 3
+            }]
+        );
+        assert_eq!(config.warnings.len(), 1);
+        assert_eq!(config.warnings[0].code, UNKNOWN_CONFIG_KEY);
+        assert!(config.warnings[0].message.contains("`apply.budget`"));
+    }
+
+    #[test]
+    fn an_inherited_source_apply_is_not_read() {
+        let fs = MemoryFileSystem::new()
+            .with_file(
+                "/p/_compagnon/config.yaml",
+                "inherits:\n  - path: /shared\n",
+            )
+            .with_file(
+                "/shared/_compagnon/config.yaml",
+                "context: shared\napply:\n  pause: task\n",
+            );
+        let config = resolve(&fs, &env_with_home(), &Layout::new("/p")).unwrap();
+        assert_eq!(config.apply_pause, None);
+        assert!(config.unknown_values.is_empty());
+        assert!(config.warnings.is_empty(), "{:?}", config.warnings);
         assert_eq!(config.context.len(), 1);
     }
 

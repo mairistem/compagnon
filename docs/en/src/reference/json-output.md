@@ -170,7 +170,7 @@ repositories. `summary.missing` drives the exit status of `--strict`.
 |---|---|---|
 | `config.rules` | `configuration` | `rules_missing` |
 | `config.language` | `configuration` | `language_missing` |
-| `config.keys` | `configuration` | `unknown_config_key` (warning) |
+| `config.keys` | `configuration` | `unknown_config_key` (warning); `unknown_config_value` (warning) when only values are unknown |
 | `config.roles` | `configuration` | `roles_invalid` (warning); when `ok`, `message` lists the active roles, the roles active on domain with their domains, and the disabled ones |
 | `skills` | `configuration` | `skills_missing`, `skills_outdated`, `skills_review_mode` |
 | `sources` | `configuration` | `source_unpinned`, `lock_stale` (warning) |
@@ -350,6 +350,10 @@ and its code in `status`.
     "requirement": ">=0.5",
     "satisfied": true
   },
+  "apply": {
+    "pause": "group",
+    "origin": "default"
+  },
   "status": []
 }
 ```
@@ -367,6 +371,13 @@ disabled (`CI`, `COMPAGNON_NO_UPDATE_CHECK=1`) or has never succeeded.
 `compagnon_version`: `requirement` is its value, `satisfied` whether the running
 version matches it. Both objects are additive: a consumer that ignores them
 reads the document as before.
+
+`apply` is always present: `pause` is the pause between groups of tasks
+that `/compagnon-apply` follows, `group` or `none`, and `origin` is
+`project` when `_compagnon/config.yaml` sets a valid `apply.pause`,
+`default` otherwise. An unknown value gives `group` and `default`, with an
+`unknown_config_value` warning in `status`. The object appears with
+Compagnon 0.8 and is additive.
 
 ### self-update
 

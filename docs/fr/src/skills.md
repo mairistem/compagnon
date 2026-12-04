@@ -123,6 +123,16 @@ L'indice : un plan existe et vous le validez.
 - « Le plan me va, réalise la modification. »
 - « Réalise les tâches de add-dark-mode. »
 
+Claude fait une pause après chaque groupe de tâches : il dit ce que le
+groupe a produit et comment le voir, liste les fichiers non enregistrés
+dans git et propose un message d'enregistrement — c'est vous qui
+enregistrez —, puis conseille de continuer dans une nouvelle session,
+puisque l'avancement de la modification est conservé dans `tasks.md`.
+Dites alors « continue la modification add-dark-mode », dans cette
+session ou une nouvelle. La relecture et le résumé viennent une seule
+fois, à la fin, et couvrent tous les groupes. Pour réaliser sans pause,
+définissez [`apply: { pause: none }`](reference/configuration.md#apply).
+
 ### Pour réviser un plan (`/compagnon-update`)
 
 L'indice : vous voulez modifier un plan déjà rédigé, avant sa réalisation.

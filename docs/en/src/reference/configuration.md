@@ -67,6 +67,9 @@ triggers:
 
 review:
   mode: isolated
+
+apply:
+  pause: group
 ```
 
 ## schema
@@ -376,6 +379,41 @@ refuse a `change.yaml` that sets it. When you set it, raise
 `compagnon_version` to the release that introduced it, so every Compagnon that
 reads the repository, CI included, understands it.
 
+## apply
+
+How `/compagnon-apply` paces the implementation. Project only, never
+inherited.
+
+| Key | Meaning |
+|---|---|
+| `pause` | `group` (default): the skill stops after the last task of each group of `tasks.md` — the tasks under one `## N. …` heading — while a later group has unchecked tasks. `none`: it runs through every task without pausing |
+
+```yaml
+apply:
+  pause: none
+```
+
+At the pause, the skill says which group is done and what remains, how to
+see the result, lists the uncommitted files and proposes a commit message
+— it never commits — recommends creating a branch when you are on the
+default branch, and recommends continuing in a fresh session. A run
+without a user, such as an evaluation run, never pauses, nor does a
+`tasks.md` with a single group. The review and the summary run once, at
+the end, over every group. See [Skills](../skills.md#to-build-a-planned-change-compagnon-apply).
+
+`compagnon status --json` gives the pause in effect and where it comes
+from (`apply.pause`, `apply.origin`). An unknown value, such as
+`pause: task`, or an `apply` that is not a mapping, is an
+`unknown_config_value` warning, and `group` applies; an unknown key under
+`apply` is an `unknown_config_key` warning (`apply.<key>`).
+
+**Compagnon 0.7 and earlier do not know this key.** Compagnon 0.6 and 0.7
+warn `unknown_config_key`, which fails their `compagnon validate
+--strict`, and run through every task as before; Compagnon 0.5 and earlier
+reject the file. Before you set it, raise `compagnon_version` to
+`">=0.8"`, so every Compagnon that reads the repository, CI included,
+understands it.
+
 ## Unknown keys
 
 A newer Compagnon may add keys an older one does not know. So that an older Compagnon
@@ -387,6 +425,7 @@ keys are treated according to what ignoring them would do:
 | top level | warning `unknown_config_key`, key ignored | each key is an independent feature: the rest of the configuration still applies |
 | `mcp` | warning `unknown_config_key` (`mcp.<key>`), key ignored | an unknown tool only leaves that integration unconfigured |
 | `review` | warning `unknown_config_key` (`review.<key>`), key ignored | an unknown review setting leaves the review as it was |
+| `apply` | warning `unknown_config_key` (`apply.<key>`), key ignored | an unknown setting leaves the pause as it was |
 | an `inherits` entry | error `invalid` | ignoring it would read another source than the one you described |
 | `changelog` | error `invalid` | ignoring it would make `compagnon changelog --write` write another file |
 | a `roles` entry | warning `unknown_config_key` (`roles.<id>.<key>`), key ignored | the rest of the role's mapping still applies; a key whose ignoring would drop a review comes with a raised `compagnon_version` |
@@ -417,7 +456,9 @@ code, so you know which file to open:
 
 A *value* Compagnon does not know — a `review.mode`, a role activation, an ADR
 `status` — stays an error: it cannot be ignored without guessing what you
-meant. Files Compagnon writes itself carry their format: a
+meant. The exception is `apply.pause`: no check depends on it, so an
+unknown value is an `unknown_config_value` warning and the pause stays
+`group`, the worst case being one pause too many. Files Compagnon writes itself carry their format: a
 `_compagnon/decisions/seal.yaml` of a newer `version` is refused with
 `seal_version_unsupported`, which points to `compagnon self-update`. The policy
 is decision 0013 of Compagnon's repository.

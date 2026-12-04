@@ -1,12 +1,12 @@
 ---
 name: compagnon-archive
-description: "Close a compagnon change: merge its deltas into the main specs and move the folder to the dated archive. Refuses to act if validation reports errors, and then points to `compagnon validate` for the details."
+description: "Close a compagnon change: merge its deltas into the main specs and move the folder to the dated archive. Refuses to act if validation reports errors, and then points to `compagnon validate` for the details. Use for requests like \"the change is done, archive it\", \"close the change\", « archive la modification », « la modification est terminée, archive-la »."
 allowed-tools: "Bash(compagnon:*), Read"
 license: MIT
 metadata:
   generator: compagnon
   version: "0.7.0"
-  checksum: "c5480abeeabeb785b55e44f23e5cf1bde534ece1439412268c78193482a1969a"
+  checksum: "67e21fec1ad13e3289cf164ff8bd2f4dec01978ea1b96a3458d444840dcf2c49"
 ---
 
 Close a compagnon change: merge its deltas into the main specs and move the
@@ -20,6 +20,25 @@ folder to `_compagnon/changes/archive/<date>-<name>/`.
 and points to `compagnon validate` for the details.
 
 ---
+
+## Suggesting the next step
+
+Whenever you tell the user what to do next — the step after this one, the
+way out of a refusal, the fix for a problem you report — give first the
+words to say to you, in plain language and in the language the user writes
+in, then the command in parentheses as a shortcut: say “archive it”
+(shortcut: `/compagnon-archive`). The quoted requests below are written in
+English: say them in the user's language. In French, use French words:
+« modification » (not change), « compétence » (not skill), « spécification »
+(not spec), « déroulé » (not workflow) — say « réalise la modification »,
+not « applique le change ». Never present a command as the
+only way, and never drop the command a reply below names: it stays, as the
+shortcut.
+
+When your reply ends with a next step, end it on that step alone: the last
+line holds one quoted request with its shortcut — one request, never a
+list of options — so that the user can send it as it is. Name any other
+choice before that last line.
 
 ## Input
 
@@ -65,7 +84,8 @@ In the first two cases, ask one question with two answers:
 Never ask again during this action, and never in the middle of it.
 
 If `isPlanningComplete` is `false`, stop: planning is not ready. Name what
-is missing and suggest `/compagnon-propose`; do not run `archive`.
+is missing and suggest finishing the plan, say “finish the plan of <name>”
+(shortcut: `/compagnon-propose`); do not run `archive`.
 
 ### 2. Run the archive in JSON mode
 
@@ -85,13 +105,15 @@ public, versioned contract. Fields to use:
 
 On a **non-zero exit**, read `status[0].code`:
 
-- If `code == "validation_failed"` → reply **exactly**:
-  > The change has errors. Run `compagnon validate <name>` to see the details.
-  Nothing more. Do not retry. Do not guess. Do not quote the human
+- If `code == "validation_failed"` → reply with this sentence, said in
+  the user's language, and nothing more:
+  > The change has errors. Say “show me the errors” and I will list them (shortcut: `compagnon validate <name>`).
+  Do not retry. Do not guess. Do not quote the human
   message (it may be reworded).
-- If `code == "review_blocked"` → reply **exactly**:
-  > The review record blocks archiving. Run `compagnon review --change <name>` to see what is left to decide.
-  Nothing more. Do not retry. Do not edit `review.md`: what blocks is a
+- If `code == "review_blocked"` → reply with this sentence, said in the
+  user's language, and nothing more:
+  > The review record blocks archiving. Say “show me what is left to decide” (shortcut: `compagnon review --change <name>`).
+  Do not retry. Do not edit `review.md`: what blocks is a
   decision for the user, or a review step to run again.
 - For **any other code** → relay `status[0].message` as is, and stop.
   The skill does not interpret.

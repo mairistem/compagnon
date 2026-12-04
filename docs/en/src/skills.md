@@ -120,6 +120,14 @@ The cue: a plan exists and you approve it.
 - "The plan is good, implement it."
 - "Carry out the tasks of add-dark-mode."
 
+Claude pauses after each group of tasks: it says what the group produced
+and how to see it, lists the uncommitted files and proposes a commit
+message — you commit — and recommends continuing in a fresh session,
+since the change's progress is saved in `tasks.md`. Then say "continue
+the change add-dark-mode", in that session or a new one. The review and
+the summary come once, at the end, and cover every group. To build
+without pausing, set [`apply: { pause: none }`](reference/configuration.md#apply).
+
 ### To revise a plan (`/compagnon-update`)
 
 The cue: you want to change a plan already written, before it is built.

@@ -637,6 +637,7 @@ peuvent être reformulés d'une version à l'autre ; les codes, non.
 | `delta_section_empty` | avertissement | Une section de delta ne comporte aucune entrée : rien n'en est fusionné |
 | `decision_unsealed` | avertissement | Une décision locale acceptée ou remplacée n'a pas de sceau |
 | `unknown_config_key` | avertissement | `_compagnon/config.yaml` contient une clé de premier niveau ou de `mcp` que ce Compagnon ne connaît pas — voir [Clés inconnues](configuration.md#clés-inconnues) |
+| `unknown_config_value` | avertissement | `_compagnon/config.yaml` donne à `apply.pause` une valeur que ce Compagnon ne connaît pas ; `group` s'applique — voir [apply](configuration.md#apply) |
 | `decision_orphan_seal` | avertissement | Un sceau ne correspond à aucune décision |
 | `decision_supersedes_unknown` | avertissement | `supersedes` désigne une décision inconnue |
 | `decision_id_collision` | avertissement | Une décision locale et une décision héritée partagent un identifiant |

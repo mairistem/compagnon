@@ -697,6 +697,8 @@ pub struct StatusOutcome {
     pub update: Option<UpdateNotice>,
     /// `compagnon_version`, and whether the running version satisfies it.
     pub requirement: Option<(String, bool)>,
+    /// The project's valid `apply.pause`; `None` when it sets none.
+    pub apply_pause: Option<compagnon_core::apply::ApplyPause>,
 }
 
 pub fn status(ctx: &Ctx, requested: Option<&str>) -> Result<StatusOutcome> {
@@ -717,6 +719,7 @@ pub fn status(ctx: &Ctx, requested: Option<&str>) -> Result<StatusOutcome> {
         warnings,
         update: update_notice(ctx),
         requirement: version_requirement(ctx, config.compagnon_version.as_deref()),
+        apply_pause: config.apply_pause,
     })
 }
 
@@ -2213,6 +2216,11 @@ fn doctor_at(ctx: &Ctx, layout: &Layout) -> Result<DoctorOutcome> {
             .unknown_keys
             .iter()
             .map(|u| u.key.clone())
+            .collect(),
+        unknown_config_values: resolved
+            .unknown_values
+            .iter()
+            .map(|u| format!("{}: {}", u.key, u.value))
             .collect(),
         roles: roles_facts(ctx, layout, &resolved),
         skills: ClaudeCode::skill_states(
@@ -6082,9 +6090,87 @@ The rationale for the choice.
                 &outcome.change_root,
                 &outcome.warnings,
             )
-            .with_update(outcome.update.as_ref(), outcome.requirement.as_ref()),
+            .with_update(outcome.update.as_ref(), outcome.requirement.as_ref())
+            .with_apply_pause(outcome.apply_pause),
         )
         .unwrap()
+    }
+
+    #[test]
+    fn status_json_carries_the_default_apply_pause() {
+        let h = Harness::new();
+        project_with_change(&h);
+        let json = status_json(&status(&h.ctx(), Some("add-auth")).unwrap());
+        assert_eq!(
+            json["apply"],
+            serde_json::json!({ "pause": "group", "origin": "default" })
+        );
+        let statuses = json["status"].as_array().unwrap();
+        assert!(
+            !statuses.iter().any(|s| s.to_string().contains("apply")),
+            "{statuses:?}"
+        );
+    }
+
+    #[test]
+    fn status_json_carries_the_project_apply_pause() {
+        let h = Harness::new().with("/p/_compagnon/config.yaml", "apply:\n  pause: none\n");
+        project_with_change(&h);
+        let json = status_json(&status(&h.ctx(), Some("add-auth")).unwrap());
+        assert_eq!(
+            json["apply"],
+            serde_json::json!({ "pause": "none", "origin": "project" })
+        );
+    }
+
+    #[test]
+    fn status_json_reports_an_unknown_apply_pause_value() {
+        let h = Harness::new().with("/p/_compagnon/config.yaml", "apply:\n  pause: task\n");
+        project_with_change(&h);
+        let json = status_json(&status(&h.ctx(), Some("add-auth")).unwrap());
+        assert_eq!(
+            json["apply"],
+            serde_json::json!({ "pause": "group", "origin": "default" })
+        );
+        let warning = json["status"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|s| s["code"] == "unknown_config_value")
+            .expect("an unknown_config_value warning");
+        let message = warning["message"].as_str().unwrap();
+        for part in [
+            "apply.pause",
+            "task",
+            "group or none",
+            "compagnon self-update",
+        ] {
+            assert!(message.contains(part), "{part}: {message}");
+        }
+    }
+
+    #[test]
+    fn status_json_reports_an_unknown_apply_key() {
+        let h = Harness::new().with(
+            "/p/_compagnon/config.yaml",
+            "apply:\n  pause: group\n  budget: 3\n",
+        );
+        project_with_change(&h);
+        let json = status_json(&status(&h.ctx(), Some("add-auth")).unwrap());
+        assert_eq!(
+            json["apply"],
+            serde_json::json!({ "pause": "group", "origin": "project" })
+        );
+        assert!(
+            json["status"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|s| s["code"] == "unknown_config_key"
+                    && s["message"].as_str().unwrap().contains("apply.budget")),
+            "{}",
+            json["status"]
+        );
     }
 
     #[test]

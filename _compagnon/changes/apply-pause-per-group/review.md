@@ -111,3 +111,90 @@ history:
   - status: fixed
     by: migration
 ```
+
+## code.review
+
+Mode: isolated.
+Summarized: crates/compagnon-agents/src/workflows.rs — over the material limit; its diff given verbatim (under 200 changed lines).
+Summarized: crates/compagnon-cli/src/commands.rs — over the material limit; its diff given verbatim (under 200 changed lines).
+Summarized: crates/compagnon-cli/src/contract.rs — over the material limit; its diff given verbatim (under 200 changed lines).
+Summarized: crates/compagnon-cli/src/main.rs — over the material limit; its diff given verbatim (under 200 changed lines).
+Summarized: crates/compagnon-core/src/doctor.rs — over the material limit; its diff given verbatim (under 200 changed lines).
+Summarized: crates/compagnon-engine/src/config.rs — over the material limit; its diff given verbatim (under 200 changed lines).
+Summarized: crates/compagnon-engine/src/validate/mod.rs — over the material limit; its diff given verbatim (under 200 changed lines).
+Summarized: docs/en/src/reference/file-formats.md — over the material limit; its diff given verbatim (under 200 changed lines).
+Summarized: docs/en/src/reference/json-output.md — over the material limit; its diff given verbatim (under 200 changed lines).
+Summarized: docs/fr/src/reference/configuration.md — over the material limit; its diff given verbatim (under 200 changed lines).
+Summarized: docs/fr/src/reference/file-formats.md — over the material limit; its diff given verbatim (under 200 changed lines).
+Summarized: docs/fr/src/reference/json-output.md — over the material limit; its diff given verbatim (under 200 changed lines).
+
+### migration
+
+No finding.
+
+### newcomer
+
+#### R-newcomer-1 A variant named `None` inside `Option<ApplyPause>` makes `None` mean two opposite things
+
+```yaml
+severity: medium
+confidence: high
+location: "crates/compagnon-core/src/apply.rs:8-16"
+evidence: |
+  pub enum ApplyPause {
+recommendation: >-
+  Rename the variant to something that cannot be confused with
+  `Option::None`, such as `Never`, keeping `as_str()` at "none" so that the
+  YAML and JSON values do not change; reword the doc of `parse`, which said
+  "`None` when this compagnon does not know it".
+history:
+  - status: open
+    by: newcomer
+  - status: fixed
+    by: developer
+    ref: "crates/compagnon-core/src/apply.rs: variant renamed `Never`, `parse` doc reworded"
+  - status: fixed
+    by: newcomer
+```
+
+#### R-newcomer-2 Test variables named `resolve` and `guardrails` hold the whole skill body
+
+```yaml
+severity: low
+confidence: high
+location: "crates/compagnon-agents/src/workflows.rs:1528-1555"
+evidence: |
+          let skill = body("apply");
+recommendation: >-
+  Cut out the section the name promises with `section(...)`, or name the
+  variable for what it holds, and render the body once per test.
+history:
+  - status: open
+    by: newcomer
+  - status: fixed
+    by: developer
+    ref: "crates/compagnon-agents/src/workflows.rs: `resolve_step` and `guardrails` now hold their sections, the body is rendered once"
+  - status: fixed
+    by: newcomer
+```
+
+#### R-newcomer-3 The sub-agent brief list uses semicolons both to separate its items and inside one item
+
+```yaml
+severity: low
+confidence: high
+location: "assets/workflows/apply.md:128-133"
+evidence: |
+  tasks to implement (when the pause applies, the current group's tasks
+recommendation: >-
+  Put the condition in parentheses, so that "otherwise every remaining
+  task" reads as the else branch of the item, not as an item of its own.
+history:
+  - status: open
+    by: newcomer
+  - status: fixed
+    by: developer
+    ref: "assets/workflows/apply.md: the condition is in parentheses"
+  - status: fixed
+    by: newcomer
+```
