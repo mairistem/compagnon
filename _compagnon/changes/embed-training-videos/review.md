@@ -190,6 +190,26 @@ history:
     by: ops
 ```
 
+#### R-ops-3 The pre-merge release check still lists thirteen files, not the twenty-five the deployment now requires
+
+```yaml
+severity: low
+confidence: high
+location: "tasks.md#1. Prerequisite"
+evidence: |
+  Check that the `formation-v1` release of `mairistem/compagnon` holds `compagnon-c0.mp4` to `compagnon-c11.mp4` and `compagnon-aide-memoire.pdf`
+recommendation: >-
+  List the twelve compagnon-c*.jpg title cards too in task 1.1 and 6.2 (twenty-five files), or a maintainer can pass a release without posters and every main deployment then stops on "missing from formation-v1: compagnon-c0.jpg".
+history:
+  - status: open
+    by: ops
+  - status: fixed
+    by: developer
+    ref: "tasks.md 1.1 and 6.2 name the twenty-five files"
+  - status: fixed
+    by: ops
+```
+
 ### newcomer
 
 #### R-newcomer-1 without_videos parses the figure with long split_once chains and never states the caption layout it relies on
@@ -246,6 +266,122 @@ history:
   - status: fixed
     by: developer
     ref: "a445af5"
+  - status: fixed
+    by: newcomer
+```
+
+#### R-newcomer-4 video_card_problems hides "card in the wrong chapter" behind a ("", "") placeholder, and strips the heading's number without saying so
+
+```yaml
+severity: medium
+confidence: high
+location: "crates/compagnon-cli/src/docs_checks.rs:987"
+evidence: |
+            .map(|(path, card)| if path == home { card } else { ("", "") })
+recommendation: >-
+  Collect (path, text, link) and report a card in another chapter as "its card is in {path}, expected in {home}"; move the heading-to-title step into a named helper saying that training headings read "5. Lire le plan".
+history:
+  - status: open
+    by: newcomer
+  - status: fixed
+    by: developer
+    ref: "docs_checks.rs: cards collected as (path, text, link), a card in another chapter reported as such, title_without_number, test a_card_in_another_chapter_is_caught"
+  - status: fixed
+    by: newcomer
+```
+
+#### R-newcomer-5 video_anchors returns an unnamed triple and cuts each body at "\n## " without saying why
+
+```yaml
+severity: low
+confidence: high
+location: "crates/compagnon-cli/src/docs_checks.rs:911"
+evidence: |
+  pub fn video_anchors(page: &str) -> Vec<(&'static str, String, String)> {
+recommendation: >-
+  Return a small VideoAnchor struct, match `[file]` on the files, and say in comments why the body is cut at the next `## ` and why slugs are computed over every heading of the page.
+history:
+  - status: open
+    by: newcomer
+  - status: fixed
+    by: developer
+    ref: "docs_checks.rs: VideoAnchor struct, `[file]` match, comments on the cut and the slugs"
+  - status: fixed
+    by: newcomer
+```
+
+#### R-newcomer-6 The test's name still describes the old per-chapter check
+
+```yaml
+severity: low
+confidence: high
+location: "crates/compagnon-cli/src/docs_checks.rs:2767"
+evidence: |
+      fn a_video_missing_from_one_edition_is_caught() {
+recommendation: Rename it after what it checks, a video missing from the training page, and move the clean card baseline into the card test.
+history:
+  - status: open
+    by: newcomer
+  - status: fixed
+    by: developer
+    ref: "docs_checks.rs: a_video_missing_from_the_training_page_is_caught; baseline moved to complete_cards_pass"
+  - status: fixed
+    by: newcomer
+```
+
+#### R-newcomer-7 One test checks two unrelated card defects under a name that covers one
+
+```yaml
+severity: low
+confidence: high
+location: "crates/compagnon-cli/src/docs_checks.rs:2813"
+evidence: |
+      fn a_card_leading_to_another_video_is_caught() {
+recommendation: Split the English label case into its own test, named after it.
+history:
+  - status: open
+    by: newcomer
+  - status: fixed
+    by: developer
+    ref: "docs_checks.rs: an_english_card_that_omits_in_french_is_caught split out"
+  - status: fixed
+    by: newcomer
+```
+
+#### R-newcomer-8 The card_chapters fixture relies on the two tables sharing an order, with a bare assert and a hand-built slug
+
+```yaml
+severity: low
+confidence: high
+location: "crates/compagnon-cli/src/docs_checks.rs:2744"
+evidence: |
+              let duration = duration_label(TRAINING_VIDEOS[i].1);
+recommendation: Look the duration up by file, drop the assert, and say in a comment which heading the hand-built slug belongs to.
+history:
+  - status: open
+    by: newcomer
+  - status: fixed
+    by: developer
+    ref: "docs_checks.rs: duration looked up by file, assert dropped, slug commented"
+  - status: fixed
+    by: newcomer
+```
+
+#### R-newcomer-9 training_link_problems infers language and page kind from substrings of the name, and its test uses a magic index
+
+```yaml
+severity: low
+confidence: high
+location: "crates/compagnon-cli/src/docs_checks.rs:3286"
+evidence: |
+          let (name, home) = ENTRY_POINTS[3];
+recommendation: Name the home-page rule (is_home_page) with a comment, and pick the French home page by name in the test.
+history:
+  - status: open
+    by: newcomer
+  - status: fixed
+    by: developer
+    ref: "docs_checks.rs: is_home_page named and commented, French home page found by name"
   - status: fixed
     by: newcomer
 ```

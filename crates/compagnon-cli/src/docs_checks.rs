@@ -893,10 +893,7 @@ pub fn video_placement_problems(chapters: &[(&str, &str)]) -> Vec<String> {
             ));
         }
     }
-    let headed: Vec<&str> = video_anchors(page)
-        .into_iter()
-        .map(|(file, _, _)| file)
-        .collect();
+    let headed: Vec<&str> = video_anchors(page).into_iter().map(|a| a.file).collect();
     for file in shown.iter().filter(|f| !headed.contains(f)) {
         problems.push(format!(
             "{file} has no `### ` heading of its own in {TRAINING_PAGE}"
@@ -905,10 +902,24 @@ pub fn video_placement_problems(chapters: &[(&str, &str)]) -> Vec<String> {
     problems
 }
 
-/// Each video of the training page with the `### ` heading right above it:
-/// the file, the heading's text and the anchor mdBook gives that heading.
-/// A video sharing its heading with another one gets none.
-pub fn video_anchors(page: &str) -> Vec<(&'static str, String, String)> {
+/// A video of the training page and the `### ` heading right above it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct VideoAnchor {
+    /// The video's file, as `TRAINING_VIDEOS` names it.
+    pub file: &'static str,
+    /// The heading's text, "5. Lire le plan".
+    pub heading: String,
+    /// The anchor mdBook gives that heading, "5-lire-le-plan".
+    pub slug: String,
+}
+
+/// Each video of the training page with the `### ` heading right above it.
+/// A heading holding several videos, or none of the training's, gives no
+/// anchor: a card could not tell which video it opens.
+pub fn video_anchors(page: &str) -> Vec<VideoAnchor> {
+    // Slugs come from every heading of the page, in order, through one
+    // slugger: mdBook numbers a repeated heading ("-1"), so a `### ` slug
+    // depends on the headings before it.
     let mut slugger = crate::docs::Slugger::default();
     let slugs: Vec<(String, String)> = crate::docs::heading_texts(page)
         .into_iter()
@@ -919,19 +930,35 @@ pub fn video_anchors(page: &str) -> Vec<(&'static str, String, String)> {
         .collect();
     let mut out = Vec::new();
     for (heading, body) in sections(page, "### ") {
+        // `sections` runs a `### ` body up to the next `### `: a `## ` part
+        // that follows belongs to the next heading, not to this video.
         let body = body.split("\n## ").next().unwrap_or("");
-        let files = video_files(body);
-        let known = files
-            .first()
-            .and_then(|file| TRAINING_VIDEOS.iter().find(|(f, _)| f == file));
-        if let (1, Some((file, _))) = (files.len(), known) {
-            let text = heading.replace(['`', '*'], "");
-            if let Some((_, slug)) = slugs.iter().find(|(h, _)| *h == text) {
-                out.push((*file, text, slug.clone()));
-            }
+        let [file] = video_files(body)[..] else {
+            continue;
+        };
+        let Some((file, _)) = TRAINING_VIDEOS.iter().find(|(f, _)| *f == file) else {
+            continue;
+        };
+        let heading = heading.replace(['`', '*'], "");
+        if let Some((_, slug)) = slugs.iter().find(|(h, _)| *h == heading) {
+            out.push(VideoAnchor {
+                file,
+                slug: slug.clone(),
+                heading,
+            });
         }
     }
     out
+}
+
+/// A training heading's title without its chapter number: the training page
+/// heads its videos "5. Lire le plan", the cards say « Lire le plan ». The
+/// introduction, chapter 0, has no number.
+fn title_without_number(heading: &str) -> &str {
+    heading
+        .split_once(". ")
+        .filter(|(n, _)| !n.is_empty() && n.chars().all(|c| c.is_ascii_digit()))
+        .map_or(heading, |(_, title)| title)
 }
 
 /// The `(text, target)` of the link of each `<div class="video-card">` of
@@ -966,43 +993,40 @@ pub fn video_card_problems(chapters: &[(&str, &str)], lang: Lang) -> Vec<String>
         .map_or("", |(_, md)| md);
     let anchors = video_anchors(page);
     for (file, home) in VIDEO_CARDS {
-        let Some((_, heading, anchor)) = anchors.iter().find(|(f, _, _)| *f == file) else {
+        let Some(anchor) = anchors.iter().find(|a| a.file == file) else {
             problems.push(format!(
                 "{file}: no heading on the training page for a card to open"
             ));
             continue;
         };
-        let target = format!(
-            "{}{TRAINING_PAGE}#{anchor}",
-            "../".repeat(home.matches('/').count())
-        );
-        let cards: Vec<(&str, &str)> = chapters
+        let opens = format!("{TRAINING_PAGE}#{}", anchor.slug);
+        let cards: Vec<(&str, &str, &str)> = chapters
             .iter()
             .flat_map(|(path, md)| {
                 video_cards(md)
                     .into_iter()
-                    .filter(|(_, t)| t.ends_with(&format!("{TRAINING_PAGE}#{anchor}")))
-                    .map(move |(text, t)| (*path, (text, t)))
+                    .filter(|(_, link)| link.ends_with(&opens))
+                    .map(move |(text, link)| (*path, text, link))
             })
-            .map(|(path, card)| if path == home { card } else { ("", "") })
             .collect();
-        let [(text, link)] = cards.as_slice() else {
+        let [(path, text, link)] = cards.as_slice() else {
             problems.push(format!(
                 "{file}: {} card(s) open it, expected one in {home}",
                 cards.len()
             ));
             continue;
         };
-        if *link != target {
-            problems.push(format!(
-                "{file}: its card is not in {home}, or does not link {target}"
-            ));
+        if path != &home {
+            problems.push(format!("{file}: its card is in {path}, expected in {home}"));
             continue;
         }
-        let title = heading
-            .split_once(". ")
-            .filter(|(n, _)| n.chars().all(|c| c.is_ascii_digit()))
-            .map_or(heading.as_str(), |(_, t)| t);
+        // The link is relative to the chapter, as mdBook resolves it.
+        let target = format!("{}{opens}", "../".repeat(home.matches('/').count()));
+        if *link != target {
+            problems.push(format!("{file}: its card links {link}, expected {target}"));
+            continue;
+        }
+        let title = title_without_number(&anchor.heading);
         let duration = TRAINING_VIDEOS
             .iter()
             .find(|(f, _)| *f == file)
@@ -2741,16 +2765,18 @@ mod tests {
     fn card_chapters(lang: Lang) -> Vec<(&'static str, String)> {
         let mut chapters: Vec<(&'static str, String)> = Vec::new();
         for (i, (file, home)) in VIDEO_CARDS.iter().enumerate() {
-            let duration = duration_label(TRAINING_VIDEOS[i].1);
+            let (_, duration) = TRAINING_VIDEOS.iter().find(|(f, _)| f == file).unwrap();
+            let duration = duration_label(duration);
             let text = match lang {
                 Lang::En => format!("Video: Title {i} · {duration}, in French"),
                 Lang::Fr => format!("En vidéo : Title {i} · {duration}"),
             };
             let up = "../".repeat(home.matches('/').count());
+            // `{i}-title-{i}` is the slug mdBook gives the heading
+            // `### {i}. Title {i}` that `training_page` writes.
             let card = format!(
                 "<div class=\"video-card\">\n\n[{text}]({up}training.md#{i}-title-{i})\n\n</div>\n"
             );
-            assert!(file.ends_with(&format!("c{i}.mp4")));
             match chapters.iter_mut().find(|(p, _)| p == home) {
                 Some((_, md)) => md.push_str(&card),
                 None => chapters.push((home, card)),
@@ -2765,14 +2791,10 @@ mod tests {
     }
 
     #[test]
-    fn a_video_missing_from_one_edition_is_caught() {
+    fn a_video_missing_from_the_training_page_is_caught() {
         let chapters = card_chapters(Lang::En);
         assert_eq!(
             video_placement_problems(&borrow(&chapters)),
-            Vec::<String>::new()
-        );
-        assert_eq!(
-            video_card_problems(&borrow(&chapters), Lang::En),
             Vec::<String>::new()
         );
         let page = training_page(Lang::En);
@@ -2811,6 +2833,17 @@ mod tests {
     }
 
     #[test]
+    fn complete_cards_pass() {
+        for lang in [Lang::En, Lang::Fr] {
+            let chapters = card_chapters(lang);
+            assert_eq!(
+                video_card_problems(&borrow(&chapters), lang),
+                Vec::<String>::new()
+            );
+        }
+    }
+
+    #[test]
     fn a_card_leading_to_another_video_is_caught() {
         let mut chapters = card_chapters(Lang::Fr);
         let review = chapters
@@ -2823,6 +2856,26 @@ mod tests {
             problems.iter().any(|p| p.starts_with("compagnon-c5.mp4")),
             "{problems:?}"
         );
+    }
+
+    #[test]
+    fn a_card_in_another_chapter_is_caught() {
+        let mut chapters = card_chapters(Lang::Fr);
+        let card = "<div class=\"video-card\">\n\n[En vidéo : Title 0 · 1 min 04](training.md#0-title-0)\n\n</div>\n";
+        let intro = chapters
+            .iter_mut()
+            .find(|(p, _)| *p == "introduction.md")
+            .unwrap();
+        intro.1 = intro.1.replace(card, "");
+        chapters.push(("faq.md", card.to_string()));
+        assert_eq!(
+            video_card_problems(&borrow(&chapters), Lang::Fr),
+            ["compagnon-c0.mp4: its card is in faq.md, expected in introduction.md"]
+        );
+    }
+
+    #[test]
+    fn an_english_card_that_omits_in_french_is_caught() {
         let mut chapters = card_chapters(Lang::En);
         chapters[0].1 = chapters[0].1.replace(", in French", "");
         let problems = video_card_problems(&borrow(&chapters), Lang::En);
@@ -3263,13 +3316,16 @@ mod chapter_tests {
     /// link the training page of its language, or, on a home page, the
     /// link comes after the first step of the tunnel.
     fn training_link_problems(name: &str, text: &str) -> Vec<String> {
+        // The French entry points are README.fr.md and docs/site/fr.html.
         let lang = if name.contains("fr") { "fr" } else { "en" };
+        // The home pages show the tunnel's steps; the READMEs have none.
+        let is_home_page = name.ends_with(".html");
         let page = format!("{lang}/training.html");
         let Some(at) = text.find(&page) else {
             return vec![format!("{name} does not link {page}")];
         };
         let first_step = text.find("class=\"steps\"").unwrap_or(usize::MAX);
-        if name.ends_with(".html") && at > first_step {
+        if is_home_page && at > first_step {
             return vec![format!(
                 "{name} links {page} after the first step of the tunnel"
             )];
@@ -3283,7 +3339,10 @@ mod chapter_tests {
             let problems = training_link_problems(name, text);
             assert!(problems.is_empty(), "{problems:?}");
         }
-        let (name, home) = ENTRY_POINTS[3];
+        let (name, home) = ENTRY_POINTS
+            .into_iter()
+            .find(|(n, _)| *n == "docs/site/fr.html")
+            .unwrap();
         let without = home.replace("fr/training.html", "fr/introduction.html");
         assert_eq!(
             training_link_problems(name, &without),
