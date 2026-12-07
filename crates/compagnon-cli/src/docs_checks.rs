@@ -2020,7 +2020,7 @@ pub fn diagram_problems(text: &str) -> Vec<String> {
 /// The classes a diagram may use. The stylesheets color them from the
 /// `--dg-*` tokens, so a drawing holds no color of its own and follows
 /// the theme: the books', the home pages' and the offline manual's.
-pub const DIAGRAM_CLASSES: [&str; 17] = [
+pub const DIAGRAM_CLASSES: [&str; 18] = [
     "st",
     "you",
     "claude",
@@ -2036,6 +2036,7 @@ pub const DIAGRAM_CLASSES: [&str; 17] = [
     "num-text",
     "arrow",
     "arrowhead",
+    "ring",
     "note",
     "mono",
 ];
@@ -2284,6 +2285,15 @@ pub fn diagram_vocabulary_problems(css: &str) -> Vec<String> {
                 problems.push(format!("`.{kind} .{part}` sets no `{property}`"));
             }
         }
+    }
+    // A ring tells "reviews" (solid) from "reviews if ticked" (dashed)
+    // by its dashes alone: at the boxes' 1.5 px they blur together.
+    let thick = rules.iter().any(|(s, body)| {
+        s.split(',').any(|one| one.trim() == "figure.diagram .ring")
+            && body.contains("stroke-width: 3")
+    });
+    if !thick {
+        problems.push("`.ring` sets no `stroke-width: 3`".to_string());
     }
     // The drawing's own rules: its panel, its `svg` and its parts. A
     // caption is page text and takes the page's colors.
@@ -4459,6 +4469,7 @@ mod chapter_tests {
             "no rule styles `.pill-text`",
             "`.claude .pill` sets no `fill:`",
             "sets `stroke: #e0421f`",
+            "`.ring` sets no `stroke-width: 3`",
         ] {
             assert!(
                 problems.iter().any(|p| p.contains(expected)),

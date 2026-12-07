@@ -63,7 +63,7 @@
  * Claude does, dashed grey what is kept, plain grey the rest. A drawing
  * writes no color: its parts carry the classes styled below — `st` with a
  * kind (`you`, `claude`, `kept`, `neutral`), `box`, `pill`, `pill-text`,
- * `title`, `sub`, `file`, `num`, `num-text`, `arrow`, `arrowhead`, `note`,
+ * `title`, `sub`, `file`, `num`, `num-text`, `arrow`, `arrowhead`, `ring`, `note`,
  * `mono`. `diagram_problems`, `diagram_vocabulary_problems` and
  * `contrast_problems` in crates/compagnon-cli/src/docs_checks.rs check the
  * drawings, these rules and every token pair. */
@@ -268,6 +268,7 @@ figure.diagram .you .box { stroke: var(--dg-you); stroke-width: 2; }
 figure.diagram .claude .box { stroke: var(--dg-claude); }
 figure.diagram .kept .box { stroke: var(--dg-line); stroke-dasharray: 5 4; }
 figure.diagram .neutral .box { stroke: var(--dg-line); }
+figure.diagram .ring { stroke-width: 3; }
 figure.diagram .pill, figure.diagram .num { fill: var(--dg-pill-neutral); }
 figure.diagram .pill-text, figure.diagram .num-text { fill: var(--dg-on-pill-neutral); }
 figure.diagram .you .pill, figure.diagram .you .num { fill: var(--dg-pill-you); }

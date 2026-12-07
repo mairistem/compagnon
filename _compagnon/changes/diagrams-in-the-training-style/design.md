@@ -51,6 +51,7 @@ three stylesheets colors that vocabulary from its tokens:
 | `sub`, `note` | details (an audience line, such as "for testers", is a `sub`); a note drawn on the panel | `--dg-muted` |
 | `file` | a file name, monospace 600 | `--dg-file-ink` |
 | `arrow`, `arrowhead` | a link and its marker | stroke / fill `--dg-line` |
+| `ring` | a matrix marker drawn as a ring (the roles matrix's "reviews" and "reviews if ticked") | stroke-width 3, so a dashed ring stays distinct from a solid one; color from its group's kind |
 | `mono` | any other monospace text | font only; its color is the base `figure.diagram svg { fill: var(--dg-ink) }`, inherited, so no text is left to the SVG's default black |
 
 The kind is set once on the node's group, so the coral/blue meaning is

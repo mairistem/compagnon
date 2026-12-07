@@ -60,7 +60,7 @@ MUST write no color of its own: no `style` attribute and no `fill` or
 `stroke` other than `none`; each part carries a class of the diagram
 vocabulary — `st` with one kind among `you`, `claude`, `kept` and
 `neutral`, then `box`, `pill`, `pill-text`, `title`, `sub`, `file`,
-`num`, `num-text`, `arrow`, `arrowhead`, `note` and `mono` — which the
+`num`, `num-text`, `arrow`, `arrowhead`, `ring`, `note` and `mono` — which the
 books' theme, the home pages and the offline manual's stylesheet all
 color, and every text of a diagram takes a color from them.
 

@@ -168,3 +168,98 @@ history:
   - status: fixed
     by: accessibility
 ```
+
+## code.review
+
+Mode: isolated.
+Summarized: crates/compagnon-cli/src/docs_checks.rs — its diff is 567 lines.
+Summarized: docs/theme/mairistem.css — its diff is 239 lines.
+Summarized: crates/compagnon-cli/assets/docs.css — its diff is 239 lines.
+Summarized: docs/site/index.html — its diff is 262 lines.
+Summarized: docs/site/fr.html — its diff is 262 lines.
+
+### accessibility
+
+#### R-accessibility-3 The stylesheet thins the role-matrix rings, so "reviews" and "reviews if ticked" are hard to tell apart
+
+```yaml
+severity: low
+confidence: high
+location: "docs/theme/mairistem.css:1950-1954"
+evidence: |
+  figure.diagram .box {
+    fill: var(--dg-box);
+    stroke: var(--dg-line);
+    stroke-width: 1.5;
+  }
+recommendation: "A CSS rule outranks an SVG presentation attribute, so `.box` draws the role matrix's rings (`stroke-width=\"3\"`, radius 6-7) at 1.5 px, in docs/en/src/roles.md and docs/fr/src/roles.md. The legend tells a solid ring (reviews) from a dashed one (reviews if its domain is ticked) by shape alone, and at 1.5 px the 3/2.5 dashes look almost solid (WCAG 1.4.11). The aria-label still spells it out. Give the rings their own class with `stroke-width: 3` in the four stylesheets."
+history:
+  - status: open
+    by: accessibility
+  - status: fixed
+    by: developer
+    ref: "class `ring` added to DIAGRAM_CLASSES and styled `stroke-width: 3` in mairistem.css, assets/docs.css, docs/site/index.html and fr.html; the 7 rings of each roles.md carry `box ring`; diagram_vocabulary_problems reports \"`.ring` sets no `stroke-width: 3`\", tested in a_stylesheet_missing_a_diagram_class_is_caught; spec and design list `ring`"
+  - status: fixed
+    by: accessibility
+```
+
+### newcomer
+
+#### R-newcomer-1 `style_problems` keeps a stack of unnamed booleans that is hard to read
+
+```yaml
+severity: low
+confidence: high
+location: "crates/compagnon-cli/src/docs_checks.rs:2075-2076"
+evidence: |
+      let mut unstyled = false;
+      let mut in_parentheses = false;
+recommendation: "Name the group stack after what each entry means (whether an open `<g>` gives its texts a color) or comment it, so `!groups.contains(&true)` reads as \"no enclosing group colors this text\"; possibly move the unstyled-text check into its own helper."
+history:
+  - status: open
+    by: newcomer
+  - status: fixed
+    by: developer
+    ref: "commit 659b40c: `groups` renamed `group_colors_text`, with a comment on its entries and on the unstyled-text condition; the single loop is kept, one pass over the tags"
+  - status: fixed
+    by: newcomer
+```
+
+#### R-newcomer-2 check-diagrams.js uses an unexplained divisor and an unexplained sibling assumption
+
+```yaml
+severity: low
+confidence: high
+location: "_compagnon/changes/diagrams-in-the-training-style/checks/check-diagrams.js:43"
+evidence: |
+                  const pill = t.previousElementSibling;
+recommendation: "Compute the divisor from the theme and width loops instead of the literal 4, and say why the pill check uses `previousElementSibling`: each `rect.pill` comes right before its `text.pill-text`."
+history:
+  - status: open
+    by: newcomer
+  - status: fixed
+    by: developer
+    ref: "commit 659b40c: `themes` and `widths` arrays drive the loops and the divisor; a comment states the pill-before-text convention"
+  - status: fixed
+    by: newcomer
+```
+
+#### R-newcomer-3 contact-sheet.js writes an extra HTML file that its usage line does not mention
+
+```yaml
+severity: low
+confidence: high
+location: "_compagnon/changes/diagrams-in-the-training-style/checks/contact-sheet.js:22-23"
+evidence: |
+  const htmlPath = out.replace(/\.png$/, '.html');
+  fs.writeFileSync(htmlPath, html);
+recommendation: "Say in the header comment that the script also writes `<out>.html` beside the PNG, the page the browser loads for the screenshot."
+history:
+  - status: open
+    by: newcomer
+  - status: fixed
+    by: developer
+    ref: "commit 659b40c: header comment names the `<out>.html` file and why"
+  - status: fixed
+    by: newcomer
+```

@@ -105,21 +105,21 @@ write or build, others review, and you decide after the reviews:
 <g class="claude"><circle cx="193" cy="93" r="8" class="num"/></g>
 <g class="claude"><circle cx="279" cy="123" r="8" class="num"/></g>
 <g class="claude"><circle cx="365" cy="153" r="8" class="num"/></g>
-<g class="claude"><circle cx="451" cy="183" r="7" stroke-width="3" class="box"/></g>
-<g class="claude"><circle cx="537" cy="213" r="7" stroke-width="3" class="box"/></g>
-<g class="claude"><circle cx="537" cy="243" r="7" stroke-width="3" stroke-dasharray="3 2.5" class="box"/></g>
-<g class="claude"><circle cx="709" cy="243" r="7" stroke-width="3" stroke-dasharray="3 2.5" class="box"/></g>
+<g class="claude"><circle cx="451" cy="183" r="7" class="box ring"/></g>
+<g class="claude"><circle cx="537" cy="213" r="7" class="box ring"/></g>
+<g class="claude"><circle cx="537" cy="243" r="7" stroke-dasharray="3 2.5" class="box ring"/></g>
+<g class="claude"><circle cx="709" cy="243" r="7" stroke-dasharray="3 2.5" class="box ring"/></g>
 <g class="claude"><circle cx="623" cy="273" r="8" class="num"/></g>
-<g class="claude"><circle cx="709" cy="303" r="7" stroke-width="3" class="box"/></g>
+<g class="claude"><circle cx="709" cy="303" r="7" class="box ring"/></g>
 <g class="you"><circle cx="537" cy="333" r="8" class="num"/></g>
 <text x="537" y="357" text-anchor="middle" font-size="12" class="sub">approve</text>
 <g class="you"><circle cx="709" cy="333" r="8" class="num"/></g>
 <text x="709" y="357" text-anchor="middle" font-size="12" class="sub">settle</text>
 <g class="claude"><circle cx="20" cy="387" r="7" class="num"/></g>
 <text x="34" y="392" font-size="13" class="sub">works</text>
-<g class="claude"><circle cx="120" cy="387" r="6" stroke-width="3" class="box"/></g>
+<g class="claude"><circle cx="120" cy="387" r="6" class="box ring"/></g>
 <text x="134" y="392" font-size="13" class="sub">reviews</text>
-<g class="claude"><circle cx="240" cy="387" r="6" stroke-width="3" stroke-dasharray="3 2.5" class="box"/></g>
+<g class="claude"><circle cx="240" cy="387" r="6" stroke-dasharray="3 2.5" class="box ring"/></g>
 <text x="254" y="392" font-size="13" class="sub">reviews if its domain is ticked</text>
 <g class="you"><circle cx="520" cy="387" r="7" class="num"/></g>
 <text x="534" y="392" font-size="13" class="sub">you decide</text>
