@@ -161,6 +161,11 @@ recommendation: >-
 history:
   - status: open
     by: accessibility
+  - status: fixed
+    by: developer
+    ref: "a445af5"
+  - status: fixed
+    by: accessibility
 ```
 
 ### ops
@@ -177,6 +182,11 @@ recommendation: >-
   Add `timeout-minutes` (for example 10) to the step: a stalled download of about 100 MB then fails fast with a clear cause instead of holding the job until the runner's 360-minute default, the deployment silently blocked.
 history:
   - status: open
+    by: ops
+  - status: fixed
+    by: developer
+    ref: "a445af5"
+  - status: fixed
     by: ops
 ```
 
@@ -195,6 +205,11 @@ recommendation: >-
 history:
   - status: open
     by: newcomer
+  - status: fixed
+    by: developer
+    ref: "a445af5"
+  - status: fixed
+    by: newcomer
 ```
 
 #### R-newcomer-2 Test helper video_figure takes a bare boolean
@@ -209,6 +224,11 @@ recommendation: Pass the `Lang` instead of a boolean, and let the doc comment na
 history:
   - status: open
     by: newcomer
+  - status: fixed
+    by: developer
+    ref: "a445af5"
+  - status: fixed
+    by: newcomer
 ```
 
 #### R-newcomer-3 The test's name lists two of the four defects it checks
@@ -222,5 +242,10 @@ evidence: |
 recommendation: Rename it after every case it checks, for example `each_missing_part_of_a_video_figure_is_caught`.
 history:
   - status: open
+    by: newcomer
+  - status: fixed
+    by: developer
+    ref: "a445af5"
+  - status: fixed
     by: newcomer
 ```
