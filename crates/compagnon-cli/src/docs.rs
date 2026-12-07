@@ -114,10 +114,12 @@ fn video_link_text(lang: Lang, name: &str, duration: Option<&str>) -> String {
 /// plays a page's video in place.
 pub const VIDEO_CARD_OPENING: &str = "<details class=\"video-card\"";
 
-/// The title and duration a video card's summary gives: "Video: <title> ·
-/// <duration>, in French", « En vidéo : <titre> · <durée> ». `card` runs
-/// from the card's opening to its player.
-fn card_title(card: &str) -> (Option<&str>, Option<&str>) {
+/// The title and duration of a video card's summary, which
+/// `docs_checks::card_summary` defines ("Video: <title> · <duration>, in
+/// French", « En vidéo : <titre> · <durée> »); the test
+/// `the_manual_reads_back_each_card_summary` keeps the two in step.
+/// `card` runs from the card's opening to its player.
+fn card_title_and_duration(card: &str) -> (Option<&str>, Option<&str>) {
     let summary = between(card, "<summary>", "</summary>")
         .unwrap_or("")
         .trim();
@@ -134,17 +136,31 @@ fn card_title(card: &str) -> (Option<&str>, Option<&str>) {
     }
 }
 
+/// The title and duration of a training figure's `<figcaption>`, written
+/// `<span class="video-title" …>TITLE</span> · NOTE, DURATION`: the
+/// duration is the last item after a comma, once the title is past (a
+/// title may hold a comma). `figure` runs from the figure's opening to its
+/// player.
+fn figure_title_and_duration(figure: &str) -> (Option<&str>, Option<&str>) {
+    let caption = between(figure, "<figcaption>", "</figcaption>").unwrap_or("");
+    let title = between(caption, "class=\"video-title\"", "</span>")
+        .and_then(|t| t.split_once('>'))
+        .map(|(_, title)| title.trim())
+        .filter(|title| !title.is_empty());
+    let after_title = caption
+        .split_once("</span>")
+        .map_or(caption, |(_, rest)| rest);
+    let duration = after_title.rsplit_once(", ").map(|(_, d)| d.trim());
+    (title, duration)
+}
+
 /// `md` with each training video turned into a link: every
 /// `<video …>…</video>` element becomes a link to its file whose text says
-/// that it opens the video, with the title and duration its figure's
-/// `<figcaption>` gives — or, in a video card, its summary. The manual stays self-contained — the link is
-/// followed only on a click — and a terminal reader of `--print` gets an
-/// address instead of a player. A figure without its title is named by
-/// the file.
-///
-/// The figcaption is written `<span class="video-title" …>TITLE</span> ·
-/// NOTE, DURATION`: the duration is the last item after a comma, once the
-/// title is past (a title may hold a comma).
+/// that it opens the video, with the title and duration of the figure or
+/// the video card that holds it. The manual stays self-contained — the
+/// link is followed only on a click — and a terminal reader of `--print`
+/// gets an address instead of a player. A player without its title is
+/// named by the file.
 pub fn without_videos(md: &str, lang: Lang) -> String {
     let mut out = String::with_capacity(md.len());
     let mut from = 0;
@@ -156,23 +172,13 @@ pub fn without_videos(md: &str, lang: Lang) -> String {
         let src = between(element, " src=\"", "\"").unwrap_or("");
         let figure_at = md[..start].rfind("<figure");
         let card_at = md[..start].rfind(VIDEO_CARD_OPENING);
-        // A card's player is named by its card, which has no figcaption: the
-        // figure before it would be another video's, or a diagram.
+        // A player belongs to the nearest opening before it, a card or a
+        // figure. A card's player is named by its card, which has no
+        // figcaption: the figure before it would be another video's, or a
+        // diagram.
         let (title, duration) = match card_at {
-            Some(c) if figure_at.is_none_or(|f| f < c) => card_title(&md[c..start]),
-            _ => {
-                let figure = figure_at.map_or("", |f| &md[f..start]);
-                let caption = between(figure, "<figcaption>", "</figcaption>").unwrap_or("");
-                let title = between(caption, "class=\"video-title\"", "</span>")
-                    .and_then(|t| t.split_once('>'))
-                    .map(|(_, title)| title.trim())
-                    .filter(|title| !title.is_empty());
-                let after_title = caption
-                    .split_once("</span>")
-                    .map_or(caption, |(_, rest)| rest);
-                let duration = after_title.rsplit_once(", ").map(|(_, d)| d.trim());
-                (title, duration)
-            }
+            Some(c) if figure_at.is_none_or(|f| f < c) => card_title_and_duration(&md[c..start]),
+            _ => figure_title_and_duration(figure_at.map_or("", |f| &md[f..start])),
         };
         let name = title.unwrap_or_else(|| src.rsplit('/').next().unwrap_or(src));
         let text = video_link_text(lang, name, duration);
@@ -1086,7 +1092,7 @@ mod tests {
             let cards = crate::docs_checks::video_cards(&md);
             assert_eq!(cards.len(), crate::docs_checks::VIDEO_CARDS.len());
             for card in cards {
-                let (title, duration) = card_title(card.block);
+                let (title, duration) = card_title_and_duration(card.block);
                 let (title, duration) = (title.unwrap(), duration.unwrap());
                 let text = video_link_text(lang, title, Some(duration));
                 assert!(card.block.contains(&text), "{}: {}", lang.tag(), card.block);
@@ -1108,6 +1114,19 @@ mod tests {
                 crate::docs_checks::TRAINING_VIDEOS.len(),
                 "{}",
                 lang.tag()
+            );
+        }
+    }
+
+    #[test]
+    fn the_manual_reads_back_each_card_summary() {
+        for lang in [Lang::En, Lang::Fr] {
+            let summary = crate::docs_checks::card_summary("Lire, le plan", "1 min 54", lang);
+            let card = format!("<details class=\"video-card\">\n<summary>{summary}</summary>\n");
+            assert_eq!(
+                card_title_and_duration(&card),
+                (Some("Lire, le plan"), Some("1 min 54")),
+                "{summary}"
             );
         }
     }
