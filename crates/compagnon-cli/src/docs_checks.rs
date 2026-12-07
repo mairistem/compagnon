@@ -823,10 +823,17 @@ pub fn video_problems(md: &str, lang: Lang) -> Vec<String> {
                 "its summary holds fewer than {VIDEO_SUMMARY_MIN_WORDS} words"
             ));
         }
+        // The media's language goes on the link to it: a `lang` on the
+        // player would declare its English name and fallback French.
         if lang == Lang::En
-            && (!caption.contains("in French") || attribute(video_tag, "lang") != Some("fr"))
+            && (!caption.contains("in French")
+                || !fallback.contains("hreflang=\"fr\"")
+                || attribute(video_tag, "lang").is_some())
         {
-            problem("it does not say that the video is in French (figcaption and lang=\"fr\")");
+            problem(
+                "it does not say that the video is in French \
+                 (figcaption, hreflang=\"fr\" on its link, no lang on the player)",
+            );
         }
     }
     problems
@@ -2480,21 +2487,21 @@ mod tests {
         assert!(claude_ship_problems(french).is_empty());
     }
 
-    /// A video figure as the chapters write it, for `file` and `title`.
-    fn video_figure(file: &str, title: &str, duration: &str, english: bool) -> String {
+    /// A video figure as the chapters of `lang` write it: `file` played under
+    /// `title`, `duration` as the figcaption gives it ("1 min 54").
+    fn video_figure(file: &str, title: &str, duration: &str, lang: Lang) -> String {
         let src = format!("{VIDEOS_BASE}{file}");
-        let (note, lang) = if english {
-            (" · video in French, French subtitles", " lang=\"fr\"")
-        } else {
-            ("", "")
+        let (note, hreflang) = match lang {
+            Lang::En => (" · video in French, French subtitles", " hreflang=\"fr\""),
+            Lang::Fr => ("", ""),
         };
         let summary = "word ".repeat(VIDEO_SUMMARY_MIN_WORDS);
         format!(
             "<figure class=\"video\" aria-labelledby=\"video-x\">\n\
              <figcaption><span class=\"video-title\" id=\"video-x\">{title}</span>{note}, {duration}</figcaption>\n\
              <p>What you get from it.</p>\n\
-             <video controls preload=\"none\"{lang} aria-labelledby=\"video-x\" src=\"{src}\">\
-             <a href=\"{src}\">Download the video “{title}”</a></video>\n\
+             <video controls preload=\"none\" aria-labelledby=\"video-x\" src=\"{src}\">\
+             <a href=\"{src}\"{hreflang}>Download the video “{title}”</a></video>\n\
              <p class=\"video-summary\">{summary}</p>\n\
              </figure>\n"
         )
@@ -2502,27 +2509,31 @@ mod tests {
 
     #[test]
     fn a_complete_video_figure_passes() {
-        let fr = video_figure("compagnon-c5.mp4", "Lire le plan", "1 min 54", false);
+        let fr = video_figure("compagnon-c5.mp4", "Lire le plan", "1 min 54", Lang::Fr);
         assert_eq!(video_problems(&fr, Lang::Fr), Vec::<String>::new());
-        let en = video_figure("compagnon-c5.mp4", "Reading the plan", "1 min 54", true);
+        let en = video_figure("compagnon-c5.mp4", "Reading the plan", "1 min 54", Lang::En);
         assert_eq!(video_problems(&en, Lang::En), Vec::<String>::new());
         assert_eq!(video_files(&en), ["compagnon-c5.mp4"]);
     }
 
     #[test]
-    fn a_video_without_its_summary_or_autoloading_is_caught() {
-        let good = video_figure("compagnon-c5.mp4", "Lire le plan", "1 min 54", false);
+    fn each_missing_part_of_a_video_figure_is_caught() {
+        let good = video_figure("compagnon-c5.mp4", "Lire le plan", "1 min 54", Lang::Fr);
         let no_summary = good.replace(&"word ".repeat(VIDEO_SUMMARY_MIN_WORDS), "Trop court.");
         let autoloading = good.replace(" preload=\"none\"", "");
         let unnamed = good.replace(" aria-labelledby=\"video-x\" src", " src");
         let no_duration = good.replace("1 min 54", "");
-        for (md, what) in [
-            (no_summary, "summary"),
-            (autoloading, "preload"),
-            (unnamed, "named by its title"),
-            (no_duration, "duration, 1:54"),
+        let english = video_figure("compagnon-c5.mp4", "Reading the plan", "1 min 54", Lang::En);
+        let french_player = english.replace(" src=", " lang=\"fr\" src=");
+        assert_eq!(video_problems(&english, Lang::En), Vec::<String>::new());
+        for (md, lang, what) in [
+            (no_summary, Lang::Fr, "summary"),
+            (autoloading, Lang::Fr, "preload"),
+            (unnamed, Lang::Fr, "named by its title"),
+            (no_duration, Lang::Fr, "duration, 1:54"),
+            (french_player, Lang::En, "no lang on the player"),
         ] {
-            let problems = video_problems(&md, Lang::Fr);
+            let problems = video_problems(&md, lang);
             assert!(
                 problems
                     .iter()
@@ -2538,7 +2549,7 @@ mod tests {
             "compagnon-c6.mp4",
             "Correcting, then approving",
             "1 min 06",
-            false,
+            Lang::Fr,
         );
         let problems = video_problems(&unmarked, Lang::En);
         assert!(
@@ -2556,7 +2567,7 @@ mod tests {
             .map(|(file, path, duration)| {
                 (
                     *path,
-                    video_figure(file, "T", &duration_label(duration), true),
+                    video_figure(file, "T", &duration_label(duration), Lang::En),
                 )
             })
             .collect();

@@ -91,6 +91,25 @@ pub fn without_drawings(md: &str) -> String {
     out
 }
 
+/// The text between `open` and the next `close` after it. (The checks have
+/// their own copy: `docs_checks` exists only in tests.)
+fn between<'a>(text: &'a str, open: &str, close: &str) -> Option<&'a str> {
+    let start = text.find(open)? + open.len();
+    let end = text[start..].find(close)? + start;
+    Some(&text[start..end])
+}
+
+/// The words of the link that replaces a video: they say that it opens the
+/// video, name it, give its duration, and in English say it is in French.
+fn video_link_text(lang: Lang, name: &str, duration: Option<&str>) -> String {
+    match (lang, duration) {
+        (Lang::En, Some(d)) => format!("Watch the video: {name} ({d}, in French)"),
+        (Lang::En, None) => format!("Watch the video: {name} (in French)"),
+        (Lang::Fr, Some(d)) => format!("Voir la vidéo : {name} ({d})"),
+        (Lang::Fr, None) => format!("Voir la vidéo : {name}"),
+    }
+}
+
 /// `md` with each training video turned into a link: every
 /// `<video …>…</video>` element becomes a link to its file whose text says
 /// that it opens the video, with the title and duration its figure's
@@ -98,6 +117,10 @@ pub fn without_drawings(md: &str) -> String {
 /// followed only on a click — and a terminal reader of `--print` gets an
 /// address instead of a player. A figure without its title is named by
 /// the file.
+///
+/// The figcaption is written `<span class="video-title" …>TITLE</span> ·
+/// NOTE, DURATION`: the duration is the last item after a comma, once the
+/// title is past (a title may hold a comma).
 pub fn without_videos(md: &str, lang: Lang) -> String {
     let mut out = String::with_capacity(md.len());
     let mut from = 0;
@@ -105,30 +128,20 @@ pub fn without_videos(md: &str, lang: Lang) -> String {
         let end = md[start..]
             .find("</video>")
             .map_or(md.len(), |i| start + i + "</video>".len());
-        let tag = &md[start..md[start..].find('>').map_or(end, |i| start + i)];
-        let src = tag
-            .split_once(" src=\"")
-            .and_then(|(_, rest)| rest.split_once('"'))
-            .map_or("", |(src, _)| src);
+        let element = &md[start..end];
+        let src = between(element, " src=\"", "\"").unwrap_or("");
         let figure = md[..start].rfind("<figure").map_or("", |f| &md[f..start]);
-        let caption = figure
-            .split_once("<figcaption>")
-            .and_then(|(_, rest)| rest.split_once("</figcaption>"))
-            .map_or("", |(caption, _)| caption);
-        let title = caption
-            .split_once("class=\"video-title\"")
-            .and_then(|(_, rest)| rest.split_once('>'))
-            .and_then(|(_, rest)| rest.split_once("</span>"))
-            .map(|(title, _)| title.trim())
+        let caption = between(figure, "<figcaption>", "</figcaption>").unwrap_or("");
+        let title = between(caption, "class=\"video-title\"", "</span>")
+            .and_then(|t| t.split_once('>'))
+            .map(|(_, title)| title.trim())
             .filter(|title| !title.is_empty());
-        let duration = caption.rsplit_once(", ").map(|(_, d)| d.trim());
+        let after_title = caption
+            .split_once("</span>")
+            .map_or(caption, |(_, rest)| rest);
+        let duration = after_title.rsplit_once(", ").map(|(_, d)| d.trim());
         let name = title.unwrap_or_else(|| src.rsplit('/').next().unwrap_or(src));
-        let text = match (lang, duration) {
-            (Lang::En, Some(d)) => format!("Watch the video: {name} ({d}, in French)"),
-            (Lang::En, None) => format!("Watch the video: {name} (in French)"),
-            (Lang::Fr, Some(d)) => format!("Voir la vidéo : {name} ({d})"),
-            (Lang::Fr, None) => format!("Voir la vidéo : {name}"),
-        };
+        let text = video_link_text(lang, name, duration);
         out.push_str(&md[from..start]);
         out.push_str(&format!(
             "<a href=\"{src}\"><span aria-hidden=\"true\">▶</span> {text}</a>"

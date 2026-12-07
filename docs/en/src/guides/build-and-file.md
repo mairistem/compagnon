@@ -33,7 +33,7 @@ specs say what is now true.
 <figure class="video" aria-labelledby="video-c7">
 <figcaption><span class="video-title" id="video-c7">Building</span> · video in French, French subtitles, 1 min 23</figcaption>
 <p>Claude carries out the tasks one by one, and stops at the slightest doubt.</p>
-<video controls preload="none" width="1920" height="1080" lang="fr" aria-labelledby="video-c7" src="https://mairistem.github.io/compagnon/videos/compagnon-c7.mp4"><a href="https://mairistem.github.io/compagnon/videos/compagnon-c7.mp4">Download the video “Building”</a></video>
+<video controls preload="none" width="1920" height="1080" aria-labelledby="video-c7" src="https://mairistem.github.io/compagnon/videos/compagnon-c7.mp4"><a href="https://mairistem.github.io/compagnon/videos/compagnon-c7.mp4" hreflang="fr">Download the video “Building”</a></video>
 <p class="video-summary">After your approval, Claude takes the tasks in order and runs each one's test; a box is checked only when its test passes. The <code>/compagnon-apply</code> command exists as a shortcut. You follow the progress in the tasks file. At the slightest doubt, Claude stops and asks you a question, with its options, rather than guessing. At the end, it reviews its own code, runs every test, five tasks out of five, and never files the change away on its own.</p>
 </figure>
 
@@ -170,7 +170,7 @@ miss.
 <figure class="video" aria-labelledby="video-c8">
 <figcaption><span class="video-title" id="video-c8">Reviewing, testing, filing away</span> · video in French, French subtitles, 1 min 19</figcaption>
 <p>What is left to do once Claude is done.</p>
-<video controls preload="none" width="1920" height="1080" lang="fr" aria-labelledby="video-c8" src="https://mairistem.github.io/compagnon/videos/compagnon-c8.mp4"><a href="https://mairistem.github.io/compagnon/videos/compagnon-c8.mp4">Download the video “Reviewing, testing, filing away”</a></video>
+<video controls preload="none" width="1920" height="1080" aria-labelledby="video-c8" src="https://mairistem.github.io/compagnon/videos/compagnon-c8.mp4"><a href="https://mairistem.github.io/compagnon/videos/compagnon-c8.mp4" hreflang="fr">Download the video “Reviewing, testing, filing away”</a></video>
 <p class="video-summary">First, test as a user would. Then review the code as you would a colleague's: the plan makes this review faster, since you know what the code must do. Then ask for the filing: "The change is done, archive it." The requirements join the project's specs, and the plan is archived and dated; behind every rule, a plan explains why. One gesture is left, and it is yours: the commit.</p>
 </figure>
 

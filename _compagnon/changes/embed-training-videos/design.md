@@ -70,7 +70,9 @@ The title lives in the figcaption, with an id that names both the figure
 and the player (`aria-labelledby`): a screen reader moving through a page
 holding two videos hears "Reading the plan" and "Correcting, then
 approving", not two durations. The English figcaption adds "in French,
-French subtitles", and the `<video>` carries `lang="fr"`. `preload="none"` keeps each page
+French subtitles", and the fallback link carries `hreflang="fr"`: a `lang`
+on the `<video>` would declare its English name and fallback text French,
+not the media. `preload="none"` keeps each page
 at its current weight: a browser fetches nothing until the reader plays.
 The summary is in the figure, so the word caps (which leave figures out)
 are unchanged, and it is not a `<details>` block, whose summary the

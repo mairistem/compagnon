@@ -33,7 +33,7 @@ You asked in your own words; Claude planned, waited, then built.
 <figure class="video" aria-labelledby="video-c0">
 <figcaption><span class="video-title" id="video-c0">Introduction</span> · video in French, French subtitles, 1 min 04</figcaption>
 <p>Compagnon's promise in one minute, and the outline of the training's eleven chapters.</p>
-<video controls preload="none" width="1920" height="1080" lang="fr" aria-labelledby="video-c0" src="https://mairistem.github.io/compagnon/videos/compagnon-c0.mp4"><a href="https://mairistem.github.io/compagnon/videos/compagnon-c0.mp4">Download the video “Introduction”</a></video>
+<video controls preload="none" width="1920" height="1080" aria-labelledby="video-c0" src="https://mairistem.github.io/compagnon/videos/compagnon-c0.mp4"><a href="https://mairistem.github.io/compagnon/videos/compagnon-c0.mp4" hreflang="fr">Download the video “Introduction”</a></video>
 <p class="video-summary">You have never handed code to an AI; or you have, and ended up with twelve files to review without knowing what it had understood; or you fear losing control. Compagnon answers with a simple order: a plan, your approval, then the code. A mistake is corrected in one sentence, in the plan, rather than in the code. The video ends with the outline of the eleven chapters.</p>
 </figure>
 

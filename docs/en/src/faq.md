@@ -112,7 +112,7 @@ A failing test, a refused archive, an update notice: Claude stops and lets you d
 <figure class="video" aria-labelledby="video-c9">
 <figcaption><span class="video-title" id="video-c9">When it gets stuck</span> · video in French, French subtitles, 1 min 16</figcaption>
 <p>Three situations where Claude stops, and what you decide.</p>
-<video controls preload="none" width="1920" height="1080" lang="fr" aria-labelledby="video-c9" src="https://mairistem.github.io/compagnon/videos/compagnon-c9.mp4"><a href="https://mairistem.github.io/compagnon/videos/compagnon-c9.mp4">Download the video “When it gets stuck”</a></video>
+<video controls preload="none" width="1920" height="1080" aria-labelledby="video-c9" src="https://mairistem.github.io/compagnon/videos/compagnon-c9.mp4"><a href="https://mairistem.github.io/compagnon/videos/compagnon-c9.mp4" hreflang="fr">Download the video “When it gets stuck”</a></video>
 <p class="video-summary">A test fails: Claude stops and explains; you decide whether to fix it or go back to the plan. Archiving is refused because a high-severity finding is still open: fixing it, accepting the risk or deferring it is yours to decide. A Compagnon update notice appears: answer "Update now". To stop everything, simply tell Claude. Nothing is filed away or committed without you.</p>
 </figure>
 

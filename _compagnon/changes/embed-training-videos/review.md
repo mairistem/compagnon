@@ -140,3 +140,87 @@ history:
   - status: fixed
     by: ops
 ```
+
+## code.review
+
+Mode: isolated.
+Summarized: none — each of the fifteen files the material marked to summarize had a diff short enough (57 KB in all) to be handed to the reviewers verbatim, which is what a summary would have returned.
+
+### accessibility
+
+#### R-accessibility-5 The English player is declared French, so its English name and fallback link are too
+
+```yaml
+severity: low
+confidence: low
+location: "docs/en/src/introduction.md:36"
+evidence: |
+  <video controls preload="none" width="1920" height="1080" lang="fr" aria-labelledby="video-c0" src="https://mairistem.github.io/compagnon/videos/compagnon-c0.mp4"><a href="https://mairistem.github.io/compagnon/videos/compagnon-c0.mp4">Download the video “Introduction”</a></video>
+recommendation: >-
+  `lang` on `<video>` sets the language of the element's own text (its fallback and the name it takes), not of the media: a screen reader may read the English title with a French voice (WCAG 3.1.2). Remove `lang="fr"` from the eleven English players, the figcaption already saying the video is in French; carry the media's language as `hreflang="fr"` on the fallback link.
+history:
+  - status: open
+    by: accessibility
+```
+
+### ops
+
+#### R-ops-2 The release download step has no timeout
+
+```yaml
+severity: low
+confidence: low
+location: ".github/workflows/docs.yml:51"
+evidence: |
+        - name: Add the training's videos from the formation-v1 release
+recommendation: >-
+  Add `timeout-minutes` (for example 10) to the step: a stalled download of about 100 MB then fails fast with a clear cause instead of holding the job until the runner's 360-minute default, the deployment silently blocked.
+history:
+  - status: open
+    by: ops
+```
+
+### newcomer
+
+#### R-newcomer-1 without_videos parses the figure with long split_once chains and never states the caption layout it relies on
+
+```yaml
+severity: low
+confidence: high
+location: "crates/compagnon-cli/src/docs.rs:113-124"
+evidence: |
+          let duration = caption.rsplit_once(", ").map(|(_, d)| d.trim());
+recommendation: >-
+  Add a private `between(text, open, close)` helper in docs.rs (docs_checks.rs is test-only, so its helper cannot be shared), read src, caption and title with it one line each, move the wording into `video_link_text(lang, name, duration)`, and state in a comment that the duration is the caption's last item after a comma.
+history:
+  - status: open
+    by: newcomer
+```
+
+#### R-newcomer-2 Test helper video_figure takes a bare boolean
+
+```yaml
+severity: low
+confidence: high
+location: "crates/compagnon-cli/src/docs_checks.rs:2484"
+evidence: |
+      fn video_figure(file: &str, title: &str, duration: &str, english: bool) -> String {
+recommendation: Pass the `Lang` instead of a boolean, and let the doc comment name every parameter.
+history:
+  - status: open
+    by: newcomer
+```
+
+#### R-newcomer-3 The test's name lists two of the four defects it checks
+
+```yaml
+severity: low
+confidence: high
+location: "crates/compagnon-cli/src/docs_checks.rs:2513"
+evidence: |
+      fn a_video_without_its_summary_or_autoloading_is_caught() {
+recommendation: Rename it after every case it checks, for example `each_missing_part_of_a_video_figure_is_caught`.
+history:
+  - status: open
+    by: newcomer
+```

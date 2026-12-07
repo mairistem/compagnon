@@ -32,8 +32,9 @@ element MUST both be named by the video's title, so that a screen reader
 tells two videos of a page apart. The `<video>` element MUST hold a link
 to the file whose text names the video, for a browser that cannot play
 it. In the English edition, the figcaption MUST say that the video is in
-French with French subtitles, and the `<video>` element carries
-`lang="fr"`. Next to `compagnon-c11.mp4`, each edition MUST link the
+French with French subtitles, and the fallback link carries
+`hreflang="fr"`; the `<video>` element carries no `lang`, which would declare
+its English name and fallback French. Next to `compagnon-c11.mp4`, each edition MUST link the
 one-page cheat sheet `compagnon-aide-memoire.pdf` on the documentation
 site. Like a diagram, a video's figure is not counted in a chapter's word
 cap, and its French text follows the lexicon of the French edition.

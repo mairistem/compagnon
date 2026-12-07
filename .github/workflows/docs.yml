@@ -49,6 +49,8 @@ jobs:
       # missing file stops the build, before the upload, so the published
       # site stays as it was rather than showing players that do not play.
       - name: Add the training's videos from the formation-v1 release
+        # A stalled download fails fast instead of holding the deployment.
+        timeout-minutes: 10
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE: formation-v1

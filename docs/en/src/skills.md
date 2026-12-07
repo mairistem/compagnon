@@ -84,7 +84,7 @@ directly. If Claude picks the wrong skill, or none, say which one you mean
 <figure class="video" aria-labelledby="video-c10">
 <figcaption><span class="video-title" id="video-c10">The other commands</span> · video in French, French subtitles, 1 min 22</figcaption>
 <p>Four more skills, which you can also ask for in your own words.</p>
-<video controls preload="none" width="1920" height="1080" lang="fr" aria-labelledby="video-c10" src="https://mairistem.github.io/compagnon/videos/compagnon-c10.mp4"><a href="https://mairistem.github.io/compagnon/videos/compagnon-c10.mp4">Download the video “The other commands”</a></video>
+<video controls preload="none" width="1920" height="1080" aria-labelledby="video-c10" src="https://mairistem.github.io/compagnon/videos/compagnon-c10.mp4"><a href="https://mairistem.github.io/compagnon/videos/compagnon-c10.mp4" hreflang="fr">Download the video “The other commands”</a></video>
 <p class="video-summary"><code>/compagnon-onboard</code>, "Show me Compagnon", introduces a project without modifying anything. <code>/compagnon-explore</code>, "Let's explore…", compares two options without writing anything. <code>/compagnon-configure</code>, "Configure Compagnon for this project", proposes the content of <code>config.yaml</code> and waits for your approval. <code>/compagnon-sync</code>, "Sync the specs", updates the project's specs. The command is optional: speak normally, and if Claude picks the wrong method, name the command.</p>
 </figure>
 
