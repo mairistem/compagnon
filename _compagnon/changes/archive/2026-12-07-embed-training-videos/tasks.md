@@ -32,7 +32,7 @@
 
 ## 7. Verification
 
-- [ ] 7.0 After the first deployment, run `curl -sfI` on the twenty-five URLs under `https://mairistem.github.io/compagnon/videos/` and see each answer 200 with `Content-Type: video/mp4` (or `image/jpeg`, `application/pdf`), verified by the command's output (manual: it needs the deployed site)
+- [x] 7.0 After the first deployment, run `curl -sfI` on the twenty-five URLs under `https://mairistem.github.io/compagnon/videos/` and see each answer 200 with `Content-Type: video/mp4` (or `image/jpeg`, `application/pdf`), verified by the command's output (manual: it needs the deployed site)
 
 - [x] 7.1 Build both books (`mdbook build docs/en`, `mdbook build docs/fr`) and open `fr/introduction.html` and `en/guides/review-a-plan.html` with Playwright: each video figure renders, the `<video>` element loads nothing before play (no request to `videos/` in the page's network log); in light and dark, Tab reaches each player in reading order with visible focus and Space starts it; the accessibility tree names each figure and player by its title, the English `<video>` has `lang="fr"`; the figure's text reaches 4.5:1 against its frame; and a list of each video with the `## ` heading above it matches the spec's table for both editions (24 placements), verified by the script's output
 - [x] 7.2 Run `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test` and `compagnon validate`, verified by all four passing

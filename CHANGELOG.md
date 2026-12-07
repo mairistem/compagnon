@@ -15,6 +15,7 @@ Detailed notes for each version are on the corresponding GitHub Release.
 - Six pages each profile asked for — an annotated example plan, approving a plan on GitHub or GitLab, starting from nothing, adopting Compagnon on an existing project, deploying it for a team, and contributing — and "Reviewing a plan" explains how to read a modified rule.
 - Two chapters, "Decisions" and "Error codes and fixes", gather what was spread across Concepts and the FAQ.
 - The guide "Building and filing away" explains how to follow Compagnon with Claude Ship, in which order and why, and the team guide says what Claude Approvals and PR Steward must leave to people.
+- A "Video training" page shows the twelve videos of the Compagnon training (in French, with subtitles) in order, each with a text summary, and every page links the video that illustrates it; the offline manual links to them.
 
 ### Changed
 
@@ -32,6 +33,7 @@ Detailed notes for each version are on the corresponding GitHub Release.
 - The documentation names GitHub only.
 - The documentation and its home page follow the Mairistem design system: each page shows its step and progress, its examples look like a Claude Code session.
 - The Compagnon mark is redrawn: the C's stroke now ends in the three dots, which leave the opening of the C free, so the sign no longer reads as an O. The logo, the favicon, the documentation and the manual written by `compagnon docs` show the new mark.
+- The French documentation uses the words of the training: "Approuver", "Réaliser", "Le plan est bon, implémente-le", "Le changement est terminé, archive-le", and the chapter "Réaliser et classer".
 
 ### Removed
 
