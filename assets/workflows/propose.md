@@ -207,6 +207,36 @@ alone; the review, once the code exists, checks again.
 
 **e. Announce briefly**: "Created: `<artifact-id>`".
 
+**f. The size check, once the proposal is written.** Right after the
+proposal, before the specs, estimate from the proposal and your
+investigation of the code three sizes of the change: the scenarios its
+delta specs will hold, the groups of tasks of its `tasks.md`, and the
+files of the project its implementation will touch. Compare each
+estimate with its limit under `size.limits` in
+`compagnon status --change "<name>" --json`.
+
+- Every estimate within its limit → go on, and say nothing about size.
+- At least one estimate exceeds its limit → stop before writing the
+  specs. In the user's language, give each estimate that exceeds its
+  limit, with the limit, then propose a split into two or more parts, in
+  the order to build them, each with its scope in one or two sentences
+  and its estimated size, each under every limit when the scope allows
+  it. The first part is the current change, under its name; each later
+  part gets a new kebab-case name. Name keeping the change whole as the
+  other choice, then end on the plain request, quoted, alone on the last
+  line, such as "split the change as proposed".
+
+When the user splits, rewrite the proposal so that the current change
+covers the first part only, list the other parts under its Impact as
+later changes, each with its name and scope, and go on with the plan of
+the first part. Create no other change: the user plans each part when
+ready. When the user keeps the change whole, go on with the whole plan;
+the summary says it was kept whole above its limits.
+
+In a run without a user — a session told to ask no question, such as an
+evaluation run — never stop on size: write the plan whole, and report in
+the summary each estimate that exceeds its limit.
+
 ### 5. Loop until the required set is complete
 
 After each creation, run `compagnon status --change "<name>" --json` again.
@@ -231,6 +261,13 @@ own `instruction` declares it conditional (the `spec-driven` `design.md` is
 one of these). Tell the user, and do not come back to it.
 
 If an artifact needs a decision from the user, ask for it, then resume.
+
+**The measured size.** Once `tasks.md` is written, read `size.measured`
+and `size.over` in `compagnon status --change "<name>" --json`. Each size
+in `over` that the user did not keep whole goes under **To decide** in
+the summary, with its measure against its limit and the split you would
+suggest — not a second stop: the plan is presented. In a run without a
+user, report it in the summary the same way.
 
 ### 6. Check traceability — `plan.trace`
 
@@ -285,8 +322,12 @@ Summarize:
   "No point to challenge found"; never invent points. When no role is
   active at step 7, write "The skeptic is disabled by configuration"
   instead;
-- **To decide** — from step 7: what only the user can decide, or
-  "Nothing to decide";
+- the size, only when it exceeds a limit: "kept whole above its limits",
+  with the sizes, when the user kept the change whole; in a run without a
+  user, each estimate or measure against its limit; nothing otherwise;
+- **To decide** — from step 7: what only the user can decide, and each
+  measured size over its limit that the user did not keep whole, with
+  the split you would suggest; or "Nothing to decide";
 - the advice to implement in a fresh session — a new session, or the
   conversation cleared: the plan is saved in the change's folder, and a
   fresh session does not carry the planning's context into every step of
@@ -308,6 +349,8 @@ Summarize:
   to continue it or create another one.
 - Check that each written file exists before moving on to the next.
 - The contrarian pass corrects or records; it never adds scope.
+- The size check stops at most once, before the specs, and never in a run
+  without a user; a split creates no other change.
 - Points to challenge are capped at five, across all roles.
 - Every finding is in `review.md` before it is fixed or reported; an
   accepted risk or the deferral of a high finding is recorded only once

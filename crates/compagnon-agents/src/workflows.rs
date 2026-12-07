@@ -762,7 +762,7 @@ mod tests {
 
     /// The section of a workflow body between two headings, so that an
     /// assertion targets the step that must carry the instruction.
-    fn section<'a>(body: &'a str, from: &str, to: &str) -> &'a str {
+    pub(super) fn section<'a>(body: &'a str, from: &str, to: &str) -> &'a str {
         let start = body
             .find(from)
             .unwrap_or_else(|| panic!("missing `{from}`"));
@@ -1715,6 +1715,7 @@ mod tests {
 /// their text, run without a model.
 #[cfg(test)]
 mod plain_words {
+    use super::tests::{flat, section};
     use super::*;
 
     /// The skills whose next steps lead with a plain request: the eight of
@@ -1898,6 +1899,153 @@ mod plain_words {
                 super::tests::flat(&body(id)).contains("the last line holds one quoted request"),
                 "{id}"
             );
+        }
+    }
+
+    /// The size check of `propose`, as rendered, whitespace collapsed.
+    fn size_check() -> String {
+        flat(section(
+            &body("propose"),
+            "**f. The size check",
+            "### 5. Loop",
+        ))
+    }
+
+    #[test]
+    fn propose_goes_on_without_a_size_item_when_within_the_limits() {
+        let check = size_check();
+        assert!(
+            check.contains("Every estimate within its limit → go on, and say nothing about size."),
+            "{check}"
+        );
+        let output = flat(section(&body("propose"), "## Output", "## Guardrails"));
+        assert!(
+            output.contains("the size, only when it exceeds a limit"),
+            "{output}"
+        );
+        assert!(output.contains("nothing otherwise"), "{output}");
+    }
+
+    #[test]
+    fn propose_estimates_the_size_after_the_proposal_and_before_the_specs() {
+        let check = size_check();
+        for needle in [
+            "Right after the proposal, before the specs",
+            "the scenarios its delta specs will hold",
+            "the groups of tasks of its `tasks.md`",
+            "the files of the project its implementation will touch",
+            "`size.limits` in `compagnon status --change \"<name>\" --json`",
+            "stop before writing the specs",
+        ] {
+            assert!(check.contains(needle), "missing {needle}: {check}");
+        }
+        let propose = body("propose");
+        let step4 = section(&propose, "### 4. Create each artifact", "### 5. Loop");
+        assert!(
+            step4
+                .find("**Special case: the proposal's `## Domains`.**")
+                .unwrap()
+                < step4.find("**f. The size check").unwrap(),
+            "the size check comes after the proposal is written"
+        );
+    }
+
+    #[test]
+    fn propose_offers_a_split_with_a_plain_request_on_the_last_line() {
+        let check = size_check();
+        for needle in [
+            "give each estimate that exceeds its limit, with the limit",
+            "propose a split into two or more parts, in the order to build them",
+            "its scope in one or two sentences and its estimated size",
+            "The first part is the current change, under its name",
+            "each later part gets a new kebab-case name",
+            "Name keeping the change whole as the other choice",
+            "end on the plain request, quoted, alone on the last line, such as \"split the change as proposed\"",
+        ] {
+            assert!(check.contains(needle), "missing {needle}: {check}");
+        }
+        assert!(!check.contains("/compagnon-"), "{check}");
+    }
+
+    #[test]
+    fn propose_stops_when_any_one_estimate_exceeds_its_limit() {
+        let check = size_check();
+        assert!(
+            check.contains(
+                "At least one estimate exceeds its limit → stop before writing the specs."
+            ),
+            "{check}"
+        );
+    }
+
+    #[test]
+    fn propose_split_narrows_the_proposal_and_creates_no_other_change() {
+        let check = size_check();
+        for needle in [
+            "rewrite the proposal so that the current change covers the first part only",
+            "list the other parts under its Impact as later changes, each with its name and scope",
+            "go on with the plan of the first part",
+            "Create no other change",
+        ] {
+            assert!(check.contains(needle), "missing {needle}: {check}");
+        }
+        let guardrails = flat(section(&body("propose"), "## Guardrails", "**Jira MCP"));
+        assert!(
+            guardrails.contains("a split creates no other change"),
+            "{guardrails}"
+        );
+    }
+
+    #[test]
+    fn propose_kept_whole_is_said_in_the_summary_and_not_under_to_decide() {
+        let check = size_check();
+        assert!(
+            check.contains("When the user keeps the change whole, go on with the whole plan"),
+            "{check}"
+        );
+        let output = flat(section(&body("propose"), "## Output", "## Guardrails"));
+        assert!(
+            output.contains("\"kept whole above its limits\""),
+            "{output}"
+        );
+        assert!(
+            output.contains("each measured size over its limit that the user did not keep whole"),
+            "{output}"
+        );
+    }
+
+    #[test]
+    fn propose_does_not_stop_on_size_in_a_run_without_a_user() {
+        let check = size_check();
+        for needle in [
+            "In a run without a user — a session told to ask no question, such as an evaluation run — never stop on size",
+            "write the plan whole",
+            "report in the summary each estimate that exceeds its limit",
+        ] {
+            assert!(check.contains(needle), "missing {needle}: {check}");
+        }
+        let guardrails = flat(section(&body("propose"), "## Guardrails", "**Jira MCP"));
+        assert!(
+            guardrails.contains("never in a run without a user"),
+            "{guardrails}"
+        );
+    }
+
+    #[test]
+    fn propose_reports_a_measured_size_over_its_limit_under_to_decide() {
+        let propose = body("propose");
+        let step5 = flat(section(
+            &propose,
+            "### 5. Loop",
+            "### 6. Check traceability",
+        ));
+        for needle in [
+            "Once `tasks.md` is written, read `size.measured` and `size.over`",
+            "that the user did not keep whole goes under **To decide**",
+            "the split you would suggest",
+            "not a second stop",
+        ] {
+            assert!(step5.contains(needle), "missing {needle}: {step5}");
         }
     }
 
