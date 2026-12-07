@@ -58,17 +58,19 @@ Each video is plain HTML in the chapter's markdown, so mdBook passes it
 through unchanged and no preprocessor is added:
 
 ```html
-<figure class="video">
-<p class="video-title">Lire le plan</p>
+<figure class="video" aria-labelledby="video-c5">
+<figcaption><span class="video-title" id="video-c5">Lire le plan</span> · vidéo, 1 min 54</figcaption>
 <p>Les quatre fichiers du plan, à qui chacun s'adresse, et comment repérer un cas qui manque.</p>
-<video controls preload="none" width="1920" height="1080" src="https://mairistem.github.io/compagnon/videos/compagnon-c5.mp4"><a href="https://mairistem.github.io/compagnon/videos/compagnon-c5.mp4">Télécharger la vidéo</a></video>
-<figcaption>Vidéo · 1 min 54</figcaption>
+<video controls preload="none" width="1920" height="1080" aria-labelledby="video-c5" src="https://mairistem.github.io/compagnon/videos/compagnon-c5.mp4"><a href="https://mairistem.github.io/compagnon/videos/compagnon-c5.mp4">Télécharger la vidéo « Lire le plan »</a></video>
 <p class="video-summary">…</p>
 </figure>
 ```
 
-The English figure adds "Video in French, French subtitles." in its
-figcaption and `lang="fr"` on the `<video>`. `preload="none"` keeps each page
+The title lives in the figcaption, with an id that names both the figure
+and the player (`aria-labelledby`): a screen reader moving through a page
+holding two videos hears "Reading the plan" and "Correcting, then
+approving", not two durations. The English figcaption adds "in French,
+French subtitles", and the `<video>` carries `lang="fr"`. `preload="none"` keeps each page
 at its current weight: a browser fetches nothing until the reader plays.
 The summary is in the figure, so the word caps (which leave figures out)
 are unchanged, and it is not a `<details>` block, whose summary the
@@ -84,9 +86,11 @@ the "Under the hood" rule for no gain over a short visible summary.
 ### Decision: The renderer turns `<video>` into a link, for the HTML manual and `--print`
 
 `docs.rs` gains `without_videos(md)`, next to `without_drawings`: each
-`<video …>…</video>` element becomes `<a href="SRC">▶ TITLE (DURATION)</a>`,
-the title and duration read from the figure's `video-title` and
-`<figcaption>`. `markdown(lang)` stays the raw source; `render_html`'s caller
+`<video …>…</video>` element becomes a link whose text says what it does,
+`<a href="SRC"><span aria-hidden="true">▶</span> Watch the video: TITLE (DURATION, in French)</a>`
+in English and « Voir la vidéo : TITRE (DURÉE) » in French, the title and
+duration read from the figure's `<figcaption>`; when the figcaption is
+missing (which the checks already reject), the link is named by the file. `markdown(lang)` stays the raw source; `render_html`'s caller
 and `--print` apply `without_videos` (and `--print` still applies
 `without_drawings`). The figure's other lines stay. A link is followed only on
 a click, so the manual stays self-contained as its spec requires. The
@@ -124,8 +128,11 @@ archive-la » by « Le changement est terminé, archive-le. », and titles
 `SUMMARY.md` entry and every link text that names it. `ARCHIVE_REQUESTS`
 becomes `["archive it", "archive-le"]`, and a check lists the earlier
 wordings as banned in the French edition, `fr.html` and `README.fr.md`.
-« Le changement » is French and allowed by the lexicon, which bans only
-the English « change ». The English edition already says "The plan is good,
+The lexicon requirement maps change → « modification » and gave
+« réalise la modification » as its example request: the change modifies it
+to give « Le plan est bon, implémente-le. » as the example and to allow
+« changement », a French word, in the training's request, so that the two
+requirements do not contradict each other. The English edition already says "The plan is good,
 implement it" and "The change is done, archive it".
 
 **Alternatives considered**: keeping the documentation's wording — the
@@ -151,6 +158,15 @@ maintainer chose to align on the videos, which are fixed.
   pages teach « implémente-le »] → Both requests work, Claude reading the
   intent; changing the skills' text is a workflow change that decision 0008
   wants evaluated, so it is left to its own change.
+- [Twelve 1080p videos push the published site towards the GitHub Pages
+  limits (1 GB per site, a soft 100 GB of bandwidth per month): a deployment
+  over the limit fails for every page, not only the videos] → Task 1.1
+  records the release's total size; the deployment step measures `site/`
+  after the download and fails, printing the size and the budget, above
+  900 MB; if the videos come near it, they are re-encoded at a lower bitrate
+  for a new release tag. Bandwidth is watched in the repository's Pages
+  usage; past the soft limit the fallback is a video platform, which the
+  maintainer would have to choose again.
 - [A long summary makes a page read twice the same content] → Summaries are
   short (40 to 120 words) and say what the video shows, not the page's text
   again.

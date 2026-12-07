@@ -22,15 +22,18 @@ both editions:
 | `compagnon-c11.mp4` | Pitfalls and cheat sheet | 1:06 | `quickstart.md` | before "Next step" |
 
 Each video MUST sit in a `<figure class="video">` holding, in this order:
-its title, one sentence saying what the reader gets from it, a `<video>`
-element with `controls` and `preload="none"` whose `src` is the file on
-the documentation site (`https://mairistem.github.io/compagnon/videos/`),
-a `<figcaption>` giving its duration, and a summary of what the video
-says, in the edition's language, of at least 40 words, so that a reader
-who does not play it gets its content. The `<video>` element MUST hold a
-link to the file, for a browser that cannot play it. In the English
-edition, the figure MUST say that the video is in French with French
-subtitles. Next to `compagnon-c11.mp4`, each edition MUST link the
+a `<figcaption>` giving its title and its duration, one sentence saying
+what the reader gets from it, a `<video>` element with `controls` and
+`preload="none"` whose `src` is the file on the documentation site
+(`https://mairistem.github.io/compagnon/videos/`), and a summary of what
+the video says, in the edition's language, of at least 40 words, so that a
+reader who does not play it gets its content. The figure and the `<video>`
+element MUST both be named by the video's title, so that a screen reader
+tells two videos of a page apart. The `<video>` element MUST hold a link
+to the file whose text names the video, for a browser that cannot play
+it. In the English edition, the figcaption MUST say that the video is in
+French with French subtitles, and the `<video>` element carries
+`lang="fr"`. Next to `compagnon-c11.mp4`, each edition MUST link the
 one-page cheat sheet `compagnon-aide-memoire.pdf` on the documentation
 site. Like a diagram, a video's figure is not counted in a chapter's word
 cap, and its French text follows the lexicon of the French edition.
@@ -41,9 +44,9 @@ cap, and its French text follows the lexicon of the French edition.
 - **WHEN** the test suite of `compagnon-cli` runs
 - **THEN** each of the twelve videos appears exactly once per edition, in
   the chapter the table gives
-- **AND** each figure holds its title, a `<video controls
-  preload="none">` whose `src` is on the documentation site, its duration
-  and a summary of at least 40 words
+- **AND** each figure holds a figcaption with its title and duration, a
+  `<video controls preload="none">` named by that title whose `src` is on
+  the documentation site, and a summary of at least 40 words
 
 #### Scenario: A video missing from one edition is caught
 
@@ -54,8 +57,9 @@ cap, and its French text follows the lexicon of the French edition.
 
 #### Scenario: A video without its summary or autoloading is caught
 
-- **GIVEN** a video figure with no summary, and another whose `<video>`
-  has no `preload="none"`
+- **GIVEN** a video figure with no summary, another whose `<video>`
+  has no `preload="none"`, and a third whose `<video>` is not named by its
+  title
 - **WHEN** the check runs on them
 - **THEN** each fails naming its video
 
@@ -78,8 +82,10 @@ cap, and its French text follows the lexicon of the French edition.
 The HTML manual written by `compagnon docs` SHALL hold no `<video>`
 element: each video's figure keeps its title, its sentence, its duration
 and its summary, and the `<video>` element is replaced by a link to the
-video on the documentation site, whose text names the video's title and
-duration. The manual stays self-contained: the link is followed only when
+video on the documentation site, whose text says in words that it opens
+the video and names its title and duration — and, in English, that it is
+in French: "Watch the video: <title> (<duration>, in French)", « Voir la
+vidéo : <titre> (<durée>) ». The manual stays self-contained: the link is followed only when
 the reader clicks it.
 
 #### Scenario: The manual holds a link instead of each video
@@ -232,3 +238,96 @@ another.
 - **WHEN** the test suite of `compagnon-cli` runs
 - **THEN** the chapter's entry and its `# ` heading read « Réaliser et
   classer »
+
+### Requirement: The French edition speaks French
+
+Every French chapter listed in `docs/fr/src/SUMMARY.md`, in all its parts,
+and `README.fr.md`, SHALL use the French word wherever one exists,
+following this lexicon: change → modification, skill → compétence, spec →
+spécification, workflow → déroulé, review → relecture, commit →
+enregistrement, pull request and merge request → demande de fusion,
+design → conception, template → modèle, and, checked by hand because
+« issue » is also French, issue → ticket. The English word
+MAY appear only between parentheses, placed after its French equivalent so
+that a reader can match the screen ("une compétence (skill)"), and stays
+untouched in inline code, fenced code, "Under the hood" blocks, command
+names, flags, configuration keys, JSON fields, error codes and paths
+(`/compagnon-apply`, `_compagnon/changes/`), and in headings that name an
+identifier — a file name, a configuration key, a `compagnon` command.
+« artefact » and « delta », defined in the French glossary, are French
+terms of the edition; Compagnon's review is « relecture », not « revue ». The
+example requests the French edition gives to say to Claude follow the same
+lexicon (« Le plan est bon, implémente-le. », not « applique le change »);
+« changement », a French word, MAY name a change in those requests, as the
+training says « Le changement est terminé, archive-le. ».
+
+#### Scenario: The French book holds no anglicism of the lexicon
+
+- **GIVEN** every French chapter listed in `docs/fr/src/SUMMARY.md` and
+  `README.fr.md`
+- **WHEN** the test suite of `compagnon-cli` runs
+- **THEN** none holds, in prose or headings and outside parentheses, the words
+  change, changes, skill, skills, spec, specs, workflow, workflows, review,
+  reviews, commit, commits, pull request, merge request, design, template
+  or templates
+
+#### Scenario: A merge request in prose is caught
+
+- **GIVEN** a French chapter saying « Ouvrez une merge request. »
+- **WHEN** the check runs on it
+- **THEN** it fails naming « merge request »
+
+#### Scenario: An anglicism in prose is caught
+
+- **GIVEN** a French chapter saying « Relisez le change avant de
+  l'archiver »
+- **WHEN** the check runs on it
+- **THEN** it fails naming « change »
+
+#### Scenario: A change counted after a quantifier or in a heading is caught
+
+- **GIVEN** a French chapter saying « aucun change n'est actif » and
+  holding the heading `## Changes`
+- **WHEN** the check runs on it
+- **THEN** it fails naming « change » and « changes »
+
+#### Scenario: A heading naming an identifier is not prose
+
+- **GIVEN** a French chapter with the headings `## review`, `## design.md`
+  and `### compagnon review`
+- **WHEN** the check runs on it
+- **THEN** it passes
+
+#### Scenario: An anglicism of a technical page is caught
+
+- **GIVEN** a French chapter saying « le design et le template du schéma »
+- **WHEN** the check runs on it
+- **THEN** it fails naming « design » and « template »
+
+#### Scenario: The French verb « changer » is not an anglicism
+
+- **GIVEN** a French chapter saying « voici ce qui change »
+- **WHEN** the check runs on it
+- **THEN** it passes
+
+#### Scenario: The English word between parentheses, in code or in a path is allowed
+
+- **GIVEN** a French chapter saying « une compétence (skill) », and
+  naming `/compagnon-apply` and `_compagnon/changes/`
+- **WHEN** the check runs on it
+- **THEN** it passes
+
+#### Scenario: A renamed heading keeps its links
+
+- **GIVEN** a French heading renamed from « Écrire un template » to
+  « Écrire un modèle », and a chapter linking to its old anchor
+- **WHEN** the test suite of `compagnon-cli` runs
+- **THEN** the check that every link of the offline manual lands on a
+  heading fails until the link names the new anchor
+
+#### Scenario: The training's requests are French
+
+- **GIVEN** a French chapter saying « Le changement est terminé,
+  archive-le. »
+- **WHEN** the check runs on it
+- **THEN** it passes
