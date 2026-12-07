@@ -1,5 +1,6 @@
 // Contact sheet: every diagram of the given files, light and dark, with the books' theme.
 // Usage: node contact-sheet.js <out.png> <width> <file relative to the repo>...
+// It also writes <out>.html beside the PNG: the page the browser loads to take the screenshot.
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const repo = path.resolve(__dirname, '../../../..');

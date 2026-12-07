@@ -2069,14 +2069,15 @@ fn style_problems(svg: &str) -> Vec<String> {
     }
     let mut unknown: Vec<&str> = Vec::new();
     let mut pill = false;
-    let mut groups: Vec<bool> = Vec::new();
+    // One entry per open `<g>`: whether that group gives its texts a color.
+    let mut group_colors_text: Vec<bool> = Vec::new();
     let mut unstyled = false;
     let mut in_parentheses = false;
     for (i, _) in svg.match_indices('<') {
         let rest = &svg[i..];
         let tag = &rest[..rest.find('>').map_or(rest.len(), |e| e + 1)];
         if tag.starts_with("</g") {
-            groups.pop();
+            group_colors_text.pop();
             continue;
         }
         let classes: Vec<&str> = attribute(tag, "class")
@@ -2090,9 +2091,10 @@ fn style_problems(svg: &str) -> Vec<String> {
         pill |= classes.contains(&"pill");
         let colors_text = classes.iter().any(|c| TEXT_CLASSES.contains(c));
         if tag.starts_with("<g") && !tag.ends_with("/>") {
-            groups.push(colors_text);
+            group_colors_text.push(colors_text);
         } else if tag.starts_with("<text") {
-            if !colors_text && !groups.contains(&true) {
+            // Colored by its own class, or by an enclosing group's.
+            if !colors_text && !group_colors_text.contains(&true) {
                 unstyled = true;
             }
             if classes.contains(&"file") {

@@ -19,8 +19,9 @@ pages.push({ url: 'file://' + path.join(build, 'manual.html'), book: false });
   const browser = await chromium.launch();
   const problems = [];
   let drawings = 0;
-  for (const dark of [false, true]) {
-    for (const width of [320, 1280]) {
+  const themes = [false, true], widths = [320, 1280];
+  for (const dark of themes) {
+    for (const width of widths) {
       const ctx = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: dark ? 'dark' : 'light' });
       await ctx.addInitScript(d => { try { localStorage.setItem('mdbook-theme', d ? 'navy' : 'light'); } catch (e) {} }, dark);
       const page = await ctx.newPage();
@@ -38,6 +39,7 @@ pages.push({ url: 'file://' + path.join(build, 'manual.html'), book: false });
               if (b.x < vb.x - 1 || b.y < vb.y - 1 || b.x + b.width > vb.x + vb.width + 1 || b.y + b.height > vb.y + vb.height + 1)
                 out.push(`diagram ${i + 1}: "${t.textContent}" leaves the drawing`);
               if (t.classList.contains('pill-text')) {
+                // The drawings put each rect.pill right before its text.pill-text.
                 const pill = t.previousElementSibling;
                 const pb = pill && pill.getBBox();
                 if (!pb || b.x < pb.x || b.x + b.width > pb.x + pb.width) out.push(`diagram ${i + 1}: pill "${t.textContent}" overflows`);
@@ -53,6 +55,6 @@ pages.push({ url: 'file://' + path.join(build, 'manual.html'), book: false });
     }
   }
   await browser.close();
-  console.log(`${drawings / 4} drawing renderings checked per theme and width`);
+  console.log(`${drawings / (themes.length * widths.length)} drawing renderings checked per theme and width`);
   console.log(problems.length ? problems.join('\n') : 'no problem');
 })();
