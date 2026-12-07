@@ -159,7 +159,7 @@ Moved to: /home/you/acme-app/_compagnon/changes/archive/2026-09-30-add-dark-mode
 </details>
 
 <figure class="video" aria-labelledby="video-c11">
-<figcaption><span class="video-title" id="video-c11">Les pièges et l'aide-mémoire</span> · vidéo, 1 min 15</figcaption>
+<figcaption><span class="video-title" id="video-c11">Les pièges et l'aide-mémoire</span> · vidéo, 1 min 06</figcaption>
 <p>Les trois pièges à éviter, et les quatre phrases à garder sous la main.</p>
 <video controls preload="none" width="1920" height="1080" aria-labelledby="video-c11" src="https://mairistem.github.io/compagnon/videos/compagnon-c11.mp4"><a href="https://mairistem.github.io/compagnon/videos/compagnon-c11.mp4">Télécharger la vidéo « Les pièges et l'aide-mémoire »</a></video>
 <p class="video-summary">Trois pièges : approuver sans avoir lu les spécifications ; modifier à la main les fichiers du plan ; s'arrêter avant la fin, sans relire, classer ni enregistrer. Les quatre phrases du parcours : « Prépare un plan pour… », « Dans le plan, change… », « Le plan est bon, implémente-le. », « Le changement est terminé, archive-le. ». Pour un premier essai sans risque : « Montre-moi Compagnon », puis un plan pour un petit ticket, en s'arrêtant à la lecture.</p>

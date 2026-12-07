@@ -2,7 +2,7 @@
 
 ## 1. Prerequisite
 
-- [x] 1.1 Check that the `formation-v1` release of `mairistem/compagnon` holds `compagnon-c0.mp4` to `compagnon-c11.mp4` and `compagnon-aide-memoire.pdf`; if it does not yet (the maintainer publishes it later), record its absence and go on: the pages point to the files' final addresses, and the branch is not merged to `main` before the release exists, since the deployment step of 6.2 fails without it and leaves the published site as it was. Verified by `gh api repos/mairistem/compagnon/releases/tags/formation-v1` (its assets, or its absence), and the durations of the files received so far checked with `ffprobe` against the spec's table (c7 to c11 measured; c0 to c6 to check on receipt)
+- [x] 1.1 Check that the `formation-v1` release of `mairistem/compagnon` holds `compagnon-c0.mp4` to `compagnon-c11.mp4` and `compagnon-aide-memoire.pdf`; if it does not yet (the maintainer publishes it later), record its absence and go on: the pages point to the files' final addresses, and the branch is not merged to `main` before the release exists, since the deployment step of 6.2 fails without it and leaves the published site as it was. Verified by `gh api repos/mairistem/compagnon/releases/tags/formation-v1` (its assets, or its absence), and the twelve files cut from the draft release's `formation.mp4` at the silent empty background between chapters, each checked with `ffprobe` (H.264, 1920×1080, 24 fps, duration as in the spec's table) and a contact sheet of its first, title and last frames
 
 ## 2. Checks first (they fail until the pages are done)
 

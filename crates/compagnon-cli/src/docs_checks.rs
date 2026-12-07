@@ -705,11 +705,11 @@ pub const TRAINING_VIDEOS: [(&str, &str, &str); 12] = [
     ("compagnon-c4.mp4", "guides/mcp.md", "2:05"),
     ("compagnon-c5.mp4", "guides/review-a-plan.md", "1:54"),
     ("compagnon-c6.mp4", "guides/review-a-plan.md", "1:06"),
-    ("compagnon-c7.mp4", "guides/build-and-file.md", "1:23"),
-    ("compagnon-c8.mp4", "guides/build-and-file.md", "1:19"),
-    ("compagnon-c9.mp4", "faq.md", "1:16"),
-    ("compagnon-c10.mp4", "skills.md", "1:22"),
-    ("compagnon-c11.mp4", "quickstart.md", "1:15"),
+    ("compagnon-c7.mp4", "guides/build-and-file.md", "1:15"),
+    ("compagnon-c8.mp4", "guides/build-and-file.md", "1:13"),
+    ("compagnon-c9.mp4", "faq.md", "1:14"),
+    ("compagnon-c10.mp4", "skills.md", "1:09"),
+    ("compagnon-c11.mp4", "quickstart.md", "1:06"),
 ];
 
 /// The fewest words a video's summary holds: below that, a reader who does

@@ -31,7 +31,7 @@ spécifications du projet disent ce qui est désormais vrai.
 ## Réaliser
 
 <figure class="video" aria-labelledby="video-c7">
-<figcaption><span class="video-title" id="video-c7">La réalisation</span> · vidéo, 1 min 23</figcaption>
+<figcaption><span class="video-title" id="video-c7">La réalisation</span> · vidéo, 1 min 15</figcaption>
 <p>Claude réalise les tâches une à une, et s'arrête au moindre doute.</p>
 <video controls preload="none" width="1920" height="1080" aria-labelledby="video-c7" src="https://mairistem.github.io/compagnon/videos/compagnon-c7.mp4"><a href="https://mairistem.github.io/compagnon/videos/compagnon-c7.mp4">Télécharger la vidéo « La réalisation »</a></video>
 <p class="video-summary">Après votre accord, Claude prend les tâches dans l'ordre et lance le test de chacune ; une case n'est cochée que si son test réussit. La commande <code>/compagnon-apply</code> existe comme raccourci. Vous suivez l'avancement dans le fichier des tâches. Au moindre doute, Claude s'arrête et vous pose une question, avec ses options, plutôt que de deviner. À la fin, il relit son code, lance tous les tests, cinq tâches sur cinq, et ne classe jamais la modification de lui-même.</p>
@@ -182,7 +182,7 @@ pousser une correction que les spécifications rangées ignoreraient.
 ## Archiver
 
 <figure class="video" aria-labelledby="video-c8">
-<figcaption><span class="video-title" id="video-c8">Relire, tester, classer</span> · vidéo, 1 min 19</figcaption>
+<figcaption><span class="video-title" id="video-c8">Relire, tester, classer</span> · vidéo, 1 min 13</figcaption>
 <p>Ce qui reste à faire quand Claude a terminé.</p>
 <video controls preload="none" width="1920" height="1080" aria-labelledby="video-c8" src="https://mairistem.github.io/compagnon/videos/compagnon-c8.mp4"><a href="https://mairistem.github.io/compagnon/videos/compagnon-c8.mp4">Télécharger la vidéo « Relire, tester, classer »</a></video>
 <p class="video-summary">Testez d'abord comme un utilisateur. Relisez ensuite le code comme celui d'un collègue : le plan rend cette relecture plus rapide, puisque vous savez ce que le code doit faire. Puis demandez le classement : « Le changement est terminé, archive-le. » Les exigences rejoignent les spécifications du projet, et le plan est archivé et daté ; derrière chaque règle, un plan explique pourquoi. Il reste un geste, et c'est le vôtre : l'enregistrement dans git.</p>
