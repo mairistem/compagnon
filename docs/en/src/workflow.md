@@ -66,11 +66,16 @@ Go further: [Concepts](concepts.md).
 </details>
 </div>
 
-<div class="video-card">
+<details class="video-card">
+<summary>Video: What is Compagnon? · 1 min 50, in French</summary>
 
-[Video: What is Compagnon? · 1 min 50, in French](training.md#2-what-is-compagnon)
+Chapter 2 of 11 of the Compagnon training. Like each chapter, it ends with an exercise to do yourself and what to remember.
 
-</div>
+<video controls preload="none" width="1920" height="1080" aria-label="What is Compagnon?" poster="https://mairistem.github.io/compagnon/videos/compagnon-c2.jpg" src="https://mairistem.github.io/compagnon/videos/compagnon-c2.mp4"><a href="https://mairistem.github.io/compagnon/videos/compagnon-c2.mp4" hreflang="fr">Download the video “What is Compagnon?”</a></video>
+
+[What is Compagnon?: summary and the whole training](training.md#2-what-is-compagnon)
+
+</details>
 
 At each step, Claude follows a skill (see [Asking Claude](skills.md)).
 This page says what the main four do: propose, apply, sync and archive.

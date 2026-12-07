@@ -83,11 +83,16 @@ ce que vous voulez, avec vos mots et dans votre langue. La commande
 Si Claude choisit la mauvaise compétence, ou aucune, précisez laquelle
 (« utilise Compagnon pour planifier ça ») ou tapez le raccourci.
 
-<div class="video-card">
+<details class="video-card">
+<summary>En vidéo : Les autres commandes · 1 min 09</summary>
 
-[En vidéo : Les autres commandes · 1 min 09](training.md#10-les-autres-commandes)
+Chapitre 10 sur 11 de la formation Compagnon. Comme chaque chapitre, il se termine par un exercice à faire vous-même et par ce qu'il faut retenir.
 
-</div>
+<video controls preload="none" width="1920" height="1080" aria-label="Les autres commandes" poster="https://mairistem.github.io/compagnon/videos/compagnon-c10.jpg" src="https://mairistem.github.io/compagnon/videos/compagnon-c10.mp4"><a href="https://mairistem.github.io/compagnon/videos/compagnon-c10.mp4">Télécharger la vidéo « Les autres commandes »</a></video>
+
+[Les autres commandes : le résumé et toute la formation](training.md#10-les-autres-commandes)
+
+</details>
 
 ### Pour planifier une modification (`/compagnon-propose`)
 

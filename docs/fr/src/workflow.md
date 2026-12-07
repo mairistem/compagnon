@@ -69,11 +69,16 @@ Pour aller plus loin : [Concepts](concepts.md).
 </details>
 </div>
 
-<div class="video-card">
+<details class="video-card">
+<summary>En vidéo : Qu'est-ce que Compagnon ? · 1 min 50</summary>
 
-[En vidéo : Qu'est-ce que Compagnon ? · 1 min 50](training.md#2-quest-ce-que-compagnon-)
+Chapitre 2 sur 11 de la formation Compagnon. Comme chaque chapitre, il se termine par un exercice à faire vous-même et par ce qu'il faut retenir.
 
-</div>
+<video controls preload="none" width="1920" height="1080" aria-label="Qu'est-ce que Compagnon ?" poster="https://mairistem.github.io/compagnon/videos/compagnon-c2.jpg" src="https://mairistem.github.io/compagnon/videos/compagnon-c2.mp4"><a href="https://mairistem.github.io/compagnon/videos/compagnon-c2.mp4">Télécharger la vidéo « Qu'est-ce que Compagnon ? »</a></video>
+
+[Qu'est-ce que Compagnon ? : le résumé et toute la formation](training.md#2-quest-ce-que-compagnon-)
+
+</details>
 
 À chaque étape, Claude suit une compétence (voir
 [Parler à Claude](skills.md)). Cette page dit ce que font les quatre

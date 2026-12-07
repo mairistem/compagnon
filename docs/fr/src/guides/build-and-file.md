@@ -30,11 +30,16 @@ spécifications du projet disent ce qui est désormais vrai.
 
 ## Réaliser
 
-<div class="video-card">
+<details class="video-card">
+<summary>En vidéo : La réalisation · 1 min 15</summary>
 
-[En vidéo : La réalisation · 1 min 15](../training.md#7-la-réalisation)
+Chapitre 7 sur 11 de la formation Compagnon. Comme chaque chapitre, il se termine par un exercice à faire vous-même et par ce qu'il faut retenir.
 
-</div>
+<video controls preload="none" width="1920" height="1080" aria-label="La réalisation" poster="https://mairistem.github.io/compagnon/videos/compagnon-c7.jpg" src="https://mairistem.github.io/compagnon/videos/compagnon-c7.mp4"><a href="https://mairistem.github.io/compagnon/videos/compagnon-c7.mp4">Télécharger la vidéo « La réalisation »</a></video>
+
+[La réalisation : le résumé et toute la formation](../training.md#7-la-réalisation)
+
+</details>
 
 Quand le plan vous convient, dites-le :
 
@@ -180,11 +185,16 @@ pousser une correction que les spécifications rangées ignoreraient.
 
 ## Archiver
 
-<div class="video-card">
+<details class="video-card">
+<summary>En vidéo : Relire, tester, classer · 1 min 13</summary>
 
-[En vidéo : Relire, tester, classer · 1 min 13](../training.md#8-relire-tester-classer)
+Chapitre 8 sur 11 de la formation Compagnon. Comme chaque chapitre, il se termine par un exercice à faire vous-même et par ce qu'il faut retenir.
 
-</div>
+<video controls preload="none" width="1920" height="1080" aria-label="Relire, tester, classer" poster="https://mairistem.github.io/compagnon/videos/compagnon-c8.jpg" src="https://mairistem.github.io/compagnon/videos/compagnon-c8.mp4"><a href="https://mairistem.github.io/compagnon/videos/compagnon-c8.mp4">Télécharger la vidéo « Relire, tester, classer »</a></video>
+
+[Relire, tester, classer : le résumé et toute la formation](../training.md#8-relire-tester-classer)
+
+</details>
 
 Quand le résultat vous convient :
 

@@ -44,11 +44,16 @@ show them to you.
 <figcaption>Inside a plan: four short files, from the why to the tasks. The first is for everyone; the further right, the more technical.</figcaption>
 </figure>
 
-<div class="video-card">
+<details class="video-card">
+<summary>Video: Reading the plan · 1 min 54, in French</summary>
 
-[Video: Reading the plan · 1 min 54, in French](../training.md#5-reading-the-plan)
+Chapter 5 of 11 of the Compagnon training. Like each chapter, it ends with an exercise to do yourself and what to remember.
 
-</div>
+<video controls preload="none" width="1920" height="1080" aria-label="Reading the plan" poster="https://mairistem.github.io/compagnon/videos/compagnon-c5.jpg" src="https://mairistem.github.io/compagnon/videos/compagnon-c5.mp4"><a href="https://mairistem.github.io/compagnon/videos/compagnon-c5.mp4" hreflang="fr">Download the video “Reading the plan”</a></video>
+
+[Reading the plan: summary and the whole training](../training.md#5-reading-the-plan)
+
+</details>
 
 Your job is not to check the code. It is to check that the plan **solves
 the right problem, in the right way for the people who will use it**: the
@@ -172,11 +177,16 @@ One sentence of yours; Claude changed every part of the plan it concerns.
 
 Then read the parts that changed. Repeat until the plan says what you want.
 
-<div class="video-card">
+<details class="video-card">
+<summary>Video: Correcting, then approving · 1 min 06, in French</summary>
 
-[Video: Correcting, then approving · 1 min 06, in French](../training.md#6-correcting-then-approving)
+Chapter 6 of 11 of the Compagnon training. Like each chapter, it ends with an exercise to do yourself and what to remember.
 
-</div>
+<video controls preload="none" width="1920" height="1080" aria-label="Correcting, then approving" poster="https://mairistem.github.io/compagnon/videos/compagnon-c6.jpg" src="https://mairistem.github.io/compagnon/videos/compagnon-c6.mp4"><a href="https://mairistem.github.io/compagnon/videos/compagnon-c6.mp4" hreflang="fr">Download the video “Correcting, then approving”</a></video>
+
+[Correcting, then approving: summary and the whole training](../training.md#6-correcting-then-approving)
+
+</details>
 
 ## Approve
 

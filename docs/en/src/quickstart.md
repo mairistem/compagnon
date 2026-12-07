@@ -153,11 +153,16 @@ Moved to: /home/you/acme-app/_compagnon/changes/archive/2026-09-30-add-dark-mode
 
 </details>
 
-<div class="video-card">
+<details class="video-card">
+<summary>Video: Pitfalls and cheat sheet · 1 min 06, in French</summary>
 
-[Video: Pitfalls and cheat sheet · 1 min 06, in French](training.md#11-pitfalls-and-cheat-sheet)
+Chapter 11 of 11 of the Compagnon training. Like each chapter, it ends with an exercise to do yourself and what to remember.
 
-</div>
+<video controls preload="none" width="1920" height="1080" aria-label="Pitfalls and cheat sheet" poster="https://mairistem.github.io/compagnon/videos/compagnon-c11.jpg" src="https://mairistem.github.io/compagnon/videos/compagnon-c11.mp4"><a href="https://mairistem.github.io/compagnon/videos/compagnon-c11.mp4" hreflang="fr">Download the video “Pitfalls and cheat sheet”</a></video>
+
+[Pitfalls and cheat sheet: summary and the whole training](training.md#11-pitfalls-and-cheat-sheet)
+
+</details>
 
 The one-page cheat sheet holds the four requests, the commands, the three pitfalls and what to do when it gets stuck: [download it as a PDF](https://mairistem.github.io/compagnon/videos/compagnon-aide-memoire.pdf) (in French).
 

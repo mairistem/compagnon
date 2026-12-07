@@ -158,11 +158,16 @@ Moved to: /home/you/acme-app/_compagnon/changes/archive/2026-09-30-add-dark-mode
 
 </details>
 
-<div class="video-card">
+<details class="video-card">
+<summary>En vidéo : Les pièges et l'aide-mémoire · 1 min 06</summary>
 
-[En vidéo : Les pièges et l'aide-mémoire · 1 min 06](training.md#11-les-pièges-et-laide-mémoire)
+Chapitre 11 sur 11 de la formation Compagnon. Comme chaque chapitre, il se termine par un exercice à faire vous-même et par ce qu'il faut retenir.
 
-</div>
+<video controls preload="none" width="1920" height="1080" aria-label="Les pièges et l'aide-mémoire" poster="https://mairistem.github.io/compagnon/videos/compagnon-c11.jpg" src="https://mairistem.github.io/compagnon/videos/compagnon-c11.mp4"><a href="https://mairistem.github.io/compagnon/videos/compagnon-c11.mp4">Télécharger la vidéo « Les pièges et l'aide-mémoire »</a></video>
+
+[Les pièges et l'aide-mémoire : le résumé et toute la formation](training.md#11-les-pièges-et-laide-mémoire)
+
+</details>
 
 L'aide-mémoire d'une page reprend les quatre phrases, les commandes, les trois pièges et les cas de blocage : [téléchargez-le en PDF](https://mairistem.github.io/compagnon/videos/compagnon-aide-memoire.pdf).
 

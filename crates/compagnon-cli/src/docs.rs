@@ -110,17 +110,57 @@ fn video_link_text(lang: Lang, name: &str, duration: Option<&str>) -> String {
     }
 }
 
+/// The opening of a video card: a `<details>` block of its own class, which
+/// plays a page's video in place.
+pub const VIDEO_CARD_OPENING: &str = "<details class=\"video-card\"";
+
+/// The title and duration of a video card's summary, which
+/// `docs_checks::card_summary` defines ("Video: <title> · <duration>, in
+/// French", « En vidéo : <titre> · <durée> »); the test
+/// `the_manual_reads_back_each_card_summary` keeps the two in step.
+/// `card` runs from the card's opening to its player.
+fn card_title_and_duration(card: &str) -> (Option<&str>, Option<&str>) {
+    let summary = between(card, "<summary>", "</summary>")
+        .unwrap_or("")
+        .trim();
+    let line = summary
+        .strip_prefix("Video: ")
+        .or_else(|| summary.strip_prefix("En vidéo : "))
+        .unwrap_or(summary);
+    match line.split_once(" · ") {
+        Some((title, duration)) => (
+            Some(title.trim()).filter(|t| !t.is_empty()),
+            Some(duration.trim_end_matches(", in French").trim()).filter(|d| !d.is_empty()),
+        ),
+        None => (Some(line).filter(|t| !t.is_empty()), None),
+    }
+}
+
+/// The title and duration of a training figure's `<figcaption>`, written
+/// `<span class="video-title" …>TITLE</span> · NOTE, DURATION`: the
+/// duration is the last item after a comma, once the title is past (a
+/// title may hold a comma). `figure` runs from the figure's opening to its
+/// player.
+fn figure_title_and_duration(figure: &str) -> (Option<&str>, Option<&str>) {
+    let caption = between(figure, "<figcaption>", "</figcaption>").unwrap_or("");
+    let title = between(caption, "class=\"video-title\"", "</span>")
+        .and_then(|t| t.split_once('>'))
+        .map(|(_, title)| title.trim())
+        .filter(|title| !title.is_empty());
+    let after_title = caption
+        .split_once("</span>")
+        .map_or(caption, |(_, rest)| rest);
+    let duration = after_title.rsplit_once(", ").map(|(_, d)| d.trim());
+    (title, duration)
+}
+
 /// `md` with each training video turned into a link: every
 /// `<video …>…</video>` element becomes a link to its file whose text says
-/// that it opens the video, with the title and duration its figure's
-/// `<figcaption>` gives. The manual stays self-contained — the link is
-/// followed only on a click — and a terminal reader of `--print` gets an
-/// address instead of a player. A figure without its title is named by
-/// the file.
-///
-/// The figcaption is written `<span class="video-title" …>TITLE</span> ·
-/// NOTE, DURATION`: the duration is the last item after a comma, once the
-/// title is past (a title may hold a comma).
+/// that it opens the video, with the title and duration of the figure or
+/// the video card that holds it. The manual stays self-contained — the
+/// link is followed only on a click — and a terminal reader of `--print`
+/// gets an address instead of a player. A player without its title is
+/// named by the file.
 pub fn without_videos(md: &str, lang: Lang) -> String {
     let mut out = String::with_capacity(md.len());
     let mut from = 0;
@@ -130,16 +170,16 @@ pub fn without_videos(md: &str, lang: Lang) -> String {
             .map_or(md.len(), |i| start + i + "</video>".len());
         let element = &md[start..end];
         let src = between(element, " src=\"", "\"").unwrap_or("");
-        let figure = md[..start].rfind("<figure").map_or("", |f| &md[f..start]);
-        let caption = between(figure, "<figcaption>", "</figcaption>").unwrap_or("");
-        let title = between(caption, "class=\"video-title\"", "</span>")
-            .and_then(|t| t.split_once('>'))
-            .map(|(_, title)| title.trim())
-            .filter(|title| !title.is_empty());
-        let after_title = caption
-            .split_once("</span>")
-            .map_or(caption, |(_, rest)| rest);
-        let duration = after_title.rsplit_once(", ").map(|(_, d)| d.trim());
+        let figure_at = md[..start].rfind("<figure");
+        let card_at = md[..start].rfind(VIDEO_CARD_OPENING);
+        // A player belongs to the nearest opening before it, a card or a
+        // figure. A card's player is named by its card, which has no
+        // figcaption: the figure before it would be another video's, or a
+        // diagram.
+        let (title, duration) = match card_at {
+            Some(c) if figure_at.is_none_or(|f| f < c) => card_title_and_duration(&md[c..start]),
+            _ => figure_title_and_duration(figure_at.map_or("", |f| &md[f..start])),
+        };
         let name = title.unwrap_or_else(|| src.rsplit('/').next().unwrap_or(src));
         let text = video_link_text(lang, name, duration);
         out.push_str(&md[from..start]);
@@ -1040,9 +1080,34 @@ mod tests {
             let md = without_videos(&markdown(lang), lang);
             let html = render_html(&md, lang, "0.0.0");
             assert!(!html.contains("<video"), "{}", lang.tag());
+            // Each video is played twice in the book: on the training page
+            // and in its card. Each player becomes a link.
             for (file, _) in crate::docs_checks::TRAINING_VIDEOS {
                 let link = format!("<a href=\"{}{file}\">", crate::docs_checks::VIDEOS_BASE);
-                assert_eq!(html.matches(&link).count(), 1, "{} {file}", lang.tag());
+                assert_eq!(html.matches(&link).count(), 2, "{} {file}", lang.tag());
+            }
+            // A card's link is named by its own title and duration, and the
+            // card keeps its line and its link to the training, now an
+            // in-page anchor.
+            let cards = crate::docs_checks::video_cards(&md);
+            assert_eq!(cards.len(), crate::docs_checks::VIDEO_CARDS.len());
+            for card in cards {
+                let (title, duration) = card_title_and_duration(card.block);
+                let (title, duration) = (title.unwrap(), duration.unwrap());
+                let text = video_link_text(lang, title, Some(duration));
+                assert!(card.block.contains(&text), "{}: {}", lang.tag(), card.block);
+                assert!(
+                    html.contains(card.summary),
+                    "{}: {}",
+                    lang.tag(),
+                    card.summary
+                );
+                assert!(
+                    card.target.starts_with('#') && !card.target.contains(".md"),
+                    "{}: {}",
+                    lang.tag(),
+                    card.target
+                );
             }
             assert_eq!(
                 html.matches("<p class=\"video-summary\">").count(),
@@ -1051,6 +1116,45 @@ mod tests {
                 lang.tag()
             );
         }
+    }
+
+    #[test]
+    fn the_manual_reads_back_each_card_summary() {
+        for lang in [Lang::En, Lang::Fr] {
+            let summary = crate::docs_checks::card_summary("Lire, le plan", "1 min 54", lang);
+            let card = format!("<details class=\"video-card\">\n<summary>{summary}</summary>\n");
+            assert_eq!(
+                card_title_and_duration(&card),
+                (Some("Lire, le plan"), Some("1 min 54")),
+                "{summary}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_card_video_link_is_named_by_its_card() {
+        let src = format!("{}compagnon-c5.mp4", crate::docs_checks::VIDEOS_BASE);
+        let md = format!(
+            "<figure class=\"diagram\">\n<svg></svg>\n<figcaption>Le plan.</figcaption>\n</figure>\n\n\
+             <details class=\"video-card\">\n<summary>En vidéo : Lire le plan · 1 min 54</summary>\n\n\
+             <video controls preload=\"none\" src=\"{src}\" aria-label=\"Lire le plan\">\
+             <a href=\"{src}\">Lire le plan (vidéo)</a></video>\n\n\
+             [Lire le plan : le résumé et toute la formation](../training.md#5-lire-le-plan)\n\n</details>\n"
+        );
+        let out = without_videos(&md, Lang::Fr);
+        assert!(!out.contains("<video"), "{out}");
+        assert!(
+            out.contains("Voir la vidéo : Lire le plan (1 min 54)</a>"),
+            "{out}"
+        );
+        let en = md.replace(
+            "En vidéo : Lire le plan · 1 min 54",
+            "Video: Reading the plan · 1 min 54, in French",
+        );
+        assert!(
+            without_videos(&en, Lang::En)
+                .contains("Watch the video: Reading the plan (1 min 54, in French)</a>")
+        );
     }
 
     #[test]

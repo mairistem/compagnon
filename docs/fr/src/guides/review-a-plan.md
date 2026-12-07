@@ -45,11 +45,16 @@ ou en demandant à Claude de vous les montrer.
 <figcaption>Dans un plan : quatre fichiers courts, du pourquoi aux tâches. Le premier est pour tous ; plus on va à droite, plus c'est technique.</figcaption>
 </figure>
 
-<div class="video-card">
+<details class="video-card">
+<summary>En vidéo : Lire le plan · 1 min 54</summary>
 
-[En vidéo : Lire le plan · 1 min 54](../training.md#5-lire-le-plan)
+Chapitre 5 sur 11 de la formation Compagnon. Comme chaque chapitre, il se termine par un exercice à faire vous-même et par ce qu'il faut retenir.
 
-</div>
+<video controls preload="none" width="1920" height="1080" aria-label="Lire le plan" poster="https://mairistem.github.io/compagnon/videos/compagnon-c5.jpg" src="https://mairistem.github.io/compagnon/videos/compagnon-c5.mp4"><a href="https://mairistem.github.io/compagnon/videos/compagnon-c5.mp4">Télécharger la vidéo « Lire le plan »</a></video>
+
+[Lire le plan : le résumé et toute la formation](../training.md#5-lire-le-plan)
+
+</details>
 
 Votre rôle n'est pas de vérifier le code. Il est de vérifier que le plan
 **résout le bon problème, de la bonne façon pour ceux qui l'utiliseront** :
@@ -185,11 +190,16 @@ Une phrase de votre part ; Claude a modifié chaque partie du plan concernée.
 
 </div>
 
-<div class="video-card">
+<details class="video-card">
+<summary>En vidéo : Corriger, puis approuver · 1 min 06</summary>
 
-[En vidéo : Corriger, puis approuver · 1 min 06](../training.md#6-corriger-puis-approuver)
+Chapitre 6 sur 11 de la formation Compagnon. Comme chaque chapitre, il se termine par un exercice à faire vous-même et par ce qu'il faut retenir.
 
-</div>
+<video controls preload="none" width="1920" height="1080" aria-label="Corriger, puis approuver" poster="https://mairistem.github.io/compagnon/videos/compagnon-c6.jpg" src="https://mairistem.github.io/compagnon/videos/compagnon-c6.mp4"><a href="https://mairistem.github.io/compagnon/videos/compagnon-c6.mp4">Télécharger la vidéo « Corriger, puis approuver »</a></video>
+
+[Corriger, puis approuver : le résumé et toute la formation](../training.md#6-corriger-puis-approuver)
+
+</details>
 
 Relisez ensuite les parties modifiées. Recommencez jusqu'à ce que le plan
 dise ce que vous voulez.

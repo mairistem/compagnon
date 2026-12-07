@@ -51,11 +51,16 @@ and paste, and the plan says where it comes from.
 <figcaption>From a Jira ticket to a plan: you name the ticket, Claude reads it once without changing it, and the plan cites it on its first line.</figcaption>
 </figure>
 
-<div class="video-card">
+<details class="video-card">
+<summary>Video: Asking for a plan from Jira · 2 min 05, in French</summary>
 
-[Video: Asking for a plan from Jira · 2 min 05, in French](../training.md#4-asking-for-a-plan-from-jira)
+Chapter 4 of 11 of the Compagnon training. Like each chapter, it ends with an exercise to do yourself and what to remember.
 
-</div>
+<video controls preload="none" width="1920" height="1080" aria-label="Asking for a plan from Jira" poster="https://mairistem.github.io/compagnon/videos/compagnon-c4.jpg" src="https://mairistem.github.io/compagnon/videos/compagnon-c4.mp4"><a href="https://mairistem.github.io/compagnon/videos/compagnon-c4.mp4" hreflang="fr">Download the video “Asking for a plan from Jira”</a></video>
+
+[Asking for a plan from Jira: summary and the whole training](../training.md#4-asking-for-a-plan-from-jira)
+
+</details>
 
 <div class="example">
 <p class="example-title">Example</p>

@@ -1987,19 +1987,27 @@ figure.video .video-summary {
   color: var(--dg-ink);
 }
 
-/* A video card: where a page points to its video on the training page. One
- * link, drawn as a short framed line with a coral play mark — a shape, not
- * a glyph, so a screen reader only reads the link's words. */
-.content .video-card {
+/* A video card: a page's video, played in place. Closed, it is one short
+ * framed line with a coral play mark — a shape, not a glyph, so a screen
+ * reader reads only the summary's words; the mark turns down when the card
+ * is open. Open, it shows the sentence placing the video in the training,
+ * the player at the text column's width, and the link to the training.
+ * It is a native <details>: not an "Under the hood" accordion, whose
+ * hairlines and +/− it drops. */
+.content details.video-card {
   margin: 1.25em 0;
+  padding: 0;
+  border: 0;
 }
 
-.content .video-card p {
-  margin: 0;
+.content details.video-card + details {
+  margin-top: 1.25em;
+  border-top: 1px solid var(--mx-hairline);
 }
 
-.content .video-card a {
+.content details.video-card > summary {
   display: inline-flex;
+  justify-content: flex-start;
   align-items: center;
   gap: .65em;
   max-width: 100%;
@@ -2010,11 +2018,10 @@ figure.video .video-summary {
   background: var(--dg-bg);
   color: var(--mx-heading);
   font-weight: 600;
-  text-decoration: none;
   text-wrap: balance;
 }
 
-.content .video-card a::before {
+.content details.video-card > summary::before {
   content: "";
   flex: none;
   width: .7em;
@@ -2023,14 +2030,42 @@ figure.video .video-summary {
   clip-path: polygon(0 0, 100% 50%, 0 100%);
 }
 
-.content .video-card a:hover {
+.content details.video-card[open] > summary::before {
+  transform: rotate(90deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .content details.video-card > summary::before {
+    transition: transform .15s ease-out;
+  }
+}
+
+.content details.video-card > summary::after {
+  content: none;
+}
+
+.content details.video-card > summary:hover {
   color: var(--links);
   border-color: var(--mx-rule);
 }
 
-.content .video-card a:focus-visible {
+.content details.video-card > summary:focus-visible {
   outline: 3px solid var(--tn-focus);
   outline-offset: 2px;
+}
+
+.content details.video-card > p {
+  margin: .75em 0 0;
+}
+
+.content details.video-card video {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border-radius: 10px;
+  background: #00394d;
 }
 
 /* On a phone the logo names the product; the menu title would be cut. */
