@@ -105,7 +105,62 @@ pub struct StatusV1 {
     /// The pause `/compagnon-apply` follows between groups of tasks.
     /// Additive: skills generated before it ignore it.
     pub apply: ApplyV1,
+    /// The measured size of the change and the limits above which
+    /// `/compagnon-propose` offers a split; present with `--change` only.
+    /// Additive: skills generated before it ignore it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub size: Option<SizeV1>,
     pub status: Vec<StatusEntry>,
+}
+
+/// `size` in `compagnon status --json`.
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SizeV1 {
+    pub limits: SizeLimitsV1,
+    pub measured: SizeMeasuredV1,
+    pub over: Vec<&'static str>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SizeLimitsV1 {
+    pub scenarios: u32,
+    pub groups: u32,
+    pub files: u32,
+    /// `project` when the project sets at least one valid limit.
+    pub origin: &'static str,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SizeMeasuredV1 {
+    pub scenarios: u32,
+    pub groups: u32,
+    pub tasks: u32,
+}
+
+impl SizeV1 {
+    pub fn new(
+        measure: &compagnon_core::size::Measure,
+        limits: &compagnon_core::size::Limits,
+        set_by_project: bool,
+    ) -> Self {
+        Self {
+            limits: SizeLimitsV1 {
+                scenarios: limits.scenarios,
+                groups: limits.groups,
+                files: limits.files,
+                origin: if set_by_project { "project" } else { "default" },
+            },
+            measured: SizeMeasuredV1 {
+                scenarios: measure.scenarios,
+                groups: measure.groups,
+                tasks: measure.tasks,
+            },
+            over: compagnon_core::size::over(measure, limits),
+        }
+    }
 }
 
 /// `apply` in `compagnon status --json`: the pause that applies, and where it
@@ -237,6 +292,7 @@ impl StatusV1 {
             update: None,
             version_requirement: None,
             apply: ApplyV1::new(None),
+            size: None,
             status: statuses(warnings),
         }
     }
@@ -258,6 +314,12 @@ impl StatusV1 {
     /// Sets the pause from the project's valid `apply.pause`.
     pub fn with_apply_pause(mut self, project: Option<compagnon_core::apply::ApplyPause>) -> Self {
         self.apply = ApplyV1::new(project);
+        self
+    }
+
+    /// Sets the change's measured size and the limits that apply.
+    pub fn with_size(mut self, size: Option<SizeV1>) -> Self {
+        self.size = size;
         self
     }
 }

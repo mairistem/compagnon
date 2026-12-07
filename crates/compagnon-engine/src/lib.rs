@@ -34,6 +34,7 @@ pub mod root;
 pub mod scaffold;
 pub mod schemas;
 pub mod search;
+pub mod size;
 pub mod sources;
 pub mod specs;
 pub mod suggest;
