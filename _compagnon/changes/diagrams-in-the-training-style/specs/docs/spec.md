@@ -42,14 +42,17 @@ Each diagram — each `<svg>` in a `<figure class="diagram">`; the charts
 of `reliability.md` keep their own style — SHALL be drawn in the
 training videos' style, as the
 approved mockup (option B) shows it: each step or node is a box with
-rounded corners whose label sits in a pill on its top edge ("1 · You",
-"2 · Claude", "5 · Kept" — « 1 · Vous », « 2 · Claude », « 5 · Conservé »),
-its title in bold, its details below; a diagram whose nodes have a
-reading order numbers them with round badges, and a diagram with an
-entry point marks it with a "Start here" pill (« Commencez ici »); file
+rounded corners, its title in bold, its details below; a node labeled by
+its actor or kind carries that label in a pill on its top edge
+("1 · You", "2 · Claude", "5 · Kept" — « 1 · Vous », « 2 · Claude »,
+« 5 · Conservé »); a diagram whose nodes have a reading order numbers
+them, in their pills or, where the pills do not, with round badges; and
+a diagram with an entry point marks it with a "Start here" pill
+(« Commencez ici »); file
 names are set in monospace, without parentheses. Coral marks what you
 do, blue what Claude does, a dashed grey outline what is kept, and a
-plain grey outline the rest. In the light theme the panel is pale, with
+plain grey outline the rest; each node keeps the meaning its color has
+today. In the light theme the panel is pale, with
 a coral rule along the left third of its top edge, and the boxes are
 white; in the dark theme the panel is the training's screen — a teal
 gradient with the same coral rule — and titles are white. A diagram
@@ -59,7 +62,7 @@ vocabulary — `st` with one kind among `you`, `claude`, `kept` and
 `neutral`, then `box`, `pill`, `pill-text`, `title`, `sub`, `file`,
 `num`, `num-text`, `arrow`, `arrowhead`, `note` and `mono` — which the
 books' theme, the home pages and the offline manual's stylesheet all
-color.
+color, and every text of a diagram takes a color from them.
 
 #### Scenario: Every diagram has a text alternative and no external file
 
@@ -112,10 +115,14 @@ color.
 #### Scenario: A diagram drawing its own colors is caught
 
 - **GIVEN** a chapter whose diagram holds `style="fill:var(--dg-box)"`,
-  and one whose diagram uses the class `badge`
+  one whose diagram uses the class `badge`, one whose diagram holds no
+  pill, one whose `file` text reads `(proposal.md)`, and one holding a
+  `<text>` with no class
 - **WHEN** the check runs on them
 - **THEN** the first fails saying the diagram writes its own color
-- **AND** the second fails naming the class `badge`
+- **AND** the second fails naming the class `badge`, the third saying
+  it has no pill, the fourth saying it puts a file name in parentheses,
+  and the fifth saying it draws an unstyled text
 
 ### Requirement: The documentation's look follows the Mairistem design system
 

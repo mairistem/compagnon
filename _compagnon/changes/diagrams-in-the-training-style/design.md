@@ -48,10 +48,10 @@ three stylesheets colors that vocabulary from its tokens:
 | `pill`, `pill-text` | the label on the box's top edge | `--dg-pill-<kind>` / `--dg-on-pill-<kind>` |
 | `num`, `num-text` | a round order badge | same tokens as the pill |
 | `title` | bold title, 17 px, 700 | `--dg-ink` |
-| `sub`, `note` | details; a note drawn on the panel | `--dg-muted` |
+| `sub`, `note` | details (an audience line, such as "for testers", is a `sub`); a note drawn on the panel | `--dg-muted` |
 | `file` | a file name, monospace 600 | `--dg-file-ink` |
 | `arrow`, `arrowhead` | a link and its marker | stroke / fill `--dg-line` |
-| `mono` | any other monospace text | font only |
+| `mono` | any other monospace text | font only; its color is the base `figure.diagram text { fill: var(--dg-ink) }`, so no text is left to the SVG's default black |
 
 The kind is set once on the node's group, so the coral/blue meaning is
 written once per node. Each node keeps today's kind: where today's
@@ -75,24 +75,31 @@ The tokens become (light / dark):
 
 | Token | Light | Dark |
 |---|---|---|
-| `--dg-bg` (panel's flat color) | `#f4f8f9` | `#004a63` |
+| `--dg-bg` (page behind the figures; unchanged) | `#ffffff` | `#00394d` |
+| `--dg-plate` (the panel's flat color) | `#f4f8f9` | `#004a63` |
 | `--dg-glow`, `--dg-edge` (gradient stops) | `#f4f8f9`, `#f4f8f9` | `#0c6280`, `#00303f` |
-| `--dg-panel` | `var(--dg-bg)` | `radial-gradient(ellipse 70% 90% at 50% 45%, var(--dg-glow), var(--dg-bg) 55%, var(--dg-edge))` |
+| `--dg-panel` | `var(--dg-plate)` | `radial-gradient(ellipse 70% 90% at 50% 45%, var(--dg-glow), var(--dg-plate) 55%, var(--dg-edge))` |
 | `--dg-rule` (top rule) | `#ff5331` | `#ff5331` |
 | `--dg-box` | `#ffffff` | `#0d5369` (white at 5.5 % over the panel, made solid) |
 | `--dg-ink` | `#00394d` | `#ffffff` |
 | `--dg-muted` | `#4f6670` | `#c9dbe1` |
-| `--dg-file-ink` | `#004c66` | `#9fd8ec` |
+| `--dg-file-ink` | `#004c66` | `#b3e2f2` |
 | `--dg-line` | `#567079` | `#a7c6d1` |
 | `--dg-you` | `#e0421f` | `#ff9478` |
 | `--dg-claude` | `#004c66` | `#7cc8e2` |
 | `--dg-pill-you` / `--dg-on-pill-you` | `#ff5331` / `#1a0a05` | `#ff5331` / `#1a0a05` |
 | `--dg-pill-claude` / `--dg-on-pill-claude` | `#004c66` / `#ffffff` | `#7cc8e2` / `#00263a` |
 | `--dg-pill-kept` / `--dg-on-pill-kept` | `#dce5e8` / `#00263a` | `#c9dbe1` / `#00263a` |
+| `--dg-pill-neutral` / `--dg-on-pill-neutral` | `#567079` / `#ffffff` | `#a7c6d1` / `#00263a` |
+| `--dg-on-you` (home pages' step badges; unchanged) | `#1a0a05` | `#1a0a05` |
 
-`--dg-file`, `--dg-you-text` and `--dg-on-you` go: nothing uses them once
-the drawings are redrawn (the training page's video figures use
-`--dg-bg` and `--dg-line-soft` only; checked when applying). The panel
+`--dg-file` and `--dg-you-text` go: only today's drawings use them.
+`--dg-bg` keeps its value, since the video figures and the video cards'
+summaries sit on it; the diagram panel takes the new `--dg-plate`.
+`--dg-on-you` stays, for the home pages' step badges (`.n.you`,
+`.n.claude`, `.n.kept`), which also put `--dg-box` on `--dg-claude` and
+on `--dg-line`. The neutral pill takes the line's grey, the mockup's
+color for a node that is neither yours nor Claude's. The panel
 (`figure.diagram > .scroll`) takes `background: var(--dg-panel)`, a 3 px
 `--dg-rule` bar over the left third of its top edge (`::before`), and the
 mockup's padding.
@@ -105,12 +112,15 @@ dark block (`.navy`, or `@media (prefers-color-scheme: dark)`); any other
 `gradient(` stays a problem.
 
 `contrast_problems` checks, at 4.5:1: `--dg-ink`, `--dg-muted` and
-`--dg-file-ink` on `--dg-box`; `--dg-ink` and `--dg-muted` on `--dg-bg`,
-`--dg-glow` and `--dg-edge` (titles and notes drawn on the panel); each
-`--dg-on-pill-<kind>` on its `--dg-pill-<kind>`. At 3:1: `--dg-line`,
-`--dg-you` and `--dg-claude` on `--dg-box`, `--dg-bg`, `--dg-glow` and
-`--dg-edge`. All the values above pass; the lowest are `--dg-you` on
-`--dg-glow` in dark (3.2:1) and `--dg-muted` on `--dg-glow` (4.8:1). The
+`--dg-file-ink` on `--dg-box`, `--dg-plate`, `--dg-glow` and `--dg-edge`
+(text in a box, or drawn on the panel); each `--dg-on-pill-<kind>` on its
+`--dg-pill-<kind>`; and the home pages' badges, kept from today's list:
+`--dg-on-you` on `--dg-you`, `--dg-box` on `--dg-claude` and on
+`--dg-line`. At 3:1: `--dg-line`, `--dg-you` and `--dg-claude` on
+`--dg-box`, `--dg-bg`, `--dg-plate`, `--dg-glow` and `--dg-edge`. All the values above pass; the lowest are `--dg-you` on
+`--dg-glow` in dark (3.2:1), `--dg-muted` on `--dg-glow` (4.8:1) and the
+dark `.n.claude` badge (4.6:1). The dark file ink is lighter than the
+mockup's `#9fd8ec`, which reaches only 4.4:1 on the glow. The
 training's coral `#ff5331` stays the pills' fill in both themes, but as
 the dark outline it reaches only 2.1:1 on the panel's glow: the dark
 outline is the lighter coral `#ff9478`, as the mockup's check showed.
@@ -124,7 +134,10 @@ in every diagram rule — the exception would no longer be checkable.
 
 A converter cannot place pills and badges: the B layout moves the labels
 out of the boxes and onto their edge, and adds badges where an order
-exists. Each of the 21 English drawings is redrawn once, following the
+exists and the pills do not number it. A node whose drawing labels it
+today ("YOU", "CLAUDE", a kind) gets that label in a pill; a diagram
+whose nodes carry no label keeps a pill only on its entry node ("Start
+here"), as the mockup's plan diagram does. Each of the 21 English drawings is redrawn once, following the
 mockup's measures (boxes `rx="14"` from `y="30"`, pill 24 px high at
 `y="18"`, title baseline 58 px under the box top, arrows at the boxes'
 mid-height), then copied to French with only its words changed, so both
@@ -149,13 +162,16 @@ editable where they live.
   `stroke=` other than `none`, is "writes its own color"; a class outside
   the vocabulary is named; a drawing with no `class="pill"` is "has no
   pill"; a `file` text holding `(` or `)` is "puts a file name in
-  parentheses".
+  parentheses"; a `<text>` with no class of its own nor a parent group
+  class among `title`, `sub`, `note`, `file`, `pill-text`, `num-text`,
+  `mono` is "draws an unstyled text".
 - A new test reads the three stylesheets and both home pages and checks
   that each styles every class of the vocabulary (a selector naming
   `.pill`, `.pill-text`, … under `figure.diagram`), that the kinds
   `you`, `claude`, `kept`, `neutral` each set the box stroke and the pill,
   and that every color those rules set (`fill`, `stroke`, `background`,
-  `color`) is a `var(--dg-…)`: the themes then differ only by their
+  `color`) is a `var(--dg-…)`, and that the base `figure.diagram text`
+  rule sets `fill: var(--dg-ink)`: the themes then differ only by their
   tokens, which `every_diagram_theme_is_contrasted_enough` requires in
   both.
 - `contrast_problems` takes the pairs above, so the existing test that

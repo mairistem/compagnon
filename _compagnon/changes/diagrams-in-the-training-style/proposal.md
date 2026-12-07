@@ -13,8 +13,8 @@ The user approved a mockup (option B, kept in `mockup/`).
 
 - Every diagram of both editions (18 each) and of both home pages (3
   each) is redrawn with the training's shapes: a step label in a pill
-  ("1 · You", "2 · Claude", "5 · Kept"), bold titles, numbered round
-  badges where the diagram has an order, a "Start here" pill where it
+  ("1 · You", "2 · Claude", "5 · Kept"), bold titles, the order shown
+  in the pills or, where they do not number it, by round badges, a "Start here" pill where it
   has an entry point, file names in monospace without parentheses.
 - In the light theme the diagram stays light: a pale panel with a coral
   rule at its top, white boxes outlined in coral (you), deep blue
