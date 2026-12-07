@@ -34,5 +34,5 @@
 
 ## 5. Evaluation and checks
 
-- [ ] 5.1 Run `compagnon-evals compare --step plan.write` against the committed baseline (decision 0008): quality stays within the baseline's range, and no case stops before its plan. Verified by the pasted `compare` output in the pull request.
-- [ ] 5.2 Run `compagnon validate propose-size-guard --strict`, `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings` and `cargo test --workspace`. Verified by all four passing.
+- [x] 5.1 Run `compagnon-evals compare --step plan.write` against the committed baseline (decision 0008): quality stays within the baseline's range, and no case stops before its plan. Verified by the pasted `compare` output in the pull request.
+- [x] 5.2 Run `compagnon validate propose-size-guard --strict`, `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings` and `cargo test --workspace`. Verified by all four passing.
