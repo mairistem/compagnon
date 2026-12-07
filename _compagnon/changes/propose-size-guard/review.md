@@ -127,6 +127,8 @@ history:
   - status: fixed
     by: developer
     ref: "assets/workflows/propose.md, step 4 f and step 5; asserted in crates/compagnon-agents/src/workflows.rs tests"
+  - status: fixed
+    by: migration
 ```
 
 ### newcomer
@@ -147,6 +149,8 @@ history:
   - status: fixed
     by: developer
     ref: "crates/compagnon-engine/src/size.rs: `tasks_md`, and the counts read from a `TaskCount`"
+  - status: fixed
+    by: newcomer
 ```
 
 #### R-newcomer-2 `count_tasks` returns an unnamed pair, and its fence mask is called `literal`
@@ -165,6 +169,8 @@ history:
   - status: fixed
     by: developer
     ref: "crates/compagnon-core/src/size.rs: `TaskCount { groups, tasks }` and `in_code_lines`"
+  - status: fixed
+    by: newcomer
 ```
 
 #### R-newcomer-3 `read_split_above` sets up three closures before its logic and returns an unlabeled `(Limits, bool, Vec<_>)`
@@ -183,6 +189,8 @@ history:
     by: developer
     ref: "crates/compagnon-engine/src/config.rs: `defaults_text` inlined, `parse_limit` extracted"
     note: The tuple stays, as `read_apply_pause` beside it returns one and its single caller names the three parts at once.
+  - status: fixed
+    by: newcomer
 ```
 
 #### R-newcomer-4 `propose.split_above` is special-cased inline inside the generic section loop of `unknown_keys`
@@ -201,6 +209,8 @@ history:
   - status: fixed
     by: developer
     ref: "crates/compagnon-engine/src/config.rs: `unknown_split_above_keys`"
+  - status: fixed
+    by: newcomer
 ```
 
 #### R-newcomer-5 Test helper renamed to `the_config_finding`, which hides that it asserts exactly one finding
@@ -218,4 +228,6 @@ history:
   - status: fixed
     by: developer
     ref: "crates/compagnon-engine/src/validate/mod.rs: `validate_with_one_config_finding`"
+  - status: fixed
+    by: newcomer
 ```
