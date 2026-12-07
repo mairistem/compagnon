@@ -141,9 +141,16 @@ maintainer chose to align on the videos, which are fixed.
 ## Risks / Trade-offs
 
 - [The release is not published when the change is merged: every docs
-  deployment fails] → The first task checks that `formation-v1` holds the
-  thirteen files and stops, asking the maintainer, if it does not; the docs
-  workflow change is merged only after.
+  deployment fails] → The pages are written before the release, at the
+  maintainer's request, pointing to the files' final addresses; the branch is
+  merged to `main` only once `formation-v1` holds the thirteen files, and a
+  merge made too early only stops the deployment, the published site staying
+  as it was.
+- [The durations of c0 to c6 come from the brief and may be wrong: those of
+  c7 to c11, measured on the files, all differ from it, by 2 to 13 seconds]
+  → c7 to c11 carry their measured durations; c0 to c6 are checked with
+  `ffprobe` on receipt and corrected in the table and the pages before the
+  merge.
 - [A video is replaced in the release under the same name: the site keeps
   serving the previous one until the next deployment] → The release is
   versioned by its tag; a new cut is a new tag (`formation-v2`) and a
@@ -161,7 +168,8 @@ maintainer chose to align on the videos, which are fixed.
 - [Twelve 1080p videos push the published site towards the GitHub Pages
   limits (1 GB per site, a soft 100 GB of bandwidth per month): a deployment
   over the limit fails for every page, not only the videos] → Task 1.1
-  records the release's total size; the deployment step measures `site/`
+  records the release's total size (the five files received weigh about 8 MB
+  each, 41 MB in all, which puts the twelve near 100 MB); the deployment step measures `site/`
   after the download and fails, printing the size and the budget, above
   900 MB; if the videos come near it, they are re-encoded at a lower bitrate
   for a new release tag. Bandwidth is watched in the repository's Pages

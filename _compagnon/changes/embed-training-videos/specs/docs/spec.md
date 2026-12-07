@@ -15,11 +15,11 @@ both editions:
 | `compagnon-c4.mp4` | Asking for a plan from Jira | 2:05 | `guides/mcp.md` | after the diagram, before the first `## ` heading |
 | `compagnon-c5.mp4` | Reading the plan | 1:54 | `guides/review-a-plan.md` | before the first `## ` heading |
 | `compagnon-c6.mp4` | Correcting, then approving | 1:06 | `guides/review-a-plan.md` | the section on asking for changes |
-| `compagnon-c7.mp4` | Building | 1:15 | `guides/build-and-file.md` | the section on building |
-| `compagnon-c8.mp4` | Reviewing, testing, filing away | 1:13 | `guides/build-and-file.md` | the section on archiving |
-| `compagnon-c9.mp4` | When it gets stuck | 1:14 | `faq.md` | "When it gets stuck" (« Quand ça coince ») |
-| `compagnon-c10.mp4` | The other commands | 1:09 | `skills.md` | "How to ask" |
-| `compagnon-c11.mp4` | Pitfalls and cheat sheet | 1:06 | `quickstart.md` | before "Next step" |
+| `compagnon-c7.mp4` | Building | 1:23 | `guides/build-and-file.md` | the section on building |
+| `compagnon-c8.mp4` | Reviewing, testing, filing away | 1:19 | `guides/build-and-file.md` | the section on archiving |
+| `compagnon-c9.mp4` | When it gets stuck | 1:16 | `faq.md` | "When it gets stuck" (« Quand ça coince ») |
+| `compagnon-c10.mp4` | The other commands | 1:22 | `skills.md` | "How to ask" |
+| `compagnon-c11.mp4` | Pitfalls and cheat sheet | 1:15 | `quickstart.md` | before "Next step" |
 
 Each video MUST sit in a `<figure class="video">` holding, in this order:
 a `<figcaption>` giving its title and its duration, one sentence saying

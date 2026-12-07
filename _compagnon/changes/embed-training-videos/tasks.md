@@ -2,7 +2,7 @@
 
 ## 1. Prerequisite
 
-- [ ] 1.1 Check that the `formation-v1` release of `mairistem/compagnon` holds `compagnon-c0.mp4` to `compagnon-c11.mp4` and `compagnon-aide-memoire.pdf`; if it does not, stop and ask the maintainer to publish it before going on, verified by `gh api repos/mairistem/compagnon/releases/tags/formation-v1` listing the thirteen asset names, and their total size recorded in the change (it must stay well under the 900 MB budget of 6.2)
+- [ ] 1.1 Check that the `formation-v1` release of `mairistem/compagnon` holds `compagnon-c0.mp4` to `compagnon-c11.mp4` and `compagnon-aide-memoire.pdf`; if it does not yet (the maintainer publishes it later), record its absence and go on: the pages point to the files' final addresses, and the branch is not merged to `main` before the release exists, since the deployment step of 6.2 fails without it and leaves the published site as it was. Verified by `gh api repos/mairistem/compagnon/releases/tags/formation-v1` (its assets, or its absence), and the durations of the files received so far checked with `ffprobe` against the spec's table (c7 to c11 measured; c0 to c6 to check on receipt)
 
 ## 2. Checks first (they fail until the pages are done)
 
