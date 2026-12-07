@@ -20,8 +20,9 @@ them as files of a GitHub release.
 
 ## Goals / Non-Goals
 
-**Goals:** a reader plays each video on the page it illustrates, in either
-edition, without a third-party player; a reader who does not play it gets
+**Goals:** a reader follows the whole training on one page, and finds
+each video from the page it illustrates, in either edition, without a
+third-party player; a reader who does not play it gets
 the content from the text; the offline manual stays self-contained; the
 French pages say what the videos say.
 
@@ -35,10 +36,11 @@ text alternative); changing the wording of the skills themselves.
 ### Decision: The site copies the release's files at build time and serves them from its own address
 
 `docs.yml` gains a step, before the Pages upload, that runs
-`gh release download formation-v1 --dir site/videos` for the twelve videos
-and `compagnon-aide-memoire.pdf`, with the workflow's default `GITHUB_TOKEN`
+`gh release download formation-v1 --dir site/videos` for the twelve videos,
+their twelve title cards (`compagnon-cN.jpg`) and
+`compagnon-aide-memoire.pdf`, with the workflow's default `GITHUB_TOKEN`
 (read access to the repository's contents is enough), then checks that each
-of the thirteen expected files is there and fails naming the first missing
+of the twenty-five expected files is there and fails naming the first missing
 one. The pages reference
 `https://mairistem.github.io/compagnon/videos/compagnon-cN.mp4`: an
 absolute address works from every chapter depth, in `mdbook serve`, and as a
@@ -52,7 +54,36 @@ maintainer ruled out growing the repository by several hundred megabytes;
 a video platform — a third-party player and its cookies on the site, ruled
 out by the maintainer.
 
-### Decision: One static figure per video, written in the chapter
+### Decision: One training page holds the players; the other pages hold a card
+
+The twelve videos live in one chapter, `training.md`, second in Discover:
+it is the address to give a newcomer, the training reads in its order,
+and the cheat sheet closes it. Where a video helps a page, the page holds
+a card instead of a player:
+
+```markdown
+<div class="video-card">
+
+[En vidéo : Lire le plan · 1 min 54](../training.md#5-lire-le-plan)
+
+</div>
+```
+
+The link is markdown, so mdBook turns it into `training.html#…` and the
+offline manual's `rewrite_links` into an anchor of the single page, as for
+any link between chapters; it targets the video's `### ` heading, whose
+anchor the existing check of the manual's links already verifies. The
+theme draws the card as a short button-like line with a ▶ drawn by CSS.
+
+**Alternatives considered**: a player in each page (this change's first
+version) — the training could not be followed in order, there was no one
+address to share, and nine pages each carried a player; a training page
+alone — a reader of "Reviewing a plan" would not learn that a video shows
+it; a single video with time ranges (`#t=503,582`) — every later range
+moves when one chapter is re-cut, and the player's bar shows the full 16
+minutes.
+
+### Decision: One static figure per video, written in the training page
 
 Each video is plain HTML in the chapter's markdown, so mdBook passes it
 through unchanged and no preprocessor is added:
@@ -61,7 +92,7 @@ through unchanged and no preprocessor is added:
 <figure class="video" aria-labelledby="video-c5">
 <figcaption><span class="video-title" id="video-c5">Lire le plan</span> · vidéo, 1 min 54</figcaption>
 <p>Les quatre fichiers du plan, à qui chacun s'adresse, et comment repérer un cas qui manque.</p>
-<video controls preload="none" width="1920" height="1080" aria-labelledby="video-c5" src="https://mairistem.github.io/compagnon/videos/compagnon-c5.mp4"><a href="https://mairistem.github.io/compagnon/videos/compagnon-c5.mp4">Télécharger la vidéo « Lire le plan »</a></video>
+<video controls preload="none" width="1920" height="1080" aria-labelledby="video-c5" poster="https://mairistem.github.io/compagnon/videos/compagnon-c5.jpg" src="https://mairistem.github.io/compagnon/videos/compagnon-c5.mp4"><a href="https://mairistem.github.io/compagnon/videos/compagnon-c5.mp4">Télécharger la vidéo « Lire le plan »</a></video>
 <p class="video-summary">…</p>
 </figure>
 ```
@@ -72,8 +103,12 @@ holding two videos hears "Reading the plan" and "Correcting, then
 approving", not two durations. The English figcaption adds "in French,
 French subtitles", and the fallback link carries `hreflang="fr"`: a `lang`
 on the `<video>` would declare its English name and fallback text French,
-not the media. `preload="none"` keeps each page
-at its current weight: a browser fetches nothing until the reader plays.
+not the media. `preload="none"` keeps the page
+light: a browser fetches no video until the reader plays. Without a
+poster such a player is an empty black box, which invites no one to
+play it; the `poster` is the video's title card (« Chapitre 5 — Lire le
+plan »), a 1280×720 JPEG of about 30 KB, taken from the video's first
+seconds and published in the release beside it.
 The summary is in the figure, so the word caps (which leave figures out)
 are unchanged, and it is not a `<details>` block, whose summary the
 existing rule reserves for "Under the hood". The theme gives
@@ -105,14 +140,18 @@ reader of the manual would lose the summary.
 
 ### Decision: The checks read the placement table from one constant
 
-`docs_checks.rs` gains `TRAINING_VIDEOS: [(file, chapter, duration); 12]`
-and `video_problems(md)` returning, for each `<figure class="video">`, what
+`docs_checks.rs` gains `TRAINING_VIDEOS: [(file, duration); 12]`, the
+training page's order, `VIDEO_CARDS: [(file, chapter); 12]`, the cards'
+places, and `video_problems(md)` returning, for each `<figure class="video">`, what
 is missing: title, `<video` with `controls` and `preload="none"`, a `src`
 under the site's `videos/`, a fallback link, a figcaption with the duration,
-a summary of 40 words or more, and in English the "in French" note. A test
-walks both editions: each file of the table appears exactly once per
-edition, in its chapter, and nowhere else. Another checks the cheat sheet
-link in both quickstarts, and one checks that `render_html` and `--print`
+a summary of 40 words or more, a `poster` under the site's `videos/`, and in
+English the "in French" note. A test walks both editions: the training
+page holds the twelve files in order, each under a `### ` heading, and no
+other chapter holds a `<video`; each card appears once, in its chapter,
+names its video and duration, and links the heading above its video on
+the training page. Another checks the cheat sheet link in the training
+page and the quickstart, and one checks that `render_html` and `--print`
 hold no `<video`.
 
 **Alternatives considered**: checking the section too — the section titles
@@ -145,7 +184,7 @@ maintainer chose to align on the videos, which are fixed.
 - [The release is not published when the change is merged: every docs
   deployment fails] → The pages are written before the release, at the
   maintainer's request, pointing to the files' final addresses; the branch is
-  merged to `main` only once `formation-v1` holds the thirteen files, and a
+  merged to `main` only once `formation-v1` holds the twenty-five files, and a
   merge made too early only stops the deployment, the published site staying
   as it was.
 - [The twelve files are cut from the training's single full video
@@ -188,8 +227,11 @@ maintainer chose to align on the videos, which are fixed.
 
 ## Migration Plan
 
-1. The maintainer publishes the `formation-v1` release with the thirteen
-   files.
+1. The maintainer publishes the `formation-v1` release with the twenty-five
+   files: the twelve videos, cut from the full training video, their
+   title cards and the PDF. This session cannot upload a release file
+   (its GitHub access takes JSON only), so the files are handed to the
+   maintainer, who uploads them.
 2. The pages, the theme, the renderer and the checks land together; the
    docs workflow downloads the files on its next run.
 3. Rollback: revert the commit; the release can stay, nothing points to it.

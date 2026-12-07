@@ -3,6 +3,7 @@
 # Découvrir
 
 - [Compagnon en deux minutes](introduction.md)
+- [La formation en vidéo](training.md)
 
 # Démarrer
 

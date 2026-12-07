@@ -51,12 +51,11 @@ and paste, and the plan says where it comes from.
 <figcaption>From a Jira ticket to a plan: you name the ticket, Claude reads it once without changing it, and the plan cites it on its first line.</figcaption>
 </figure>
 
-<figure class="video" aria-labelledby="video-c4">
-<figcaption><span class="video-title" id="video-c4">Asking for a plan from Jira</span> · video in French, French subtitles, 2 min 05</figcaption>
-<p>A request that names a ticket, and what Claude does with it.</p>
-<video controls preload="none" width="1920" height="1080" aria-labelledby="video-c4" src="https://mairistem.github.io/compagnon/videos/compagnon-c4.mp4"><a href="https://mairistem.github.io/compagnon/videos/compagnon-c4.mp4" hreflang="fr">Download the video “Asking for a plan from Jira”</a></video>
-<p class="video-summary">Once your technical contact has connected Jira, you ask: "Prepare a plan for MP-431." Claude reads the Jira ticket, read-only, studies the code, then creates the change in Compagnon's folder: proposal, specs, design, tasks. It modifies no file of the application, which you check with git. The first line of the proposal cites the ticket. Without a ticket, simply describe the request in your own words.</p>
-</figure>
+<div class="video-card">
+
+[Video: Asking for a plan from Jira · 2 min 05, in French](../training.md#4-asking-for-a-plan-from-jira)
+
+</div>
 
 <div class="example">
 <p class="example-title">Example</p>

@@ -31,12 +31,11 @@ Vous avez demandé avec vos mots ; Claude a planifié, attendu, puis construit.
 
 </div>
 
-<figure class="video" aria-labelledby="video-c0">
-<figcaption><span class="video-title" id="video-c0">Introduction</span> · vidéo, 1 min 04</figcaption>
-<p>La promesse de Compagnon en une minute, et le sommaire des onze chapitres de la formation.</p>
-<video controls preload="none" width="1920" height="1080" aria-labelledby="video-c0" src="https://mairistem.github.io/compagnon/videos/compagnon-c0.mp4"><a href="https://mairistem.github.io/compagnon/videos/compagnon-c0.mp4">Télécharger la vidéo « Introduction »</a></video>
-<p class="video-summary">Vous n'avez jamais confié de code à une I.A. ; ou vous l'avez fait, et vous vous êtes retrouvé avec douze fichiers à relire sans savoir ce qu'elle avait compris ; ou vous craignez de perdre la main. Compagnon répond par un ordre simple : un plan, votre accord, puis le code. Une erreur se corrige en une phrase, dans le plan, plutôt que dans le code. La vidéo se termine sur le sommaire des onze chapitres.</p>
-</figure>
+<div class="video-card">
+
+[En vidéo : Introduction · 1 min 04](training.md#introduction)
+
+</div>
 
 ## Qui décide
 
@@ -96,7 +95,7 @@ qui peut la passer.
 
 <figure class="diagram">
 <div class="scroll">
-<svg viewBox="0 0 760 190" role="img" aria-label="Le parcours de lecture en cinq étapes : 1, Découvrir, une page ; 2, Démarrer, deux pages ; 3, Au quotidien, cinq pages ; 4, Comprendre, cinq pages ; 5, Pour l'équipe, six pages. Les étapes 1 à 3 sont pour tous, les étapes 4 et 5 pour aller plus loin. Les annexes se lisent au besoin.">
+<svg viewBox="0 0 760 190" role="img" aria-label="Le parcours de lecture en cinq étapes : 1, Découvrir, deux pages ; 2, Démarrer, deux pages ; 3, Au quotidien, cinq pages ; 4, Comprendre, cinq pages ; 5, Pour l'équipe, six pages. Les étapes 1 à 3 sont pour tous, les étapes 4 et 5 pour aller plus loin. Les annexes se lisent au besoin.">
 <g stroke-width="2" style="fill:var(--dg-box)">
 <rect x="4" y="40" width="136" height="96" rx="14" style="stroke:var(--dg-you)"/>
 <rect x="158" y="40" width="136" height="96" rx="14" style="stroke:var(--dg-you)"/>
@@ -111,7 +110,7 @@ qui peut la passer.
 <path d="M4,30H446M466,30H756" fill="none" stroke-width="2" style="stroke:var(--dg-line)"/>
 <circle cx="30" cy="66" r="12" style="fill:var(--dg-you)"/><text x="30" y="71" text-anchor="middle" font-size="13" font-weight="600" style="fill:var(--dg-on-you)">1</text>
 <text x="18" y="104" font-size="15" font-weight="600" style="fill:var(--dg-ink)">Découvrir</text>
-<text x="18" y="124" font-size="13" style="fill:var(--dg-muted)">1 page</text>
+<text x="18" y="124" font-size="13" style="fill:var(--dg-muted)">2 pages</text>
 <circle cx="184" cy="66" r="12" style="fill:var(--dg-you)"/><text x="184" y="71" text-anchor="middle" font-size="13" font-weight="600" style="fill:var(--dg-on-you)">2</text>
 <text x="172" y="104" font-size="15" font-weight="600" style="fill:var(--dg-ink)">Démarrer</text>
 <text x="172" y="124" font-size="13" style="fill:var(--dg-muted)">2 pages</text>
@@ -137,4 +136,4 @@ D'où vient Compagnon, et pourquoi : [Origines](origins.md).
 
 ## Étape suivante
 
-[Installation](installation.md)
+[La formation en vidéo](training.md)

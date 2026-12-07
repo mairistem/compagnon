@@ -83,12 +83,11 @@ ce que vous voulez, avec vos mots et dans votre langue. La commande
 Si Claude choisit la mauvaise compétence, ou aucune, précisez laquelle
 (« utilise Compagnon pour planifier ça ») ou tapez le raccourci.
 
-<figure class="video" aria-labelledby="video-c10">
-<figcaption><span class="video-title" id="video-c10">Les autres commandes</span> · vidéo, 1 min 09</figcaption>
-<p>Quatre compétences de plus, à demander aussi avec vos mots.</p>
-<video controls preload="none" width="1920" height="1080" aria-labelledby="video-c10" src="https://mairistem.github.io/compagnon/videos/compagnon-c10.mp4"><a href="https://mairistem.github.io/compagnon/videos/compagnon-c10.mp4">Télécharger la vidéo « Les autres commandes »</a></video>
-<p class="video-summary"><code>/compagnon-onboard</code>, « Montre-moi Compagnon », fait découvrir un projet sans rien modifier. <code>/compagnon-explore</code>, « Explorons… », compare deux pistes sans rien écrire. <code>/compagnon-configure</code>, « Configure Compagnon pour ce projet », propose le contenu de <code>config.yaml</code> et attend votre accord. <code>/compagnon-sync</code>, « Synchronise les spécifications », met à jour les spécifications du projet. La commande est facultative : parlez normalement, et si Claude se trompe de méthode, nommez la commande.</p>
-</figure>
+<div class="video-card">
+
+[En vidéo : Les autres commandes · 1 min 09](training.md#10-les-autres-commandes)
+
+</div>
 
 ### Pour planifier une modification (`/compagnon-propose`)
 

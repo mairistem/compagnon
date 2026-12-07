@@ -153,12 +153,11 @@ Moved to: /home/you/acme-app/_compagnon/changes/archive/2026-09-30-add-dark-mode
 
 </details>
 
-<figure class="video" aria-labelledby="video-c11">
-<figcaption><span class="video-title" id="video-c11">Pitfalls and cheat sheet</span> · video in French, French subtitles, 1 min 06</figcaption>
-<p>The three pitfalls to avoid, and the four requests to keep at hand.</p>
-<video controls preload="none" width="1920" height="1080" aria-labelledby="video-c11" src="https://mairistem.github.io/compagnon/videos/compagnon-c11.mp4"><a href="https://mairistem.github.io/compagnon/videos/compagnon-c11.mp4" hreflang="fr">Download the video “Pitfalls and cheat sheet”</a></video>
-<p class="video-summary">Three pitfalls: approving without having read the specs; editing the plan's files by hand; stopping before the end, without reviewing, filing away and committing. The four requests of the journey: "Prepare a plan for…", "In the plan, change…", "The plan is good, implement it.", "The change is done, archive it.". For a first, risk-free try: "Show me Compagnon", then a plan for a small ticket, stopping at the reading.</p>
-</figure>
+<div class="video-card">
+
+[Video: Pitfalls and cheat sheet · 1 min 06, in French](training.md#11-pitfalls-and-cheat-sheet)
+
+</div>
 
 The one-page cheat sheet holds the four requests, the commands, the three pitfalls and what to do when it gets stuck: [download it as a PDF](https://mairistem.github.io/compagnon/videos/compagnon-aide-memoire.pdf) (in French).
 

@@ -1040,7 +1040,7 @@ mod tests {
             let md = without_videos(&markdown(lang), lang);
             let html = render_html(&md, lang, "0.0.0");
             assert!(!html.contains("<video"), "{}", lang.tag());
-            for (file, _, _) in crate::docs_checks::TRAINING_VIDEOS {
+            for (file, _) in crate::docs_checks::TRAINING_VIDEOS {
                 let link = format!("<a href=\"{}{file}\">", crate::docs_checks::VIDEOS_BASE);
                 assert_eq!(html.matches(&link).count(), 1, "{} {file}", lang.tag());
             }

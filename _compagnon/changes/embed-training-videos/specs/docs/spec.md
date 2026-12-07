@@ -1,66 +1,73 @@
 ## ADDED Requirements
 
-### Requirement: The training videos are shown where they help, in both editions
+### Requirement: The training page holds the twelve videos in order
 
-The documentation SHALL show each of the twelve videos of the Compagnon
-training exactly once per edition, in the chapter and section below, in
-both editions:
+Each edition SHALL hold a chapter `training.md`, titled "Video training"
+(« La formation en vidéo »), the second chapter of Discover. It opens by
+saying, in plain words, what the training is — twelve short chapters, in
+French with French subtitles, about 17 minutes in all, each of which can be
+watched on its own — then shows the twelve videos of the Compagnon training
+in this order, each under a `### ` heading of its own that names it, and
+ends, after `compagnon-c11.mp4`, with a link to the one-page cheat sheet
+`compagnon-aide-memoire.pdf` on the documentation site:
 
-| Video | Title | Duration | Chapter | Section |
-|---|---|---|---|---|
-| `compagnon-c0.mp4` | Introduction | 1:04 | `introduction.md` | before "Who decides" |
-| `compagnon-c1.mp4` | Claude Code in two minutes | 1:20 | `installation.md` | "Starting from nothing" |
-| `compagnon-c2.mp4` | What is Compagnon? | 1:50 | `workflow.md` | before the first `## ` heading |
-| `compagnon-c3.mp4` | Installing and preparing the project | 1:27 | `installation.md` | "1. Install Compagnon" |
-| `compagnon-c4.mp4` | Asking for a plan from Jira | 2:05 | `guides/mcp.md` | after the diagram, before the first `## ` heading |
-| `compagnon-c5.mp4` | Reading the plan | 1:54 | `guides/review-a-plan.md` | before the first `## ` heading |
-| `compagnon-c6.mp4` | Correcting, then approving | 1:06 | `guides/review-a-plan.md` | the section on asking for changes |
-| `compagnon-c7.mp4` | Building | 1:15 | `guides/build-and-file.md` | the section on building |
-| `compagnon-c8.mp4` | Reviewing, testing, filing away | 1:13 | `guides/build-and-file.md` | the section on archiving |
-| `compagnon-c9.mp4` | When it gets stuck | 1:14 | `faq.md` | "When it gets stuck" (« Quand ça coince ») |
-| `compagnon-c10.mp4` | The other commands | 1:09 | `skills.md` | "How to ask" |
-| `compagnon-c11.mp4` | Pitfalls and cheat sheet | 1:06 | `quickstart.md` | before "Next step" |
+| Video | Title | Duration |
+|---|---|---|
+| `compagnon-c0.mp4` | Introduction | 1:04 |
+| `compagnon-c1.mp4` | Claude Code in two minutes | 1:20 |
+| `compagnon-c2.mp4` | What is Compagnon? | 1:50 |
+| `compagnon-c3.mp4` | Installing and preparing the project | 1:27 |
+| `compagnon-c4.mp4` | Asking for a plan from Jira | 2:05 |
+| `compagnon-c5.mp4` | Reading the plan | 1:54 |
+| `compagnon-c6.mp4` | Correcting, then approving | 1:06 |
+| `compagnon-c7.mp4` | Building | 1:15 |
+| `compagnon-c8.mp4` | Reviewing, testing, filing away | 1:13 |
+| `compagnon-c9.mp4` | When it gets stuck | 1:14 |
+| `compagnon-c10.mp4` | The other commands | 1:09 |
+| `compagnon-c11.mp4` | Pitfalls and cheat sheet | 1:06 |
 
-Each video MUST sit in a `<figure class="video">` holding, in this order:
-a `<figcaption>` giving its title and its duration, one sentence saying
-what the reader gets from it, a `<video>` element with `controls` and
-`preload="none"` whose `src` is the file on the documentation site
-(`https://mairistem.github.io/compagnon/videos/`), and a summary of what
-the video says, in the edition's language, of at least 40 words, so that a
-reader who does not play it gets its content. The figure and the `<video>`
-element MUST both be named by the video's title, so that a screen reader
-tells two videos of a page apart. The `<video>` element MUST hold a link
-to the file whose text names the video, for a browser that cannot play
-it. In the English edition, the figcaption MUST say that the video is in
-French with French subtitles, and the fallback link carries
-`hreflang="fr"`; the `<video>` element carries no `lang`, which would declare
-its English name and fallback French. Next to `compagnon-c11.mp4`, each edition MUST link the
-one-page cheat sheet `compagnon-aide-memoire.pdf` on the documentation
-site. Like a diagram, a video's figure is not counted in a chapter's word
-cap, and its French text follows the lexicon of the French edition.
+No other chapter holds a video player. Each video MUST sit in a
+`<figure class="video">` holding, in this order: a `<figcaption>` giving
+its title and its duration, one sentence saying what the reader gets from
+it, a `<video>` element with `controls` and `preload="none"` whose `src`
+is the file on the documentation site
+(`https://mairistem.github.io/compagnon/videos/`) and whose `poster` is
+the video's title card on the same site (`compagnon-c5.jpg` for
+`compagnon-c5.mp4`), and a summary of what the video says, in the
+edition's language, of at least 40 words, so that a reader who does not
+play it gets its content. The figure and the `<video>` element MUST both
+be named by the video's title, so that a screen reader tells the videos of
+the page apart. The `<video>` element MUST hold a link to the file whose
+text names the video, for a browser that cannot play it. In the English
+edition, the figcaption MUST say that the video is in French with French
+subtitles, and the fallback link carries `hreflang="fr"`; the `<video>`
+element carries no `lang`, which would declare its English name and
+fallback French. Like a diagram, a video's figure is not counted in a
+chapter's word cap, and its French text follows the lexicon of the French
+edition.
 
-#### Scenario: Every video is in its place in both editions
+#### Scenario: The training page holds every video in order
 
 - **GIVEN** both editions of the documentation
 - **WHEN** the test suite of `compagnon-cli` runs
-- **THEN** each of the twelve videos appears exactly once per edition, in
-  the chapter the table gives
+- **THEN** `training.md` shows the twelve videos in the table's order,
+  each under a `### ` heading, and no other chapter holds a `<video`
 - **AND** each figure holds a figcaption with its title and duration, a
-  `<video controls preload="none">` named by that title whose `src` is on
-  the documentation site, and a summary of at least 40 words
+  `<video controls preload="none">` named by that title whose `src` and
+  `poster` are on the documentation site, and a summary of at least 40
+  words
 
 #### Scenario: A video missing from one edition is caught
 
-- **GIVEN** an English `guides/review-a-plan.md` without
-  `compagnon-c6.mp4`
+- **GIVEN** an English `training.md` without `compagnon-c6.mp4`
 - **WHEN** the check runs on it
 - **THEN** it fails naming `compagnon-c6.mp4` and the English edition
 
-#### Scenario: A video without its summary or autoloading is caught
+#### Scenario: A video without its summary, poster or autoloading is caught
 
 - **GIVEN** a video figure with no summary, another whose `<video>`
-  has no `preload="none"`, and a third whose `<video>` is not named by its
-  title
+  has no `preload="none"`, a third whose `<video>` is not named by its
+  title, and a fourth with no `poster`
 - **WHEN** the check runs on them
 - **THEN** each fails naming its video
 
@@ -71,12 +78,68 @@ cap, and its French text follows the lexicon of the French edition.
 - **WHEN** the check runs on it
 - **THEN** it fails naming the video
 
-#### Scenario: The cheat sheet sits beside the last video
+#### Scenario: The cheat sheet closes the training
 
-- **GIVEN** both editions of `quickstart.md`
+- **GIVEN** both editions of `training.md` and `quickstart.md`
 - **WHEN** the test suite of `compagnon-cli` runs
 - **THEN** each links `compagnon-aide-memoire.pdf` on the documentation
-  site
+  site, after `compagnon-c11.mp4` in `training.md`
+
+### Requirement: Each page points to its video where it helps
+
+Each chapter below SHALL hold, in the section the table gives, a video
+card: a `<div class="video-card">` block holding one link to the video's
+heading on the training page (`training.md#<anchor>`, relative to the
+chapter), whose text reads "Video: <title> · <duration>, in French" in
+English and « En vidéo : <titre> · <durée> » in French. Each video has
+exactly one card per edition.
+
+| Video | Chapter | Section |
+|---|---|---|
+| `compagnon-c0.mp4` | `introduction.md` | before "Who decides" |
+| `compagnon-c1.mp4` | `installation.md` | "Starting from nothing" |
+| `compagnon-c2.mp4` | `workflow.md` | before the first `## ` heading |
+| `compagnon-c3.mp4` | `installation.md` | "1. Install Compagnon" |
+| `compagnon-c4.mp4` | `guides/mcp.md` | after the diagram, before the first `## ` heading |
+| `compagnon-c5.mp4` | `guides/review-a-plan.md` | before the first `## ` heading |
+| `compagnon-c6.mp4` | `guides/review-a-plan.md` | the section on asking for changes |
+| `compagnon-c7.mp4` | `guides/build-and-file.md` | the section on building |
+| `compagnon-c8.mp4` | `guides/build-and-file.md` | the section on archiving |
+| `compagnon-c9.mp4` | `faq.md` | "When it gets stuck" (« Quand ça coince ») |
+| `compagnon-c10.mp4` | `skills.md` | "How to ask" |
+| `compagnon-c11.mp4` | `quickstart.md` | before "Next step" |
+
+#### Scenario: Every card leads to its video
+
+- **GIVEN** both editions of the documentation
+- **WHEN** the test suite of `compagnon-cli` runs
+- **THEN** each of the twelve cards appears exactly once per edition, in
+  the chapter the table gives, with its title and duration
+- **AND** its link opens the heading of its video on the training page
+
+#### Scenario: A card leading to another video is caught
+
+- **GIVEN** a French `guides/review-a-plan.md` whose card « En vidéo :
+  Lire le plan » links the heading of « Corriger, puis approuver »
+- **WHEN** the check runs on it
+- **THEN** it fails naming `compagnon-c5.mp4` and the French edition
+
+### Requirement: The home pages and the READMEs lead to the training
+
+Each home page SHALL link the training page of its edition
+(`en/training.html`, `fr/training.html`) from its first section, next to
+the link to the documentation, in a link whose text says it is a video
+training and gives its total duration; `README.md` and `README.fr.md`
+SHALL each link the training page of their edition.
+
+#### Scenario: Every entry point links the training
+
+- **GIVEN** `docs/site/index.html`, `docs/site/fr.html`, `README.md` and
+  `README.fr.md`
+- **WHEN** the test suite of `compagnon-cli` runs
+- **THEN** each links the training page of its language
+- **AND** on each home page the link comes before the first step of the
+  tunnel
 
 ### Requirement: The offline manual links to the training videos
 
@@ -107,7 +170,8 @@ the reader clicks it.
 
 ### Requirement: The documentation site serves the training files
 
-The published documentation site SHALL serve the twelve videos and
+The published documentation site SHALL serve the twelve videos, their
+twelve title cards (`compagnon-c0.jpg` to `compagnon-c11.jpg`) and
 `compagnon-aide-memoire.pdf` under `videos/`, taken from the files of the
 repository's `formation-v1` GitHub release when the site is built; the
 files are not committed to the repository. When the release or one of the
@@ -116,10 +180,12 @@ rather than publish pages whose videos do not play.
 
 #### Scenario: The site carries the release's files
 
-- **GIVEN** a `formation-v1` release holding the twelve videos and the PDF
+- **GIVEN** a `formation-v1` release holding the twelve videos, their
+  title cards and the PDF
 - **WHEN** the documentation site is built and deployed
 - **THEN** `https://mairistem.github.io/compagnon/videos/compagnon-c0.mp4`
-  and the eleven other videos and the PDF are served
+  and the eleven other videos, the twelve title cards and the PDF are
+  served
 
 #### Scenario: A missing file stops the deployment
 
@@ -191,7 +257,7 @@ MUST return exit code 0.
 
 #### Scenario: `--print` turns each video into a link
 
-- **GIVEN** the current binary, whose introduction holds the video
+- **GIVEN** the current binary, whose training page holds the video
   `compagnon-c0.mp4`
 - **WHEN** the user runs `compagnon docs --print`
 - **THEN** stdout holds no `<video`
@@ -205,7 +271,7 @@ chapters in this order:
 
 | Part (EN / FR) | Chapters |
 |---|---|
-| Discover / Découvrir | `introduction.md` |
+| Discover / Découvrir | `introduction.md`, `training.md` |
 | Get started / Démarrer | `installation.md`, `quickstart.md` |
 | Every day / Au quotidien | `skills.md`, `guides/mcp.md`, `guides/review-a-plan.md`, `guides/approve-a-plan.md`, `guides/build-and-file.md` |
 | Understand / Comprendre | `workflow.md`, `concepts.md`, `guides/decisions.md`, `roles.md`, `guides/review-record.md` |
@@ -215,8 +281,9 @@ chapters in this order:
 
 Each chapter's `# ` heading SHALL equal its `SUMMARY.md` entry. The new
 chapter `guides/build-and-file.md` is titled "Building and filing away"
-(« Réaliser et classer »), and `guides/approve-a-plan.md` "Approving a plan
-on GitHub" (« Approuver un plan sur GitHub »). No chapter is nested under
+(« Réaliser et classer »), `guides/approve-a-plan.md` "Approving a plan
+on GitHub" (« Approuver un plan sur GitHub »), and `training.md` "Video
+training" (« La formation en vidéo »). No chapter is nested under
 another.
 
 #### Scenario: Both editions list the tunnel, then the appendices
@@ -239,6 +306,14 @@ another.
 - **WHEN** the test suite of `compagnon-cli` runs
 - **THEN** the chapter's entry and its `# ` heading read « Réaliser et
   classer »
+
+#### Scenario: The training follows the introduction
+
+- **GIVEN** both editions of `SUMMARY.md`
+- **WHEN** the test suite of `compagnon-cli` runs
+- **THEN** Discover lists `introduction.md`, then `training.md`
+- **AND** the introduction's "Next step" opens the training page, whose
+  "Next step" opens `installation.md`
 
 ### Requirement: The French edition speaks French
 
@@ -332,3 +407,75 @@ training says « Le changement est terminé, archive-le. ».
   archive-le. »
 - **WHEN** the check runs on it
 - **THEN** it passes
+
+### Requirement: The documentation's diagrams are accessible in every rendering
+
+The documentation SHALL hold these seventeen diagrams, in both editions:
+
+| Diagram | Where |
+|---|---|
+| The workflow (ask, plan, approve, build, file away) | `introduction.md`, `workflow.md`, home pages |
+| Installing: install, set up the project, first request | `installation.md` |
+| Asking Claude: your words, the skill Claude picks, what it does | `skills.md` |
+| Building and filing away: tasks done one by one, review, archive | `guides/build-and-file.md` |
+| From a Jira ticket to a plan | `guides/mcp.md`, home pages |
+| The reading tunnel (its five steps) | `introduction.md` |
+| Inside a plan (proposal, specs, design, tasks) | `guides/review-a-plan.md`, home pages |
+| A change's folder, from start to archive | `quickstart.md` |
+| How a plan is built (the steps of `/compagnon-propose`) | `workflow.md` |
+| The project's records (specs, decisions, changes) and a delta merging | `concepts.md` |
+| The life of a decision | `guides/decisions.md` |
+| The life of a review finding | `guides/review-record.md` |
+| Who reviews when (steps and roles) | `roles.md` |
+| Approving a plan on GitHub | `guides/approve-a-plan.md` |
+| Inherited sources | `guides/inherited-sources.md` |
+| The crate graph | `architecture.md` |
+| The training: its chapters along the five steps | `training.md` |
+
+Each diagram, in
+a chapter or on a home page, MUST be an inline `<svg>` inside a
+`<figure>` with `role="img"` and an `aria-label` in the page's language
+naming every step or node in reading order (for example "Five steps: you
+ask, Claude plans, you approve, Claude builds, the change is filed
+away"), followed by a `<figcaption>`; it MUST reference no external file, draw
+its text as text (no outlined letters), and take its colors from the
+Mairistem palette through CSS custom properties, so that it reads in the
+light and dark themes of the books, of the home pages and of the offline
+manual. In both themes, its text MUST reach a contrast of at least 4.5:1
+against the fill it sits on, and its lines and arrows at least 3:1
+against the page background. Every word of the French diagrams is
+French.
+
+#### Scenario: Every diagram has a text alternative and no external file
+
+- **GIVEN** every chapter of both editions and both home pages
+- **WHEN** the test suite of `compagnon-cli` runs
+- **THEN** each diagram `<svg>` sits in a `<figure>`, carries
+  `role="img"` and a non-empty `aria-label`, and is followed by a
+  `<figcaption>`
+- **AND** none holds `href` or `src` to another file
+
+#### Scenario: A diagram without alternative is caught
+
+- **GIVEN** a chapter holding an `<svg>` with no `aria-label`, and a
+  home page whose diagram has no `aria-label`
+- **WHEN** the check runs on them
+- **THEN** each fails naming its page
+
+#### Scenario: Every diagram color pair is contrasted enough
+
+- **GIVEN** the diagram colors defined for the light and dark themes of
+  the books, of the home pages and of the offline manual
+- **WHEN** the test suite of `compagnon-cli` runs
+- **THEN** every text color reaches 4.5:1 against the fill it is drawn
+  on, and every line color 3:1 against the page background
+- **AND** a pair below its threshold fails naming the theme and the two
+  colors
+
+#### Scenario: The offline manual draws the diagrams in both themes
+
+- **WHEN** the user runs `compagnon docs --write manual.html`
+- **THEN** `manual.html` holds the workflow diagram's `<svg role="img"`
+  inline, unescaped
+- **AND** its styles define the diagram colors for the light scheme and
+  for `prefers-color-scheme: dark`

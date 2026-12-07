@@ -69,12 +69,11 @@ Pour aller plus loin : [Concepts](concepts.md).
 </details>
 </div>
 
-<figure class="video" aria-labelledby="video-c2">
-<figcaption><span class="video-title" id="video-c2">Qu'est-ce que Compagnon ?</span> · vidéo, 1 min 50</figcaption>
-<p>Ce que Compagnon ajoute à Claude Code, et les cinq étapes d'une modification.</p>
-<video controls preload="none" width="1920" height="1080" aria-labelledby="video-c2" src="https://mairistem.github.io/compagnon/videos/compagnon-c2.mp4"><a href="https://mairistem.github.io/compagnon/videos/compagnon-c2.mp4">Télécharger la vidéo « Qu'est-ce que Compagnon ? »</a></video>
-<p class="video-summary">Compagnon est une méthode de travail pour Claude Code, publiée en open source, qui s'ajoute au projet sans remplacer Claude Code. Il ajoute un dossier où vivent les plans et les règles du projet, des compétences, fiches de méthode que Claude suit, et la commande <code>compagnon</code>. Vous continuez d'écrire à Claude en français ; Compagnon impose l'ordre : plan, accord, code. Il s'installe une fois par projet. Les cinq étapes : demander ; étudier et planifier ; lire, corriger et approuver ; réaliser tâche par tâche, Claude s'arrêtant au premier doute ; classer, le plan rangé avec le code.</p>
-</figure>
+<div class="video-card">
+
+[En vidéo : Qu'est-ce que Compagnon ? · 1 min 50](training.md#2-quest-ce-que-compagnon-)
+
+</div>
 
 À chaque étape, Claude suit une compétence (voir
 [Parler à Claude](skills.md)). Cette page dit ce que font les quatre

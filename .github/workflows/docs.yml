@@ -60,13 +60,14 @@ jobs:
           mkdir -p site/videos
           if ! gh release download "$RELEASE" --repo "$GITHUB_REPOSITORY" \
               --dir site/videos --pattern 'compagnon-c*.mp4' \
-              --pattern 'compagnon-aide-memoire.pdf'; then
-            echo "::error::release $RELEASE not found or not readable: publish it with the twelve videos and compagnon-aide-memoire.pdf"
+              --pattern 'compagnon-c*.jpg' --pattern 'compagnon-aide-memoire.pdf'; then
+            echo "::error::release $RELEASE not found or not readable: publish it with the twelve videos, their twelve title cards and compagnon-aide-memoire.pdf"
             exit 1
           fi
           for n in 0 1 2 3 4 5 6 7 8 9 10 11; do
-            f="site/videos/compagnon-c$n.mp4"
-            [ -s "$f" ] || { echo "::error::missing from $RELEASE: compagnon-c$n.mp4"; exit 1; }
+            for f in "compagnon-c$n.mp4" "compagnon-c$n.jpg"; do
+              [ -s "site/videos/$f" ] || { echo "::error::missing from $RELEASE: $f"; exit 1; }
+            done
           done
           [ -s site/videos/compagnon-aide-memoire.pdf ] \
             || { echo "::error::missing from $RELEASE: compagnon-aide-memoire.pdf"; exit 1; }

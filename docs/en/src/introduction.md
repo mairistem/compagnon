@@ -30,12 +30,11 @@ You asked in your own words; Claude planned, waited, then built.
 
 </div>
 
-<figure class="video" aria-labelledby="video-c0">
-<figcaption><span class="video-title" id="video-c0">Introduction</span> · video in French, French subtitles, 1 min 04</figcaption>
-<p>Compagnon's promise in one minute, and the outline of the training's eleven chapters.</p>
-<video controls preload="none" width="1920" height="1080" aria-labelledby="video-c0" src="https://mairistem.github.io/compagnon/videos/compagnon-c0.mp4"><a href="https://mairistem.github.io/compagnon/videos/compagnon-c0.mp4" hreflang="fr">Download the video “Introduction”</a></video>
-<p class="video-summary">You have never handed code to an AI; or you have, and ended up with twelve files to review without knowing what it had understood; or you fear losing control. Compagnon answers with a simple order: a plan, your approval, then the code. A mistake is corrected in one sentence, in the plan, rather than in the code. The video ends with the outline of the eleven chapters.</p>
-</figure>
+<div class="video-card">
+
+[Video: Introduction · 1 min 04, in French](training.md#introduction)
+
+</div>
 
 ## Who decides
 
@@ -88,7 +87,7 @@ with a button that says who can skip it.
 
 <figure class="diagram">
 <div class="scroll">
-<svg viewBox="0 0 760 190" role="img" aria-label="The reading tunnel in five steps: 1, Discover, one page; 2, Get started, two pages; 3, Every day, five pages; 4, Understand, five pages; 5, For your team, six pages. Steps 1 to 3 are for everyone, steps 4 and 5 for experts when they want. The appendices are read when needed.">
+<svg viewBox="0 0 760 190" role="img" aria-label="The reading tunnel in five steps: 1, Discover, two pages; 2, Get started, two pages; 3, Every day, five pages; 4, Understand, five pages; 5, For your team, six pages. Steps 1 to 3 are for everyone, steps 4 and 5 for experts when they want. The appendices are read when needed.">
 <g stroke-width="2" style="fill:var(--dg-box)">
 <rect x="4" y="40" width="136" height="96" rx="14" style="stroke:var(--dg-you)"/>
 <rect x="158" y="40" width="136" height="96" rx="14" style="stroke:var(--dg-you)"/>
@@ -103,7 +102,7 @@ with a button that says who can skip it.
 <path d="M4,30H446M466,30H756" fill="none" stroke-width="2" style="stroke:var(--dg-line)"/>
 <circle cx="30" cy="66" r="12" style="fill:var(--dg-you)"/><text x="30" y="71" text-anchor="middle" font-size="13" font-weight="600" style="fill:var(--dg-on-you)">1</text>
 <text x="18" y="104" font-size="15" font-weight="600" style="fill:var(--dg-ink)">Discover</text>
-<text x="18" y="124" font-size="13" style="fill:var(--dg-muted)">1 page</text>
+<text x="18" y="124" font-size="13" style="fill:var(--dg-muted)">2 pages</text>
 <circle cx="184" cy="66" r="12" style="fill:var(--dg-you)"/><text x="184" y="71" text-anchor="middle" font-size="13" font-weight="600" style="fill:var(--dg-on-you)">2</text>
 <text x="172" y="104" font-size="15" font-weight="600" style="fill:var(--dg-ink)">Get started</text>
 <text x="172" y="124" font-size="13" style="fill:var(--dg-muted)">2 pages</text>
@@ -129,4 +128,4 @@ Compagnon's story is in [Origins](origins.md).
 
 ## Next step
 
-[Installation](installation.md)
+[Video training](training.md)

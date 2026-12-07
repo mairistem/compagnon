@@ -69,7 +69,9 @@ cela — et le plan reste dans votre dépôt.
 La documentation se lit comme un parcours en cinq étapes : découvrir,
 démarrer, au quotidien, comprendre, pour l'équipe. Commencez par
 [Compagnon en deux minutes](https://mairistem.github.io/compagnon/fr/introduction.html)
-et suivez « Étape suivante » à la fin de chaque page.
+et suivez « Étape suivante » à la fin de chaque page. Vous préférez
+regarder ? La [formation en vidéo](https://mairistem.github.io/compagnon/fr/training.html)
+montre tout en douze chapitres courts, environ 17 minutes, sous-titrés.
 
 ## Fonctionnement
 
