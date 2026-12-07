@@ -213,7 +213,9 @@ investigation of the code three sizes of the change: the scenarios its
 delta specs will hold, the groups of tasks of its `tasks.md`, and the
 files of the project its implementation will touch. Compare each
 estimate with its limit under `size.limits` in
-`compagnon status --change "<name>" --json`.
+`compagnon status --change "<name>" --json` — or, when that JSON has no
+`size`, as from a Compagnon older than 0.8, with 60 scenarios, 10 groups
+and 40 files.
 
 - Every estimate within its limit → go on, and say nothing about size.
 - At least one estimate exceeds its limit → stop before writing the
@@ -266,7 +268,8 @@ If an artifact needs a decision from the user, ask for it, then resume.
 and `size.over` in `compagnon status --change "<name>" --json`. Each size
 in `over` that the user did not keep whole goes under **To decide** in
 the summary, with its measure against its limit and the split you would
-suggest — not a second stop: the plan is presented. In a run without a
+suggest — not a second stop: the plan is presented. Without `size` in that
+JSON, skip this check. In a run without a
 user, report it in the summary the same way.
 
 ### 6. Check traceability — `plan.trace`

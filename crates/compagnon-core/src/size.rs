@@ -57,27 +57,34 @@ pub fn count_scenarios<'a>(delta_specs: impl IntoIterator<Item = &'a str>) -> u3
     u32::try_from(count).unwrap_or(u32::MAX)
 }
 
+/// What a `tasks.md` holds: its groups of tasks and its task lines.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct TaskCount {
+    pub groups: u32,
+    pub tasks: u32,
+}
+
 /// The group headings (`## N. …`) and the task lines (`- [ ]`, `- [x]`) of
 /// a `tasks.md`, outside fenced code; `None` counts zero, as a change whose
 /// tasks are not written yet.
-pub fn count_tasks(tasks_md: Option<&str>) -> (u32, u32) {
+pub fn count_tasks(tasks_md: Option<&str>) -> TaskCount {
+    let mut count = TaskCount::default();
     let Some(source) = tasks_md else {
-        return (0, 0);
+        return count;
     };
-    let literal = fence::build_fence_mask(source);
-    let (mut groups, mut tasks) = (0, 0);
-    for (line, in_code) in source.split('\n').zip(literal) {
+    let in_code_lines = fence::build_fence_mask(source);
+    for (line, in_code) in source.split('\n').zip(in_code_lines) {
         if in_code {
             continue;
         }
         let line = line.trim_end_matches('\r');
         if is_group_heading(line) {
-            groups += 1;
+            count.groups += 1;
         } else if line.starts_with("- [ ] ") || line.starts_with("- [x] ") {
-            tasks += 1;
+            count.tasks += 1;
         }
     }
-    (groups, tasks)
+    count
 }
 
 /// `## 3. Documentation`: a level-2 heading starting with a number and a dot.
@@ -124,13 +131,19 @@ mod tests {
             - [x] 1.2 Check, verified by a test\n  - not a task\n\n\
             ```markdown\n## 9. Not a group\n- [ ] 9.1 Not a task\n```\n\n\
             ## 2. Command\r\n- [ ] 2.1 Run, verified by a test\r\n\n## Notes\n";
-        assert_eq!(count_tasks(Some(tasks)), (2, 3));
+        assert_eq!(
+            count_tasks(Some(tasks)),
+            TaskCount {
+                groups: 2,
+                tasks: 3
+            }
+        );
     }
 
     #[test]
     fn a_missing_file_counts_zero() {
-        assert_eq!(count_tasks(None), (0, 0));
-        assert_eq!(count_tasks(Some("")), (0, 0));
+        assert_eq!(count_tasks(None), TaskCount::default());
+        assert_eq!(count_tasks(Some("")), TaskCount::default());
     }
 
     #[test]

@@ -1936,6 +1936,7 @@ mod plain_words {
             "the files of the project its implementation will touch",
             "`size.limits` in `compagnon status --change \"<name>\" --json`",
             "stop before writing the specs",
+            "when that JSON has no `size`, as from a Compagnon older than 0.8, with 60 scenarios, 10 groups and 40 files",
         ] {
             assert!(check.contains(needle), "missing {needle}: {check}");
         }
@@ -2044,6 +2045,7 @@ mod plain_words {
             "that the user did not keep whole goes under **To decide**",
             "the split you would suggest",
             "not a second stop",
+            "Without `size` in that JSON, skip this check.",
         ] {
             assert!(step5.contains(needle), "missing {needle}: {step5}");
         }

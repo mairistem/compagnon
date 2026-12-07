@@ -33,15 +33,15 @@ pub fn measure(fs: &dyn FileSystem, change_dir: &Path) -> Result<Measure> {
         }
     }
     let tasks_path = change_dir.join("tasks.md");
-    let tasks = if fs.exists(&tasks_path) {
+    let tasks_md = if fs.exists(&tasks_path) {
         Some(read(&tasks_path)?)
     } else {
         None
     };
-    let (groups, tasks) = count_tasks(tasks.as_deref());
+    let counted = count_tasks(tasks_md.as_deref());
     Ok(Measure {
         scenarios: count_scenarios(deltas.iter().map(String::as_str)),
-        groups,
-        tasks,
+        groups: counted.groups,
+        tasks: counted.tasks,
     })
 }

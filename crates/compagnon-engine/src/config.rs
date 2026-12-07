@@ -402,17 +402,14 @@ pub fn read_split_above(
         default: default.to_string(),
         line,
     };
-    let defaults_text = |limits: &Limits| {
-        format!(
-            "{} scenarios, {} groups, {} files",
-            limits.scenarios, limits.groups, limits.files
-        )
-    };
     let not_a_mapping = |key: &str, value: &serde_norway::Value, path: &[Step]| UnknownValue {
         key: key.to_string(),
         value: yaml_text(value),
         accepted: "a mapping".to_string(),
-        default: defaults_text(&defaults),
+        default: format!(
+            "{} scenarios, {} groups, {} files",
+            defaults.scenarios, defaults.groups, defaults.files
+        ),
         line: line_of(raw, path),
     };
     let Some(propose) = propose.filter(|value| !value.is_null()) else {
@@ -439,11 +436,7 @@ pub fn read_split_above(
         let Some(value) = split_above.get(name).filter(|v| !v.is_null()) else {
             continue;
         };
-        match value
-            .as_u64()
-            .and_then(|n| u32::try_from(n).ok())
-            .filter(|n| *n >= 1)
-        {
+        match parse_limit(value) {
             Some(limit) => {
                 *slot = limit;
                 set = true;
@@ -460,6 +453,29 @@ pub fn read_split_above(
         }
     }
     (limits, set, unknowns)
+}
+
+/// A size limit as written: a whole number of at least 1 that fits a `u32`.
+fn parse_limit(value: &serde_norway::Value) -> Option<u32> {
+    value
+        .as_u64()
+        .and_then(|n| u32::try_from(n).ok())
+        .filter(|n| *n >= 1)
+}
+
+/// The unknown keys under `propose.split_above`, at their line.
+fn unknown_split_above_keys(raw: &str, propose: &serde_norway::Mapping) -> Vec<UnknownKey> {
+    use compagnon_core::yaml_lines::{Step, unknown_keys_of};
+    let Some(split_above) = propose.get("split_above").and_then(|v| v.as_mapping()) else {
+        return Vec::new();
+    };
+    unknown_keys_of(
+        raw,
+        split_above,
+        SPLIT_ABOVE_KEYS,
+        &[Step::Key("propose"), Step::Key("split_above")],
+        "propose.split_above.",
+    )
 }
 
 /// A YAML value on one line, for a message: a string as written, anything
@@ -597,17 +613,8 @@ fn unknown_keys(raw: &str) -> Vec<UnknownKey> {
         } else if let Some((_, known)) = SECTION_KEYS.iter().find(|(name, _)| *name == key)
             && let Some(mapping) = value.as_mapping()
         {
-            if key == "propose"
-                && let Some(split_above) = mapping.get("split_above").and_then(|v| v.as_mapping())
-            {
-                use compagnon_core::yaml_lines::{Step, unknown_keys_of};
-                unknown.extend(unknown_keys_of(
-                    raw,
-                    split_above,
-                    SPLIT_ABOVE_KEYS,
-                    &[Step::Key("propose"), Step::Key("split_above")],
-                    "propose.split_above.",
-                ));
+            if key == "propose" {
+                unknown.extend(unknown_split_above_keys(raw, mapping));
             }
             for sub in mapping.keys().filter_map(serde_norway::Value::as_str) {
                 if !known.contains(&sub) {

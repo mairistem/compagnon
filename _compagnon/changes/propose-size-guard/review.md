@@ -101,3 +101,121 @@ history:
   - status: fixed
     by: migration
 ```
+
+## code.review
+
+Mode: isolated.
+
+### migration
+
+#### R-migration-3 The regenerated propose skill has no fallback when an older binary's `status --json` has no `size`
+
+```yaml
+severity: low
+confidence: low
+location: "assets/workflows/propose.md:210-216"
+evidence: |
+  investigation of the code three sizes of the change: the scenarios its
+recommendation: >-
+  Add one sentence to step f and to "The measured size": when `size` is
+  absent from the status output (a Compagnon older than 0.8), use the
+  defaults of 60 scenarios, 10 groups and 40 files and skip the measured
+  check.
+history:
+  - status: open
+    by: migration
+  - status: fixed
+    by: developer
+    ref: "assets/workflows/propose.md, step 4 f and step 5; asserted in crates/compagnon-agents/src/workflows.rs tests"
+```
+
+### newcomer
+
+#### R-newcomer-1 `tasks` changes meaning midway through `measure`
+
+```yaml
+severity: low
+confidence: high
+location: "crates/compagnon-engine/src/size.rs:35-41"
+evidence: |
+  let tasks_path = change_dir.join("tasks.md");
+recommendation: Rename the first binding to say what it holds, e.g. `tasks_md`, so that `tasks` means only the count of task lines.
+history:
+  - status: open
+    by: newcomer
+    note: "The quoted lines `let tasks = if fs.exists(&tasks_path) {` … `let (groups, tasks) = count_tasks(tasks.as_deref());` were replaced by the fix; the evidence keeps the unchanged line above them."
+  - status: fixed
+    by: developer
+    ref: "crates/compagnon-engine/src/size.rs: `tasks_md`, and the counts read from a `TaskCount`"
+```
+
+#### R-newcomer-2 `count_tasks` returns an unnamed pair, and its fence mask is called `literal`
+
+```yaml
+severity: low
+confidence: high
+location: "crates/compagnon-core/src/size.rs:70"
+evidence: |
+  pub fn count_tasks(tasks_md: Option<&str>) -> TaskCount {
+recommendation: Rename `literal` to `in_code` or `fenced`, and make the return type say which number is which, e.g. a small struct with `groups` and `tasks` fields.
+history:
+  - status: open
+    by: newcomer
+    note: "The quoted signature returned `(u32, u32)` and the mask was bound to `literal`; the fix changed both, so the evidence quotes the signature as it is now."
+  - status: fixed
+    by: developer
+    ref: "crates/compagnon-core/src/size.rs: `TaskCount { groups, tasks }` and `in_code_lines`"
+```
+
+#### R-newcomer-3 `read_split_above` sets up three closures before its logic and returns an unlabeled `(Limits, bool, Vec<_>)`
+
+```yaml
+severity: low
+confidence: high
+location: "crates/compagnon-engine/src/config.rs:392-462"
+evidence: |
+  pub fn read_split_above(
+recommendation: Inline `defaults_text` into `not_a_mapping`, move the per-limit check into a named function such as `parse_limit(value) -> Option<u32>`, and return a named result instead of the tuple.
+history:
+  - status: open
+    by: newcomer
+  - status: fixed
+    by: developer
+    ref: "crates/compagnon-engine/src/config.rs: `defaults_text` inlined, `parse_limit` extracted"
+    note: The tuple stays, as `read_apply_pause` beside it returns one and its single caller names the three parts at once.
+```
+
+#### R-newcomer-4 `propose.split_above` is special-cased inline inside the generic section loop of `unknown_keys`
+
+```yaml
+severity: low
+confidence: high
+location: "crates/compagnon-engine/src/config.rs:616"
+evidence: |
+  if key == "propose" {
+recommendation: Extract an `unknown_split_above_keys(raw, propose_mapping)` function, as `unknown_role_keys` does for `roles`, and call it from the loop.
+history:
+  - status: open
+    by: newcomer
+    note: "The quoted block called `unknown_keys_of` inline; the fix moved it into `unknown_split_above_keys`, so the evidence quotes the line that remains."
+  - status: fixed
+    by: developer
+    ref: "crates/compagnon-engine/src/config.rs: `unknown_split_above_keys`"
+```
+
+#### R-newcomer-5 Test helper renamed to `the_config_finding`, which hides that it asserts exactly one finding
+
+```yaml
+severity: low
+confidence: high
+location: "crates/compagnon-engine/src/validate/mod.rs:704-711"
+evidence: |
+  assert_eq!(item.findings.len(), 1, "{:?}", item.findings);
+recommendation: Use a name that says what it checks and returns, such as `validate_with_one_config_finding`.
+history:
+  - status: open
+    by: newcomer
+  - status: fixed
+    by: developer
+    ref: "crates/compagnon-engine/src/validate/mod.rs: `validate_with_one_config_finding`"
+```

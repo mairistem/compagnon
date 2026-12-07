@@ -701,7 +701,7 @@ mod tests {
         assert!(!report.has_errors());
     }
 
-    fn the_config_finding(fs: &MemoryFileSystem) -> (ValidateReport, LocatedFinding) {
+    fn validate_with_one_config_finding(fs: &MemoryFileSystem) -> (ValidateReport, LocatedFinding) {
         let report = validate_all(fs, &env(), &Layout::new("/p"), &config(fs)).unwrap();
         let item = report
             .items
@@ -719,7 +719,7 @@ mod tests {
             "/p/_compagnon/config.yaml",
             "schema: spec-driven\nlanguage: en\napply:\n  pause: task\n",
         );
-        let (report, located) = the_config_finding(&fs);
+        let (report, located) = validate_with_one_config_finding(&fs);
         let finding = &located.finding;
         assert_eq!(finding.code, "unknown_config_value");
         assert_eq!(finding.severity, Severity::Warning);
@@ -738,7 +738,7 @@ mod tests {
             "/p/_compagnon/config.yaml",
             "schema: spec-driven\nlanguage: en\npropose:\n  split_above:\n    groups: many\n",
         );
-        let (report, located) = the_config_finding(&fs);
+        let (report, located) = validate_with_one_config_finding(&fs);
         let finding = &located.finding;
         assert_eq!(finding.code, "unknown_config_value");
         assert_eq!(finding.severity, Severity::Warning);
@@ -759,7 +759,7 @@ mod tests {
             "/p/_compagnon/config.yaml",
             "schema: spec-driven\nlanguage: en\napply:\n  pause: task\n",
         );
-        let (report, _) = the_config_finding(&fs);
+        let (report, _) = validate_with_one_config_finding(&fs);
         assert!(!report.has_errors(), "a plain run exits 0");
     }
 
