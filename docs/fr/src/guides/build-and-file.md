@@ -7,20 +7,20 @@ spécifications du projet disent ce qui est désormais vrai.
 <figure class="diagram">
 <div class="scroll">
 <svg viewBox="0 0 760 140" role="img" aria-label="Réaliser et classer en quatre étapes : 1, Claude réalise tâche par tâche, chacune testée ; 2, Claude relit son code d'un œil neuf ; 3, vous vérifiez le résumé et le code ; 4, le plan est rangé et rejoint les spécifications du projet.">
-<g stroke-width="2" style="fill:var(--dg-box)">
-<rect x="4" y="16" width="168" height="118" rx="14" style="stroke:var(--dg-claude)"/>
-<rect x="198" y="16" width="168" height="118" rx="14" style="stroke:var(--dg-claude)"/>
-<rect x="392" y="16" width="168" height="118" rx="14" style="stroke:var(--dg-you)"/>
-<rect x="586" y="16" width="168" height="118" rx="14" style="stroke:var(--dg-line)" stroke-dasharray="5 4"/>
+<g stroke-width="2" class="box">
+<g class="claude"><rect x="4" y="16" width="168" height="118" rx="14" class="box"/></g>
+<g class="claude"><rect x="198" y="16" width="168" height="118" rx="14" class="box"/></g>
+<g class="you"><rect x="392" y="16" width="168" height="118" rx="14" class="box"/></g>
+<g class="kept"><rect x="586" y="16" width="168" height="118" rx="14" class="box"/></g>
 </g>
-<path d="M175,75h18m-6,-5l6,5l-6,5M369,75h18m-6,-5l6,5l-6,5M563,75h18m-6,-5l6,5l-6,5" fill="none" stroke-width="2" style="stroke:var(--dg-line)"/>
-<g class="mono" font-size="12" style="fill:var(--dg-muted)">
-<text x="20" y="44">1 · CLAUDE</text><text x="214" y="44">2 · CLAUDE</text><text x="408" y="44">3 · VOUS</text><text x="602" y="44">4 · RANGÉ</text>
+<path d="M175,75h18m-6,-5l6,5l-6,5M369,75h18m-6,-5l6,5l-6,5M563,75h18m-6,-5l6,5l-6,5" fill="none" stroke-width="2" class="arrow"/>
+<g class="mono sub" font-size="12">
+<g class="claude"><rect class="pill" x="18" y="4" width="91" height="24" rx="12"/><text class="pill-text" x="63.5" y="20.5" text-anchor="middle">1 · Claude</text></g><g class="claude"><rect class="pill" x="212" y="4" width="91" height="24" rx="12"/><text class="pill-text" x="257.5" y="20.5" text-anchor="middle">2 · Claude</text></g><g class="you"><rect class="pill" x="406" y="4" width="76" height="24" rx="12"/><text class="pill-text" x="444" y="20.5" text-anchor="middle">3 · Vous</text></g><g class="kept"><rect class="pill" x="600" y="4" width="84" height="24" rx="12"/><text class="pill-text" x="642" y="20.5" text-anchor="middle">4 · Rangé</text></g>
 </g>
-<g font-size="16" font-weight="600" style="fill:var(--dg-ink)">
+<g font-size="16" font-weight="600" class="title">
 <text x="20" y="78">Réalise</text><text x="214" y="78">Relit</text><text x="408" y="78">Vérifiez</text><text x="602" y="78">Rangé</text>
 </g>
-<g font-size="13" style="fill:var(--dg-muted)">
+<g font-size="13" class="sub">
 <text x="20" y="102">tâche par tâche,</text><text x="20" y="120">chacune testée</text><text x="214" y="102">son code</text><text x="214" y="120">d'un œil neuf</text><text x="408" y="102">le résumé</text><text x="408" y="120">et le code</text><text x="602" y="102">le plan rejoint</text><text x="602" y="120">les spécifications</text>
 </g>
 </svg>

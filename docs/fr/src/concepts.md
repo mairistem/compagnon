@@ -12,31 +12,31 @@ Compagnon conserve trois types d'enregistrements dans le
 <figure class="diagram">
 <div class="scroll">
 <svg viewBox="0 0 760 300" role="img" aria-label="Ce que garde le projet : les spécifications disent ce que fait le système ; les décisions disent pourquoi il est construit ainsi ; les modifications sont le travail en cours. Une modification contient un delta, avec des exigences ADDED (ajoutées), MODIFIED (modifiées) et REMOVED (supprimées), qui est fusionné dans les spécifications quand la modification est synchronisée ou archivée.">
-<defs><marker id="dg-concepts-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--dg-line)"/></marker></defs>
-<rect x="8" y="20" width="228" height="112" rx="12" style="fill:var(--dg-box);stroke:var(--dg-line)" stroke-width="2"/>
-<circle cx="30" cy="58" r="5" fill="#00c39b"/>
-<text x="44" y="64" font-size="18" font-weight="600" style="fill:var(--dg-ink)">Spécifications</text>
-<text x="24" y="100" font-size="14" style="fill:var(--dg-muted)">Ce que fait le système</text>
-<rect x="266" y="20" width="228" height="112" rx="12" style="fill:var(--dg-box);stroke:var(--dg-line)" stroke-width="2"/>
-<circle cx="288" cy="58" r="5" fill="#ffab03"/>
-<text x="302" y="64" font-size="18" font-weight="600" style="fill:var(--dg-ink)">Décisions</text>
-<text x="282" y="100" font-size="14" style="fill:var(--dg-muted)">Le pourquoi des choix</text>
-<rect x="524" y="20" width="228" height="112" rx="12" style="fill:var(--dg-box);stroke:var(--dg-claude)" stroke-width="2"/>
-<circle cx="546" cy="58" r="5" fill="#ff5331"/>
-<text x="560" y="64" font-size="18" font-weight="600" style="fill:var(--dg-ink)">Modifications</text>
-<text x="540" y="100" font-size="14" style="fill:var(--dg-muted)">Le travail en cours</text>
-<line x1="638" y1="134" x2="638" y2="158" style="stroke:var(--dg-line)" stroke-width="2" stroke-dasharray="4 4"/>
-<text x="648" y="151" font-size="12" style="fill:var(--dg-muted)">contient</text>
-<rect x="524" y="160" width="228" height="128" rx="12" style="fill:var(--dg-file);stroke:var(--dg-claude)" stroke-width="2"/>
-<text x="540" y="186" font-size="15" font-weight="600" style="fill:var(--dg-ink)">Un delta</text>
-<text x="540" y="214" class="mono" font-size="13" style="fill:var(--dg-ink)">## ADDED</text>
-<text x="650" y="214" font-size="12" style="fill:var(--dg-muted)">règles ajoutées</text>
-<text x="540" y="240" class="mono" font-size="13" style="fill:var(--dg-ink)">## MODIFIED</text>
-<text x="650" y="240" font-size="12" style="fill:var(--dg-muted)">règles réécrites</text>
-<text x="540" y="266" class="mono" font-size="13" style="fill:var(--dg-ink)">## REMOVED</text>
-<text x="650" y="266" font-size="12" style="fill:var(--dg-muted)">règles retirées</text>
-<path d="M520 224 H122 V138" fill="none" style="stroke:var(--dg-line)" stroke-width="2" marker-end="url(#dg-concepts-arrow)"/>
-<text x="320" y="212" text-anchor="middle" font-size="13" style="fill:var(--dg-muted)">fusionné dans les spécifications</text>
+<defs><marker id="dg-concepts-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs>
+<g class="neutral"><rect x="8" y="20" width="228" height="112" rx="12" stroke-width="2" class="box"/></g>
+<text x="24" y="64" font-size="18" font-weight="600" class="title">Spécifications</text>
+<text x="24" y="100" font-size="14" class="sub">Ce que fait le système</text>
+<g class="neutral"><rect x="266" y="20" width="228" height="112" rx="12" stroke-width="2" class="box"/></g>
+<text x="282" y="64" font-size="18" font-weight="600" class="title">Décisions</text>
+<text x="282" y="100" font-size="14" class="sub">Le pourquoi des choix</text>
+<g class="claude"><rect x="524" y="20" width="228" height="112" rx="12" stroke-width="2" class="box"/></g>
+<text x="540" y="64" font-size="18" font-weight="600" class="title">Modifications</text>
+<text x="540" y="100" font-size="14" class="sub">Le travail en cours</text>
+<line x1="638" y1="134" x2="638" y2="158" stroke-width="2" stroke-dasharray="4 4" class="arrow"/>
+<text x="648" y="151" font-size="12" class="sub">contient</text>
+<g class="claude"><rect x="524" y="160" width="228" height="128" rx="12" stroke-width="2" class="box"/></g>
+<text x="540" y="186" font-size="15" font-weight="600" class="title">Un delta</text>
+<text x="540" y="214" class="mono file" font-size="13">## ADDED</text>
+<text x="650" y="214" font-size="12" class="sub">règles ajoutées</text>
+<text x="540" y="240" class="mono file" font-size="13">## MODIFIED</text>
+<text x="650" y="240" font-size="12" class="sub">règles réécrites</text>
+<text x="540" y="266" class="mono file" font-size="13">## REMOVED</text>
+<text x="650" y="266" font-size="12" class="sub">règles retirées</text>
+<path d="M520 224 H122 V138" fill="none" stroke-width="2" marker-end="url(#dg-concepts-arrow)" class="arrow"/>
+<text x="320" y="212" text-anchor="middle" font-size="13" class="sub">fusionné dans les spécifications</text>
+<g class="neutral"><rect class="pill" x="22" y="8" width="62" height="24" rx="12"/><text class="pill-text" x="53" y="24.5" text-anchor="middle">specs/</text></g>
+<g class="neutral"><rect class="pill" x="280" y="8" width="91" height="24" rx="12"/><text class="pill-text" x="325.5" y="24.5" text-anchor="middle">decisions/</text></g>
+<g class="claude"><rect class="pill" x="538" y="8" width="76" height="24" rx="12"/><text class="pill-text" x="576" y="24.5" text-anchor="middle">changes/</text></g>
 </svg>
 </div>
 <figcaption>Ce que garde le projet : les spécifications disent quoi, les décisions disent pourquoi, et le delta d'une modification est fusionné dans les spécifications une fois le travail fait.</figcaption>

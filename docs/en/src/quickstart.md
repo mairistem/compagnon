@@ -119,17 +119,20 @@ history ([commit](glossary.md#commit) it), or ask Claude to.
 <figure class="diagram">
 <div class="scroll">
 <svg viewBox="0 0 760 220" role="img" aria-label="A change's folder: _compagnon/changes/&lt;name&gt;/ holds proposal.md, specs/, design.md and tasks.md; archiving moves it to _compagnon/changes/archive/&lt;date&gt;-&lt;name&gt;/ and updates the project's specs.">
-<g stroke-width="2" style="fill:var(--dg-file)">
-<rect x="8" y="20" width="300" height="180" rx="12" style="stroke:var(--dg-claude)"/><rect x="420" y="20" width="332" height="80" rx="12" style="stroke:var(--dg-line)" stroke-dasharray="5 4"/><rect x="420" y="120" width="332" height="80" rx="12" style="stroke:var(--dg-line)"/>
+<g stroke-width="2" class="box">
+<g class="claude"><rect x="8" y="20" width="300" height="180" rx="12" class="box"/></g><g class="kept"><rect x="420" y="20" width="332" height="80" rx="12" class="box"/></g><g class="neutral"><rect x="420" y="120" width="332" height="80" rx="12" class="box"/></g>
 </g>
-<path d="M312,110h60M372,110V60h42m-6,-5l6,5l-6,5M372,110V160h42m-6,-5l6,5l-6,5" fill="none" stroke-width="2" style="stroke:var(--dg-line)"/>
-<g class="mono" font-size="13" style="fill:var(--dg-ink)">
+<path d="M312,110h60M372,110V60h42m-6,-5l6,5l-6,5M372,110V160h42m-6,-5l6,5l-6,5" fill="none" stroke-width="2" class="arrow"/>
+<g class="mono" font-size="13">
 <text x="24" y="48" font-weight="600">_compagnon/changes/&lt;name&gt;/</text><text x="40" y="84">proposal.md</text><text x="40" y="112">specs/</text><text x="40" y="140">design.md</text><text x="40" y="168">tasks.md</text>
 <text x="436" y="48" font-weight="600">_compagnon/changes/archive/</text><text x="436" y="70">&lt;date&gt;-&lt;name&gt;/</text><text x="436" y="148" font-weight="600">_compagnon/specs/</text>
 </g>
-<g font-size="13" style="fill:var(--dg-muted)">
+<g font-size="13" class="sub">
 <text x="318" y="102" font-size="12">archive</text><text x="436" y="90">kept as written</text><text x="436" y="176">updated by the plan</text>
 </g>
+<g class="claude"><rect class="pill" x="22" y="8" width="98" height="24" rx="12"/><text class="pill-text" x="71" y="24.5" text-anchor="middle">In progress</text></g>
+<g class="kept"><rect class="pill" x="434" y="8" width="47" height="24" rx="12"/><text class="pill-text" x="457.5" y="24.5" text-anchor="middle">Kept</text></g>
+<g class="neutral"><rect class="pill" x="434" y="108" width="69" height="24" rx="12"/><text class="pill-text" x="468.5" y="124.5" text-anchor="middle">Updated</text></g>
 </svg>
 </div>
 <figcaption>From start to archive: the plan is kept, and the project's specs say what it changed.</figcaption>

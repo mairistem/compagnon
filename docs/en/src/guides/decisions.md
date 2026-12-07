@@ -16,31 +16,32 @@ again.
 <figure class="diagram">
 <div class="scroll">
 <svg viewBox="0 0 760 280" role="img" aria-label="The life of a decision: it is proposed, and you can rewrite it freely; accepting it seals it and puts it in effect; when a successor is accepted, it is superseded and kept as history. Side branches: a choice written in design.md is promoted into a proposed decision; once a local deviation is accepted, an inherited decision is deviated from and no longer applies in this project.">
-<defs><marker id="dg-decisions-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--dg-line)"/></marker></defs>
-<rect x="8" y="40" width="200" height="80" rx="14" style="fill:var(--dg-box);stroke:var(--dg-claude)" stroke-width="2"/>
-<text x="108" y="74" text-anchor="middle" font-size="17" font-weight="600" style="fill:var(--dg-ink)">Proposed</text>
-<text x="108" y="98" text-anchor="middle" font-size="13" style="fill:var(--dg-muted)">rewrite it freely</text>
-<line x1="210" y1="80" x2="276" y2="80" style="stroke:var(--dg-line)" stroke-width="2" marker-end="url(#dg-decisions-arrow)"/>
-<text x="243" y="68" text-anchor="middle" class="mono" font-size="12" style="fill:var(--dg-muted)">accept</text>
-<rect x="280" y="40" width="200" height="80" rx="14" style="fill:var(--dg-box);stroke:var(--dg-you)" stroke-width="2"/>
-<circle cx="302" cy="58" r="5" style="fill:var(--dg-you)"/>
-<text x="380" y="74" text-anchor="middle" font-size="17" font-weight="600" style="fill:var(--dg-ink)">Accepted</text>
-<text x="380" y="98" text-anchor="middle" font-size="13" style="fill:var(--dg-muted)">sealed, in effect</text>
-<line x1="482" y1="80" x2="548" y2="80" style="stroke:var(--dg-line)" stroke-width="2" marker-end="url(#dg-decisions-arrow)"/>
-<text x="515" y="68" text-anchor="middle" font-size="12" style="fill:var(--dg-muted)">replaced</text>
-<rect x="552" y="40" width="200" height="80" rx="14" style="fill:var(--dg-box);stroke:var(--dg-line)" stroke-width="2"/>
-<text x="652" y="74" text-anchor="middle" font-size="17" font-weight="600" style="fill:var(--dg-ink)">Superseded</text>
-<text x="652" y="98" text-anchor="middle" font-size="13" style="fill:var(--dg-muted)">kept as history</text>
-<rect x="8" y="190" width="200" height="72" rx="12" style="fill:var(--dg-file);stroke:var(--dg-line)" stroke-width="2"/>
-<text x="108" y="220" text-anchor="middle" font-size="15" font-weight="600" style="fill:var(--dg-ink)">Promoted</text>
-<text x="108" y="244" text-anchor="middle" class="mono" font-size="12" style="fill:var(--dg-muted)">from design.md</text>
-<line x1="108" y1="188" x2="108" y2="124" style="stroke:var(--dg-line)" stroke-width="2" marker-end="url(#dg-decisions-arrow)"/>
-<text x="118" y="160" class="mono" font-size="12" style="fill:var(--dg-muted)">promote</text>
-<path d="M380 122 V226 H548" fill="none" style="stroke:var(--dg-line)" stroke-width="2" marker-end="url(#dg-decisions-arrow)"/>
-<text x="392" y="176" font-size="12" style="fill:var(--dg-muted)">your deviation accepted</text>
-<rect x="552" y="190" width="200" height="72" rx="12" style="fill:var(--dg-file);stroke:var(--dg-line)" stroke-width="2"/>
-<text x="652" y="220" text-anchor="middle" font-size="15" font-weight="600" style="fill:var(--dg-ink)">Deviated from</text>
-<text x="652" y="244" text-anchor="middle" font-size="12" style="fill:var(--dg-muted)">inherited, set aside here</text>
+<defs><marker id="dg-decisions-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs>
+<g class="claude"><rect x="8" y="40" width="200" height="80" rx="14" stroke-width="2" class="box"/></g>
+<text x="108" y="74" text-anchor="middle" font-size="17" font-weight="600" class="title">Proposed</text>
+<text x="108" y="98" text-anchor="middle" font-size="13" class="sub">rewrite it freely</text>
+<line x1="210" y1="80" x2="276" y2="80" stroke-width="2" marker-end="url(#dg-decisions-arrow)" class="arrow"/>
+<text x="243" y="68" text-anchor="middle" class="mono sub" font-size="12">accept</text>
+<g class="you"><rect x="280" y="40" width="200" height="80" rx="14" stroke-width="2" class="box"/></g>
+<g class="you"><circle cx="302" cy="58" r="5" class="num"/></g>
+<text x="380" y="74" text-anchor="middle" font-size="17" font-weight="600" class="title">Accepted</text>
+<text x="380" y="98" text-anchor="middle" font-size="13" class="sub">sealed, in effect</text>
+<line x1="482" y1="80" x2="548" y2="80" stroke-width="2" marker-end="url(#dg-decisions-arrow)" class="arrow"/>
+<text x="515" y="68" text-anchor="middle" font-size="12" class="sub">replaced</text>
+<g class="neutral"><rect x="552" y="40" width="200" height="80" rx="14" stroke-width="2" class="box"/></g>
+<text x="652" y="74" text-anchor="middle" font-size="17" font-weight="600" class="title">Superseded</text>
+<text x="652" y="98" text-anchor="middle" font-size="13" class="sub">kept as history</text>
+<g class="neutral"><rect x="8" y="190" width="200" height="72" rx="12" stroke-width="2" class="box"/></g>
+<text x="108" y="220" text-anchor="middle" font-size="15" font-weight="600" class="title">Promoted</text>
+<text x="108" y="244" text-anchor="middle" class="mono sub" font-size="12">from design.md</text>
+<line x1="108" y1="188" x2="108" y2="124" stroke-width="2" marker-end="url(#dg-decisions-arrow)" class="arrow"/>
+<text x="118" y="160" class="mono sub" font-size="12">promote</text>
+<path d="M380 122 V226 H548" fill="none" stroke-width="2" marker-end="url(#dg-decisions-arrow)" class="arrow"/>
+<text x="392" y="176" font-size="12" class="sub">your deviation accepted</text>
+<g class="neutral"><rect x="552" y="190" width="200" height="72" rx="12" stroke-width="2" class="box"/></g>
+<text x="652" y="220" text-anchor="middle" font-size="15" font-weight="600" class="title">Deviated from</text>
+<text x="652" y="244" text-anchor="middle" font-size="12" class="sub">inherited, set aside here</text>
+<g class="claude"><rect class="pill" x="22" y="28" width="91" height="24" rx="12"/><text class="pill-text" x="67.5" y="44.5" text-anchor="middle">Start here</text></g>
 </svg>
 </div>
 <figcaption>The life of a decision: written while proposed, sealed once accepted, superseded rather than edited; a design can promote one, and a local deviation sets an inherited one aside.</figcaption>

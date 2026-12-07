@@ -9,36 +9,16 @@ show them to you.
 
 <figure class="diagram">
 <div class="scroll">
-<svg viewBox="0 0 760 200" role="img" aria-label="Inside a plan, four files in reading order: proposal.md says why and what changes, for everyone; specs/ say what the product will do, with its scenarios, for testers; design.md says how, its choices and risks, for developers; tasks.md lists the tasks, each with its test, for Claude. Most people stop after the first.">
-<defs><marker id="dg-review-a-plan-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--dg-line)"/></marker></defs>
-<rect x="4" y="20" width="168" height="130" rx="12" style="fill:var(--dg-box);stroke:var(--dg-you)" stroke-width="3"/>
-<rect x="4" y="20" width="168" height="6" rx="3" style="fill:var(--dg-you)"/>
-<text x="20" y="56" class="mono" font-size="14" font-weight="600" style="fill:var(--dg-ink)">proposal.md</text>
-<text x="20" y="84" font-size="15" font-weight="600" style="fill:var(--dg-ink)">Why</text>
-<text x="20" y="106" font-size="13" style="fill:var(--dg-muted)">and what changes</text>
-<text x="20" y="134" class="mono" font-size="11" style="fill:var(--dg-muted)">for everyone</text>
-<line x1="174" y1="85" x2="190" y2="85" style="stroke:var(--dg-line)" stroke-width="2" marker-end="url(#dg-review-a-plan-arrow)"/>
-<rect x="194" y="20" width="168" height="130" rx="12" style="fill:var(--dg-box);stroke:var(--dg-line)" stroke-width="2"/>
-<rect x="194" y="20" width="168" height="6" rx="3" style="fill:var(--dg-line)"/>
-<text x="210" y="56" class="mono" font-size="14" font-weight="600" style="fill:var(--dg-ink)">specs/</text>
-<text x="210" y="84" font-size="15" font-weight="600" style="fill:var(--dg-ink)">What it does</text>
-<text x="210" y="106" font-size="13" style="fill:var(--dg-muted)">rules and scenarios</text>
-<text x="210" y="134" class="mono" font-size="11" style="fill:var(--dg-muted)">for testers</text>
-<line x1="364" y1="85" x2="380" y2="85" style="stroke:var(--dg-line)" stroke-width="2" marker-end="url(#dg-review-a-plan-arrow)"/>
-<rect x="384" y="20" width="168" height="130" rx="12" style="fill:var(--dg-box);stroke:var(--dg-line)" stroke-width="2"/>
-<rect x="384" y="20" width="168" height="6" rx="3" style="fill:var(--dg-line)"/>
-<text x="400" y="56" class="mono" font-size="14" font-weight="600" style="fill:var(--dg-ink)">design.md</text>
-<text x="400" y="84" font-size="15" font-weight="600" style="fill:var(--dg-ink)">How</text>
-<text x="400" y="106" font-size="13" style="fill:var(--dg-muted)">choices and risks</text>
-<text x="400" y="134" class="mono" font-size="11" style="fill:var(--dg-muted)">for developers</text>
-<line x1="554" y1="85" x2="570" y2="85" style="stroke:var(--dg-line)" stroke-width="2" marker-end="url(#dg-review-a-plan-arrow)"/>
-<rect x="574" y="20" width="182" height="130" rx="12" style="fill:var(--dg-box);stroke:var(--dg-claude)" stroke-width="2"/>
-<rect x="574" y="20" width="182" height="6" rx="3" style="fill:var(--dg-claude)"/>
-<text x="590" y="56" class="mono" font-size="14" font-weight="600" style="fill:var(--dg-ink)">tasks.md</text>
-<text x="590" y="84" font-size="15" font-weight="600" style="fill:var(--dg-ink)">The tasks</text>
-<text x="590" y="106" font-size="13" style="fill:var(--dg-muted)">each with its test</text>
-<text x="590" y="134" class="mono" font-size="11" style="fill:var(--dg-muted)">for Claude</text>
-<text x="380" y="186" text-anchor="middle" font-size="13" style="fill:var(--dg-muted)">Read them left to right — most people stop after the first.</text>
+<svg viewBox="0 0 760 224" role="img" aria-label="Inside a plan, four files in reading order: proposal.md says why and what changes, for everyone; specs/ say what the product will do, with its scenarios, for testers; design.md says how, its choices and risks, for developers; tasks.md lists the tasks, each with its test, for Claude. Most people stop after the first.">
+<defs><marker id="dg-review-a-plan-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs>
+<g class="st you"><rect class="box" x="4" y="30" width="172" height="158" rx="14"/><rect class="pill" x="18" y="18" width="91" height="24" rx="12"/><text class="pill-text" x="63.5" y="34.5" text-anchor="middle">Start here</text><circle class="num" cx="32" cy="72" r="13"/><text class="num-text" x="32" y="77" text-anchor="middle">1</text><text class="title" x="20" y="110" font-size="15.5">Why</text><text class="sub" x="20" y="132" font-size="13">and what changes</text><text class="file" x="20" y="154" font-size="12.5">proposal.md</text><text class="sub" x="20" y="172" font-size="12">for everyone</text></g>
+<line class="arrow" x1="179" y1="105" x2="193" y2="105" marker-end="url(#dg-review-a-plan-arrow)"/>
+<g class="st neutral"><rect class="box" x="195" y="30" width="172" height="158" rx="14"/><circle class="num" cx="223" cy="72" r="13"/><text class="num-text" x="223" y="77" text-anchor="middle">2</text><text class="title" x="211" y="110" font-size="15.5">What it does</text><text class="sub" x="211" y="132" font-size="13">rules and scenarios</text><text class="file" x="211" y="154" font-size="12.5">specs/</text><text class="sub" x="211" y="172" font-size="12">for testers</text></g>
+<line class="arrow" x1="370" y1="105" x2="384" y2="105" marker-end="url(#dg-review-a-plan-arrow)"/>
+<g class="st neutral"><rect class="box" x="386" y="30" width="172" height="158" rx="14"/><circle class="num" cx="414" cy="72" r="13"/><text class="num-text" x="414" y="77" text-anchor="middle">3</text><text class="title" x="402" y="110" font-size="15.5">How</text><text class="sub" x="402" y="132" font-size="13">choices and risks</text><text class="file" x="402" y="154" font-size="12.5">design.md</text><text class="sub" x="402" y="172" font-size="12">for developers</text></g>
+<line class="arrow" x1="561" y1="105" x2="575" y2="105" marker-end="url(#dg-review-a-plan-arrow)"/>
+<g class="st claude"><rect class="box" x="577" y="30" width="172" height="158" rx="14"/><circle class="num" cx="605" cy="72" r="13"/><text class="num-text" x="605" y="77" text-anchor="middle">4</text><text class="title" x="593" y="110" font-size="15.5">The tasks</text><text class="sub" x="593" y="132" font-size="13">each with its test</text><text class="file" x="593" y="154" font-size="12.5">tasks.md</text><text class="sub" x="593" y="172" font-size="12">for Claude</text></g>
+<text class="note" x="380" y="214" text-anchor="middle" font-size="13">Read them left to right — most people stop after the first.</text>
 </svg>
 </div>
 <figcaption>Inside a plan: four short files, from the why to the tasks. The first is for everyone; the further right, the more technical.</figcaption>

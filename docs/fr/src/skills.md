@@ -10,20 +10,20 @@ directement en tapant son nom, par exemple `/compagnon-propose`.
 <figure class="diagram">
 <div class="scroll">
 <svg viewBox="0 0 760 140" role="img" aria-label="Parler à Claude en quatre étapes : 1, vous dites ce que vous voulez avec vos mots ; 2, Claude choisit la compétence qui correspond, ici celle qui planifie ; 3, Claude fait cette étape, écrit le plan, puis s'arrête ; 4, vous décidez : vous le corrigez ou le validez.">
-<g stroke-width="2" style="fill:var(--dg-box)">
-<rect x="4" y="16" width="168" height="118" rx="14" style="stroke:var(--dg-you)"/>
-<rect x="198" y="16" width="168" height="118" rx="14" style="stroke:var(--dg-claude)"/>
-<rect x="392" y="16" width="168" height="118" rx="14" style="stroke:var(--dg-claude)"/>
-<rect x="586" y="16" width="168" height="118" rx="14" style="stroke:var(--dg-you)"/>
+<g stroke-width="2" class="box">
+<g class="you"><rect x="4" y="16" width="168" height="118" rx="14" class="box"/></g>
+<g class="claude"><rect x="198" y="16" width="168" height="118" rx="14" class="box"/></g>
+<g class="claude"><rect x="392" y="16" width="168" height="118" rx="14" class="box"/></g>
+<g class="you"><rect x="586" y="16" width="168" height="118" rx="14" class="box"/></g>
 </g>
-<path d="M175,75h18m-6,-5l6,5l-6,5M369,75h18m-6,-5l6,5l-6,5M563,75h18m-6,-5l6,5l-6,5" fill="none" stroke-width="2" style="stroke:var(--dg-line)"/>
-<g class="mono" font-size="12" style="fill:var(--dg-muted)">
-<text x="20" y="44">1 · VOUS</text><text x="214" y="44">2 · CLAUDE</text><text x="408" y="44">3 · CLAUDE</text><text x="602" y="44">4 · VOUS</text>
+<path d="M175,75h18m-6,-5l6,5l-6,5M369,75h18m-6,-5l6,5l-6,5M563,75h18m-6,-5l6,5l-6,5" fill="none" stroke-width="2" class="arrow"/>
+<g class="mono sub" font-size="12">
+<g class="you"><rect class="pill" x="18" y="4" width="76" height="24" rx="12"/><text class="pill-text" x="56" y="20.5" text-anchor="middle">1 · Vous</text></g><g class="claude"><rect class="pill" x="212" y="4" width="91" height="24" rx="12"/><text class="pill-text" x="257.5" y="20.5" text-anchor="middle">2 · Claude</text></g><g class="claude"><rect class="pill" x="406" y="4" width="91" height="24" rx="12"/><text class="pill-text" x="451.5" y="20.5" text-anchor="middle">3 · Claude</text></g><g class="you"><rect class="pill" x="600" y="4" width="76" height="24" rx="12"/><text class="pill-text" x="638" y="20.5" text-anchor="middle">4 · Vous</text></g>
 </g>
-<g font-size="16" font-weight="600" style="fill:var(--dg-ink)">
+<g font-size="16" font-weight="600" class="title">
 <text x="20" y="78">Vos mots</text><text x="214" y="78">Choisit</text><text x="408" y="78">Fait l'étape</text><text x="602" y="78">Décidez</text>
 </g>
-<g font-size="13" style="fill:var(--dg-muted)">
+<g font-size="13" class="sub">
 <text x="20" y="102">« prépare un plan</text><text x="20" y="120">de mode sombre »</text><text x="214" y="102">la compétence</text><text x="214" y="120">qui planifie</text><text x="408" y="102">écrit le plan,</text><text x="408" y="120">puis s'arrête</text><text x="602" y="102">corrigez-le,</text><text x="602" y="120">ou validez-le</text>
 </g>
 </svg>

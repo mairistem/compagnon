@@ -15,15 +15,15 @@ a "Video" card: you find the right video when you need it.
 <figure class="diagram">
 <div class="scroll">
 <svg viewBox="0 0 760 150" role="img" aria-label="The training in three parts: chapters 0 to 3, getting going; chapters 4 to 8, one change from end to end, ask, plan, approve, build, file away; chapters 9 to 11, going further.">
-<g stroke-width="2" style="fill:var(--dg-box)">
-<rect x="4" y="16" width="236" height="118" rx="14" style="stroke:var(--dg-line)"/>
-<rect x="262" y="16" width="236" height="118" rx="14" style="stroke:var(--dg-you)"/>
-<rect x="520" y="16" width="236" height="118" rx="14" style="stroke:var(--dg-line)"/>
+<g stroke-width="2" class="box">
+<g class="neutral"><rect x="4" y="16" width="236" height="118" rx="14" class="box"/></g>
+<g class="you"><rect x="262" y="16" width="236" height="118" rx="14" class="box"/></g>
+<g class="neutral"><rect x="520" y="16" width="236" height="118" rx="14" class="box"/></g>
 </g>
-<path d="M243,75h14m-6,-5l6,5l-6,5M501,75h14m-6,-5l6,5l-6,5" fill="none" stroke-width="2" style="stroke:var(--dg-line)"/>
-<g class="mono" font-size="12" style="fill:var(--dg-muted)"><text x="20" y="44">CHAPTERS 0 TO 3</text><text x="278" y="44">CHAPTERS 4 TO 8</text><text x="536" y="44">CHAPTERS 9 TO 11</text></g>
-<g font-size="16" font-weight="600" style="fill:var(--dg-ink)"><text x="20" y="74">Getting going</text><text x="278" y="74">One change</text><text x="536" y="74">Going further</text></g>
-<g font-size="13" style="fill:var(--dg-muted)"><text x="20" y="100">Compagnon, Claude Code,</text><text x="20" y="118">installing</text><text x="278" y="100">Ask · Plan · Approve ·</text><text x="278" y="118">Build · File away</text><text x="536" y="100">when it gets stuck,</text><text x="536" y="118">the commands, the pitfalls</text></g>
+<path d="M243,75h14m-6,-5l6,5l-6,5M501,75h14m-6,-5l6,5l-6,5" fill="none" stroke-width="2" class="arrow"/>
+<g class="mono sub" font-size="12"><g class="neutral"><rect class="pill" x="18" y="4" width="128" height="24" rx="12"/><text class="pill-text" x="82" y="20.5" text-anchor="middle">Chapters 0 to 3</text></g><g class="you"><rect class="pill" x="276" y="4" width="128" height="24" rx="12"/><text class="pill-text" x="340" y="20.5" text-anchor="middle">Chapters 4 to 8</text></g><g class="neutral"><rect class="pill" x="534" y="4" width="135" height="24" rx="12"/><text class="pill-text" x="601.5" y="20.5" text-anchor="middle">Chapters 9 to 11</text></g></g>
+<g font-size="16" font-weight="600" class="title"><text x="20" y="74">Getting going</text><text x="278" y="74">One change</text><text x="536" y="74">Going further</text></g>
+<g font-size="13" class="sub"><text x="20" y="100">Compagnon, Claude Code,</text><text x="20" y="118">installing</text><text x="278" y="100">Ask · Plan · Approve ·</text><text x="278" y="118">Build · File away</text><text x="536" y="100">when it gets stuck,</text><text x="536" y="118">the commands, the pitfalls</text></g>
 </svg>
 </div>
 <figcaption>Chapters 4 to 8 follow one change from end to end, on the same ticket.</figcaption>

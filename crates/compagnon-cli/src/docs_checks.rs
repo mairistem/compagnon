@@ -1878,7 +1878,10 @@ fn is_noun_change(words: &[String], i: usize, heading: bool) -> bool {
 /// (`## review`), or a command (`### compagnon review`).
 fn is_identifier_heading(heading: &str) -> bool {
     let text = heading.trim().trim_start_matches('#').trim();
-    let file = !text.contains(' ') && text.contains('.');
+    // A file or a folder: the diagrams name `proposal.md` and `specs/`
+    // without parentheses.
+    let file =
+        !text.contains(' ') && (text.contains('.') || (text.len() > 1 && text.ends_with('/')));
     let key = !text.is_empty()
         && text
             .chars()
@@ -3009,6 +3012,18 @@ mod tests {
             "{:?}",
             diagram_problems(&chart)
         );
+    }
+
+    #[test]
+    fn a_folder_named_in_a_french_diagram_is_not_an_anglicism() {
+        let md = "# Un plan\n\n<figure class=\"diagram\">\n<svg role=\"img\" aria-label=\"Un plan\">\n\
+                  <text class=\"file\">specs/</text>\n</svg>\n<figcaption>Un plan.</figcaption>\n</figure>\n";
+        assert!(anglicisms(md).is_empty(), "{:?}", anglicisms(md));
+        let prose = md.replace(
+            "<text class=\"file\">specs/</text>",
+            "<text class=\"sub\">les specs</text>",
+        );
+        assert_eq!(anglicisms(&prose), ["specs"]);
     }
 
     #[test]

@@ -48,19 +48,19 @@ You do. Claude proposes, you decide, and nothing is built before you agree:
 <figure class="diagram">
 <div class="scroll">
 <svg viewBox="0 0 760 150" role="img" aria-label="Five steps: you ask, Claude plans, you approve, Claude builds, the change is filed away.">
-<g stroke-width="2" style="fill:var(--dg-box)">
-<g style="stroke:var(--dg-you)"><rect x="4" y="16" width="132" height="118" rx="14"/><rect x="310" y="16" width="132" height="118" rx="14"/></g>
-<g style="stroke:var(--dg-claude)"><rect x="157" y="16" width="132" height="118" rx="14"/><rect x="463" y="16" width="132" height="118" rx="14"/></g>
-<rect x="616" y="16" width="140" height="118" rx="14" style="stroke:var(--dg-line)" stroke-dasharray="5 4"/>
+<g stroke-width="2" class="box">
+<g class="you"><rect x="4" y="16" width="132" height="118" rx="14" class="box"/><rect x="310" y="16" width="132" height="118" rx="14" class="box"/></g>
+<g class="claude"><rect x="157" y="16" width="132" height="118" rx="14" class="box"/><rect x="463" y="16" width="132" height="118" rx="14" class="box"/></g>
+<g class="kept"><rect x="616" y="16" width="140" height="118" rx="14" class="box"/></g>
 </g>
-<path d="M139,75h14m-6,-5l6,5l-6,5M292,75h14m-6,-5l6,5l-6,5M445,75h14m-6,-5l6,5l-6,5M598,75h14m-6,-5l6,5l-6,5" fill="none" stroke-width="2" style="stroke:var(--dg-line)"/>
-<g class="mono" font-size="12" style="fill:var(--dg-muted)">
-<text x="20" y="44">1 · YOU</text><text x="173" y="44">2 · CLAUDE</text><text x="326" y="44">3 · YOU</text><text x="479" y="44">4 · CLAUDE</text><text x="632" y="44">5 · KEPT</text>
+<path d="M139,75h14m-6,-5l6,5l-6,5M292,75h14m-6,-5l6,5l-6,5M445,75h14m-6,-5l6,5l-6,5M598,75h14m-6,-5l6,5l-6,5" fill="none" stroke-width="2" class="arrow"/>
+<g class="mono sub" font-size="12">
+<g class="you"><rect class="pill" x="18" y="4" width="69" height="24" rx="12"/><text class="pill-text" x="52.5" y="20.5" text-anchor="middle">1 · You</text></g><g class="claude"><rect class="pill" x="171" y="4" width="91" height="24" rx="12"/><text class="pill-text" x="216.5" y="20.5" text-anchor="middle">2 · Claude</text></g><g class="you"><rect class="pill" x="324" y="4" width="69" height="24" rx="12"/><text class="pill-text" x="358.5" y="20.5" text-anchor="middle">3 · You</text></g><g class="claude"><rect class="pill" x="477" y="4" width="91" height="24" rx="12"/><text class="pill-text" x="522.5" y="20.5" text-anchor="middle">4 · Claude</text></g><g class="kept"><rect class="pill" x="630" y="4" width="76" height="24" rx="12"/><text class="pill-text" x="668" y="20.5" text-anchor="middle">5 · Kept</text></g>
 </g>
-<g font-size="16" font-weight="600" style="fill:var(--dg-ink)">
+<g font-size="16" font-weight="600" class="title">
 <text x="20" y="78">Ask</text><text x="173" y="78">Plan</text><text x="326" y="78">Approve</text><text x="479" y="78">Build</text><text x="632" y="78">File away</text>
 </g>
-<g font-size="13" style="fill:var(--dg-muted)">
+<g font-size="13" class="sub">
 <text x="20" y="104">in plain words</text><text x="173" y="104">why, how, tasks</text><text x="326" y="104">or correct it</text><text x="479" y="104">task by task</text><text x="632" y="104">with the code</text>
 </g>
 </svg>
@@ -93,35 +93,35 @@ with a button that says who can skip it.
 <figure class="diagram">
 <div class="scroll">
 <svg viewBox="0 0 760 190" role="img" aria-label="The reading tunnel in five steps: 1, Discover, two pages; 2, Get started, two pages; 3, Every day, five pages; 4, Understand, five pages; 5, For your team, six pages. Steps 1 to 3 are for everyone, steps 4 and 5 for experts when they want. The appendices are read when needed.">
-<g stroke-width="2" style="fill:var(--dg-box)">
-<rect x="4" y="40" width="136" height="96" rx="14" style="stroke:var(--dg-you)"/>
-<rect x="158" y="40" width="136" height="96" rx="14" style="stroke:var(--dg-you)"/>
-<rect x="312" y="40" width="136" height="96" rx="14" style="stroke:var(--dg-you)"/>
-<rect x="466" y="40" width="136" height="96" rx="14" style="stroke:var(--dg-claude)"/>
-<rect x="620" y="40" width="136" height="96" rx="14" style="stroke:var(--dg-claude)"/>
+<g stroke-width="2" class="box">
+<g class="you"><rect x="4" y="40" width="136" height="96" rx="14" class="box"/></g>
+<g class="you"><rect x="158" y="40" width="136" height="96" rx="14" class="box"/></g>
+<g class="you"><rect x="312" y="40" width="136" height="96" rx="14" class="box"/></g>
+<g class="claude"><rect x="466" y="40" width="136" height="96" rx="14" class="box"/></g>
+<g class="claude"><rect x="620" y="40" width="136" height="96" rx="14" class="box"/></g>
 </g>
-<path d="M142,88h12m-6,-5l6,5l-6,5M296,88h12m-6,-5l6,5l-6,5M450,88h12m-6,-5l6,5l-6,5M604,88h12m-6,-5l6,5l-6,5" fill="none" stroke-width="2" style="stroke:var(--dg-line)"/>
-<g class="mono" font-size="12" style="fill:var(--dg-muted)">
-<text x="4" y="24">EVERYONE</text><text x="466" y="24">EXPERTS, WHEN THEY WANT</text>
+<path d="M142,88h12m-6,-5l6,5l-6,5M296,88h12m-6,-5l6,5l-6,5M450,88h12m-6,-5l6,5l-6,5M604,88h12m-6,-5l6,5l-6,5" fill="none" stroke-width="2" class="arrow"/>
+<g class="mono sub" font-size="12">
+<g class="you"><rect class="pill" x="4" y="7.5" width="76" height="24" rx="12"/><text class="pill-text" x="42" y="24" text-anchor="middle">Everyone</text></g><g class="claude"><rect class="pill" x="466" y="7.5" width="186" height="24" rx="12"/><text class="pill-text" x="559" y="24" text-anchor="middle">Experts, when they want</text></g>
 </g>
-<path d="M4,30H446M466,30H756" fill="none" stroke-width="2" style="stroke:var(--dg-line)"/>
-<circle cx="30" cy="66" r="12" style="fill:var(--dg-you)"/><text x="30" y="71" text-anchor="middle" font-size="13" font-weight="600" style="fill:var(--dg-on-you)">1</text>
-<text x="18" y="104" font-size="15" font-weight="600" style="fill:var(--dg-ink)">Discover</text>
-<text x="18" y="124" font-size="13" style="fill:var(--dg-muted)">2 pages</text>
-<circle cx="184" cy="66" r="12" style="fill:var(--dg-you)"/><text x="184" y="71" text-anchor="middle" font-size="13" font-weight="600" style="fill:var(--dg-on-you)">2</text>
-<text x="172" y="104" font-size="15" font-weight="600" style="fill:var(--dg-ink)">Get started</text>
-<text x="172" y="124" font-size="13" style="fill:var(--dg-muted)">2 pages</text>
-<circle cx="338" cy="66" r="12" style="fill:var(--dg-you)"/><text x="338" y="71" text-anchor="middle" font-size="13" font-weight="600" style="fill:var(--dg-on-you)">3</text>
-<text x="326" y="104" font-size="15" font-weight="600" style="fill:var(--dg-ink)">Every day</text>
-<text x="326" y="124" font-size="13" style="fill:var(--dg-muted)">5 pages</text>
-<circle cx="492" cy="66" r="12" style="fill:var(--dg-claude)"/><text x="492" y="71" text-anchor="middle" font-size="13" font-weight="600" style="fill:var(--dg-box)">4</text>
-<text x="480" y="104" font-size="15" font-weight="600" style="fill:var(--dg-ink)">Understand</text>
-<text x="480" y="124" font-size="13" style="fill:var(--dg-muted)">5 pages</text>
-<circle cx="646" cy="66" r="12" style="fill:var(--dg-claude)"/><text x="646" y="71" text-anchor="middle" font-size="13" font-weight="600" style="fill:var(--dg-box)">5</text>
-<text x="634" y="104" font-size="15" font-weight="600" style="fill:var(--dg-ink)">For your team</text>
-<text x="634" y="124" font-size="13" style="fill:var(--dg-muted)">6 pages</text>
-<rect x="4" y="150" width="752" height="34" rx="10" fill="none" stroke-width="1.5" stroke-dasharray="5 4" style="stroke:var(--dg-line)"/>
-<text x="20" y="172" font-size="13" style="fill:var(--dg-muted)">Appendices: reference, glossary, FAQ, an example plan — open them when you need them.</text>
+<path d="M4,30H446M466,30H756" fill="none" stroke-width="2" class="arrow"/>
+<g class="you"><circle cx="30" cy="66" r="12" class="num"/></g><g class="you"><text x="30" y="71" text-anchor="middle" font-size="13" font-weight="600" class="num-text">1</text></g>
+<text x="18" y="104" font-size="15" font-weight="600" class="title">Discover</text>
+<text x="18" y="124" font-size="13" class="sub">2 pages</text>
+<g class="you"><circle cx="184" cy="66" r="12" class="num"/></g><g class="you"><text x="184" y="71" text-anchor="middle" font-size="13" font-weight="600" class="num-text">2</text></g>
+<text x="172" y="104" font-size="15" font-weight="600" class="title">Get started</text>
+<text x="172" y="124" font-size="13" class="sub">2 pages</text>
+<g class="you"><circle cx="338" cy="66" r="12" class="num"/></g><g class="you"><text x="338" y="71" text-anchor="middle" font-size="13" font-weight="600" class="num-text">3</text></g>
+<text x="326" y="104" font-size="15" font-weight="600" class="title">Every day</text>
+<text x="326" y="124" font-size="13" class="sub">5 pages</text>
+<g class="claude"><circle cx="492" cy="66" r="12" class="num"/></g><g class="claude"><text x="492" y="71" text-anchor="middle" font-size="13" font-weight="600" class="num-text">4</text></g>
+<text x="480" y="104" font-size="15" font-weight="600" class="title">Understand</text>
+<text x="480" y="124" font-size="13" class="sub">5 pages</text>
+<g class="claude"><circle cx="646" cy="66" r="12" class="num"/></g><g class="claude"><text x="646" y="71" text-anchor="middle" font-size="13" font-weight="600" class="num-text">5</text></g>
+<text x="634" y="104" font-size="15" font-weight="600" class="title">For your team</text>
+<text x="634" y="124" font-size="13" class="sub">6 pages</text>
+<g class="kept"><rect x="4" y="150" width="752" height="34" rx="10" fill="none" stroke-width="1.5" class="box"/></g>
+<text x="20" y="172" font-size="13" class="sub">Appendices: reference, glossary, FAQ, an example plan — open them when you need them.</text>
 </svg>
 </div>
 <figcaption>Read the steps in order; steps 1 to 3 are enough to work every day, steps 4 and 5 go further.</figcaption>

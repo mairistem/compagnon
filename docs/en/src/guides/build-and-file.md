@@ -7,20 +7,20 @@ specs say what is now true.
 <figure class="diagram">
 <div class="scroll">
 <svg viewBox="0 0 760 140" role="img" aria-label="Building and filing away in four steps: 1, Claude builds task by task, each one tested; 2, Claude reviews its code with fresh eyes; 3, you check the summary and the code; 4, the plan is filed away and joins the project's specs.">
-<g stroke-width="2" style="fill:var(--dg-box)">
-<rect x="4" y="16" width="168" height="118" rx="14" style="stroke:var(--dg-claude)"/>
-<rect x="198" y="16" width="168" height="118" rx="14" style="stroke:var(--dg-claude)"/>
-<rect x="392" y="16" width="168" height="118" rx="14" style="stroke:var(--dg-you)"/>
-<rect x="586" y="16" width="168" height="118" rx="14" style="stroke:var(--dg-line)" stroke-dasharray="5 4"/>
+<g stroke-width="2" class="box">
+<g class="claude"><rect x="4" y="16" width="168" height="118" rx="14" class="box"/></g>
+<g class="claude"><rect x="198" y="16" width="168" height="118" rx="14" class="box"/></g>
+<g class="you"><rect x="392" y="16" width="168" height="118" rx="14" class="box"/></g>
+<g class="kept"><rect x="586" y="16" width="168" height="118" rx="14" class="box"/></g>
 </g>
-<path d="M175,75h18m-6,-5l6,5l-6,5M369,75h18m-6,-5l6,5l-6,5M563,75h18m-6,-5l6,5l-6,5" fill="none" stroke-width="2" style="stroke:var(--dg-line)"/>
-<g class="mono" font-size="12" style="fill:var(--dg-muted)">
-<text x="20" y="44">1 · CLAUDE</text><text x="214" y="44">2 · CLAUDE</text><text x="408" y="44">3 · YOU</text><text x="602" y="44">4 · KEPT</text>
+<path d="M175,75h18m-6,-5l6,5l-6,5M369,75h18m-6,-5l6,5l-6,5M563,75h18m-6,-5l6,5l-6,5" fill="none" stroke-width="2" class="arrow"/>
+<g class="mono sub" font-size="12">
+<g class="claude"><rect class="pill" x="18" y="4" width="91" height="24" rx="12"/><text class="pill-text" x="63.5" y="20.5" text-anchor="middle">1 · Claude</text></g><g class="claude"><rect class="pill" x="212" y="4" width="91" height="24" rx="12"/><text class="pill-text" x="257.5" y="20.5" text-anchor="middle">2 · Claude</text></g><g class="you"><rect class="pill" x="406" y="4" width="69" height="24" rx="12"/><text class="pill-text" x="440.5" y="20.5" text-anchor="middle">3 · You</text></g><g class="kept"><rect class="pill" x="600" y="4" width="76" height="24" rx="12"/><text class="pill-text" x="638" y="20.5" text-anchor="middle">4 · Kept</text></g>
 </g>
-<g font-size="16" font-weight="600" style="fill:var(--dg-ink)">
+<g font-size="16" font-weight="600" class="title">
 <text x="20" y="78">Builds</text><text x="214" y="78">Reviews</text><text x="408" y="78">Check</text><text x="602" y="78">Filed away</text>
 </g>
-<g font-size="13" style="fill:var(--dg-muted)">
+<g font-size="13" class="sub">
 <text x="20" y="102">task by task,</text><text x="20" y="120">each one tested</text><text x="214" y="102">re-reads its code</text><text x="214" y="120">with fresh eyes</text><text x="408" y="102">the summary</text><text x="408" y="120">and the code</text><text x="602" y="102">the plan joins</text><text x="602" y="120">the specs</text>
 </g>
 </svg>

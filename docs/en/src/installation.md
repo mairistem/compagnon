@@ -8,20 +8,20 @@ window where you type commands), they can do this part for you.
 <figure class="diagram">
 <div class="scroll">
 <svg viewBox="0 0 760 140" role="img" aria-label="Installing in four steps: 1, you install Compagnon with one line, once, in a terminal; 2, you set up your folder with compagnon init; 3, you ask Claude in your own words, in Claude Code; 4, Claude writes a plan and waits for your approval.">
-<g stroke-width="2" style="fill:var(--dg-box)">
-<rect x="4" y="16" width="168" height="118" rx="14" style="stroke:var(--dg-you)"/>
-<rect x="198" y="16" width="168" height="118" rx="14" style="stroke:var(--dg-you)"/>
-<rect x="392" y="16" width="168" height="118" rx="14" style="stroke:var(--dg-you)"/>
-<rect x="586" y="16" width="168" height="118" rx="14" style="stroke:var(--dg-claude)"/>
+<g stroke-width="2" class="box">
+<g class="you"><rect x="4" y="16" width="168" height="118" rx="14" class="box"/></g>
+<g class="you"><rect x="198" y="16" width="168" height="118" rx="14" class="box"/></g>
+<g class="you"><rect x="392" y="16" width="168" height="118" rx="14" class="box"/></g>
+<g class="claude"><rect x="586" y="16" width="168" height="118" rx="14" class="box"/></g>
 </g>
-<path d="M175,75h18m-6,-5l6,5l-6,5M369,75h18m-6,-5l6,5l-6,5M563,75h18m-6,-5l6,5l-6,5" fill="none" stroke-width="2" style="stroke:var(--dg-line)"/>
-<g class="mono" font-size="12" style="fill:var(--dg-muted)">
-<text x="20" y="44">1 · YOU</text><text x="214" y="44">2 · YOU</text><text x="408" y="44">3 · YOU</text><text x="602" y="44">4 · CLAUDE</text>
+<path d="M175,75h18m-6,-5l6,5l-6,5M369,75h18m-6,-5l6,5l-6,5M563,75h18m-6,-5l6,5l-6,5" fill="none" stroke-width="2" class="arrow"/>
+<g class="mono sub" font-size="12">
+<g class="you"><rect class="pill" x="18" y="4" width="69" height="24" rx="12"/><text class="pill-text" x="52.5" y="20.5" text-anchor="middle">1 · You</text></g><g class="you"><rect class="pill" x="212" y="4" width="69" height="24" rx="12"/><text class="pill-text" x="246.5" y="20.5" text-anchor="middle">2 · You</text></g><g class="you"><rect class="pill" x="406" y="4" width="69" height="24" rx="12"/><text class="pill-text" x="440.5" y="20.5" text-anchor="middle">3 · You</text></g><g class="claude"><rect class="pill" x="600" y="4" width="91" height="24" rx="12"/><text class="pill-text" x="645.5" y="20.5" text-anchor="middle">4 · Claude</text></g>
 </g>
-<g font-size="16" font-weight="600" style="fill:var(--dg-ink)">
+<g font-size="16" font-weight="600" class="title">
 <text x="20" y="78">Install</text><text x="214" y="78">Set up</text><text x="408" y="78">Ask Claude</text><text x="602" y="78">Plans</text>
 </g>
-<g font-size="13" style="fill:var(--dg-muted)">
+<g font-size="13" class="sub">
 <text x="20" y="102">one line, once</text><text x="20" y="120">in a terminal</text><text x="214" y="102">compagnon init</text><text x="214" y="120">in your folder</text><text x="408" y="102">in your own words</text><text x="408" y="120">in Claude Code</text><text x="602" y="102">and waits for</text><text x="602" y="120">your approval</text>
 </g>
 </svg>

@@ -278,11 +278,11 @@ figure.diagram .kept .pill, figure.diagram .kept .num { fill: var(--dg-pill-kept
 figure.diagram .kept .pill-text, figure.diagram .kept .num-text { fill: var(--dg-on-pill-kept); }
 figure.diagram .neutral .pill, figure.diagram .neutral .num { fill: var(--dg-pill-neutral); }
 figure.diagram .neutral .pill-text, figure.diagram .neutral .num-text { fill: var(--dg-on-pill-neutral); }
-figure.diagram .pill-text { font-size: 12.5px; font-weight: 600; }
-figure.diagram .num-text { font-size: 13px; font-weight: 700; }
-figure.diagram .title { font-size: 17px; font-weight: 700; fill: var(--dg-ink); }
-figure.diagram .sub, figure.diagram .note { font-size: 13px; fill: var(--dg-muted); }
-figure.diagram .file { font-family: var(--mono); font-size: 12.5px; font-weight: 600; fill: var(--dg-file-ink); }
+figure.diagram .pill-text { font-family: var(--font); font-size: 12.5px; font-weight: 600; }
+figure.diagram .num-text { font-family: var(--font); font-size: 13px; font-weight: 700; }
+figure.diagram .title { font-weight: 700; fill: var(--dg-ink); }
+figure.diagram .sub, figure.diagram .note { fill: var(--dg-muted); }
+figure.diagram .file { font-family: var(--mono); font-weight: 600; fill: var(--dg-file-ink); }
 figure.diagram .arrow { fill: none; stroke: var(--dg-line); stroke-width: 2; }
 figure.diagram .arrowhead { fill: var(--dg-line); }
 
@@ -434,32 +434,31 @@ figure.diagram .arrowhead { fill: var(--dg-line); }
 <figure class="diagram">
 <div class="scroll">
 <svg viewBox="0 0 760 210" role="img" aria-label="From a Jira ticket to a plan: you name ticket PROJ-123 in your request; Claude reads the ticket once, read-only; Claude writes proposal.md, whose first line cites the ticket.">
-<defs><marker id="dg-mcp-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--dg-line)"/></marker></defs>
-<rect x="8" y="36" width="210" height="138" rx="12" style="fill:var(--dg-box);stroke:var(--dg-you)" stroke-width="2"/>
-<text x="26" y="64" class="mono" font-size="13" style="fill:var(--dg-muted)">Jira ticket</text>
-<text x="26" y="92" class="mono" font-size="18" font-weight="600" style="fill:var(--dg-ink)">PROJ-123</text>
-<text x="26" y="118" font-size="15" style="fill:var(--dg-ink)">Dark mode for the</text>
-<text x="26" y="138" font-size="15" style="fill:var(--dg-ink)">dashboard</text>
-<circle cx="32" cy="158" r="5" style="fill:var(--dg-you)"/>
-<text x="44" y="163" font-size="13" style="fill:var(--dg-muted)">In Progress</text>
-<line x1="222" y1="105" x2="282" y2="105" style="stroke:var(--dg-line)" stroke-width="2" marker-end="url(#dg-mcp-arrow)"/>
-<text x="252" y="92" text-anchor="middle" font-size="12" style="fill:var(--dg-muted)">named</text>
-<rect x="288" y="56" width="180" height="98" rx="49" style="fill:var(--dg-box);stroke:var(--dg-claude)" stroke-width="2"/>
-<circle cx="318" cy="88" r="5" fill="#ff5331"/><circle cx="332" cy="88" r="5" fill="#ffab03"/><circle cx="346" cy="88" r="5" fill="#00c39b"/>
-<text x="378" y="94" font-size="17" font-weight="600" style="fill:var(--dg-ink)">Claude</text>
-<text x="378" y="118" text-anchor="middle" font-size="14" style="fill:var(--dg-ink)">reads it once</text>
-<text x="378" y="138" text-anchor="middle" font-size="12" style="fill:var(--dg-muted)">read-only</text>
-<line x1="472" y1="105" x2="532" y2="105" style="stroke:var(--dg-line)" stroke-width="2" marker-end="url(#dg-mcp-arrow)"/>
-<text x="502" y="92" text-anchor="middle" font-size="12" style="fill:var(--dg-muted)">writes</text>
-<rect x="538" y="24" width="214" height="162" rx="12" style="fill:var(--dg-file);stroke:var(--dg-claude)" stroke-width="2"/>
-<rect x="538" y="24" width="214" height="30" rx="12" style="fill:var(--dg-box)"/>
-<text x="554" y="44" class="mono" font-size="13" style="fill:var(--dg-ink)">proposal.md</text>
-<text x="554" y="80" class="mono" font-size="13" font-weight="600" style="fill:var(--dg-ink)"># Proposal: Dark mode</text>
-<rect x="550" y="94" width="190" height="44" rx="6" style="fill:var(--dg-box)"/>
-<rect x="550" y="94" width="4" height="44" style="fill:var(--dg-you)"/>
-<text x="562" y="112" class="mono" font-size="12" style="fill:var(--dg-ink)">Source: ticket PROJ-123</text>
-<text x="562" y="129" class="mono" font-size="12" style="fill:var(--dg-muted)">"Dark mode for the…"</text>
-<text x="554" y="162" class="mono" font-size="13" font-weight="600" style="fill:var(--dg-ink)">## Why</text>
+<defs><marker id="dg-mcp-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs>
+<g class="you"><rect x="8" y="36" width="210" height="138" rx="12" stroke-width="2" class="box"/></g>
+<text x="26" y="92" class="mono file" font-size="18" font-weight="600">PROJ-123</text>
+<text x="26" y="118" font-size="15" class="sub">Dark mode for the</text>
+<text x="26" y="138" font-size="15" class="sub">dashboard</text>
+<g class="you"><circle cx="32" cy="158" r="5" class="num"/></g>
+<text x="44" y="163" font-size="13" class="sub">In Progress</text>
+<line x1="222" y1="105" x2="282" y2="105" stroke-width="2" marker-end="url(#dg-mcp-arrow)" class="arrow"/>
+<text x="252" y="92" text-anchor="middle" font-size="12" class="sub">named</text>
+<g class="claude"><rect x="288" y="56" width="180" height="98" rx="49" stroke-width="2" class="box"/></g>
+<text text-anchor="middle" x="378" y="94" font-size="17" font-weight="600" class="title">Claude</text>
+<text x="378" y="118" text-anchor="middle" font-size="14" class="sub">reads it once</text>
+<text x="378" y="138" text-anchor="middle" font-size="12" class="sub">read-only</text>
+<line x1="472" y1="105" x2="532" y2="105" stroke-width="2" marker-end="url(#dg-mcp-arrow)" class="arrow"/>
+<text x="502" y="92" text-anchor="middle" font-size="12" class="sub">writes</text>
+<g class="claude"><rect x="538" y="24" width="214" height="162" rx="12" stroke-width="2" class="box"/></g>
+<g class="neutral"><rect x="538" y="24" width="214" height="30" rx="12" class="box"/></g>
+<text x="554" y="44" class="mono file" font-size="13">proposal.md</text>
+<text x="554" y="80" class="mono file" font-size="13" font-weight="600"># Proposal: Dark mode</text>
+<g class="neutral"><rect x="550" y="94" width="190" height="44" rx="6" class="box"/></g>
+<g class="you"><rect x="550" y="94" width="4" height="44" class="pill"/></g>
+<text x="562" y="112" class="mono file" font-size="12">Source: ticket PROJ-123</text>
+<text x="562" y="129" class="mono sub" font-size="12">"Dark mode for the…"</text>
+<text x="554" y="162" class="mono file" font-size="13" font-weight="600">## Why</text>
+<g class="you"><rect class="pill" x="22" y="24" width="98" height="24" rx="12"/><text class="pill-text" x="71" y="40.5" text-anchor="middle">Jira ticket</text></g>
 </svg>
 </div>
 <figcaption>From a Jira ticket to a plan: you name the ticket, Claude reads it once without changing it, and the plan cites it on its first line.</figcaption>
@@ -477,16 +476,16 @@ figure.diagram .arrowhead { fill: var(--dg-line); }
 <figure class="diagram">
 <div class="scroll">
 <svg viewBox="0 0 760 170" role="img" aria-label="Five steps: you ask in plain words; Claude writes a plan; you approve it or ask for changes; Claude builds it task by task; the change is filed away and the plan stays with the code.">
-<defs><marker id="dg-workflow-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--dg-line)"/></marker></defs>
-<g class="st"><text x="70" y="22" text-anchor="middle" class="mono" font-size="12" style="fill:var(--dg-you-text)">YOU</text><rect x="4" y="32" width="132" height="118" rx="14" style="fill:var(--dg-box);stroke:var(--dg-you)" stroke-width="2"/><circle cx="30" cy="58" r="13" style="fill:var(--dg-you)"/><text x="30" y="63" text-anchor="middle" class="mono" font-size="13" font-weight="700" style="fill:var(--dg-on-you)">1</text><text x="20" y="98" font-size="16" font-weight="600" style="fill:var(--dg-ink)">Ask</text><text x="20" y="120" font-size="13" style="fill:var(--dg-muted)">in plain words</text></g>
-<line x1="138" y1="91" x2="154" y2="91" style="stroke:var(--dg-line)" stroke-width="2" marker-end="url(#dg-workflow-arrow)"/>
-<g class="st"><text x="223" y="22" text-anchor="middle" class="mono" font-size="12" style="fill:var(--dg-claude)">CLAUDE</text><rect x="157" y="32" width="132" height="118" rx="14" style="fill:var(--dg-box);stroke:var(--dg-claude)" stroke-width="2"/><circle cx="183" cy="58" r="13" style="fill:var(--dg-claude)"/><text x="183" y="63" text-anchor="middle" class="mono" font-size="13" font-weight="700" style="fill:var(--dg-box)">2</text><text x="173" y="98" font-size="16" font-weight="600" style="fill:var(--dg-ink)">Plan</text><text x="173" y="120" font-size="13" style="fill:var(--dg-muted)">why, what, how,</text><text x="173" y="137" font-size="13" style="fill:var(--dg-muted)">tasks</text></g>
-<line x1="291" y1="91" x2="307" y2="91" style="stroke:var(--dg-line)" stroke-width="2" marker-end="url(#dg-workflow-arrow)"/>
-<g class="st"><text x="376" y="22" text-anchor="middle" class="mono" font-size="12" style="fill:var(--dg-you-text)">YOU</text><rect x="310" y="32" width="132" height="118" rx="14" style="fill:var(--dg-box);stroke:var(--dg-you)" stroke-width="2"/><circle cx="336" cy="58" r="13" style="fill:var(--dg-you)"/><text x="336" y="63" text-anchor="middle" class="mono" font-size="13" font-weight="700" style="fill:var(--dg-on-you)">3</text><text x="326" y="98" font-size="16" font-weight="600" style="fill:var(--dg-ink)">Approve</text><text x="326" y="120" font-size="13" style="fill:var(--dg-muted)">or ask for</text><text x="326" y="137" font-size="13" style="fill:var(--dg-muted)">changes</text></g>
-<line x1="444" y1="91" x2="460" y2="91" style="stroke:var(--dg-line)" stroke-width="2" marker-end="url(#dg-workflow-arrow)"/>
-<g class="st"><text x="529" y="22" text-anchor="middle" class="mono" font-size="12" style="fill:var(--dg-claude)">CLAUDE</text><rect x="463" y="32" width="132" height="118" rx="14" style="fill:var(--dg-box);stroke:var(--dg-claude)" stroke-width="2"/><circle cx="489" cy="58" r="13" style="fill:var(--dg-claude)"/><text x="489" y="63" text-anchor="middle" class="mono" font-size="13" font-weight="700" style="fill:var(--dg-box)">4</text><text x="479" y="98" font-size="16" font-weight="600" style="fill:var(--dg-ink)">Build</text><text x="479" y="120" font-size="13" style="fill:var(--dg-muted)">task by task,</text><text x="479" y="137" font-size="13" style="fill:var(--dg-muted)">tested</text></g>
-<line x1="597" y1="91" x2="613" y2="91" style="stroke:var(--dg-line)" stroke-width="2" marker-end="url(#dg-workflow-arrow)"/>
-<g class="st"><text x="682" y="22" text-anchor="middle" class="mono" font-size="12" style="fill:var(--dg-muted)">KEPT</text><rect x="616" y="32" width="140" height="118" rx="14" style="fill:var(--dg-box);stroke:var(--dg-line)" stroke-width="2" stroke-dasharray="5 4"/><circle cx="642" cy="58" r="13" style="fill:var(--dg-line)"/><text x="642" y="63" text-anchor="middle" class="mono" font-size="13" font-weight="700" style="fill:var(--dg-box)">5</text><text x="632" y="98" font-size="16" font-weight="600" style="fill:var(--dg-ink)">File away</text><text x="632" y="120" font-size="13" style="fill:var(--dg-muted)">the plan stays</text><text x="632" y="137" font-size="13" style="fill:var(--dg-muted)">with the code</text></g>
+<defs><marker id="dg-workflow-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs>
+<g class="st you"><rect x="4" y="32" width="132" height="118" rx="14" stroke-width="2" class="box"/><rect class="pill" x="18" y="20" width="69" height="24" rx="12"/><text class="pill-text" x="52.5" y="36.5" text-anchor="middle">1 · You</text><text x="20" y="98" font-size="16" font-weight="600" class="title">Ask</text><text x="20" y="120" font-size="13" class="sub">in plain words</text></g>
+<line x1="138" y1="91" x2="154" y2="91" stroke-width="2" marker-end="url(#dg-workflow-arrow)" class="arrow"/>
+<g class="st claude"><rect x="157" y="32" width="132" height="118" rx="14" stroke-width="2" class="box"/><rect class="pill" x="171" y="20" width="91" height="24" rx="12"/><text class="pill-text" x="216.5" y="36.5" text-anchor="middle">2 · Claude</text><text x="173" y="98" font-size="16" font-weight="600" class="title">Plan</text><text x="173" y="120" font-size="13" class="sub">why, what, how,</text><text x="173" y="137" font-size="13" class="sub">tasks</text></g>
+<line x1="291" y1="91" x2="307" y2="91" stroke-width="2" marker-end="url(#dg-workflow-arrow)" class="arrow"/>
+<g class="st you"><rect x="310" y="32" width="132" height="118" rx="14" stroke-width="2" class="box"/><rect class="pill" x="324" y="20" width="69" height="24" rx="12"/><text class="pill-text" x="358.5" y="36.5" text-anchor="middle">3 · You</text><text x="326" y="98" font-size="16" font-weight="600" class="title">Approve</text><text x="326" y="120" font-size="13" class="sub">or ask for</text><text x="326" y="137" font-size="13" class="sub">changes</text></g>
+<line x1="444" y1="91" x2="460" y2="91" stroke-width="2" marker-end="url(#dg-workflow-arrow)" class="arrow"/>
+<g class="st claude"><rect x="463" y="32" width="132" height="118" rx="14" stroke-width="2" class="box"/><rect class="pill" x="477" y="20" width="91" height="24" rx="12"/><text class="pill-text" x="522.5" y="36.5" text-anchor="middle">4 · Claude</text><text x="479" y="98" font-size="16" font-weight="600" class="title">Build</text><text x="479" y="120" font-size="13" class="sub">task by task,</text><text x="479" y="137" font-size="13" class="sub">tested</text></g>
+<line x1="597" y1="91" x2="613" y2="91" stroke-width="2" marker-end="url(#dg-workflow-arrow)" class="arrow"/>
+<g class="st kept"><rect x="616" y="32" width="140" height="118" rx="14" stroke-width="2" class="box"/><rect class="pill" x="630" y="20" width="76" height="24" rx="12"/><text class="pill-text" x="668" y="36.5" text-anchor="middle">5 · Kept</text><text x="632" y="98" font-size="16" font-weight="600" class="title">File away</text><text x="632" y="120" font-size="13" class="sub">the plan stays</text><text x="632" y="137" font-size="13" class="sub">with the code</text></g>
 </svg>
 </div>
 <figcaption>The five steps: coral steps are yours, blue steps are Claude's, and the dashed one is kept for later. Nothing is built before step 3.</figcaption>
@@ -510,36 +509,16 @@ figure.diagram .arrowhead { fill: var(--dg-line); }
       </div>
 <figure class="diagram">
 <div class="scroll">
-<svg viewBox="0 0 760 200" role="img" aria-label="Inside a plan, four files in reading order: proposal.md says why and what changes, for everyone; specs/ say what the product will do, with its scenarios, for testers; design.md says how, its choices and risks, for developers; tasks.md lists the tasks, each with its test, for Claude. Most people stop after the first.">
-<defs><marker id="dg-review-a-plan-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--dg-line)"/></marker></defs>
-<rect x="4" y="20" width="168" height="130" rx="12" style="fill:var(--dg-box);stroke:var(--dg-you)" stroke-width="3"/>
-<rect x="4" y="20" width="168" height="6" rx="3" style="fill:var(--dg-you)"/>
-<text x="20" y="56" class="mono" font-size="14" font-weight="600" style="fill:var(--dg-ink)">proposal.md</text>
-<text x="20" y="84" font-size="15" font-weight="600" style="fill:var(--dg-ink)">Why</text>
-<text x="20" y="106" font-size="13" style="fill:var(--dg-muted)">and what changes</text>
-<text x="20" y="134" class="mono" font-size="11" style="fill:var(--dg-muted)">for everyone</text>
-<line x1="174" y1="85" x2="190" y2="85" style="stroke:var(--dg-line)" stroke-width="2" marker-end="url(#dg-review-a-plan-arrow)"/>
-<rect x="194" y="20" width="168" height="130" rx="12" style="fill:var(--dg-box);stroke:var(--dg-line)" stroke-width="2"/>
-<rect x="194" y="20" width="168" height="6" rx="3" style="fill:var(--dg-line)"/>
-<text x="210" y="56" class="mono" font-size="14" font-weight="600" style="fill:var(--dg-ink)">specs/</text>
-<text x="210" y="84" font-size="15" font-weight="600" style="fill:var(--dg-ink)">What it does</text>
-<text x="210" y="106" font-size="13" style="fill:var(--dg-muted)">rules and scenarios</text>
-<text x="210" y="134" class="mono" font-size="11" style="fill:var(--dg-muted)">for testers</text>
-<line x1="364" y1="85" x2="380" y2="85" style="stroke:var(--dg-line)" stroke-width="2" marker-end="url(#dg-review-a-plan-arrow)"/>
-<rect x="384" y="20" width="168" height="130" rx="12" style="fill:var(--dg-box);stroke:var(--dg-line)" stroke-width="2"/>
-<rect x="384" y="20" width="168" height="6" rx="3" style="fill:var(--dg-line)"/>
-<text x="400" y="56" class="mono" font-size="14" font-weight="600" style="fill:var(--dg-ink)">design.md</text>
-<text x="400" y="84" font-size="15" font-weight="600" style="fill:var(--dg-ink)">How</text>
-<text x="400" y="106" font-size="13" style="fill:var(--dg-muted)">choices and risks</text>
-<text x="400" y="134" class="mono" font-size="11" style="fill:var(--dg-muted)">for developers</text>
-<line x1="554" y1="85" x2="570" y2="85" style="stroke:var(--dg-line)" stroke-width="2" marker-end="url(#dg-review-a-plan-arrow)"/>
-<rect x="574" y="20" width="182" height="130" rx="12" style="fill:var(--dg-box);stroke:var(--dg-claude)" stroke-width="2"/>
-<rect x="574" y="20" width="182" height="6" rx="3" style="fill:var(--dg-claude)"/>
-<text x="590" y="56" class="mono" font-size="14" font-weight="600" style="fill:var(--dg-ink)">tasks.md</text>
-<text x="590" y="84" font-size="15" font-weight="600" style="fill:var(--dg-ink)">The tasks</text>
-<text x="590" y="106" font-size="13" style="fill:var(--dg-muted)">each with its test</text>
-<text x="590" y="134" class="mono" font-size="11" style="fill:var(--dg-muted)">for Claude</text>
-<text x="380" y="186" text-anchor="middle" font-size="13" style="fill:var(--dg-muted)">Read them left to right — most people stop after the first.</text>
+<svg viewBox="0 0 760 224" role="img" aria-label="Inside a plan, four files in reading order: proposal.md says why and what changes, for everyone; specs/ say what the product will do, with its scenarios, for testers; design.md says how, its choices and risks, for developers; tasks.md lists the tasks, each with its test, for Claude. Most people stop after the first.">
+<defs><marker id="dg-review-a-plan-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs>
+<g class="st you"><rect class="box" x="4" y="30" width="172" height="158" rx="14"/><rect class="pill" x="18" y="18" width="91" height="24" rx="12"/><text class="pill-text" x="63.5" y="34.5" text-anchor="middle">Start here</text><circle class="num" cx="32" cy="72" r="13"/><text class="num-text" x="32" y="77" text-anchor="middle">1</text><text class="title" x="20" y="110" font-size="15.5">Why</text><text class="sub" x="20" y="132" font-size="13">and what changes</text><text class="file" x="20" y="154" font-size="12.5">proposal.md</text><text class="sub" x="20" y="172" font-size="12">for everyone</text></g>
+<line class="arrow" x1="179" y1="105" x2="193" y2="105" marker-end="url(#dg-review-a-plan-arrow)"/>
+<g class="st neutral"><rect class="box" x="195" y="30" width="172" height="158" rx="14"/><circle class="num" cx="223" cy="72" r="13"/><text class="num-text" x="223" y="77" text-anchor="middle">2</text><text class="title" x="211" y="110" font-size="15.5">What it does</text><text class="sub" x="211" y="132" font-size="13">rules and scenarios</text><text class="file" x="211" y="154" font-size="12.5">specs/</text><text class="sub" x="211" y="172" font-size="12">for testers</text></g>
+<line class="arrow" x1="370" y1="105" x2="384" y2="105" marker-end="url(#dg-review-a-plan-arrow)"/>
+<g class="st neutral"><rect class="box" x="386" y="30" width="172" height="158" rx="14"/><circle class="num" cx="414" cy="72" r="13"/><text class="num-text" x="414" y="77" text-anchor="middle">3</text><text class="title" x="402" y="110" font-size="15.5">How</text><text class="sub" x="402" y="132" font-size="13">choices and risks</text><text class="file" x="402" y="154" font-size="12.5">design.md</text><text class="sub" x="402" y="172" font-size="12">for developers</text></g>
+<line class="arrow" x1="561" y1="105" x2="575" y2="105" marker-end="url(#dg-review-a-plan-arrow)"/>
+<g class="st claude"><rect class="box" x="577" y="30" width="172" height="158" rx="14"/><circle class="num" cx="605" cy="72" r="13"/><text class="num-text" x="605" y="77" text-anchor="middle">4</text><text class="title" x="593" y="110" font-size="15.5">The tasks</text><text class="sub" x="593" y="132" font-size="13">each with its test</text><text class="file" x="593" y="154" font-size="12.5">tasks.md</text><text class="sub" x="593" y="172" font-size="12">for Claude</text></g>
+<text class="note" x="380" y="214" text-anchor="middle" font-size="13">Read them left to right — most people stop after the first.</text>
 </svg>
 </div>
 <figcaption>Inside a plan: four short files, from the why to the tasks. The first is for everyone; the further right, the more technical.</figcaption>

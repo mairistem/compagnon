@@ -104,46 +104,47 @@ warns about `raised_by` as an unknown field (`review_unknown_field`).
 <figure class="diagram">
 <div class="scroll">
 <svg viewBox="0 0 760 326" role="img" aria-label="The life of a review finding: the reviewer raises it open; it then becomes fixed, when the author fixes it and the reviewer verifies; disputed, when the author argues back; rejected, when the reviewer accepts the dispute; accepted-risk, decided only by a person with a justification; or deferred, to another change or an issue. Every finding then meets the archive gate: compagnon archive refuses while a high finding is still open or disputed.">
-<defs><marker id="dg-review-record-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--dg-line)"/></marker></defs>
-<rect x="8" y="112" width="150" height="84" rx="12" style="fill:var(--dg-box);stroke:var(--dg-claude)" stroke-width="2"/>
-<text x="83" y="142" text-anchor="middle" class="mono" font-size="17" font-weight="600" style="fill:var(--dg-ink)">open</text>
-<text x="83" y="164" text-anchor="middle" font-size="13" style="fill:var(--dg-muted)">the reviewer</text>
-<text x="83" y="182" text-anchor="middle" font-size="13" style="fill:var(--dg-muted)">raises it</text>
-<rect x="214" y="14" width="262" height="46" rx="10" style="fill:var(--dg-box);stroke:var(--dg-claude)" stroke-width="2"/>
-<text x="228" y="33" class="mono" font-size="14" font-weight="600" style="fill:var(--dg-ink)">fixed</text>
-<text x="228" y="51" font-size="12" style="fill:var(--dg-muted)">the author fixes, the reviewer verifies</text>
-<line x1="160" y1="154" x2="210" y2="37" style="stroke:var(--dg-line)" stroke-width="2" marker-end="url(#dg-review-record-arrow)"/>
-<line x1="478" y1="37" x2="556" y2="154" style="stroke:var(--dg-line)" stroke-width="2" marker-end="url(#dg-review-record-arrow)"/>
-<rect x="214" y="70" width="262" height="46" rx="10" style="fill:var(--dg-box);stroke:var(--dg-claude)" stroke-width="2"/>
-<text x="228" y="89" class="mono" font-size="14" font-weight="600" style="fill:var(--dg-ink)">disputed</text>
-<text x="228" y="107" font-size="12" style="fill:var(--dg-muted)">the author argues back</text>
-<line x1="160" y1="154" x2="210" y2="93" style="stroke:var(--dg-line)" stroke-width="2" marker-end="url(#dg-review-record-arrow)"/>
-<line x1="478" y1="93" x2="556" y2="154" style="stroke:var(--dg-line)" stroke-width="2" marker-end="url(#dg-review-record-arrow)"/>
-<rect x="214" y="126" width="262" height="46" rx="10" style="fill:var(--dg-box);stroke:var(--dg-claude)" stroke-width="2"/>
-<text x="228" y="145" class="mono" font-size="14" font-weight="600" style="fill:var(--dg-ink)">rejected</text>
-<text x="228" y="163" font-size="12" style="fill:var(--dg-muted)">the reviewer accepts the dispute</text>
-<line x1="160" y1="154" x2="210" y2="149" style="stroke:var(--dg-line)" stroke-width="2" marker-end="url(#dg-review-record-arrow)"/>
-<line x1="478" y1="149" x2="556" y2="154" style="stroke:var(--dg-line)" stroke-width="2" marker-end="url(#dg-review-record-arrow)"/>
-<rect x="214" y="182" width="262" height="46" rx="10" style="fill:var(--dg-box);stroke:var(--dg-you)" stroke-width="2"/>
-<text x="228" y="201" class="mono" font-size="14" font-weight="600" style="fill:var(--dg-ink)">accepted-risk</text>
-<text x="228" y="219" font-size="12" style="fill:var(--dg-muted)">only you, with a justification</text>
-<line x1="160" y1="154" x2="210" y2="205" style="stroke:var(--dg-line)" stroke-width="2" marker-end="url(#dg-review-record-arrow)"/>
-<line x1="478" y1="205" x2="556" y2="154" style="stroke:var(--dg-line)" stroke-width="2" marker-end="url(#dg-review-record-arrow)"/>
-<rect x="214" y="238" width="262" height="46" rx="10" style="fill:var(--dg-box);stroke:var(--dg-you)" stroke-width="2"/>
-<text x="228" y="257" class="mono" font-size="14" font-weight="600" style="fill:var(--dg-ink)">deferred</text>
-<text x="228" y="275" font-size="12" style="fill:var(--dg-muted)">to another change or an issue</text>
-<line x1="160" y1="154" x2="210" y2="261" style="stroke:var(--dg-line)" stroke-width="2" marker-end="url(#dg-review-record-arrow)"/>
-<line x1="478" y1="261" x2="556" y2="154" style="stroke:var(--dg-line)" stroke-width="2" marker-end="url(#dg-review-record-arrow)"/>
-<rect x="560" y="88" width="192" height="132" rx="12" style="fill:var(--dg-box);stroke:var(--dg-line)" stroke-width="2" stroke-dasharray="6 4"/>
-<text x="576" y="116" font-size="15" font-weight="600" style="fill:var(--dg-ink)">Archive gate</text>
-<text x="576" y="138" class="mono" font-size="12" style="fill:var(--dg-muted)">compagnon archive</text>
-<text x="576" y="162" font-size="13" style="fill:var(--dg-muted)">refuses while a high</text>
-<text x="576" y="180" font-size="13" style="fill:var(--dg-muted)">finding is still open</text>
-<text x="576" y="198" font-size="13" style="fill:var(--dg-muted)">or disputed</text>
-<circle cx="20" cy="307" r="6" style="fill:var(--dg-claude)"/>
-<text x="32" y="312" font-size="13" style="fill:var(--dg-muted)">Claude's roles answer</text>
-<circle cx="290" cy="307" r="6" style="fill:var(--dg-you)"/>
-<text x="302" y="312" font-size="13" style="fill:var(--dg-muted)">only a person decides</text>
+<defs><marker id="dg-review-record-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs>
+<g class="claude"><rect x="8" y="112" width="150" height="84" rx="12" stroke-width="2" class="box"/></g>
+<text x="83" y="142" text-anchor="middle" class="mono file" font-size="17" font-weight="600">open</text>
+<text x="83" y="164" text-anchor="middle" font-size="13" class="sub">the reviewer</text>
+<text x="83" y="182" text-anchor="middle" font-size="13" class="sub">raises it</text>
+<g class="claude"><rect x="214" y="14" width="262" height="46" rx="10" stroke-width="2" class="box"/></g>
+<text x="228" y="33" class="mono file" font-size="14" font-weight="600">fixed</text>
+<text x="228" y="51" font-size="12" class="sub">the author fixes, the reviewer verifies</text>
+<line x1="160" y1="154" x2="210" y2="37" stroke-width="2" marker-end="url(#dg-review-record-arrow)" class="arrow"/>
+<line x1="478" y1="37" x2="556" y2="154" stroke-width="2" marker-end="url(#dg-review-record-arrow)" class="arrow"/>
+<g class="claude"><rect x="214" y="70" width="262" height="46" rx="10" stroke-width="2" class="box"/></g>
+<text x="228" y="89" class="mono file" font-size="14" font-weight="600">disputed</text>
+<text x="228" y="107" font-size="12" class="sub">the author argues back</text>
+<line x1="160" y1="154" x2="210" y2="93" stroke-width="2" marker-end="url(#dg-review-record-arrow)" class="arrow"/>
+<line x1="478" y1="93" x2="556" y2="154" stroke-width="2" marker-end="url(#dg-review-record-arrow)" class="arrow"/>
+<g class="claude"><rect x="214" y="126" width="262" height="46" rx="10" stroke-width="2" class="box"/></g>
+<text x="228" y="145" class="mono file" font-size="14" font-weight="600">rejected</text>
+<text x="228" y="163" font-size="12" class="sub">the reviewer accepts the dispute</text>
+<line x1="160" y1="154" x2="210" y2="149" stroke-width="2" marker-end="url(#dg-review-record-arrow)" class="arrow"/>
+<line x1="478" y1="149" x2="556" y2="154" stroke-width="2" marker-end="url(#dg-review-record-arrow)" class="arrow"/>
+<g class="you"><rect x="214" y="182" width="262" height="46" rx="10" stroke-width="2" class="box"/></g>
+<text x="228" y="201" class="mono file" font-size="14" font-weight="600">accepted-risk</text>
+<text x="228" y="219" font-size="12" class="sub">only you, with a justification</text>
+<line x1="160" y1="154" x2="210" y2="205" stroke-width="2" marker-end="url(#dg-review-record-arrow)" class="arrow"/>
+<line x1="478" y1="205" x2="556" y2="154" stroke-width="2" marker-end="url(#dg-review-record-arrow)" class="arrow"/>
+<g class="you"><rect x="214" y="238" width="262" height="46" rx="10" stroke-width="2" class="box"/></g>
+<text x="228" y="257" class="mono file" font-size="14" font-weight="600">deferred</text>
+<text x="228" y="275" font-size="12" class="sub">to another change or an issue</text>
+<line x1="160" y1="154" x2="210" y2="261" stroke-width="2" marker-end="url(#dg-review-record-arrow)" class="arrow"/>
+<line x1="478" y1="261" x2="556" y2="154" stroke-width="2" marker-end="url(#dg-review-record-arrow)" class="arrow"/>
+<g class="kept"><rect x="560" y="88" width="192" height="132" rx="12" stroke-width="2" class="box"/></g>
+<text x="576" y="116" font-size="15" font-weight="600" class="title">Archive gate</text>
+<text x="576" y="138" class="mono sub" font-size="12">compagnon archive</text>
+<text x="576" y="162" font-size="13" class="sub">refuses while a high</text>
+<text x="576" y="180" font-size="13" class="sub">finding is still open</text>
+<text x="576" y="198" font-size="13" class="sub">or disputed</text>
+<g class="claude"><circle cx="20" cy="307" r="6" class="num"/></g>
+<text x="32" y="312" font-size="13" class="sub">Claude's roles answer</text>
+<g class="you"><circle cx="290" cy="307" r="6" class="num"/></g>
+<text x="302" y="312" font-size="13" class="sub">only a person decides</text>
+<g class="claude"><rect class="pill" x="22" y="100" width="91" height="24" rx="12"/><text class="pill-text" x="67.5" y="116.5" text-anchor="middle">Start here</text></g>
 </svg>
 </div>
 <figcaption>The life of a review finding: Claude's roles answer most findings; only you accept a risk, and the archive waits until no high finding is open or disputed.</figcaption>

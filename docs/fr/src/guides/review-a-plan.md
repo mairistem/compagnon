@@ -10,36 +10,16 @@ ou en demandant à Claude de vous les montrer.
 
 <figure class="diagram">
 <div class="scroll">
-<svg viewBox="0 0 760 200" role="img" aria-label="Dans un plan, quatre fichiers dans l'ordre de lecture : la proposition (proposal.md) dit pourquoi et ce qui change, pour tous ; les spécifications (dossier specs/) disent ce que fera le produit, avec ses scénarios, pour les testeurs ; la conception (design.md) dit comment, avec ses choix et ses risques, pour les développeurs ; les tâches (tasks.md) listent le travail, chacune avec son test, pour Claude. La plupart des lecteurs s'arrêtent après le premier.">
-<defs><marker id="dg-review-a-plan-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--dg-line)"/></marker></defs>
-<rect x="4" y="20" width="168" height="130" rx="12" style="fill:var(--dg-box);stroke:var(--dg-you)" stroke-width="3"/>
-<rect x="4" y="20" width="168" height="6" rx="3" style="fill:var(--dg-you)"/>
-<text x="18" y="56" font-size="15" font-weight="600" style="fill:var(--dg-ink)">La proposition</text>
-<text x="18" y="80" font-size="13" style="fill:var(--dg-ink)">le pourquoi et le quoi</text>
-<text x="18" y="106" class="mono" font-size="12" style="fill:var(--dg-muted)">(proposal.md)</text>
-<text x="18" y="134" class="mono" font-size="11" style="fill:var(--dg-muted)">pour tous</text>
-<line x1="174" y1="85" x2="190" y2="85" style="stroke:var(--dg-line)" stroke-width="2" marker-end="url(#dg-review-a-plan-arrow)"/>
-<rect x="194" y="20" width="168" height="130" rx="12" style="fill:var(--dg-box);stroke:var(--dg-line)" stroke-width="2"/>
-<rect x="194" y="20" width="168" height="6" rx="3" style="fill:var(--dg-line)"/>
-<text x="208" y="56" font-size="15" font-weight="600" style="fill:var(--dg-ink)">Les spécifications</text>
-<text x="208" y="80" font-size="13" style="fill:var(--dg-ink)">ce que fera le produit</text>
-<text x="208" y="106" class="mono" font-size="12" style="fill:var(--dg-muted)">(dossier specs/)</text>
-<text x="208" y="134" class="mono" font-size="11" style="fill:var(--dg-muted)">pour les testeurs</text>
-<line x1="364" y1="85" x2="380" y2="85" style="stroke:var(--dg-line)" stroke-width="2" marker-end="url(#dg-review-a-plan-arrow)"/>
-<rect x="384" y="20" width="168" height="130" rx="12" style="fill:var(--dg-box);stroke:var(--dg-line)" stroke-width="2"/>
-<rect x="384" y="20" width="168" height="6" rx="3" style="fill:var(--dg-line)"/>
-<text x="398" y="56" font-size="15" font-weight="600" style="fill:var(--dg-ink)">La conception</text>
-<text x="398" y="80" font-size="13" style="fill:var(--dg-ink)">le comment, les risques</text>
-<text x="398" y="106" class="mono" font-size="12" style="fill:var(--dg-muted)">(design.md)</text>
-<text x="398" y="134" class="mono" font-size="11" style="fill:var(--dg-muted)">pour les développeurs</text>
-<line x1="554" y1="85" x2="570" y2="85" style="stroke:var(--dg-line)" stroke-width="2" marker-end="url(#dg-review-a-plan-arrow)"/>
-<rect x="574" y="20" width="182" height="130" rx="12" style="fill:var(--dg-box);stroke:var(--dg-claude)" stroke-width="2"/>
-<rect x="574" y="20" width="182" height="6" rx="3" style="fill:var(--dg-claude)"/>
-<text x="588" y="56" font-size="15" font-weight="600" style="fill:var(--dg-ink)">Les tâches</text>
-<text x="588" y="80" font-size="13" style="fill:var(--dg-ink)">chacune avec son test</text>
-<text x="588" y="106" class="mono" font-size="12" style="fill:var(--dg-muted)">(tasks.md)</text>
-<text x="588" y="134" class="mono" font-size="11" style="fill:var(--dg-muted)">pour Claude</text>
-<text x="380" y="186" text-anchor="middle" font-size="13" style="fill:var(--dg-muted)">Lisez-les de gauche à droite — la plupart s'arrêtent après le premier.</text>
+<svg viewBox="0 0 760 224" role="img" aria-label="Dans un plan, quatre fichiers dans l'ordre de lecture : la proposition (proposal.md) dit pourquoi et ce qui change, pour tous ; les spécifications (dossier specs/) disent ce que fera le produit, avec ses scénarios, pour les testeurs ; la conception (design.md) dit comment, avec ses choix et ses risques, pour les développeurs ; les tâches (tasks.md) listent le travail, chacune avec son test, pour Claude. La plupart des lecteurs s'arrêtent après le premier.">
+<defs><marker id="dg-review-a-plan-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs>
+<g class="st you"><rect class="box" x="4" y="30" width="172" height="158" rx="14"/><rect class="pill" x="18" y="18" width="113" height="24" rx="12"/><text class="pill-text" x="74.5" y="34.5" text-anchor="middle">Commencez ici</text><circle class="num" cx="32" cy="72" r="13"/><text class="num-text" x="32" y="77" text-anchor="middle">1</text><text class="title" x="20" y="110" font-size="15.5">La proposition</text><text class="sub" x="20" y="132" font-size="13">le pourquoi et le quoi</text><text class="file" x="20" y="154" font-size="12.5">proposal.md</text><text class="sub" x="20" y="172" font-size="12">pour tous</text></g>
+<line class="arrow" x1="179" y1="105" x2="193" y2="105" marker-end="url(#dg-review-a-plan-arrow)"/>
+<g class="st neutral"><rect class="box" x="195" y="30" width="172" height="158" rx="14"/><circle class="num" cx="223" cy="72" r="13"/><text class="num-text" x="223" y="77" text-anchor="middle">2</text><text class="title" x="211" y="110" font-size="15.5">Les spécifications</text><text class="sub" x="211" y="132" font-size="13">ce que fera le produit</text><text class="file" x="211" y="154" font-size="12.5">specs/</text><text class="sub" x="211" y="172" font-size="12">pour les testeurs</text></g>
+<line class="arrow" x1="370" y1="105" x2="384" y2="105" marker-end="url(#dg-review-a-plan-arrow)"/>
+<g class="st neutral"><rect class="box" x="386" y="30" width="172" height="158" rx="14"/><circle class="num" cx="414" cy="72" r="13"/><text class="num-text" x="414" y="77" text-anchor="middle">3</text><text class="title" x="402" y="110" font-size="15.5">La conception</text><text class="sub" x="402" y="132" font-size="13">le comment, les risques</text><text class="file" x="402" y="154" font-size="12.5">design.md</text><text class="sub" x="402" y="172" font-size="12">pour les développeurs</text></g>
+<line class="arrow" x1="561" y1="105" x2="575" y2="105" marker-end="url(#dg-review-a-plan-arrow)"/>
+<g class="st claude"><rect class="box" x="577" y="30" width="172" height="158" rx="14"/><circle class="num" cx="605" cy="72" r="13"/><text class="num-text" x="605" y="77" text-anchor="middle">4</text><text class="title" x="593" y="110" font-size="15.5">Les tâches</text><text class="sub" x="593" y="132" font-size="13">chacune avec son test</text><text class="file" x="593" y="154" font-size="12.5">tasks.md</text><text class="sub" x="593" y="172" font-size="12">pour Claude</text></g>
+<text class="note" x="380" y="214" text-anchor="middle" font-size="13">Lisez-les de gauche à droite — la plupart s'arrêtent après le premier.</text>
 </svg>
 </div>
 <figcaption>Dans un plan : quatre fichiers courts, du pourquoi aux tâches. Le premier est pour tous ; plus on va à droite, plus c'est technique.</figcaption>

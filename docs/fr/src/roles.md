@@ -73,54 +73,54 @@ décidez après les relectures :
 <figure class="diagram">
 <div class="scroll">
 <svg viewBox="0 0 760 406" role="img" aria-label="Qui relit quand. Les étapes d'une modification, de gauche à droite : comprendre (plan.understand), enquêter (plan.investigate), rédiger (plan.write), confronter (plan.trace) et contester (plan.challenge) dans /compagnon-propose, puis implémenter (code.implement) et relire (code.review) dans /compagnon-apply. Les rôles, de haut en bas : l'analyste travaille à l'étape comprendre ; l'enquêteur à l'étape enquêter ; les quatre rôles d'artefact rédigent ; le contrôleur de traçabilité relit à l'étape confronter ; le contradicteur relit à l'étape contester ; les six experts relisent aux étapes contester et relire quand la modification coche leur domaine ; le développeur travaille à l'étape implémenter ; le nouvel arrivant relit à l'étape relire ; vous approuvez le plan après l'étape contester et tranchez ce qui reste après l'étape relire.">
-<text x="365" y="20" text-anchor="middle" class="mono" font-size="13" style="fill:var(--dg-muted)">/compagnon-propose</text>
-<line x1="154" y1="30" x2="576" y2="30" style="stroke:var(--dg-line)" stroke-width="2"/>
-<text x="666" y="20" text-anchor="middle" class="mono" font-size="13" style="fill:var(--dg-muted)">/compagnon-apply</text>
-<line x1="584" y1="30" x2="748" y2="30" style="stroke:var(--dg-line)" stroke-width="2"/>
-<text x="193" y="62" text-anchor="middle" font-size="13" style="fill:var(--dg-ink)">comprendre</text>
-<text x="279" y="62" text-anchor="middle" font-size="13" style="fill:var(--dg-ink)">enquêter</text>
-<text x="365" y="62" text-anchor="middle" font-size="13" style="fill:var(--dg-ink)">rédiger</text>
-<text x="451" y="62" text-anchor="middle" font-size="13" style="fill:var(--dg-ink)">confronter</text>
-<text x="537" y="62" text-anchor="middle" font-size="13" style="fill:var(--dg-ink)">contester</text>
-<text x="623" y="62" text-anchor="middle" font-size="13" style="fill:var(--dg-ink)">implémenter</text>
-<text x="709" y="62" text-anchor="middle" font-size="13" style="fill:var(--dg-ink)">relire</text>
-<rect x="4" y="78" width="752" height="30" rx="6" style="fill:var(--dg-box)"/>
-<text x="14" y="98" font-size="14" style="fill:var(--dg-ink)">Analyste</text>
-<text x="14" y="128" font-size="14" style="fill:var(--dg-ink)">Enquêteur</text>
-<rect x="4" y="138" width="752" height="30" rx="6" style="fill:var(--dg-box)"/>
-<text x="14" y="158" font-size="14" style="fill:var(--dg-ink)">Rôles d'artefact (4)</text>
-<text x="14" y="181" font-size="13" style="fill:var(--dg-ink)">Contrôleur de</text>
-<text x="14" y="195" font-size="13" style="fill:var(--dg-ink)">traçabilité</text>
-<rect x="4" y="198" width="752" height="30" rx="6" style="fill:var(--dg-box)"/>
-<text x="14" y="218" font-size="14" style="fill:var(--dg-ink)">Contradicteur</text>
-<text x="14" y="248" font-size="14" style="fill:var(--dg-ink)">Experts (6)</text>
-<rect x="4" y="258" width="752" height="30" rx="6" style="fill:var(--dg-box)"/>
-<text x="14" y="278" font-size="14" style="fill:var(--dg-ink)">Développeur</text>
-<text x="14" y="308" font-size="14" style="fill:var(--dg-ink)">Nouvel arrivant</text>
-<rect x="4" y="318" width="752" height="44" rx="6" style="fill:var(--dg-box)"/>
-<text x="14" y="338" font-size="14" font-weight="600" style="fill:var(--dg-ink)">Vous</text>
-<line x1="580" y1="40" x2="580" y2="362" style="stroke:var(--dg-line)" stroke-width="1.5" stroke-dasharray="4 4"/>
-<circle cx="193" cy="93" r="8" style="fill:var(--dg-claude)"/>
-<circle cx="279" cy="123" r="8" style="fill:var(--dg-claude)"/>
-<circle cx="365" cy="153" r="8" style="fill:var(--dg-claude)"/>
-<circle cx="451" cy="183" r="7" style="fill:var(--dg-bg);stroke:var(--dg-claude)" stroke-width="3"/>
-<circle cx="537" cy="213" r="7" style="fill:var(--dg-bg);stroke:var(--dg-claude)" stroke-width="3"/>
-<circle cx="537" cy="243" r="7" style="fill:var(--dg-bg);stroke:var(--dg-claude)" stroke-width="3" stroke-dasharray="3 2.5"/>
-<circle cx="709" cy="243" r="7" style="fill:var(--dg-bg);stroke:var(--dg-claude)" stroke-width="3" stroke-dasharray="3 2.5"/>
-<circle cx="623" cy="273" r="8" style="fill:var(--dg-claude)"/>
-<circle cx="709" cy="303" r="7" style="fill:var(--dg-bg);stroke:var(--dg-claude)" stroke-width="3"/>
-<circle cx="537" cy="333" r="8" style="fill:var(--dg-you)"/>
-<text x="537" y="357" text-anchor="middle" font-size="12" style="fill:var(--dg-muted)">approuvez</text>
-<circle cx="709" cy="333" r="8" style="fill:var(--dg-you)"/>
-<text x="709" y="357" text-anchor="middle" font-size="12" style="fill:var(--dg-muted)">tranchez</text>
-<circle cx="20" cy="387" r="7" style="fill:var(--dg-claude)"/>
-<text x="34" y="392" font-size="13" style="fill:var(--dg-muted)">travaille</text>
-<circle cx="120" cy="387" r="6" style="fill:var(--dg-bg);stroke:var(--dg-claude)" stroke-width="3"/>
-<text x="134" y="392" font-size="13" style="fill:var(--dg-muted)">relit</text>
-<circle cx="240" cy="387" r="6" style="fill:var(--dg-bg);stroke:var(--dg-claude)" stroke-width="3" stroke-dasharray="3 2.5"/>
-<text x="254" y="392" font-size="13" style="fill:var(--dg-muted)">relit si son domaine est coché</text>
-<circle cx="520" cy="387" r="7" style="fill:var(--dg-you)"/>
-<text x="534" y="392" font-size="13" style="fill:var(--dg-muted)">vous décidez</text>
+<g class="claude"><rect class="pill" x="290.5" y="3.5" width="149" height="24" rx="12"/><text class="pill-text" x="365" y="20" text-anchor="middle">/compagnon-propose</text></g>
+<line x1="154" y1="30" x2="576" y2="30" stroke-width="2" class="arrow"/>
+<g class="claude"><rect class="pill" x="598.5" y="3.5" width="135" height="24" rx="12"/><text class="pill-text" x="666" y="20" text-anchor="middle">/compagnon-apply</text></g>
+<line x1="584" y1="30" x2="748" y2="30" stroke-width="2" class="arrow"/>
+<text x="193" y="62" text-anchor="middle" font-size="13" class="sub">comprendre</text>
+<text x="279" y="62" text-anchor="middle" font-size="13" class="sub">enquêter</text>
+<text x="365" y="62" text-anchor="middle" font-size="13" class="sub">rédiger</text>
+<text x="451" y="62" text-anchor="middle" font-size="13" class="sub">confronter</text>
+<text x="537" y="62" text-anchor="middle" font-size="13" class="sub">contester</text>
+<text x="623" y="62" text-anchor="middle" font-size="13" class="sub">implémenter</text>
+<text x="709" y="62" text-anchor="middle" font-size="13" class="sub">relire</text>
+<g class="neutral"><rect x="4" y="78" width="752" height="30" rx="6" class="box"/></g>
+<text x="14" y="98" font-size="14" class="sub">Analyste</text>
+<text x="14" y="128" font-size="14" class="sub">Enquêteur</text>
+<g class="neutral"><rect x="4" y="138" width="752" height="30" rx="6" class="box"/></g>
+<text x="14" y="158" font-size="14" class="sub">Rôles d'artefact (4)</text>
+<text x="14" y="181" font-size="13" class="sub">Contrôleur de</text>
+<text x="14" y="195" font-size="13" class="sub">traçabilité</text>
+<g class="neutral"><rect x="4" y="198" width="752" height="30" rx="6" class="box"/></g>
+<text x="14" y="218" font-size="14" class="sub">Contradicteur</text>
+<text x="14" y="248" font-size="14" class="sub">Experts (6)</text>
+<g class="neutral"><rect x="4" y="258" width="752" height="30" rx="6" class="box"/></g>
+<text x="14" y="278" font-size="14" class="sub">Développeur</text>
+<text x="14" y="308" font-size="14" class="sub">Nouvel arrivant</text>
+<g class="neutral"><rect x="4" y="318" width="752" height="44" rx="6" class="box"/></g>
+<text x="14" y="338" font-size="14" font-weight="600" class="title">Vous</text>
+<line x1="580" y1="40" x2="580" y2="362" stroke-width="1.5" stroke-dasharray="4 4" class="arrow"/>
+<g class="claude"><circle cx="193" cy="93" r="8" class="num"/></g>
+<g class="claude"><circle cx="279" cy="123" r="8" class="num"/></g>
+<g class="claude"><circle cx="365" cy="153" r="8" class="num"/></g>
+<g class="claude"><circle cx="451" cy="183" r="7" stroke-width="3" class="box"/></g>
+<g class="claude"><circle cx="537" cy="213" r="7" stroke-width="3" class="box"/></g>
+<g class="claude"><circle cx="537" cy="243" r="7" stroke-width="3" stroke-dasharray="3 2.5" class="box"/></g>
+<g class="claude"><circle cx="709" cy="243" r="7" stroke-width="3" stroke-dasharray="3 2.5" class="box"/></g>
+<g class="claude"><circle cx="623" cy="273" r="8" class="num"/></g>
+<g class="claude"><circle cx="709" cy="303" r="7" stroke-width="3" class="box"/></g>
+<g class="you"><circle cx="537" cy="333" r="8" class="num"/></g>
+<text x="537" y="357" text-anchor="middle" font-size="12" class="sub">approuvez</text>
+<g class="you"><circle cx="709" cy="333" r="8" class="num"/></g>
+<text x="709" y="357" text-anchor="middle" font-size="12" class="sub">tranchez</text>
+<g class="claude"><circle cx="20" cy="387" r="7" class="num"/></g>
+<text x="34" y="392" font-size="13" class="sub">travaille</text>
+<g class="claude"><circle cx="120" cy="387" r="6" stroke-width="3" class="box"/></g>
+<text x="134" y="392" font-size="13" class="sub">relit</text>
+<g class="claude"><circle cx="240" cy="387" r="6" stroke-width="3" stroke-dasharray="3 2.5" class="box"/></g>
+<text x="254" y="392" font-size="13" class="sub">relit si son domaine est coché</text>
+<g class="you"><circle cx="520" cy="387" r="7" class="num"/></g>
+<text x="534" y="392" font-size="13" class="sub">vous décidez</text>
 </svg>
 </div>
 <figcaption>Qui relit quand : les rôles de Claude rédigent et relisent à chaque étape ; les experts n'interviennent que si la modification touche leur domaine, et vous décidez après chaque relecture.</figcaption>

@@ -17,10 +17,10 @@
 
 Each drawing follows the design's measures, keeps its `aria-label`, its `figcaption` and its `diagram-steps` unchanged, and is redrawn in English then copied to French with only its words changed.
 
-- [ ] 3.1 The five steps (`introduction.md`, `workflow.md`, both home pages), inside a plan (`guides/review-a-plan.md`, both home pages) and from a Jira ticket to a plan (`guides/mcp.md`, both home pages), in both editions, verified by `every_diagram_has_a_text_alternative` and `a_french_diagram_speaks_french` passing with no problem for these pages.
-- [ ] 3.2 The reading tunnel (`introduction.md`), installing (`installation.md`), asking Claude (`skills.md`), building and filing away (`guides/build-and-file.md`), a change's folder (`quickstart.md`), in both editions, verified the same way.
-- [ ] 3.3 How a plan is built (`workflow.md`), the project's records and a delta merging (`concepts.md`), the life of a decision (`guides/decisions.md`), the life of a review finding (`guides/review-record.md`), in both editions, verified the same way.
-- [ ] 3.4 Who reviews when (`roles.md`), approving a plan on GitHub (`guides/approve-a-plan.md`), inherited sources (`guides/inherited-sources.md`), the crate graph (`architecture.md`), the training's chapters (`training.md`), in both editions (the `reliability.md` charts are not diagrams and stay as they are), verified the same way and by `every_diagram_has_a_text_alternative` passing for every page.
+- [x] 3.1 The five steps (`introduction.md`, `workflow.md`, both home pages), inside a plan (`guides/review-a-plan.md`, both home pages) and from a Jira ticket to a plan (`guides/mcp.md`, both home pages), in both editions, verified by `every_diagram_has_a_text_alternative` and `a_french_diagram_speaks_french` passing with no problem for these pages.
+- [x] 3.2 The reading tunnel (`introduction.md`), installing (`installation.md`), asking Claude (`skills.md`), building and filing away (`guides/build-and-file.md`), a change's folder (`quickstart.md`), in both editions, verified the same way.
+- [x] 3.3 How a plan is built (`workflow.md`), the project's records and a delta merging (`concepts.md`), the life of a decision (`guides/decisions.md`), the life of a review finding (`guides/review-record.md`), in both editions, verified the same way.
+- [x] 3.4 Who reviews when (`roles.md`), approving a plan on GitHub (`guides/approve-a-plan.md`), inherited sources (`guides/inherited-sources.md`), the crate graph (`architecture.md`), the training's chapters (`training.md`), in both editions (the `reliability.md` charts are not diagrams and stay as they are), verified the same way and by `every_diagram_has_a_text_alternative` passing for every page.
 
 ## 4. Verification
 

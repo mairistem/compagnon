@@ -69,60 +69,60 @@ write or build, others review, and you decide after the reviews:
 <figure class="diagram">
 <div class="scroll">
 <svg viewBox="0 0 760 406" role="img" aria-label="Who reviews when. The steps of a change across: plan.understand, plan.investigate, plan.write, plan.trace and plan.challenge in /compagnon-propose, then code.implement and code.review in /compagnon-apply. The roles down: the analyst works at plan.understand; the investigator at plan.investigate; the four artifact roles write at plan.write; the tracer reviews at plan.trace; the skeptic reviews at plan.challenge; the six experts review at plan.challenge and code.review when the change ticks their domain; the developer works at code.implement; the newcomer reviews at code.review; you approve the plan after plan.challenge and settle what is left after code.review.">
-<text x="365" y="20" text-anchor="middle" class="mono" font-size="13" style="fill:var(--dg-muted)">/compagnon-propose</text>
-<line x1="154" y1="30" x2="576" y2="30" style="stroke:var(--dg-line)" stroke-width="2"/>
-<text x="666" y="20" text-anchor="middle" class="mono" font-size="13" style="fill:var(--dg-muted)">/compagnon-apply</text>
-<line x1="584" y1="30" x2="748" y2="30" style="stroke:var(--dg-line)" stroke-width="2"/>
-<text x="193" y="50" text-anchor="middle" class="mono" font-size="12" style="fill:var(--dg-muted)">plan.</text>
-<text x="193" y="66" text-anchor="middle" class="mono" font-size="12" style="fill:var(--dg-ink)">understand</text>
-<text x="279" y="50" text-anchor="middle" class="mono" font-size="12" style="fill:var(--dg-muted)">plan.</text>
-<text x="279" y="66" text-anchor="middle" class="mono" font-size="12" style="fill:var(--dg-ink)">investigate</text>
-<text x="365" y="50" text-anchor="middle" class="mono" font-size="12" style="fill:var(--dg-muted)">plan.</text>
-<text x="365" y="66" text-anchor="middle" class="mono" font-size="12" style="fill:var(--dg-ink)">write</text>
-<text x="451" y="50" text-anchor="middle" class="mono" font-size="12" style="fill:var(--dg-muted)">plan.</text>
-<text x="451" y="66" text-anchor="middle" class="mono" font-size="12" style="fill:var(--dg-ink)">trace</text>
-<text x="537" y="50" text-anchor="middle" class="mono" font-size="12" style="fill:var(--dg-muted)">plan.</text>
-<text x="537" y="66" text-anchor="middle" class="mono" font-size="12" style="fill:var(--dg-ink)">challenge</text>
-<text x="623" y="50" text-anchor="middle" class="mono" font-size="12" style="fill:var(--dg-muted)">code.</text>
-<text x="623" y="66" text-anchor="middle" class="mono" font-size="12" style="fill:var(--dg-ink)">implement</text>
-<text x="709" y="50" text-anchor="middle" class="mono" font-size="12" style="fill:var(--dg-muted)">code.</text>
-<text x="709" y="66" text-anchor="middle" class="mono" font-size="12" style="fill:var(--dg-ink)">review</text>
-<rect x="4" y="78" width="752" height="30" rx="6" style="fill:var(--dg-box)"/>
-<text x="14" y="98" font-size="14" style="fill:var(--dg-ink)">Analyst</text>
-<text x="14" y="128" font-size="14" style="fill:var(--dg-ink)">Investigator</text>
-<rect x="4" y="138" width="752" height="30" rx="6" style="fill:var(--dg-box)"/>
-<text x="14" y="158" font-size="14" style="fill:var(--dg-ink)">Artifact roles (4)</text>
-<text x="14" y="188" font-size="14" style="fill:var(--dg-ink)">Tracer</text>
-<rect x="4" y="198" width="752" height="30" rx="6" style="fill:var(--dg-box)"/>
-<text x="14" y="218" font-size="14" style="fill:var(--dg-ink)">Skeptic</text>
-<text x="14" y="248" font-size="14" style="fill:var(--dg-ink)">Experts (6)</text>
-<rect x="4" y="258" width="752" height="30" rx="6" style="fill:var(--dg-box)"/>
-<text x="14" y="278" font-size="14" style="fill:var(--dg-ink)">Developer</text>
-<text x="14" y="308" font-size="14" style="fill:var(--dg-ink)">Newcomer</text>
-<rect x="4" y="318" width="752" height="44" rx="6" style="fill:var(--dg-box)"/>
-<text x="14" y="338" font-size="14" font-weight="600" style="fill:var(--dg-ink)">You</text>
-<line x1="580" y1="40" x2="580" y2="362" style="stroke:var(--dg-line)" stroke-width="1.5" stroke-dasharray="4 4"/>
-<circle cx="193" cy="93" r="8" style="fill:var(--dg-claude)"/>
-<circle cx="279" cy="123" r="8" style="fill:var(--dg-claude)"/>
-<circle cx="365" cy="153" r="8" style="fill:var(--dg-claude)"/>
-<circle cx="451" cy="183" r="7" style="fill:var(--dg-bg);stroke:var(--dg-claude)" stroke-width="3"/>
-<circle cx="537" cy="213" r="7" style="fill:var(--dg-bg);stroke:var(--dg-claude)" stroke-width="3"/>
-<circle cx="537" cy="243" r="7" style="fill:var(--dg-bg);stroke:var(--dg-claude)" stroke-width="3" stroke-dasharray="3 2.5"/>
-<circle cx="709" cy="243" r="7" style="fill:var(--dg-bg);stroke:var(--dg-claude)" stroke-width="3" stroke-dasharray="3 2.5"/>
-<circle cx="623" cy="273" r="8" style="fill:var(--dg-claude)"/>
-<circle cx="709" cy="303" r="7" style="fill:var(--dg-bg);stroke:var(--dg-claude)" stroke-width="3"/>
-<circle cx="537" cy="333" r="8" style="fill:var(--dg-you)"/>
-<text x="537" y="357" text-anchor="middle" font-size="12" style="fill:var(--dg-muted)">approve</text>
-<circle cx="709" cy="333" r="8" style="fill:var(--dg-you)"/>
-<text x="709" y="357" text-anchor="middle" font-size="12" style="fill:var(--dg-muted)">settle</text>
-<circle cx="20" cy="387" r="7" style="fill:var(--dg-claude)"/>
-<text x="34" y="392" font-size="13" style="fill:var(--dg-muted)">works</text>
-<circle cx="120" cy="387" r="6" style="fill:var(--dg-bg);stroke:var(--dg-claude)" stroke-width="3"/>
-<text x="134" y="392" font-size="13" style="fill:var(--dg-muted)">reviews</text>
-<circle cx="240" cy="387" r="6" style="fill:var(--dg-bg);stroke:var(--dg-claude)" stroke-width="3" stroke-dasharray="3 2.5"/>
-<text x="254" y="392" font-size="13" style="fill:var(--dg-muted)">reviews if its domain is ticked</text>
-<circle cx="520" cy="387" r="7" style="fill:var(--dg-you)"/>
-<text x="534" y="392" font-size="13" style="fill:var(--dg-muted)">you decide</text>
+<g class="claude"><rect class="pill" x="290.5" y="3.5" width="149" height="24" rx="12"/><text class="pill-text" x="365" y="20" text-anchor="middle">/compagnon-propose</text></g>
+<line x1="154" y1="30" x2="576" y2="30" stroke-width="2" class="arrow"/>
+<g class="claude"><rect class="pill" x="598.5" y="3.5" width="135" height="24" rx="12"/><text class="pill-text" x="666" y="20" text-anchor="middle">/compagnon-apply</text></g>
+<line x1="584" y1="30" x2="748" y2="30" stroke-width="2" class="arrow"/>
+<text x="193" y="50" text-anchor="middle" class="mono sub" font-size="12">plan.</text>
+<text x="193" y="66" text-anchor="middle" class="mono file" font-size="12">understand</text>
+<text x="279" y="50" text-anchor="middle" class="mono sub" font-size="12">plan.</text>
+<text x="279" y="66" text-anchor="middle" class="mono file" font-size="12">investigate</text>
+<text x="365" y="50" text-anchor="middle" class="mono sub" font-size="12">plan.</text>
+<text x="365" y="66" text-anchor="middle" class="mono file" font-size="12">write</text>
+<text x="451" y="50" text-anchor="middle" class="mono sub" font-size="12">plan.</text>
+<text x="451" y="66" text-anchor="middle" class="mono file" font-size="12">trace</text>
+<text x="537" y="50" text-anchor="middle" class="mono sub" font-size="12">plan.</text>
+<text x="537" y="66" text-anchor="middle" class="mono file" font-size="12">challenge</text>
+<text x="623" y="50" text-anchor="middle" class="mono sub" font-size="12">code.</text>
+<text x="623" y="66" text-anchor="middle" class="mono file" font-size="12">implement</text>
+<text x="709" y="50" text-anchor="middle" class="mono sub" font-size="12">code.</text>
+<text x="709" y="66" text-anchor="middle" class="mono file" font-size="12">review</text>
+<g class="neutral"><rect x="4" y="78" width="752" height="30" rx="6" class="box"/></g>
+<text x="14" y="98" font-size="14" class="sub">Analyst</text>
+<text x="14" y="128" font-size="14" class="sub">Investigator</text>
+<g class="neutral"><rect x="4" y="138" width="752" height="30" rx="6" class="box"/></g>
+<text x="14" y="158" font-size="14" class="sub">Artifact roles (4)</text>
+<text x="14" y="188" font-size="14" class="sub">Tracer</text>
+<g class="neutral"><rect x="4" y="198" width="752" height="30" rx="6" class="box"/></g>
+<text x="14" y="218" font-size="14" class="sub">Skeptic</text>
+<text x="14" y="248" font-size="14" class="sub">Experts (6)</text>
+<g class="neutral"><rect x="4" y="258" width="752" height="30" rx="6" class="box"/></g>
+<text x="14" y="278" font-size="14" class="sub">Developer</text>
+<text x="14" y="308" font-size="14" class="sub">Newcomer</text>
+<g class="neutral"><rect x="4" y="318" width="752" height="44" rx="6" class="box"/></g>
+<text x="14" y="338" font-size="14" font-weight="600" class="title">You</text>
+<line x1="580" y1="40" x2="580" y2="362" stroke-width="1.5" stroke-dasharray="4 4" class="arrow"/>
+<g class="claude"><circle cx="193" cy="93" r="8" class="num"/></g>
+<g class="claude"><circle cx="279" cy="123" r="8" class="num"/></g>
+<g class="claude"><circle cx="365" cy="153" r="8" class="num"/></g>
+<g class="claude"><circle cx="451" cy="183" r="7" stroke-width="3" class="box"/></g>
+<g class="claude"><circle cx="537" cy="213" r="7" stroke-width="3" class="box"/></g>
+<g class="claude"><circle cx="537" cy="243" r="7" stroke-width="3" stroke-dasharray="3 2.5" class="box"/></g>
+<g class="claude"><circle cx="709" cy="243" r="7" stroke-width="3" stroke-dasharray="3 2.5" class="box"/></g>
+<g class="claude"><circle cx="623" cy="273" r="8" class="num"/></g>
+<g class="claude"><circle cx="709" cy="303" r="7" stroke-width="3" class="box"/></g>
+<g class="you"><circle cx="537" cy="333" r="8" class="num"/></g>
+<text x="537" y="357" text-anchor="middle" font-size="12" class="sub">approve</text>
+<g class="you"><circle cx="709" cy="333" r="8" class="num"/></g>
+<text x="709" y="357" text-anchor="middle" font-size="12" class="sub">settle</text>
+<g class="claude"><circle cx="20" cy="387" r="7" class="num"/></g>
+<text x="34" y="392" font-size="13" class="sub">works</text>
+<g class="claude"><circle cx="120" cy="387" r="6" stroke-width="3" class="box"/></g>
+<text x="134" y="392" font-size="13" class="sub">reviews</text>
+<g class="claude"><circle cx="240" cy="387" r="6" stroke-width="3" stroke-dasharray="3 2.5" class="box"/></g>
+<text x="254" y="392" font-size="13" class="sub">reviews if its domain is ticked</text>
+<g class="you"><circle cx="520" cy="387" r="7" class="num"/></g>
+<text x="534" y="392" font-size="13" class="sub">you decide</text>
 </svg>
 </div>
 <figcaption>Who reviews when: Claude's roles write and review at each step; the experts join only when the change touches their domain, and you decide after each review.</figcaption>
