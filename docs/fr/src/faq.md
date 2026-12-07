@@ -115,11 +115,16 @@ qui n'apparaissent pas dans Claude Code.
 
 Un test qui échoue, un archivage refusé, un avis de mise à jour : Claude s'arrête et vous laisse décider.
 
-<div class="video-card">
+<details class="video-card">
+<summary>En vidéo : Quand ça coince · 1 min 14</summary>
 
-[En vidéo : Quand ça coince · 1 min 14](training.md#9-quand-ça-coince)
+Chapitre 9 sur 11 de la formation Compagnon. Comme chaque chapitre, il se termine par un exercice à faire vous-même et par ce qu'il faut retenir.
 
-</div>
+<video controls preload="none" width="1920" height="1080" aria-label="Quand ça coince" poster="https://mairistem.github.io/compagnon/videos/compagnon-c9.jpg" src="https://mairistem.github.io/compagnon/videos/compagnon-c9.mp4"><a href="https://mairistem.github.io/compagnon/videos/compagnon-c9.mp4">Télécharger la vidéo « Quand ça coince »</a></video>
+
+[Quand ça coince : le résumé et toute la formation](training.md#9-quand-ça-coince)
+
+</details>
 
 ## Pour aller plus loin
 

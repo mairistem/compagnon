@@ -42,19 +42,29 @@ Two things, before any command:
   you start from an idea. Create it as you would any folder, for example
   `event-signup` in your Documents. Everything Claude builds will go there.
 
-<div class="video-card">
+<details class="video-card">
+<summary>Video: Claude Code in two minutes · 1 min 20, in French</summary>
 
-[Video: Claude Code in two minutes · 1 min 20, in French](training.md#1-claude-code-in-two-minutes)
+Chapter 1 of 11 of the Compagnon training. Like each chapter, it ends with an exercise to do yourself and what to remember.
 
-</div>
+<video controls preload="none" width="1920" height="1080" aria-label="Claude Code in two minutes" poster="https://mairistem.github.io/compagnon/videos/compagnon-c1.jpg" src="https://mairistem.github.io/compagnon/videos/compagnon-c1.mp4"><a href="https://mairistem.github.io/compagnon/videos/compagnon-c1.mp4" hreflang="fr">Download the video “Claude Code in two minutes”</a></video>
+
+[Claude Code in two minutes: summary and the whole training](training.md#1-claude-code-in-two-minutes)
+
+</details>
 
 ## 1. Install Compagnon
 
-<div class="video-card">
+<details class="video-card">
+<summary>Video: Installing and preparing the project · 1 min 27, in French</summary>
 
-[Video: Installing and preparing the project · 1 min 27, in French](training.md#3-installing-and-preparing-the-project)
+Chapter 3 of 11 of the Compagnon training. Like each chapter, it ends with an exercise to do yourself and what to remember.
 
-</div>
+<video controls preload="none" width="1920" height="1080" aria-label="Installing and preparing the project" poster="https://mairistem.github.io/compagnon/videos/compagnon-c3.jpg" src="https://mairistem.github.io/compagnon/videos/compagnon-c3.mp4"><a href="https://mairistem.github.io/compagnon/videos/compagnon-c3.mp4" hreflang="fr">Download the video “Installing and preparing the project”</a></video>
+
+[Installing and preparing the project: summary and the whole training](training.md#3-installing-and-preparing-the-project)
+
+</details>
 
 Open a terminal: on macOS, the Terminal app (press Cmd + Space, type
 "Terminal", then Enter); on Windows, PowerShell. Copy the line for your

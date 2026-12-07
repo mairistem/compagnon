@@ -779,6 +779,69 @@ pub fn video_files(md: &str) -> Vec<&str> {
         .collect()
 }
 
+/// How a player must be named, so that a screen reader tells the videos of
+/// a page apart.
+#[derive(Debug, Clone, Copy)]
+enum PlayerName<'a> {
+    /// On the training page, by the title in its figure's caption, whose id
+    /// `aria-labelledby` names.
+    LabelledBy(&'a str),
+    /// In a card, whose page holds no such caption, by its own
+    /// `aria-label`.
+    Label(&'a str),
+}
+
+/// What is wrong with one player, `video` running from `<video` to
+/// `</video>`, titled `title`: what makes it a player that waits to be
+/// played, shows its title card, carries its name, offers its file to a
+/// browser that cannot play it, and in English says the file is French.
+fn player_problems(video: &str, name: PlayerName, title: &str, lang: Lang) -> Vec<String> {
+    let mut problems = Vec::new();
+    let video_tag = &video[..video.find('>').unwrap_or(video.len())];
+    let src = attribute(video_tag, "src").unwrap_or("");
+    if !src.starts_with(VIDEOS_BASE) {
+        problems.push("its src is not on the documentation site".to_string());
+    }
+    if !video_tag.split_whitespace().any(|w| w == "controls") {
+        problems.push("the player has no controls".to_string());
+    }
+    if attribute(video_tag, "preload") != Some("none") {
+        problems.push("the player does not wait to be played (preload=\"none\")".to_string());
+    }
+    let poster = format!("{}.jpg", src.strip_suffix(".mp4").unwrap_or(src));
+    if attribute(video_tag, "poster") != Some(poster.as_str()) {
+        problems.push(format!("the player shows no poster, {poster}"));
+    }
+    let named = match name {
+        PlayerName::LabelledBy(id) => attribute(video_tag, "aria-labelledby") == Some(id),
+        PlayerName::Label(label) => {
+            attribute(video_tag, "aria-label") == Some(label)
+                && attribute(video_tag, "aria-labelledby").is_none()
+        }
+    };
+    if !named {
+        problems.push("the player is not named by its title".to_string());
+    }
+    let fallback = between(video, "<a ", "</a>").unwrap_or("");
+    if !fallback.contains(&format!("href=\"{src}\"")) || !fallback.contains(title) {
+        problems.push(
+            "no link to the file naming the video, for a browser that cannot play it".to_string(),
+        );
+    }
+    // The media's language goes on the link to it: a `lang` on the player
+    // would declare its English name and fallback French.
+    if lang == Lang::En
+        && (!fallback.contains("hreflang=\"fr\"") || attribute(video_tag, "lang").is_some())
+    {
+        problems.push(
+            "it does not say that the video is in French \
+             (hreflang=\"fr\" on its link, no lang on the player)"
+                .to_string(),
+        );
+    }
+    problems
+}
+
 /// What is wrong with each video figure of `md`: what a reader needs is
 /// missing — the title naming the figure and the player, the duration, the
 /// summary, a player that loads nothing before it is played, a link for a
@@ -795,24 +858,14 @@ pub fn video_problems(md: &str, lang: Lang) -> Vec<String> {
             file
         };
         let mut problem = |what: &str| problems.push(format!("{name}: {what}"));
-        let Some(video) = between(figure, "<video", "</video>") else {
+        let Some(start) = figure.find("<video") else {
             problem("no <video> element");
             continue;
         };
-        if !src.starts_with(VIDEOS_BASE) {
-            problem("its src is not on the documentation site");
-        }
-        let video_tag = &video[..video.find('>').unwrap_or(video.len())];
-        if !video_tag.split_whitespace().any(|w| w == "controls") {
-            problem("the player has no controls");
-        }
-        if attribute(video_tag, "preload") != Some("none") {
-            problem("the player does not wait to be played (preload=\"none\")");
-        }
-        let poster = format!("{}.jpg", src.strip_suffix(".mp4").unwrap_or(src));
-        if attribute(video_tag, "poster") != Some(poster.as_str()) {
-            problem(&format!("the player shows no poster, {poster}"));
-        }
+        let end = figure[start..]
+            .find("</video>")
+            .map_or(figure.len(), |i| start + i);
+        let video = &figure[start..end];
         let caption = between(figure, "<figcaption>", "</figcaption>").unwrap_or("");
         let id = between(caption, "class=\"video-title\" id=\"", "\"");
         let title = between(caption, "class=\"video-title\"", "</span>")
@@ -824,14 +877,11 @@ pub fn video_problems(md: &str, lang: Lang) -> Vec<String> {
             continue;
         };
         let figure_tag = &figure[..figure.find('>').unwrap_or(figure.len())];
-        if attribute(figure_tag, "aria-labelledby") != Some(id)
-            || attribute(video_tag, "aria-labelledby") != Some(id)
-        {
-            problem("the figure and the player are not named by its title");
+        if attribute(figure_tag, "aria-labelledby") != Some(id) {
+            problem("the figure is not named by its title");
         }
-        let fallback = between(video, "<a ", "</a>").unwrap_or("");
-        if !fallback.contains(&format!("href=\"{src}\"")) || !fallback.contains(title) {
-            problem("no link to the file naming the video, for a browser that cannot play it");
+        for what in player_problems(video, PlayerName::LabelledBy(id), title, lang) {
+            problem(&what);
         }
         match TRAINING_VIDEOS.iter().find(|(f, _)| *f == file) {
             Some((_, duration)) if caption.contains(&duration_label(duration)) => {}
@@ -848,17 +898,8 @@ pub fn video_problems(md: &str, lang: Lang) -> Vec<String> {
                 "its summary holds fewer than {VIDEO_SUMMARY_MIN_WORDS} words"
             ));
         }
-        // The media's language goes on the link to it: a `lang` on the
-        // player would declare its English name and fallback French.
-        if lang == Lang::En
-            && (!caption.contains("in French")
-                || !fallback.contains("hreflang=\"fr\"")
-                || attribute(video_tag, "lang").is_some())
-        {
-            problem(
-                "it does not say that the video is in French \
-                 (figcaption, hreflang=\"fr\" on its link, no lang on the player)",
-            );
+        if lang == Lang::En && !caption.contains("in French") {
+            problem("its figcaption does not say that the video is in French");
         }
     }
     problems
@@ -866,14 +907,15 @@ pub fn video_problems(md: &str, lang: Lang) -> Vec<String> {
 
 /// Where the players depart from the training page: the twelve videos must
 /// be in `training.md` of the edition, in the training's order, each under
-/// a `### ` heading of its own, and no other chapter holds a player.
-/// `chapters` is the edition's `(path, markdown)` list.
+/// a `### ` heading of its own, and no other chapter holds a player outside
+/// a video card. `chapters` is the edition's `(path, markdown)` list.
 pub fn video_placement_problems(chapters: &[(&str, &str)]) -> Vec<String> {
     let mut problems = Vec::new();
     for (path, md) in chapters {
-        if *path != TRAINING_PAGE && md.contains("<video") {
+        if *path != TRAINING_PAGE && without_video_cards(md).contains("<video") {
             problems.push(format!(
-                "{path} holds a video player, which belongs in {TRAINING_PAGE}"
+                "{path} holds a video player outside a video card, \
+                 which belongs in {TRAINING_PAGE}"
             ));
         }
     }
@@ -961,30 +1003,91 @@ fn title_without_number(heading: &str) -> &str {
         .map_or(heading, |(_, title)| title)
 }
 
-/// The `(text, target)` of the link of each `<div class="video-card">` of
-/// `md`, in order.
-pub fn video_cards(md: &str) -> Vec<(&str, &str)> {
+/// The opening of a video card, as the manual renderer reads it: the
+/// "Under the hood" checks leave these `<details>` blocks alone.
+pub const VIDEO_CARD_OPENING: &str = crate::docs::VIDEO_CARD_OPENING;
+
+/// A video card of a chapter, as `video_cards` reads it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct VideoCard<'a> {
+    /// The whole block, from `<details` to `</details>`.
+    pub block: &'a str,
+    /// The `<summary>` text, the card's line when closed.
+    pub summary: &'a str,
+    /// The text of the link that follows the player.
+    pub text: &'a str,
+    /// The target of that link.
+    pub target: &'a str,
+}
+
+/// The video cards of `md`, in order.
+pub fn video_cards(md: &str) -> Vec<VideoCard<'_>> {
     let mut out = Vec::new();
     let mut from = 0;
-    while let Some(start) = md[from..]
-        .find("<div class=\"video-card\">")
-        .map(|i| from + i)
-    {
-        let end = md[start..].find("</div>").map_or(md.len(), |i| start + i);
+    while let Some(start) = md[from..].find(VIDEO_CARD_OPENING).map(|i| from + i) {
+        let end = md[start..]
+            .find("</details>")
+            .map_or(md.len(), |i| start + i + "</details>".len());
         let block = &md[start..end];
-        let text = between(block, "[", "](").unwrap_or("");
-        let target = between(block, "](", ")").unwrap_or("");
-        out.push((text, target));
+        let summary = between(block, "<summary>", "</summary>")
+            .unwrap_or("")
+            .trim();
+        // The training link comes after the player, whose fallback link is
+        // HTML, not Markdown.
+        let after = block.split_once("</video>").map_or(block, |(_, rest)| rest);
+        let text = between(after, "[", "](").unwrap_or("");
+        let target = between(after, "](", ")").unwrap_or("");
+        out.push(VideoCard {
+            block,
+            summary,
+            text,
+            target,
+        });
         from = end;
     }
     out
 }
 
+/// The sentence a card holds before its player, placing video
+/// `compagnon-c<chapter>.mp4` in the training: chapter 0, the introduction,
+/// has no exercise.
+pub fn card_context(chapter: &str, lang: Lang) -> String {
+    match (lang, chapter) {
+        (Lang::En, "0") => {
+            "The introduction of the Compagnon training: it presents its eleven chapters."
+                .to_string()
+        }
+        (Lang::Fr, "0") => {
+            "L'introduction de la formation Compagnon : elle présente ses onze chapitres."
+                .to_string()
+        }
+        (Lang::En, n) => format!(
+            "Chapter {n} of 11 of the Compagnon training. Like each chapter, it ends \
+             with an exercise to do yourself and what to remember."
+        ),
+        (Lang::Fr, n) => format!(
+            "Chapitre {n} sur 11 de la formation Compagnon. Comme chaque chapitre, il \
+             se termine par un exercice à faire vous-même et par ce qu'il faut retenir."
+        ),
+    }
+}
+
+/// `md` without its video cards.
+fn without_video_cards(md: &str) -> String {
+    let mut out = md.to_string();
+    for card in video_cards(md) {
+        out = out.replacen(card.block, "", 1);
+    }
+    out
+}
+
 /// Where the video cards depart from the table: each video has exactly one
-/// card in the edition, in the chapter `VIDEO_CARDS` gives it, whose link
-/// opens the heading above that video on the training page and whose text
-/// gives the video's title and duration ("Video: <title> · <duration>, in
-/// French", « En vidéo : <titre> · <durée> »). Each problem names its video.
+/// card in the edition, in the chapter `VIDEO_CARDS` gives it, closed, whose
+/// summary gives the video's title and duration ("Video: <title> ·
+/// <duration>, in French", « En vidéo : <titre> · <durée> »), whose single
+/// player plays that video as the training page does, named by its title,
+/// and whose link, naming the video, opens the heading above it on the
+/// training page. Each problem names its video.
 pub fn video_card_problems(chapters: &[(&str, &str)], lang: Lang) -> Vec<String> {
     let mut problems = Vec::new();
     let page = chapters
@@ -1000,30 +1103,31 @@ pub fn video_card_problems(chapters: &[(&str, &str)], lang: Lang) -> Vec<String>
             continue;
         };
         let opens = format!("{TRAINING_PAGE}#{}", anchor.slug);
-        let cards: Vec<(&str, &str, &str)> = chapters
+        let cards: Vec<(&str, VideoCard)> = chapters
             .iter()
             .flat_map(|(path, md)| {
                 video_cards(md)
                     .into_iter()
-                    .filter(|(_, link)| link.ends_with(&opens))
-                    .map(move |(text, link)| (*path, text, link))
+                    .filter(|card| card.target.ends_with(&opens))
+                    .map(move |card| (*path, card))
             })
             .collect();
-        let [(path, text, link)] = cards.as_slice() else {
+        let [(path, card)] = cards.as_slice() else {
             problems.push(format!(
                 "{file}: {} card(s) open it, expected one in {home}",
                 cards.len()
             ));
             continue;
         };
+        let mut problem = |what: String| problems.push(format!("{file}: {what}"));
         if path != &home {
-            problems.push(format!("{file}: its card is in {path}, expected in {home}"));
+            problem(format!("its card is in {path}, expected in {home}"));
             continue;
         }
         // The link is relative to the chapter, as mdBook resolves it.
         let target = format!("{}{opens}", "../".repeat(home.matches('/').count()));
-        if *link != target {
-            problems.push(format!("{file}: its card links {link}, expected {target}"));
+        if card.target != target {
+            problem(format!("its card links {}, expected {target}", card.target));
             continue;
         }
         let title = title_without_number(&anchor.heading);
@@ -1031,14 +1135,63 @@ pub fn video_card_problems(chapters: &[(&str, &str)], lang: Lang) -> Vec<String>
             .iter()
             .find(|(f, _)| *f == file)
             .map_or(String::new(), |(_, d)| duration_label(d));
-        let expected = match lang {
-            Lang::En => format!("Video: {title} · {duration}, in French"),
-            Lang::Fr => format!("En vidéo : {title} · {duration}"),
+        let (summary, text) = match lang {
+            Lang::En => (
+                format!("Video: {title} · {duration}, in French"),
+                format!("{title}: summary and the whole training"),
+            ),
+            Lang::Fr => (
+                format!("En vidéo : {title} · {duration}"),
+                format!("{title} : le résumé et toute la formation"),
+            ),
         };
-        if *text != expected {
-            problems.push(format!(
-                "{file}: its card reads “{text}”, expected “{expected}”"
+        // Chapters 1 to 11 each end on an exercise for the trainee: the
+        // card says so before the reader plays it.
+        let chapter = file
+            .strip_prefix("compagnon-c")
+            .and_then(|n| n.strip_suffix(".mp4"))
+            .unwrap_or("");
+        let context = card_context(chapter, lang);
+        let before_player = card.block.split("<video").next().unwrap_or("");
+        if !before_player.contains(&context) {
+            problem(format!(
+                "its card does not place it in the training, “{context}”"
             ));
+        }
+        let opening = &card.block[..card.block.find('>').unwrap_or(card.block.len())];
+        if opening
+            .split_whitespace()
+            .any(|w| w == "open" || w.starts_with("open="))
+        {
+            problem("its card is open by default".to_string());
+        }
+        if card.summary != summary {
+            problem(format!(
+                "its card reads “{}”, expected “{summary}”",
+                card.summary
+            ));
+        }
+        if card.text != text {
+            problem(format!(
+                "its card's link reads “{}”, expected “{text}”",
+                card.text
+            ));
+        }
+        let players = card.block.matches("<video").count();
+        let Some(start) = card.block.find("<video").filter(|_| players == 1) else {
+            problem(format!("its card holds {players} player(s), expected one"));
+            continue;
+        };
+        let end = card.block[start..]
+            .find("</video>")
+            .map_or(card.block.len(), |i| start + i);
+        let video = &card.block[start..end];
+        let src = tag_attribute(video, "video", "src").unwrap_or("");
+        if src != format!("{VIDEOS_BASE}{file}") {
+            problem(format!("its card plays {src}"));
+        }
+        for what in player_problems(video, PlayerName::Label(title), title, lang) {
+            problem(format!("its card's player: {what}"));
         }
     }
     problems
@@ -1244,8 +1397,21 @@ pub fn shell_blocks(md: &str) -> Vec<String> {
 pub fn details_problems(md: &str, prefix: &str) -> Vec<String> {
     let mut problems = Vec::new();
     let mut summaries: Vec<String> = Vec::new();
+    // A video card is a `<details>` block too, with its own summary, which
+    // `video_card_problems` checks.
+    let mut in_card = false;
     for line in md.lines() {
         let t = line.trim();
+        if t.starts_with(VIDEO_CARD_OPENING) {
+            in_card = true;
+            continue;
+        }
+        if t.starts_with("</details>") {
+            in_card = false;
+        }
+        if in_card {
+            continue;
+        }
         if t.starts_with("<details") && t.contains("open") {
             problems.push(format!("open by default: {t}"));
         }
@@ -2761,21 +2927,53 @@ mod tests {
         page
     }
 
+    /// A video card as the chapters of `lang` write it: `file` played under
+    /// `title`, its link to `target` on the training page.
+    fn video_card(file: &str, title: &str, duration: &str, target: &str, lang: Lang) -> String {
+        let src = format!("{VIDEOS_BASE}{file}");
+        let poster = src.replace(".mp4", ".jpg");
+        let (summary, hreflang, text) = match lang {
+            Lang::En => (
+                format!("Video: {title} · {duration}, in French"),
+                " hreflang=\"fr\"",
+                format!("{title}: summary and the whole training"),
+            ),
+            Lang::Fr => (
+                format!("En vidéo : {title} · {duration}"),
+                "",
+                format!("{title} : le résumé et toute la formation"),
+            ),
+        };
+        let chapter = file
+            .strip_prefix("compagnon-c")
+            .and_then(|n| n.strip_suffix(".mp4"))
+            .unwrap();
+        let context = card_context(chapter, lang);
+        format!(
+            "<details class=\"video-card\">\n\
+             <summary>{summary}</summary>\n\n\
+             {context}\n\n\
+             <video controls preload=\"none\" src=\"{src}\" poster=\"{poster}\" aria-label=\"{title}\">\
+             <a href=\"{src}\"{hreflang}>{title} (video)</a></video>\n\n\
+             [{text}]({target})\n\n\
+             </details>\n"
+        )
+    }
+
     /// The cards of the table, each in its chapter, as `lang` writes them.
     fn card_chapters(lang: Lang) -> Vec<(&'static str, String)> {
         let mut chapters: Vec<(&'static str, String)> = Vec::new();
         for (i, (file, home)) in VIDEO_CARDS.iter().enumerate() {
             let (_, duration) = TRAINING_VIDEOS.iter().find(|(f, _)| f == file).unwrap();
-            let duration = duration_label(duration);
-            let text = match lang {
-                Lang::En => format!("Video: Title {i} · {duration}, in French"),
-                Lang::Fr => format!("En vidéo : Title {i} · {duration}"),
-            };
             let up = "../".repeat(home.matches('/').count());
             // `{i}-title-{i}` is the slug mdBook gives the heading
             // `### {i}. Title {i}` that `training_page` writes.
-            let card = format!(
-                "<div class=\"video-card\">\n\n[{text}]({up}training.md#{i}-title-{i})\n\n</div>\n"
+            let card = video_card(
+                file,
+                &format!("Title {i}"),
+                &duration_label(duration),
+                &format!("{up}training.md#{i}-title-{i}"),
+                lang,
             );
             match chapters.iter_mut().find(|(p, _)| p == home) {
                 Some((_, md)) => md.push_str(&card),
@@ -2809,7 +3007,14 @@ mod tests {
 
     #[test]
     fn a_player_outside_the_training_page_or_out_of_order_is_caught() {
-        let mut chapters = card_chapters(Lang::Fr);
+        // Every chapter of `card_chapters` holds cards, each with a player:
+        // those pass.
+        let cards = card_chapters(Lang::Fr);
+        assert_eq!(
+            video_placement_problems(&borrow(&cards)),
+            Vec::<String>::new()
+        );
+        let mut chapters = cards;
         chapters[0]
             .1
             .push_str(&video_figure("compagnon-c0.mp4", "T", "1 min 04", Lang::Fr));
@@ -2861,13 +3066,19 @@ mod tests {
     #[test]
     fn a_card_in_another_chapter_is_caught() {
         let mut chapters = card_chapters(Lang::Fr);
-        let card = "<div class=\"video-card\">\n\n[En vidéo : Title 0 · 1 min 04](training.md#0-title-0)\n\n</div>\n";
+        let card = video_card(
+            "compagnon-c0.mp4",
+            "Title 0",
+            "1 min 04",
+            "training.md#0-title-0",
+            Lang::Fr,
+        );
         let intro = chapters
             .iter_mut()
             .find(|(p, _)| *p == "introduction.md")
             .unwrap();
-        intro.1 = intro.1.replace(card, "");
-        chapters.push(("faq.md", card.to_string()));
+        intro.1 = intro.1.replace(&card, "");
+        chapters.push(("faq.md", card));
         assert_eq!(
             video_card_problems(&borrow(&chapters), Lang::Fr),
             ["compagnon-c0.mp4: its card is in faq.md, expected in introduction.md"]
@@ -2883,6 +3094,95 @@ mod tests {
             problems
                 .iter()
                 .any(|p| p.starts_with("compagnon-c0.mp4") && p.contains("in French")),
+            "{problems:?}"
+        );
+    }
+
+    #[test]
+    fn the_theme_pauses_a_video_when_its_card_closes() {
+        let script = include_str!("../../../docs/theme/mairistem.js");
+        let handler = script
+            .split_once("querySelectorAll('details.video-card')")
+            .map(|(_, rest)| rest)
+            .expect("the theme script handles the video cards");
+        let handler = &handler[..handler.find("});\n  });").expect("a closed handler")];
+        assert!(handler.contains("addEventListener('toggle'"), "{handler}");
+        assert!(handler.contains("if (card.open) { return; }"), "{handler}");
+        assert!(handler.contains("video.pause()"), "{handler}");
+    }
+
+    #[test]
+    fn a_video_card_is_not_taken_for_an_under_the_hood_block() {
+        let card = video_card(
+            "compagnon-c5.mp4",
+            "Lire le plan",
+            "1 min 54",
+            "../training.md#5-lire-le-plan",
+            Lang::Fr,
+        );
+        let chapter = format!("# Relire un plan\n\nUn mot.\n\n{card}\nDeux mots.\n");
+        assert_eq!(
+            details_problems(&chapter, "Sous le capot"),
+            Vec::<String>::new()
+        );
+        // Its summary, fallback link and training link are not counted.
+        assert_eq!(
+            prose_words(&chapter),
+            prose_words("# Relire un plan\n\nUn mot.\n\nDeux mots.\n")
+        );
+        assert_eq!(word_cap_problems(&chapter, 7), Vec::<String>::new());
+    }
+
+    #[test]
+    fn a_card_playing_another_video_or_loading_it_early_is_caught() {
+        let mut en = card_chapters(Lang::En);
+        let build = en
+            .iter_mut()
+            .find(|(p, _)| *p == "guides/build-and-file.md")
+            .unwrap();
+        // The first card of the chapter is c7's; make it play c8.
+        build.1 = build.1.replacen("compagnon-c7.", "compagnon-c8.", 3);
+        let problems = video_card_problems(&borrow(&en), Lang::En);
+        assert!(
+            problems
+                .iter()
+                .any(|p| p.starts_with("compagnon-c7.mp4: its card plays") && p.contains("c8")),
+            "{problems:?}"
+        );
+
+        let mut fr = card_chapters(Lang::Fr);
+        let faq = fr.iter_mut().find(|(p, _)| *p == "faq.md").unwrap();
+        faq.1 = faq.1.replace(" preload=\"none\"", "");
+        let problems = video_card_problems(&borrow(&fr), Lang::Fr);
+        assert!(
+            problems
+                .iter()
+                .any(|p| p.starts_with("compagnon-c9.mp4") && p.contains("preload")),
+            "{problems:?}"
+        );
+
+        let mut fr = card_chapters(Lang::Fr);
+        let faq = fr.iter_mut().find(|(p, _)| *p == "faq.md").unwrap();
+        faq.1 = faq.1.replace(&card_context("9", Lang::Fr), "");
+        let problems = video_card_problems(&borrow(&fr), Lang::Fr);
+        assert!(
+            problems
+                .iter()
+                .any(|p| p.starts_with("compagnon-c9.mp4") && p.contains("Chapitre 9 sur 11")),
+            "{problems:?}"
+        );
+
+        // A player copied as is from the training page is named by an id
+        // its card's page does not hold.
+        let mut en = card_chapters(Lang::En);
+        en[0].1 = en[0]
+            .1
+            .replace(" aria-label=\"Title 0\"", " aria-labelledby=\"video-c0\"");
+        let problems = video_card_problems(&borrow(&en), Lang::En);
+        assert!(
+            problems
+                .iter()
+                .any(|p| p.starts_with("compagnon-c0.mp4") && p.contains("not named by its title")),
             "{problems:?}"
         );
     }

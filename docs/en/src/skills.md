@@ -81,11 +81,16 @@ The `/compagnon-…` command is only a shortcut that names the skill
 directly. If Claude picks the wrong skill, or none, say which one you mean
 ("use Compagnon to plan this") or type the shortcut.
 
-<div class="video-card">
+<details class="video-card">
+<summary>Video: The other commands · 1 min 09, in French</summary>
 
-[Video: The other commands · 1 min 09, in French](training.md#10-the-other-commands)
+Chapter 10 of 11 of the Compagnon training. Like each chapter, it ends with an exercise to do yourself and what to remember.
 
-</div>
+<video controls preload="none" width="1920" height="1080" aria-label="The other commands" poster="https://mairistem.github.io/compagnon/videos/compagnon-c10.jpg" src="https://mairistem.github.io/compagnon/videos/compagnon-c10.mp4"><a href="https://mairistem.github.io/compagnon/videos/compagnon-c10.mp4" hreflang="fr">Download the video “The other commands”</a></video>
+
+[The other commands: summary and the whole training](training.md#10-the-other-commands)
+
+</details>
 
 ### To plan a change (`/compagnon-propose`)
 

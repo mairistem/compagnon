@@ -138,6 +138,16 @@ closed by default, whose `<summary>` reads "Video: <title> · <duration>, in
 French" in English and « En vidéo : <titre> · <durée> » in French, and
 which holds, in this order:
 
+- a sentence that places the video in the training, so that a reader who
+  plays it is not surprised by how it ends: "Chapter <n> of 11 of the
+  Compagnon training. Like each chapter, it ends with an exercise to do
+  yourself and what to remember." (« Chapitre <n> sur 11 de la formation
+  Compagnon. Comme chaque chapitre, il se termine par un exercice à faire
+  vous-même et par ce qu'il faut retenir. »), `<n>` being the number of
+  `compagnon-c<n>.mp4`; for `compagnon-c0.mp4`, which has no exercise,
+  "The introduction of the Compagnon training: it presents its eleven
+  chapters." (« L'introduction de la formation Compagnon : elle présente
+  ses onze chapitres. »);
 - the video's player, as on the training page: a `<video>` element with
   `controls` and `preload="none"`, whose `src` and `poster` are the video's
   file and title card on the documentation site, named by the video's
@@ -179,6 +189,8 @@ counted in a chapter's word cap.
 - **THEN** each of the twelve cards appears exactly once per edition, in
   the chapter the table gives, closed, its summary giving its title and
   duration
+- **AND** before its player, it holds the sentence that places its video
+  in the training
 - **AND** it holds the `<video controls preload="none">` of its own video,
   named by its title, with its poster and fallback link
 - **AND** its link opens the heading of its video on the training page
@@ -194,7 +206,8 @@ counted in a chapter's word cap.
 
 - **GIVEN** an English `guides/build-and-file.md` whose card "Video:
   Building" plays `compagnon-c8.mp4`, and a French `faq.md` whose card
-  player has no `preload="none"`
+  player has no `preload="none"`, and a French `faq.md` whose card does
+  not say that its video is chapter 9 of the training
 - **WHEN** the check runs on them
 - **THEN** each fails naming its video and its edition
 

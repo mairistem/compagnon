@@ -30,11 +30,16 @@ You asked in your own words; Claude planned, waited, then built.
 
 </div>
 
-<div class="video-card">
+<details class="video-card">
+<summary>Video: Introduction · 1 min 04, in French</summary>
 
-[Video: Introduction · 1 min 04, in French](training.md#introduction)
+The introduction of the Compagnon training: it presents its eleven chapters.
 
-</div>
+<video controls preload="none" width="1920" height="1080" aria-label="Introduction" poster="https://mairistem.github.io/compagnon/videos/compagnon-c0.jpg" src="https://mairistem.github.io/compagnon/videos/compagnon-c0.mp4"><a href="https://mairistem.github.io/compagnon/videos/compagnon-c0.mp4" hreflang="fr">Download the video “Introduction”</a></video>
+
+[Introduction: summary and the whole training](training.md#introduction)
+
+</details>
 
 ## Who decides
 

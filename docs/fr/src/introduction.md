@@ -31,11 +31,16 @@ Vous avez demandé avec vos mots ; Claude a planifié, attendu, puis construit.
 
 </div>
 
-<div class="video-card">
+<details class="video-card">
+<summary>En vidéo : Introduction · 1 min 04</summary>
 
-[En vidéo : Introduction · 1 min 04](training.md#introduction)
+L'introduction de la formation Compagnon : elle présente ses onze chapitres.
 
-</div>
+<video controls preload="none" width="1920" height="1080" aria-label="Introduction" poster="https://mairistem.github.io/compagnon/videos/compagnon-c0.jpg" src="https://mairistem.github.io/compagnon/videos/compagnon-c0.mp4"><a href="https://mairistem.github.io/compagnon/videos/compagnon-c0.mp4">Télécharger la vidéo « Introduction »</a></video>
+
+[Introduction : le résumé et toute la formation](training.md#introduction)
+
+</details>
 
 ## Qui décide
 

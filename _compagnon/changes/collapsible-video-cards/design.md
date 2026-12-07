@@ -37,12 +37,20 @@ deployment; pausing one video when another starts; transcripts.
 <details class="video-card">
 <summary>En vidéo : Lire le plan · 1 min 54</summary>
 
+Chapitre 5 sur 11 de la formation Compagnon. Comme chaque chapitre, il se termine par un exercice à faire vous-même et par ce qu'il faut retenir.
+
 <video controls preload="none" src="https://mairistem.github.io/compagnon/videos/compagnon-c5.mp4" poster="https://mairistem.github.io/compagnon/videos/compagnon-c5.jpg" aria-label="Lire le plan"><a href="https://mairistem.github.io/compagnon/videos/compagnon-c5.mp4">Lire le plan (vidéo)</a></video>
 
 [Lire le plan : le résumé et toute la formation](../training.md#5-lire-le-plan)
 
 </details>
 ```
+
+The sentence above the player says which chapter of the training the
+video is, because each of chapters 1 to 11 ends on an exercise addressed
+to a trainee ("À vous") and a recap: a reader who came for one answer is
+told so before pressing play. The introduction, chapter 0, has no exercise
+and says so differently.
 
 The player takes the `src`, `poster`, `controls`, `preload="none"` and
 fallback link of the video's player on `training.md` (in English, the

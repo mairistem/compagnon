@@ -109,11 +109,16 @@ Claude Code.
 
 A failing test, a refused archive, an update notice: Claude stops and lets you decide.
 
-<div class="video-card">
+<details class="video-card">
+<summary>Video: When it gets stuck · 1 min 14, in French</summary>
 
-[Video: When it gets stuck · 1 min 14, in French](training.md#9-when-it-gets-stuck)
+Chapter 9 of 11 of the Compagnon training. Like each chapter, it ends with an exercise to do yourself and what to remember.
 
-</div>
+<video controls preload="none" width="1920" height="1080" aria-label="When it gets stuck" poster="https://mairistem.github.io/compagnon/videos/compagnon-c9.jpg" src="https://mairistem.github.io/compagnon/videos/compagnon-c9.mp4"><a href="https://mairistem.github.io/compagnon/videos/compagnon-c9.mp4" hreflang="fr">Download the video “When it gets stuck”</a></video>
+
+[When it gets stuck: summary and the whole training](training.md#9-when-it-gets-stuck)
+
+</details>
 
 ## Go further
 

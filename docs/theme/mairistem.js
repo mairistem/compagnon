@@ -10,6 +10,8 @@
  *   href in index.hbs).
  * - Interface strings added by mdBook's scripts (copy button, search
  *   results header) in French in the French book.
+ * - Video cards: closing a card pauses its video, which a closed
+ *   <details> only hides.
  */
 (function () {
   'use strict';
@@ -168,5 +170,15 @@
       if (/^\s+⎿/.test(line)) { return '<span class="cc-res">' + escape(line) + '</span>'; }
       return escape(line);
     }).join('\n');
+  });
+
+  // Video cards -------------------------------------------------------------
+  // A closed <details> hides its player but lets it play on, out of sight:
+  // pause it, whether the card was closed by a click or from the keyboard.
+  document.querySelectorAll('details.video-card').forEach(function (card) {
+    card.addEventListener('toggle', function () {
+      if (card.open) { return; }
+      card.querySelectorAll('video').forEach(function (video) { video.pause(); });
+    });
   });
 })();

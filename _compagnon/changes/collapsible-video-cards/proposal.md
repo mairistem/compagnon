@@ -11,7 +11,9 @@ their reading.
 
 - Each video card unfolds in place. Closed, it shows the same line as today,
   "Video: <title> · <duration>, in French" (« En vidéo : <titre> ·
-  <durée> »), drawn as a button; opened, it shows the video's player, with
+  <durée> »), drawn as a button; opened, it says which chapter of the
+  training the video is and that, like each chapter, it ends with an
+  exercise to do yourself, then shows the video's player, with
   its title card, and a link to the video's section on the training page,
   where its summary and the rest of the training are. Closing the card
   pauses the video.

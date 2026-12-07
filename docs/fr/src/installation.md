@@ -45,19 +45,29 @@ Deux choses, avant toute commande :
   dossier, par exemple `inscription-evenement` dans vos Documents. Tout ce
   que Claude construit ira là.
 
-<div class="video-card">
+<details class="video-card">
+<summary>En vidéo : Claude Code en deux minutes · 1 min 20</summary>
 
-[En vidéo : Claude Code en deux minutes · 1 min 20](training.md#1-claude-code-en-deux-minutes)
+Chapitre 1 sur 11 de la formation Compagnon. Comme chaque chapitre, il se termine par un exercice à faire vous-même et par ce qu'il faut retenir.
 
-</div>
+<video controls preload="none" width="1920" height="1080" aria-label="Claude Code en deux minutes" poster="https://mairistem.github.io/compagnon/videos/compagnon-c1.jpg" src="https://mairistem.github.io/compagnon/videos/compagnon-c1.mp4"><a href="https://mairistem.github.io/compagnon/videos/compagnon-c1.mp4">Télécharger la vidéo « Claude Code en deux minutes »</a></video>
+
+[Claude Code en deux minutes : le résumé et toute la formation](training.md#1-claude-code-en-deux-minutes)
+
+</details>
 
 ## 1. Installer Compagnon
 
-<div class="video-card">
+<details class="video-card">
+<summary>En vidéo : Installer et préparer le projet · 1 min 27</summary>
 
-[En vidéo : Installer et préparer le projet · 1 min 27](training.md#3-installer-et-préparer-le-projet)
+Chapitre 3 sur 11 de la formation Compagnon. Comme chaque chapitre, il se termine par un exercice à faire vous-même et par ce qu'il faut retenir.
 
-</div>
+<video controls preload="none" width="1920" height="1080" aria-label="Installer et préparer le projet" poster="https://mairistem.github.io/compagnon/videos/compagnon-c3.jpg" src="https://mairistem.github.io/compagnon/videos/compagnon-c3.mp4"><a href="https://mairistem.github.io/compagnon/videos/compagnon-c3.mp4">Télécharger la vidéo « Installer et préparer le projet »</a></video>
+
+[Installer et préparer le projet : le résumé et toute la formation](training.md#3-installer-et-préparer-le-projet)
+
+</details>
 
 Ouvrez un terminal : sur macOS, l'application Terminal (appuyez sur
 Cmd + Espace, tapez « Terminal », puis Entrée) ; sur Windows, PowerShell
