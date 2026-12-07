@@ -131,3 +131,117 @@ history:
   - status: fixed
     by: performance
 ```
+
+## code.review
+
+Mode: isolated.
+Summarized: crates/compagnon-cli/src/docs_checks.rs — its diff holds about 440 changed lines, over the two hundred a reviewer reads verbatim.
+
+### accessibility
+
+No finding.
+
+### performance
+
+No finding.
+
+### newcomer
+
+#### R-newcomer-1 `video_card_problems` grew into one long function, with a `filter` that guards on an unrelated condition
+
+```yaml
+severity: low
+confidence: high
+location: "crates/compagnon-cli/src/docs_checks.rs:1091-1198"
+evidence: |
+        let players = card.block.matches("<video").count();
+        let Some(start) = card.block.find("<video").filter(|_| players == 1) else {
+recommendation: Move the per-card checks into a helper such as `card_content_problems`, leaving the loop to find the card, its chapter and its link target, and write the player-count guard as a plain `if`.
+history:
+  - status: open
+    by: newcomer
+  - status: fixed
+    by: developer
+    ref: fac7d4b
+  - status: fixed
+    by: newcomer
+```
+
+#### R-newcomer-2 The card summary wording is parsed in `docs.rs` and built again in `docs_checks.rs`, with nothing linking the copies
+
+```yaml
+severity: low
+confidence: high
+location: "crates/compagnon-cli/src/docs.rs:120-135"
+evidence: |
+    let line = summary
+        .strip_prefix("Video: ")
+        .or_else(|| summary.strip_prefix("En vidéo : "))
+recommendation: Keep the summary wording in one place (`card_summary`), used by the check and the test helper, name the reader `card_title_and_duration`, and link the two.
+history:
+  - status: open
+    by: newcomer
+  - status: fixed
+    by: developer
+    ref: "fac7d4b — card_summary in docs_checks.rs (the checks are compiled for tests only), read back by the test the_manual_reads_back_each_card_summary"
+  - status: fixed
+    by: newcomer
+```
+
+#### R-newcomer-3 In `without_videos`, the figure branch is inline next to a one-call card branch, and a doc line was patched rather than reflowed
+
+```yaml
+severity: low
+confidence: high
+location: "crates/compagnon-cli/src/docs.rs:137-176"
+evidence: |
+        let (title, duration) = match card_at {
+            Some(c) if figure_at.is_none_or(|f| f < c) => card_title(&md[c..start]),
+recommendation: Extract the figure arm into a function mirroring the card's, move the figcaption format onto it, say that the nearest opening wins, and reflow the doc comment.
+history:
+  - status: open
+    by: newcomer
+  - status: fixed
+    by: developer
+    ref: "fac7d4b — figure_title_and_duration"
+  - status: fixed
+    by: newcomer
+```
+
+#### R-newcomer-4 One test's name covers two of its four scenarios, and `replacen(…, 3)` uses an unexplained count
+
+```yaml
+severity: low
+confidence: high
+location: "crates/compagnon-cli/src/docs_checks.rs:3136-3188"
+evidence: |
+        build.1 = build.1.replacen("compagnon-c7.", "compagnon-c8.", 3);
+recommendation: Split the test into one test per behavior, and limit the replacement to the card's player instead of a count.
+history:
+  - status: open
+    by: newcomer
+  - status: fixed
+    by: developer
+    ref: "fac7d4b — four tests, the replacement limited to the first <video>…</video>"
+  - status: fixed
+    by: newcomer
+```
+
+#### R-newcomer-5 `the_theme_pauses_a_video_when_its_card_closes` depends on the script's formatting, not on its behavior
+
+```yaml
+severity: low
+confidence: high
+location: "crates/compagnon-cli/src/docs_checks.rs:3101-3112"
+evidence: |
+        let handler = &handler[..handler.find("});\n  });").expect("a closed handler")];
+recommendation: Say that the test is a source-text guard, and loosen it to the tokens that carry the behavior, found up to the next section comment.
+history:
+  - status: open
+    by: newcomer
+  - status: fixed
+    by: developer
+    ref: "fac7d4b — the tokens 'toggle', .open and .pause() in the video-card section"
+  - status: fixed
+    by: newcomer
+```
