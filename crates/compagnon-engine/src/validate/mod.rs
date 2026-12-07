@@ -197,7 +197,6 @@ pub fn validate_config(
         message: crate::config::unknown_value_message(
             crate::config::CONFIG_FILE,
             unknown,
-            compagnon_core::apply::ApplyPause::default().as_str(),
             config.compagnon_version.as_deref(),
         ),
     });
@@ -702,7 +701,7 @@ mod tests {
         assert!(!report.has_errors());
     }
 
-    fn unknown_apply_pause_finding(fs: &MemoryFileSystem) -> (ValidateReport, LocatedFinding) {
+    fn the_config_finding(fs: &MemoryFileSystem) -> (ValidateReport, LocatedFinding) {
         let report = validate_all(fs, &env(), &Layout::new("/p"), &config(fs)).unwrap();
         let item = report
             .items
@@ -720,7 +719,7 @@ mod tests {
             "/p/_compagnon/config.yaml",
             "schema: spec-driven\nlanguage: en\napply:\n  pause: task\n",
         );
-        let (report, located) = unknown_apply_pause_finding(&fs);
+        let (report, located) = the_config_finding(&fs);
         let finding = &located.finding;
         assert_eq!(finding.code, "unknown_config_value");
         assert_eq!(finding.severity, Severity::Warning);
@@ -734,12 +733,33 @@ mod tests {
     }
 
     #[test]
+    fn validate_strict_fails_on_an_invalid_size_limit() {
+        let fs = project_with_well_formed_change().with_file(
+            "/p/_compagnon/config.yaml",
+            "schema: spec-driven\nlanguage: en\npropose:\n  split_above:\n    groups: many\n",
+        );
+        let (report, located) = the_config_finding(&fs);
+        let finding = &located.finding;
+        assert_eq!(finding.code, "unknown_config_value");
+        assert_eq!(finding.severity, Severity::Warning);
+        assert_eq!(finding.line, 5);
+        assert!(
+            finding
+                .message
+                .contains("`propose.split_above.groups: many`"),
+            "{}",
+            finding.message
+        );
+        assert!(report.has_warnings(), "`--strict` fails on warnings");
+    }
+
+    #[test]
     fn validate_reports_an_unknown_apply_pause_value_without_failing() {
         let fs = project_with_well_formed_change().with_file(
             "/p/_compagnon/config.yaml",
             "schema: spec-driven\nlanguage: en\napply:\n  pause: task\n",
         );
-        let (report, _) = unknown_apply_pause_finding(&fs);
+        let (report, _) = the_config_finding(&fs);
         assert!(!report.has_errors(), "a plain run exits 0");
     }
 

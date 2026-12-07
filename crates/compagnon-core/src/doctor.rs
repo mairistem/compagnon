@@ -1118,6 +1118,22 @@ mod tests {
     }
 
     #[test]
+    fn an_invalid_size_limit_is_a_doctor_warning() {
+        let checks = evaluate(&DoctorFacts {
+            unknown_config_values: vec!["propose.split_above.groups: many".into()],
+            ..complete()
+        });
+        let keys = check(&checks, "config.keys");
+        assert_eq!(keys.status, CheckStatus::Warning);
+        assert_eq!(keys.code, "unknown_config_value");
+        assert!(
+            keys.message.contains("`propose.split_above.groups: many`"),
+            "{}",
+            keys.message
+        );
+    }
+
+    #[test]
     fn unknown_config_values_are_a_warning() {
         let facts = DoctorFacts {
             unknown_config_values: vec!["apply.pause: task".into()],

@@ -293,7 +293,7 @@ impl ClaudeSettings {
 /// `failIfUnavailable`: a machine without the sandbox fails the case
 /// rather than run it unconfined. The file tools are outside the sandbox;
 /// `acceptEdits` accepts their edits inside the working directory only.
-pub const SANDBOX_SETTINGS: &str = r#"{"sandbox":{"enabled":true,"autoAllowBashIfSandboxed":true,"allowUnsandboxedCommands":false,"failIfUnavailable":true,"network":{"allowedDomains":["api.anthropic.com"]},"credentials":{"envVars":["ANTHROPIC_API_KEY"]}}}"#;
+pub const SANDBOX_SETTINGS: &str = r#"{"sandbox":{"enabled":true,"autoAllowBashIfSandboxed":true,"allowUnsandboxedCommands":false,"failIfUnavailable":true,"network":{"allowedDomains":["api.anthropic.com"]},"credentials":{"envVars":[{"name":"ANTHROPIC_API_KEY","mode":"deny"}]}}}"#;
 
 /// Tools that reach the network outside the sandbox's reach.
 pub const DISALLOWED_TOOLS: &str = "WebFetch WebSearch";
@@ -3056,7 +3056,7 @@ mod tests {
         );
         assert_eq!(
             sandbox["credentials"]["envVars"],
-            json!(["ANTHROPIC_API_KEY"])
+            json!([{ "name": "ANTHROPIC_API_KEY", "mode": "deny" }])
         );
     }
 
