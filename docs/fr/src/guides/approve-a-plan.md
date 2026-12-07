@@ -11,7 +11,7 @@ commenté](example-plan.md) en montre un complet.
 
 <figure class="diagram">
 <div class="scroll">
-<svg viewBox="0 0 760 230" role="img" aria-label="Approuver sur GitHub, la vie de la demande en cinq étapes : 1, le plan est envoyé dans une demande de fusion ; 2, vous commentez ses lignes, et Claude met le plan à jour jusqu'à ce qu'il vous convienne ; 3, vous approuvez la demande ; 4, Claude réalise exactement ce que dit le plan ; 5, l'équipe relit le code.">
+<svg viewBox="0 -8 760 238" role="img" aria-label="Approuver sur GitHub, la vie de la demande en cinq étapes : 1, le plan est envoyé dans une demande de fusion ; 2, vous commentez ses lignes, et Claude met le plan à jour jusqu'à ce qu'il vous convienne ; 3, vous approuvez la demande ; 4, Claude réalise exactement ce que dit le plan ; 5, l'équipe relit le code.">
 <defs><marker id="dg-approve-a-plan-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs>
 <g class="neutral"><rect x="4" y="6" width="752" height="218" rx="14" stroke-width="1.5" class="box"/></g>
 <g class="you"><path d="M226,102 C222,58 80,58 77,98" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#dg-approve-a-plan-arrow)" class="arrow"/></g>

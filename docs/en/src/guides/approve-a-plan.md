@@ -11,7 +11,7 @@ complete one.
 
 <figure class="diagram">
 <div class="scroll">
-<svg viewBox="0 0 760 230" role="img" aria-label="Approving on GitHub, the pull request's timeline in five steps: 1, the plan is pushed in a pull request; 2, you comment on its lines, and Claude updates the plan until it suits you; 3, you approve the request; 4, Claude builds exactly what the plan says; 5, the team reviews the code.">
+<svg viewBox="0 -8 760 238" role="img" aria-label="Approving on GitHub, the pull request's timeline in five steps: 1, the plan is pushed in a pull request; 2, you comment on its lines, and Claude updates the plan until it suits you; 3, you approve the request; 4, Claude builds exactly what the plan says; 5, the team reviews the code.">
 <defs><marker id="dg-approve-a-plan-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs>
 <g class="neutral"><rect x="4" y="6" width="752" height="218" rx="14" stroke-width="1.5" class="box"/></g>
 <g class="you"><path d="M226,102 C222,58 80,58 77,98" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#dg-approve-a-plan-arrow)" class="arrow"/></g>
