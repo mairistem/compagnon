@@ -43,6 +43,37 @@ jobs:
           mkdir -p site/fonts
           cp docs/theme/fonts/*.woff2 docs/theme/fonts/IBM-PLEX-LICENSE.txt site/fonts/
           cp docs/theme/favicon.svg site/
+      # The training's videos and cheat sheet are files of a GitHub release,
+      # not of the repository: copy them into the site, which serves them
+      # from its own address (Safari will not play a release download). A
+      # missing file stops the build, before the upload, so the published
+      # site stays as it was rather than showing players that do not play.
+      - name: Add the training's videos from the formation-v1 release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE: formation-v1
+          BUDGET_MB: "900"
+        run: |
+          set -eu
+          mkdir -p site/videos
+          if ! gh release download "$RELEASE" --repo "$GITHUB_REPOSITORY" \
+              --dir site/videos --pattern 'compagnon-c*.mp4' \
+              --pattern 'compagnon-aide-memoire.pdf'; then
+            echo "::error::release $RELEASE not found or not readable: publish it with the twelve videos and compagnon-aide-memoire.pdf"
+            exit 1
+          fi
+          for n in 0 1 2 3 4 5 6 7 8 9 10 11; do
+            f="site/videos/compagnon-c$n.mp4"
+            [ -s "$f" ] || { echo "::error::missing from $RELEASE: compagnon-c$n.mp4"; exit 1; }
+          done
+          [ -s site/videos/compagnon-aide-memoire.pdf ] \
+            || { echo "::error::missing from $RELEASE: compagnon-aide-memoire.pdf"; exit 1; }
+          size_mb=$(du -sm site | cut -f1)
+          if [ "$size_mb" -gt "$BUDGET_MB" ]; then
+            echo "::error::the site weighs ${size_mb} MB, over its ${BUDGET_MB} MB budget (GitHub Pages allows 1 GB): re-encode the videos for a new release tag"
+            exit 1
+          fi
+          echo "site: ${size_mb} MB of ${BUDGET_MB} MB"
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site

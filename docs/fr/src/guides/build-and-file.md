@@ -1,4 +1,4 @@
-# Réaliser et ranger
+# Réaliser et classer
 
 Une fois le plan approuvé, Claude le réalise tâche par tâche, vérifie
 chacune, relit ce qu'il a écrit, puis range le plan pour que les
@@ -6,7 +6,7 @@ spécifications du projet disent ce qui est désormais vrai.
 
 <figure class="diagram">
 <div class="scroll">
-<svg viewBox="0 0 760 140" role="img" aria-label="Réaliser et ranger en quatre étapes : 1, Claude réalise tâche par tâche, chacune testée ; 2, Claude relit son code d'un œil neuf ; 3, vous vérifiez le résumé et le code ; 4, le plan est rangé et rejoint les spécifications du projet.">
+<svg viewBox="0 0 760 140" role="img" aria-label="Réaliser et classer en quatre étapes : 1, Claude réalise tâche par tâche, chacune testée ; 2, Claude relit son code d'un œil neuf ; 3, vous vérifiez le résumé et le code ; 4, le plan est rangé et rejoint les spécifications du projet.">
 <g stroke-width="2" style="fill:var(--dg-box)">
 <rect x="4" y="16" width="168" height="118" rx="14" style="stroke:var(--dg-claude)"/>
 <rect x="198" y="16" width="168" height="118" rx="14" style="stroke:var(--dg-claude)"/>
@@ -25,14 +25,21 @@ spécifications du projet disent ce qui est désormais vrai.
 </g>
 </svg>
 </div>
-<figcaption>Claude réalise et relit ; vous vérifiez ; ranger garde ce qui est désormais vrai.</figcaption>
+<figcaption>Claude réalise et relit ; vous vérifiez ; classer garde ce qui est désormais vrai.</figcaption>
 </figure>
 
 ## Réaliser
 
+<figure class="video" aria-labelledby="video-c7">
+<figcaption><span class="video-title" id="video-c7">La réalisation</span> · vidéo, 1 min 23</figcaption>
+<p>Claude réalise les tâches une à une, et s'arrête au moindre doute.</p>
+<video controls preload="none" width="1920" height="1080" aria-labelledby="video-c7" src="https://mairistem.github.io/compagnon/videos/compagnon-c7.mp4"><a href="https://mairistem.github.io/compagnon/videos/compagnon-c7.mp4">Télécharger la vidéo « La réalisation »</a></video>
+<p class="video-summary">Après votre accord, Claude prend les tâches dans l'ordre et lance le test de chacune ; une case n'est cochée que si son test réussit. La commande <code>/compagnon-apply</code> existe comme raccourci. Vous suivez l'avancement dans le fichier des tâches. Au moindre doute, Claude s'arrête et vous pose une question, avec ses options, plutôt que de deviner. À la fin, il relit son code, lance tous les tests, cinq tâches sur cinq, et ne classe jamais la modification de lui-même.</p>
+</figure>
+
 Quand le plan vous convient, dites-le :
 
-> Le plan me va, réalise la modification.
+> Le plan est bon, implémente-le.
 
 Claude prend les tâches une à une, dans l'ordre. Après chacune, il lance
 le [test](../glossary.md#test) que la tâche indique, et ne coche la tâche
@@ -45,13 +52,13 @@ et vous donne un résumé court.
 <p class="example-title">Exemple</p>
 
 ```text
-> Le plan me va, réalise-le
+> Le plan est bon, implémente-le
 ⏺ Update(src/theme.ts)
   ⎿ Updated src/theme.ts with 18 additions and 2 removals
 ⏺ Bash(npm test)
   ⎿ ✓ 42 tests passed
 ⏺ 7 tâches sur 7 faites · 2 remarques de relecture, rien à trancher.
-> La modification est terminée, archive-la
+> Le changement est terminé, archive-le
 ⏺ Bash(compagnon archive --change add-dark-mode)
   ⎿ ✓ Archived · moved to _compagnon/changes/archive/2026-11-27-add-dark-mode
 ```
@@ -131,13 +138,13 @@ vérifications en échec ; Claude Approvals peut l'approuver. Compagnon agit
 avant le code et après lui : les deux s'enchaînent, dans cet ordre.
 
 1. Une personne approuve le plan.
-2. « Réalise-le » : Claude réalise, et Compagnon relit le code.
+2. « Implémente-le » : Claude réalise, et Compagnon relit le code.
 3. `/ship` : Claude ouvre la demande de fusion, et PR Steward corrige ce
    que la relecture et les vérifications signalent.
 4. Quand PR Steward a fini, écrivez `@claude stop` dans la demande de
    fusion.
 5. La vérification `compagnon validate --strict` passe de nouveau.
-6. « Archive-la », puis envoyez : la vérification passe aussi sur cet
+6. « Archive-le », puis envoyez : la vérification passe aussi sur cet
    envoi.
 7. Une personne fusionne.
 
@@ -146,7 +153,7 @@ Compagnon, et des spécifications rangées plus tôt ne décriraient pas ces
 modifications.
 
 Si la vérification de Compagnon échoue après les envois de PR Steward,
-redites « réalise-le ». Toutes les tâches étant faites, Claude passe
+redites « implémente-le ». Toutes les tâches étant faites, Claude passe
 directement à sa relecture, lit le code tel qu'il est devenu, et remet à
 jour le compte rendu de relecture. Ne laissez jamais PR Steward modifier
 `review.md`, le plan ou les spécifications : ce que dit un constat, et
@@ -174,9 +181,16 @@ pousser une correction que les spécifications rangées ignoreraient.
 
 ## Archiver
 
+<figure class="video" aria-labelledby="video-c8">
+<figcaption><span class="video-title" id="video-c8">Relire, tester, classer</span> · vidéo, 1 min 19</figcaption>
+<p>Ce qui reste à faire quand Claude a terminé.</p>
+<video controls preload="none" width="1920" height="1080" aria-labelledby="video-c8" src="https://mairistem.github.io/compagnon/videos/compagnon-c8.mp4"><a href="https://mairistem.github.io/compagnon/videos/compagnon-c8.mp4">Télécharger la vidéo « Relire, tester, classer »</a></video>
+<p class="video-summary">Testez d'abord comme un utilisateur. Relisez ensuite le code comme celui d'un collègue : le plan rend cette relecture plus rapide, puisque vous savez ce que le code doit faire. Puis demandez le classement : « Le changement est terminé, archive-le. » Les exigences rejoignent les spécifications du projet, et le plan est archivé et daté ; derrière chaque règle, un plan explique pourquoi. Il reste un geste, et c'est le vôtre : l'enregistrement dans git.</p>
+</figure>
+
 Quand le résultat vous convient :
 
-> La modification est terminée, archive-la.
+> Le changement est terminé, archive-le.
 
 Claude recopie ce que le plan a changé dans les spécifications du projet
 et déplace le plan dans les archives : le projet se souvient désormais

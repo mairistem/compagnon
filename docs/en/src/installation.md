@@ -42,7 +42,21 @@ Two things, before any command:
   you start from an idea. Create it as you would any folder, for example
   `event-signup` in your Documents. Everything Claude builds will go there.
 
+<figure class="video" aria-labelledby="video-c1">
+<figcaption><span class="video-title" id="video-c1">Claude Code in two minutes</span> · video in French, French subtitles, 1 min 20</figcaption>
+<p>What Claude Code is, for those who have never used it.</p>
+<video controls preload="none" width="1920" height="1080" lang="fr" aria-labelledby="video-c1" src="https://mairistem.github.io/compagnon/videos/compagnon-c1.mp4"><a href="https://mairistem.github.io/compagnon/videos/compagnon-c1.mp4">Download the video “Claude Code in two minutes”</a></video>
+<p class="video-summary">Claude Code is a programming assistant installed on your computer, in the project's folder. It reads the files, explains them, proposes modifications and runs the tests. You ask in plain words, "Explain what this file does"; it reads the file, explains it, and asks your permission before any modification: yes, yes without asking again, or no. Everything it changes stays in git. It can misunderstand: that is why Compagnon makes it say what it understood before it touches the code.</p>
+</figure>
+
 ## 1. Install Compagnon
+
+<figure class="video" aria-labelledby="video-c3">
+<figcaption><span class="video-title" id="video-c3">Installing and preparing the project</span> · video in French, French subtitles, 1 min 27</figcaption>
+<p>What you need before starting, then the three commands that prepare a project.</p>
+<video controls preload="none" width="1920" height="1080" lang="fr" aria-labelledby="video-c3" src="https://mairistem.github.io/compagnon/videos/compagnon-c3.mp4"><a href="https://mairistem.github.io/compagnon/videos/compagnon-c3.mp4">Download the video “Installing and preparing the project”</a></video>
+<p class="video-summary">Before starting: Claude Code installed, the project's folder, Compagnon, installed in one line, and your technical contact for the accesses. In the terminal, <code>compagnon init</code> creates Compagnon's folder, installs the skills and the <code>CLAUDE.md</code> file, then recommends configuring Compagnon. The plans' language is then set to French in <code>config.yaml</code> (<code>language: fr</code>). Last, <code>compagnon doctor</code> lists what is missing, with the fix; having no spec yet is normal right after installing.</p>
+</figure>
 
 Open a terminal: on macOS, the Terminal app (press Cmd + Space, type
 "Terminal", then Enter); on Windows, PowerShell. Copy the line for your

@@ -44,6 +44,13 @@ show them to you.
 <figcaption>Inside a plan: four short files, from the why to the tasks. The first is for everyone; the further right, the more technical.</figcaption>
 </figure>
 
+<figure class="video" aria-labelledby="video-c5">
+<figcaption><span class="video-title" id="video-c5">Reading the plan</span> · video in French, French subtitles, 1 min 54</figcaption>
+<p>The plan's four files, who each one is for, and how to spot a missing case.</p>
+<video controls preload="none" width="1920" height="1080" lang="fr" aria-labelledby="video-c5" src="https://mairistem.github.io/compagnon/videos/compagnon-c5.mp4"><a href="https://mairistem.github.io/compagnon/videos/compagnon-c5.mp4">Download the video “Reading the plan”</a></video>
+<p class="video-summary">The plan fits in four short files: the proposal says why, for everyone; the specs give the requirements and scenarios, for those who test; the design explains the technical choices, for developers; the tasks list the steps with their test, for Claude. The video reads each one and spots a forgotten case: the user has already chosen a theme by hand. The plan has already been reviewed by a skeptic and experts, inline or each one isolated; but the reviewer who counts is you.</p>
+</figure>
+
 Your job is not to check the code. It is to check that the plan **solves
 the right problem, in the right way for the people who will use it**: the
 proposal and the specs are where you say so. Claude and the reviewing
@@ -165,6 +172,13 @@ One sentence of yours; Claude changed every part of the plan it concerns.
 </div>
 
 Then read the parts that changed. Repeat until the plan says what you want.
+
+<figure class="video" aria-labelledby="video-c6">
+<figcaption><span class="video-title" id="video-c6">Correcting, then approving</span> · video in French, French subtitles, 1 min 06</figcaption>
+<p>Having the plan corrected in one sentence, then giving your approval.</p>
+<video controls preload="none" width="1920" height="1080" lang="fr" aria-labelledby="video-c6" src="https://mairistem.github.io/compagnon/videos/compagnon-c6.mp4"><a href="https://mairistem.github.io/compagnon/videos/compagnon-c6.mp4">Download the video “Correcting, then approving”</a></video>
+<p class="video-summary">Rather than editing the plan's files by hand, you ask for the correction in one sentence: "In the plan, keep the theme the user chose by hand." Claude updates the proposal, the specs and the tasks, and adds a requirement and a scenario. The oversight is caught before the first line of code. To give your approval: "The plan is good, implement it." As long as the plan is not approved, nothing is built.</p>
+</figure>
 
 ## Approve
 

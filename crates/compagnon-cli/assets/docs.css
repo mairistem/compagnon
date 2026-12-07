@@ -622,6 +622,33 @@ figure.diagram .mono {
   font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
 }
 
+/* A video of the training: in this manual, a link to it on the site, with
+ * its title, its duration and a summary. */
+figure.video {
+  margin: 1.5em 0;
+  display: grid;
+  gap: 8px;
+  border: 1px solid var(--dg-line-soft, rgba(107, 133, 144, .35));
+  border-left: 4px solid #ff5331;
+  border-radius: 14px;
+  background: var(--dg-bg);
+  padding: 14px 16px;
+}
+
+figure.video figcaption {
+  font-size: .92em;
+  color: var(--dg-muted);
+}
+
+figure.video .video-title {
+  font-weight: 700;
+  color: var(--dg-ink);
+}
+
+figure.video p {
+  margin: 0;
+}
+
 /* The steps of a diagram that open to a short explanation. */
 .diagram-steps {
   display: grid;

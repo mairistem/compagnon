@@ -91,6 +91,54 @@ pub fn without_drawings(md: &str) -> String {
     out
 }
 
+/// `md` with each training video turned into a link: every
+/// `<video …>…</video>` element becomes a link to its file whose text says
+/// that it opens the video, with the title and duration its figure's
+/// `<figcaption>` gives. The manual stays self-contained — the link is
+/// followed only on a click — and a terminal reader of `--print` gets an
+/// address instead of a player. A figure without its title is named by
+/// the file.
+pub fn without_videos(md: &str, lang: Lang) -> String {
+    let mut out = String::with_capacity(md.len());
+    let mut from = 0;
+    while let Some(start) = md[from..].find("<video").map(|i| from + i) {
+        let end = md[start..]
+            .find("</video>")
+            .map_or(md.len(), |i| start + i + "</video>".len());
+        let tag = &md[start..md[start..].find('>').map_or(end, |i| start + i)];
+        let src = tag
+            .split_once(" src=\"")
+            .and_then(|(_, rest)| rest.split_once('"'))
+            .map_or("", |(src, _)| src);
+        let figure = md[..start].rfind("<figure").map_or("", |f| &md[f..start]);
+        let caption = figure
+            .split_once("<figcaption>")
+            .and_then(|(_, rest)| rest.split_once("</figcaption>"))
+            .map_or("", |(caption, _)| caption);
+        let title = caption
+            .split_once("class=\"video-title\"")
+            .and_then(|(_, rest)| rest.split_once('>'))
+            .and_then(|(_, rest)| rest.split_once("</span>"))
+            .map(|(title, _)| title.trim())
+            .filter(|title| !title.is_empty());
+        let duration = caption.rsplit_once(", ").map(|(_, d)| d.trim());
+        let name = title.unwrap_or_else(|| src.rsplit('/').next().unwrap_or(src));
+        let text = match (lang, duration) {
+            (Lang::En, Some(d)) => format!("Watch the video: {name} ({d}, in French)"),
+            (Lang::En, None) => format!("Watch the video: {name} (in French)"),
+            (Lang::Fr, Some(d)) => format!("Voir la vidéo : {name} ({d})"),
+            (Lang::Fr, None) => format!("Voir la vidéo : {name}"),
+        };
+        out.push_str(&md[from..start]);
+        out.push_str(&format!(
+            "<a href=\"{src}\"><span aria-hidden=\"true\">▶</span> {text}</a>"
+        ));
+        from = end;
+    }
+    out.push_str(&md[from..]);
+    out
+}
+
 /// The whole documentation of a language as one markdown document.
 ///
 /// Links between chapters (`concepts.md#delta`, `../faq.md`) are rewritten
@@ -239,7 +287,7 @@ pub fn default_output_path(lang: Lang, version: &str) -> PathBuf {
 /// Writes the HTML to the given path. The path's parent must exist — we do
 /// not create a deep directory tree on the user's behalf.
 pub fn write_to(path: &Path, lang: Lang, version: &str) -> io::Result<()> {
-    let html = render_html(&markdown(lang), lang, version);
+    let html = render_html(&without_videos(&markdown(lang), lang), lang, version);
     std::fs::write(path, html)
 }
 
@@ -941,6 +989,55 @@ mod tests {
             "compagnon-init--what-it-does"
         );
         assert_eq!(s.slug("Getting started"), "getting-started-1");
+    }
+
+    #[test]
+    fn print_turns_each_video_into_a_link() {
+        let md = "<figure class=\"video\" aria-labelledby=\"video-c5\">\n\
+                  <figcaption><span class=\"video-title\" id=\"video-c5\">Reading the plan</span> \
+                  · video in French, French subtitles, 1 min 54</figcaption>\n\
+                  <video controls preload=\"none\" src=\"https://x/compagnon-c5.mp4\">\
+                  <a href=\"https://x/compagnon-c5.mp4\">Download</a></video>\n</figure>\n";
+        let printed = without_videos(md, Lang::En);
+        assert!(!printed.contains("<video"), "{printed}");
+        assert!(
+            printed.contains(
+                "<a href=\"https://x/compagnon-c5.mp4\"><span aria-hidden=\"true\">▶</span> \
+                 Watch the video: Reading the plan (1 min 54, in French)</a>"
+            ),
+            "{printed}"
+        );
+        assert!(printed.contains("<figcaption>"), "{printed}");
+    }
+
+    #[test]
+    fn a_video_without_title_still_becomes_a_link() {
+        let md = "<figure class=\"video\">\n<video controls src=\"https://x/compagnon-c7.mp4\"></video>\n</figure>\n";
+        let printed = without_videos(md, Lang::Fr);
+        assert!(!printed.contains("<video"), "{printed}");
+        assert!(
+            printed.contains("Voir la vidéo : compagnon-c7.mp4</a>"),
+            "{printed}"
+        );
+    }
+
+    #[test]
+    fn the_manual_links_to_each_video_and_holds_no_video_element() {
+        for lang in [Lang::En, Lang::Fr] {
+            let md = without_videos(&markdown(lang), lang);
+            let html = render_html(&md, lang, "0.0.0");
+            assert!(!html.contains("<video"), "{}", lang.tag());
+            for (file, _, _) in crate::docs_checks::TRAINING_VIDEOS {
+                let link = format!("<a href=\"{}{file}\">", crate::docs_checks::VIDEOS_BASE);
+                assert_eq!(html.matches(&link).count(), 1, "{} {file}", lang.tag());
+            }
+            assert_eq!(
+                html.matches("<p class=\"video-summary\">").count(),
+                crate::docs_checks::TRAINING_VIDEOS.len(),
+                "{}",
+                lang.tag()
+            );
+        }
     }
 
     #[test]

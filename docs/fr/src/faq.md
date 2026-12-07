@@ -111,6 +111,17 @@ liste chaque code, avec ce qu'il signifie et comment le corriger, ainsi
 que les problèmes courants qui n'ont pas de code, comme des compétences
 qui n'apparaissent pas dans Claude Code.
 
+## Quand ça coince
+
+Un test qui échoue, un archivage refusé, un avis de mise à jour : Claude s'arrête et vous laisse décider.
+
+<figure class="video" aria-labelledby="video-c9">
+<figcaption><span class="video-title" id="video-c9">Quand ça coince</span> · vidéo, 1 min 16</figcaption>
+<p>Trois situations où Claude s'arrête, et ce que vous décidez.</p>
+<video controls preload="none" width="1920" height="1080" aria-labelledby="video-c9" src="https://mairistem.github.io/compagnon/videos/compagnon-c9.mp4"><a href="https://mairistem.github.io/compagnon/videos/compagnon-c9.mp4">Télécharger la vidéo « Quand ça coince »</a></video>
+<p class="video-summary">Un test échoue : Claude s'arrête et explique ; vous décidez de corriger ou de revenir au plan. L'archivage est refusé parce qu'un constat de gravité haute reste ouvert : le corriger, accepter le risque ou le reporter, c'est à vous de trancher. Un avis de mise à jour de Compagnon apparaît : répondez « Mettre à jour maintenant ». Pour tout arrêter, dites-le simplement à Claude. Rien n'est classé ni enregistré sans vous.</p>
+</figure>
+
 ## Pour aller plus loin
 
 - [Codes d'erreur et solutions](reference/errors.md)

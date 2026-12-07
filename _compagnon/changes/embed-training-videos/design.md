@@ -155,12 +155,15 @@ maintainer chose to align on the videos, which are fixed.
   serving the previous one until the next deployment] → The release is
   versioned by its tag; a new cut is a new tag (`formation-v2`) and a
   one-line change of the tag in `docs.yml`.
-- [The videos say things the documentation does not: a `.compagnon` or
-  `compagnon` folder where Compagnon creates `_compagnon/`, and plans
-  "attached to the Jira ticket" while Compagnon only reads Jira] → The
-  summaries describe the product as it is, and the gaps are reported to the
-  maintainer to fix in the videos; the pages are not changed to match an
-  error.
+- [The videos show the planning folder as `.compagnon/`: they film
+  Compagnon 0.8.0, whose change `hidden-planning-root` (not yet merged)
+  moves `_compagnon/` there, while `main` still says `_compagnon/`] → The
+  summaries name no folder ("le dossier de Compagnon"), so the pages hold
+  before and after the move; whichever change merges second only moves its
+  own paths.
+- [A video says what the product does not do: plans "attached to the Jira
+  ticket" while Compagnon only reads Jira] → The summaries describe the
+  product as it is, and the gap is reported to the maintainer.
 - [The skills still suggest « réalise la modification » while the French
   pages teach « implémente-le »] → Both requests work, Claude reading the
   intent; changing the skills' text is a workflow change that decision 0008

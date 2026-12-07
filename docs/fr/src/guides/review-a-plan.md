@@ -45,6 +45,13 @@ ou en demandant à Claude de vous les montrer.
 <figcaption>Dans un plan : quatre fichiers courts, du pourquoi aux tâches. Le premier est pour tous ; plus on va à droite, plus c'est technique.</figcaption>
 </figure>
 
+<figure class="video" aria-labelledby="video-c5">
+<figcaption><span class="video-title" id="video-c5">Lire le plan</span> · vidéo, 1 min 54</figcaption>
+<p>Les quatre fichiers du plan, à qui chacun s'adresse, et comment repérer un cas qui manque.</p>
+<video controls preload="none" width="1920" height="1080" aria-labelledby="video-c5" src="https://mairistem.github.io/compagnon/videos/compagnon-c5.mp4"><a href="https://mairistem.github.io/compagnon/videos/compagnon-c5.mp4">Télécharger la vidéo « Lire le plan »</a></video>
+<p class="video-summary">Le plan tient en quatre fichiers courts : la proposition dit pourquoi, pour tous ; les spécifications donnent les exigences et les scénarios, pour ceux qui testent ; la conception explique les choix techniques, pour les développeurs ; les tâches listent les étapes avec leur test, pour Claude. La vidéo lit chacun et repère un cas oublié : l'utilisateur a déjà choisi son thème à la main. Le plan a déjà été relu par un contradicteur et des experts, en ligne ou chacun isolé ; mais le relecteur qui compte, c'est vous.</p>
+</figure>
+
 Votre rôle n'est pas de vérifier le code. Il est de vérifier que le plan
 **résout le bon problème, de la bonne façon pour ceux qui l'utiliseront** :
 la proposition et les spécifications sont l'endroit où vous le dites.
@@ -179,14 +186,21 @@ Une phrase de votre part ; Claude a modifié chaque partie du plan concernée.
 
 </div>
 
+<figure class="video" aria-labelledby="video-c6">
+<figcaption><span class="video-title" id="video-c6">Corriger, puis approuver</span> · vidéo, 1 min 06</figcaption>
+<p>Faire corriger le plan en une phrase, puis donner votre accord.</p>
+<video controls preload="none" width="1920" height="1080" aria-labelledby="video-c6" src="https://mairistem.github.io/compagnon/videos/compagnon-c6.mp4"><a href="https://mairistem.github.io/compagnon/videos/compagnon-c6.mp4">Télécharger la vidéo « Corriger, puis approuver »</a></video>
+<p class="video-summary">Plutôt que de modifier les fichiers du plan à la main, on demande la correction en une phrase : « Dans le plan, garde le thème choisi à la main par l'utilisateur. » Claude met à jour la proposition, les spécifications et les tâches, et ajoute une exigence et un scénario. L'oubli est rattrapé avant la première ligne de code. Pour donner votre accord : « Le plan est bon, implémente-le. » Tant que le plan n'est pas approuvé, rien n'est construit.</p>
+</figure>
+
 Relisez ensuite les parties modifiées. Recommencez jusqu'à ce que le plan
 dise ce que vous voulez.
 
-## Valider
+## Approuver
 
-Quand le plan vous convient, dites-le : « le plan me va, réalise la
-modification ».
-Claude construit alors exactement ce que dit le plan, et rien d'autre. Si
+Quand le plan vous convient, dites-le : « Le plan est bon,
+implémente-le. »
+Claude réalise alors exactement ce que dit le plan, et rien d'autre. Si
 votre équipe relit le travail sur GitHub, le plan arrive sous
 forme de [demande de fusion](../glossary.md#demande-de-fusion) (pull
 request) : une demande pour l'ajouter au projet. Approuvez-la à cet

@@ -51,6 +51,13 @@ pas de copier-coller, et le plan dit d'où il vient.
 <figcaption>D'un ticket Jira à un plan : vous nommez le ticket, Claude le lit une fois sans le modifier, et le plan le cite dès sa première ligne.</figcaption>
 </figure>
 
+<figure class="video" aria-labelledby="video-c4">
+<figcaption><span class="video-title" id="video-c4">Demander un plan depuis Jira</span> · vidéo, 2 min 05</figcaption>
+<p>Une demande qui nomme un ticket, et ce que Claude en fait.</p>
+<video controls preload="none" width="1920" height="1080" aria-labelledby="video-c4" src="https://mairistem.github.io/compagnon/videos/compagnon-c4.mp4"><a href="https://mairistem.github.io/compagnon/videos/compagnon-c4.mp4">Télécharger la vidéo « Demander un plan depuis Jira »</a></video>
+<p class="video-summary">Une fois la connexion à Jira faite par votre référent technique, on demande : « Prépare un plan pour MP-431. » Claude lit le ticket Jira, en lecture seule, étudie le code, puis crée la modification dans le dossier de Compagnon : proposition, spécifications, conception, tâches. Il ne modifie aucun fichier de l'application, ce que l'on vérifie avec git. La première ligne de la proposition cite le ticket. Sans ticket, décrivez simplement la demande avec vos mots.</p>
+</figure>
+
 <div class="example">
 <p class="example-title">Exemple</p>
 

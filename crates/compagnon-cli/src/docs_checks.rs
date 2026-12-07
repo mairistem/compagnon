@@ -685,8 +685,196 @@ pub fn jira_guide_problems(md: &str) -> Vec<String> {
 }
 
 /// The request that archives a change, as each edition's build guide words
-/// it: English "archive it", French « archive-la ».
-const ARCHIVE_REQUESTS: [&str; 2] = ["archive it", "archive-la"];
+/// it: English "archive it", French « archive-le », as the training says it.
+const ARCHIVE_REQUESTS: [&str; 2] = ["archive it", "archive-le"];
+
+/// Where the documentation site serves the training's videos and its cheat
+/// sheet. The files live in a GitHub release, not in the repository: the
+/// docs deployment copies them here.
+pub const VIDEOS_BASE: &str = "https://mairistem.github.io/compagnon/videos/";
+
+/// The one-page cheat sheet shown next to the last video.
+pub const CHEAT_SHEET: &str = "compagnon-aide-memoire.pdf";
+
+/// The training's videos: file, the chapter that shows it, duration.
+pub const TRAINING_VIDEOS: [(&str, &str, &str); 12] = [
+    ("compagnon-c0.mp4", "introduction.md", "1:04"),
+    ("compagnon-c1.mp4", "installation.md", "1:20"),
+    ("compagnon-c2.mp4", "workflow.md", "1:50"),
+    ("compagnon-c3.mp4", "installation.md", "1:27"),
+    ("compagnon-c4.mp4", "guides/mcp.md", "2:05"),
+    ("compagnon-c5.mp4", "guides/review-a-plan.md", "1:54"),
+    ("compagnon-c6.mp4", "guides/review-a-plan.md", "1:06"),
+    ("compagnon-c7.mp4", "guides/build-and-file.md", "1:23"),
+    ("compagnon-c8.mp4", "guides/build-and-file.md", "1:19"),
+    ("compagnon-c9.mp4", "faq.md", "1:16"),
+    ("compagnon-c10.mp4", "skills.md", "1:22"),
+    ("compagnon-c11.mp4", "quickstart.md", "1:15"),
+];
+
+/// The fewest words a video's summary holds: below that, a reader who does
+/// not play the video does not get its content.
+const VIDEO_SUMMARY_MIN_WORDS: usize = 40;
+
+/// A duration as the figures write it: "1:04" → "1 min 04".
+pub fn duration_label(duration: &str) -> String {
+    duration.replacen(':', " min ", 1)
+}
+
+/// The `<figure class="video">…</figure>` blocks of `md`, in order.
+pub fn video_figures(md: &str) -> Vec<&str> {
+    let mut out = Vec::new();
+    let mut from = 0;
+    while let Some(start) = md[from..].find("<figure class=\"video\"").map(|i| from + i) {
+        let end = md[start..]
+            .find("</figure>")
+            .map_or(md.len(), |i| start + i + "</figure>".len());
+        out.push(&md[start..end]);
+        from = end;
+    }
+    out
+}
+
+/// The text between `open` and the next `close` after it in `text`.
+fn between<'a>(text: &'a str, open: &str, close: &str) -> Option<&'a str> {
+    let start = text.find(open)? + open.len();
+    let end = text[start..].find(close)? + start;
+    Some(&text[start..end])
+}
+
+/// The value of attribute `name` in the first `<tag …>` of `text`.
+fn tag_attribute<'a>(text: &'a str, tag: &str, name: &str) -> Option<&'a str> {
+    let start = text.find(&format!("<{tag}"))?;
+    let end = text[start..].find('>')? + start;
+    attribute(&text[start..end], name)
+}
+
+/// The files of the `<video>` elements of `md`, in order.
+pub fn video_files(md: &str) -> Vec<&str> {
+    video_figures(md)
+        .into_iter()
+        .filter_map(|figure| tag_attribute(figure, "video", "src"))
+        .filter_map(|src| src.strip_prefix(VIDEOS_BASE))
+        .collect()
+}
+
+/// What is wrong with each video figure of `md`: what a reader needs is
+/// missing — the title naming the figure and the player, the duration, the
+/// summary, a player that loads nothing before it is played, a link for a
+/// browser that cannot play it, and in English the note that the video is
+/// in French. Each problem names its video.
+pub fn video_problems(md: &str, lang: Lang) -> Vec<String> {
+    let mut problems = Vec::new();
+    for figure in video_figures(md) {
+        let src = tag_attribute(figure, "video", "src").unwrap_or("");
+        let file = src.strip_prefix(VIDEOS_BASE).unwrap_or(src);
+        let name = if file.is_empty() {
+            "a video figure"
+        } else {
+            file
+        };
+        let mut problem = |what: &str| problems.push(format!("{name}: {what}"));
+        let Some(video) = between(figure, "<video", "</video>") else {
+            problem("no <video> element");
+            continue;
+        };
+        if !src.starts_with(VIDEOS_BASE) {
+            problem("its src is not on the documentation site");
+        }
+        let video_tag = &video[..video.find('>').unwrap_or(video.len())];
+        if !video_tag.split_whitespace().any(|w| w == "controls") {
+            problem("the player has no controls");
+        }
+        if attribute(video_tag, "preload") != Some("none") {
+            problem("the player does not wait to be played (preload=\"none\")");
+        }
+        let caption = between(figure, "<figcaption>", "</figcaption>").unwrap_or("");
+        let id = between(caption, "class=\"video-title\" id=\"", "\"");
+        let title = between(caption, "class=\"video-title\"", "</span>")
+            .and_then(|t| t.split_once('>'))
+            .map(|(_, t)| t.trim())
+            .filter(|t| !t.is_empty());
+        let Some((id, title)) = id.zip(title) else {
+            problem("its figcaption gives no title");
+            continue;
+        };
+        let figure_tag = &figure[..figure.find('>').unwrap_or(figure.len())];
+        if attribute(figure_tag, "aria-labelledby") != Some(id)
+            || attribute(video_tag, "aria-labelledby") != Some(id)
+        {
+            problem("the figure and the player are not named by its title");
+        }
+        let fallback = between(video, "<a ", "</a>").unwrap_or("");
+        if !fallback.contains(&format!("href=\"{src}\"")) || !fallback.contains(title) {
+            problem("no link to the file naming the video, for a browser that cannot play it");
+        }
+        match TRAINING_VIDEOS.iter().find(|(f, _, _)| *f == file) {
+            Some((_, _, duration)) if caption.contains(&duration_label(duration)) => {}
+            Some((_, _, duration)) => {
+                problem(&format!(
+                    "its figcaption does not give its duration, {duration}"
+                ));
+            }
+            None => problem("not a video of the training"),
+        }
+        let summary = between(figure, "<p class=\"video-summary\">", "</p>").unwrap_or("");
+        if prose_words(summary) < VIDEO_SUMMARY_MIN_WORDS {
+            problem(&format!(
+                "its summary holds fewer than {VIDEO_SUMMARY_MIN_WORDS} words"
+            ));
+        }
+        if lang == Lang::En
+            && (!caption.contains("in French") || attribute(video_tag, "lang") != Some("fr"))
+        {
+            problem("it does not say that the video is in French (figcaption and lang=\"fr\")");
+        }
+    }
+    problems
+}
+
+/// Where the twelve videos depart from their places: each must appear once
+/// in the edition, in the chapter `TRAINING_VIDEOS` gives it. `chapters`
+/// is the edition's `(path, markdown)` list.
+pub fn video_placement_problems(chapters: &[(&str, &str)]) -> Vec<String> {
+    let mut problems = Vec::new();
+    for (file, home, _) in TRAINING_VIDEOS {
+        let places: Vec<&str> = chapters
+            .iter()
+            .flat_map(|(path, md)| {
+                video_files(md)
+                    .into_iter()
+                    .filter(move |f| *f == file)
+                    .map(move |_| *path)
+            })
+            .collect();
+        match places.as_slice() {
+            [place] if *place == home => {}
+            [] => problems.push(format!("{file} is missing, expected in {home}")),
+            _ => problems.push(format!("{file} is in {places:?}, expected once in {home}")),
+        }
+    }
+    problems
+}
+
+/// The wordings the French edition gave before it took the training's
+/// words: no longer to be offered as a request to say to Claude.
+pub const EARLIER_FRENCH_REQUESTS: [&str; 4] = [
+    "Le plan me va",
+    "réalise-le",
+    "réalise la modification",
+    "archive-la",
+];
+
+/// The earlier wordings `text` still holds, whatever their case: « Archive-la »
+/// opening a step is the same request.
+pub fn earlier_requests(text: &str) -> Vec<&'static str> {
+    let lower = text.to_lowercase();
+    EARLIER_FRENCH_REQUESTS
+        .iter()
+        .copied()
+        .filter(|w| lower.contains(&w.to_lowercase()))
+        .collect()
+}
 
 /// Stems of the verbs that would claim `CODEOWNERS` prevents a push, in
 /// English and French; a stem also matches its inflections ("stops",
@@ -2288,8 +2476,111 @@ mod tests {
     fn the_french_archiving_request_is_recognised() {
         let french = "## Enchaîner\n\nDites `/ship`. PR Steward corrige. Écrivez \
             `@claude stop`. `compagnon validate --strict` passe ; `review.md` reste. \
-            « Archive-la ».\n";
+            « Le changement est terminé, archive-le. »\n";
         assert!(claude_ship_problems(french).is_empty());
+    }
+
+    /// A video figure as the chapters write it, for `file` and `title`.
+    fn video_figure(file: &str, title: &str, duration: &str, english: bool) -> String {
+        let src = format!("{VIDEOS_BASE}{file}");
+        let (note, lang) = if english {
+            (" · video in French, French subtitles", " lang=\"fr\"")
+        } else {
+            ("", "")
+        };
+        let summary = "word ".repeat(VIDEO_SUMMARY_MIN_WORDS);
+        format!(
+            "<figure class=\"video\" aria-labelledby=\"video-x\">\n\
+             <figcaption><span class=\"video-title\" id=\"video-x\">{title}</span>{note}, {duration}</figcaption>\n\
+             <p>What you get from it.</p>\n\
+             <video controls preload=\"none\"{lang} aria-labelledby=\"video-x\" src=\"{src}\">\
+             <a href=\"{src}\">Download the video “{title}”</a></video>\n\
+             <p class=\"video-summary\">{summary}</p>\n\
+             </figure>\n"
+        )
+    }
+
+    #[test]
+    fn a_complete_video_figure_passes() {
+        let fr = video_figure("compagnon-c5.mp4", "Lire le plan", "1 min 54", false);
+        assert_eq!(video_problems(&fr, Lang::Fr), Vec::<String>::new());
+        let en = video_figure("compagnon-c5.mp4", "Reading the plan", "1 min 54", true);
+        assert_eq!(video_problems(&en, Lang::En), Vec::<String>::new());
+        assert_eq!(video_files(&en), ["compagnon-c5.mp4"]);
+    }
+
+    #[test]
+    fn a_video_without_its_summary_or_autoloading_is_caught() {
+        let good = video_figure("compagnon-c5.mp4", "Lire le plan", "1 min 54", false);
+        let no_summary = good.replace(&"word ".repeat(VIDEO_SUMMARY_MIN_WORDS), "Trop court.");
+        let autoloading = good.replace(" preload=\"none\"", "");
+        let unnamed = good.replace(" aria-labelledby=\"video-x\" src", " src");
+        let no_duration = good.replace("1 min 54", "");
+        for (md, what) in [
+            (no_summary, "summary"),
+            (autoloading, "preload"),
+            (unnamed, "named by its title"),
+            (no_duration, "duration, 1:54"),
+        ] {
+            let problems = video_problems(&md, Lang::Fr);
+            assert!(
+                problems
+                    .iter()
+                    .any(|p| p.starts_with("compagnon-c5.mp4") && p.contains(what)),
+                "{what}: {problems:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn an_english_video_not_said_in_french_is_caught() {
+        let unmarked = video_figure(
+            "compagnon-c6.mp4",
+            "Correcting, then approving",
+            "1 min 06",
+            false,
+        );
+        let problems = video_problems(&unmarked, Lang::En);
+        assert!(
+            problems
+                .iter()
+                .any(|p| p.starts_with("compagnon-c6.mp4") && p.contains("in French")),
+            "{problems:?}"
+        );
+    }
+
+    #[test]
+    fn a_video_missing_from_one_edition_is_caught() {
+        let mut chapters: Vec<(&str, String)> = TRAINING_VIDEOS
+            .iter()
+            .map(|(file, path, duration)| {
+                (
+                    *path,
+                    video_figure(file, "T", &duration_label(duration), true),
+                )
+            })
+            .collect();
+        let borrowed: Vec<(&str, &str)> = chapters.iter().map(|(p, m)| (*p, m.as_str())).collect();
+        assert_eq!(video_placement_problems(&borrowed), Vec::<String>::new());
+        chapters.retain(|(_, md)| !md.contains("compagnon-c6.mp4"));
+        let borrowed: Vec<(&str, &str)> = chapters.iter().map(|(p, m)| (*p, m.as_str())).collect();
+        assert_eq!(
+            video_placement_problems(&borrowed),
+            ["compagnon-c6.mp4 is missing, expected in guides/review-a-plan.md"]
+        );
+    }
+
+    #[test]
+    fn an_earlier_wording_is_caught() {
+        assert_eq!(
+            earlier_requests("> La modification est terminée, archive-la"),
+            ["archive-la"]
+        );
+        assert_eq!(
+            earlier_requests("6. « Archive-la », puis envoyez"),
+            ["archive-la"]
+        );
+        assert!(earlier_requests("> Le changement est terminé, archive-le.").is_empty());
     }
 
     #[test]
@@ -2662,6 +2953,57 @@ mod chapter_tests {
             }
         }
         assert!(found.is_empty(), "{found:#?}");
+    }
+
+    #[test]
+    fn every_video_is_in_its_place_in_both_editions() {
+        for lang in LANGS {
+            let chapters = lang.chapters();
+            let problems = video_placement_problems(chapters);
+            assert!(problems.is_empty(), "{}: {problems:#?}", lang.tag());
+            for (path, md) in chapters {
+                let problems = video_problems(md, lang);
+                assert!(problems.is_empty(), "{} {path}: {problems:#?}", lang.tag());
+            }
+        }
+    }
+
+    #[test]
+    fn the_cheat_sheet_sits_beside_the_last_video() {
+        let link = format!("{VIDEOS_BASE}{CHEAT_SHEET}");
+        for lang in LANGS {
+            assert!(
+                chapter(lang, "quickstart.md").contains(&link),
+                "{}: the quickstart does not link {link}",
+                lang.tag()
+            );
+        }
+    }
+
+    #[test]
+    fn the_french_edition_holds_the_trainings_requests() {
+        let mut pages: Vec<(&str, &str)> = Lang::Fr.chapters().to_vec();
+        pages.extend(
+            ENTRY_POINTS
+                .iter()
+                .copied()
+                .filter(|(name, _)| name.contains("fr")),
+        );
+        for (page, text) in pages {
+            let earlier = earlier_requests(text);
+            assert!(earlier.is_empty(), "{page}: {earlier:?}");
+        }
+        let intro = chapter(Lang::Fr, "introduction.md");
+        for step in [">Approuver<", ">Réaliser<"] {
+            assert!(intro.contains(step), "introduction.md lacks {step}");
+        }
+        for step in [">Valider<", ">Construire<"] {
+            assert!(!intro.contains(step), "introduction.md still holds {step}");
+        }
+        assert_eq!(
+            summary_title(Lang::Fr, "guides/build-and-file.md").as_deref(),
+            Some("Réaliser et classer")
+        );
     }
 
     #[test]

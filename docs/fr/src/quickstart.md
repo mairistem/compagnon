@@ -23,13 +23,13 @@ ajoute un mode sombre à une application ; prenez votre propre idée.
 ⏺ Bash(compagnon new change add-dark-mode)
   ⎿ Change `add-dark-mode` created
 ⏺ Le plan est prêt dans _compagnon/changes/add-dark-mode/. Lisez d'abord proposal.md.
-> Le plan me va, réalise-le
+> Le plan est bon, implémente-le
 ⏺ Update(src/theme.ts)
   ⎿ Updated src/theme.ts with 18 additions and 2 removals
 ⏺ Bash(npm test)
   ⎿ ✓ 42 tests passed
 ⏺ 7 tâches sur 7 faites · 2 remarques de relecture, rien à trancher.
-> La modification est terminée, archive-la
+> Le changement est terminé, archive-le
 ⏺ Bash(compagnon archive --change add-dark-mode)
   ⎿ ✓ Archived · moved to _compagnon/changes/archive/2026-11-27-add-dark-mode
 ```
@@ -102,7 +102,7 @@ format. Une modification sans spécification échoue volontairement avec
 
 Une fois le plan à votre goût :
 
-> Le plan me va, réalise la modification.
+> Le plan est bon, implémente-le.
 
 Claude traite les tâches une à une, vérifie chacune avec son
 [test](glossary.md#test) (un petit programme qui prouve que la tâche
@@ -113,7 +113,7 @@ fonctionne), et s'arrête pour vous demander si quelque chose n'est pas clair. R
 
 Vérifiez le résultat, puis :
 
-> La modification est terminée, archive-la.
+> Le changement est terminé, archive-le.
 
 Claude reporte les spécifications du plan dans celles du projet et range
 la modification dans l'archive. Le projet se souvient désormais de la
@@ -157,6 +157,15 @@ Moved to: /home/you/acme-app/_compagnon/changes/archive/2026-09-30-add-dark-mode
 ```
 
 </details>
+
+<figure class="video" aria-labelledby="video-c11">
+<figcaption><span class="video-title" id="video-c11">Les pièges et l'aide-mémoire</span> · vidéo, 1 min 15</figcaption>
+<p>Les trois pièges à éviter, et les quatre phrases à garder sous la main.</p>
+<video controls preload="none" width="1920" height="1080" aria-labelledby="video-c11" src="https://mairistem.github.io/compagnon/videos/compagnon-c11.mp4"><a href="https://mairistem.github.io/compagnon/videos/compagnon-c11.mp4">Télécharger la vidéo « Les pièges et l'aide-mémoire »</a></video>
+<p class="video-summary">Trois pièges : approuver sans avoir lu les spécifications ; modifier à la main les fichiers du plan ; s'arrêter avant la fin, sans relire, classer ni enregistrer. Les quatre phrases du parcours : « Prépare un plan pour… », « Dans le plan, change… », « Le plan est bon, implémente-le. », « Le changement est terminé, archive-le. ». Pour un premier essai sans risque : « Montre-moi Compagnon », puis un plan pour un petit ticket, en s'arrêtant à la lecture.</p>
+</figure>
+
+L'aide-mémoire d'une page reprend les quatre phrases, les commandes, les trois pièges et les cas de blocage : [téléchargez-le en PDF](https://mairistem.github.io/compagnon/videos/compagnon-aide-memoire.pdf).
 
 ## Étape suivante
 

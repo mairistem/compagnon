@@ -66,6 +66,13 @@ Go further: [Concepts](concepts.md).
 </details>
 </div>
 
+<figure class="video" aria-labelledby="video-c2">
+<figcaption><span class="video-title" id="video-c2">What is Compagnon?</span> · video in French, French subtitles, 1 min 50</figcaption>
+<p>What Compagnon adds to Claude Code, and the five steps of a change.</p>
+<video controls preload="none" width="1920" height="1080" lang="fr" aria-labelledby="video-c2" src="https://mairistem.github.io/compagnon/videos/compagnon-c2.mp4"><a href="https://mairistem.github.io/compagnon/videos/compagnon-c2.mp4">Download the video “What is Compagnon?”</a></video>
+<p class="video-summary">Compagnon is a way of working for Claude Code, published as open source, that joins the project without replacing Claude Code. It adds a folder holding the project's plans and rules, skills, method sheets Claude follows, and the <code>compagnon</code> command. You keep writing to Claude in your own words; Compagnon sets the order: plan, approval, code. It is installed once per project. The five steps: ask; study and plan; read, correct and approve; build task by task, Claude stopping at the first doubt; file away, the plan kept with the code.</p>
+</figure>
+
 At each step, Claude follows a skill (see [Asking Claude](skills.md)).
 This page says what the main four do: propose, apply, sync and archive.
 

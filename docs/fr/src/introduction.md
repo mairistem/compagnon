@@ -23,13 +23,20 @@ cite en tête du plan ([Partir d'un ticket Jira](guides/mcp.md)).
 ⏺ J'écris d'abord un plan : pourquoi, ce qui change, comment, et les tâches.
 ⏺ Le plan est prêt dans _compagnon/changes/mode-sombre/. Lisez d'abord
   proposal.md ; rien n'est construit avant votre accord.
-> Le plan me va, réalise-le
+> Le plan est bon, implémente-le
 ⏺ 7 tâches sur 7 faites, chacune testée.
 ```
 
 Vous avez demandé avec vos mots ; Claude a planifié, attendu, puis construit.
 
 </div>
+
+<figure class="video" aria-labelledby="video-c0">
+<figcaption><span class="video-title" id="video-c0">Introduction</span> · vidéo, 1 min 04</figcaption>
+<p>La promesse de Compagnon en une minute, et le sommaire des onze chapitres de la formation.</p>
+<video controls preload="none" width="1920" height="1080" aria-labelledby="video-c0" src="https://mairistem.github.io/compagnon/videos/compagnon-c0.mp4"><a href="https://mairistem.github.io/compagnon/videos/compagnon-c0.mp4">Télécharger la vidéo « Introduction »</a></video>
+<p class="video-summary">Vous n'avez jamais confié de code à une I.A. ; ou vous l'avez fait, et vous vous êtes retrouvé avec douze fichiers à relire sans savoir ce qu'elle avait compris ; ou vous craignez de perdre la main. Compagnon répond par un ordre simple : un plan, votre accord, puis le code. Une erreur se corrige en une phrase, dans le plan, plutôt que dans le code. La vidéo se termine sur le sommaire des onze chapitres.</p>
+</figure>
 
 ## Qui décide
 
@@ -38,7 +45,7 @@ accord :
 
 <figure class="diagram">
 <div class="scroll">
-<svg viewBox="0 0 760 150" role="img" aria-label="Cinq étapes : vous demandez, Claude planifie, vous validez, Claude construit, la modification est classée.">
+<svg viewBox="0 0 760 150" role="img" aria-label="Cinq étapes : vous demandez, Claude planifie, vous approuvez, Claude réalise, la modification est classée.">
 <g stroke-width="2" style="fill:var(--dg-box)">
 <g style="stroke:var(--dg-you)"><rect x="4" y="16" width="132" height="118" rx="14"/><rect x="310" y="16" width="132" height="118" rx="14"/></g>
 <g style="stroke:var(--dg-claude)"><rect x="157" y="16" width="132" height="118" rx="14"/><rect x="463" y="16" width="132" height="118" rx="14"/></g>
@@ -49,7 +56,7 @@ accord :
 <text x="20" y="44">1 · VOUS</text><text x="173" y="44">2 · CLAUDE</text><text x="326" y="44">3 · VOUS</text><text x="479" y="44">4 · CLAUDE</text><text x="632" y="44">5 · CONSERVÉ</text>
 </g>
 <g font-size="16" font-weight="600" style="fill:var(--dg-ink)">
-<text x="20" y="78">Demander</text><text x="173" y="78">Planifier</text><text x="326" y="78">Valider</text><text x="479" y="78">Construire</text><text x="632" y="78">Classer</text>
+<text x="20" y="78">Demander</text><text x="173" y="78">Planifier</text><text x="326" y="78">Approuver</text><text x="479" y="78">Réaliser</text><text x="632" y="78">Classer</text>
 </g>
 <g font-size="13" style="fill:var(--dg-muted)">
 <text x="20" y="104">avec vos mots</text><text x="173" y="104">pourquoi,</text><text x="173" y="121">comment, tâches</text><text x="326" y="104">ou le corriger</text><text x="479" y="104">tâche par tâche</text><text x="632" y="104">avec le code</text>

@@ -10,7 +10,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Compagnon — Planifiez avec Claude avant qu’il ne code</title>
-<meta name="description" content="Compagnon fait écrire à Claude Code un plan court, que vous lisez et validez avant que la moindre ligne de code soit écrite.">
+<meta name="description" content="Compagnon fait écrire à Claude Code un plan court, que vous lisez et approuvez avant que la moindre ligne de code soit écrite.">
 <meta name="theme-color" content="#004c66">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="alternate" hreflang="en" href="./">
@@ -323,7 +323,7 @@ figure.diagram .mono { font-family: var(--mono); }
       <div class="hero-text">
         <p class="eyebrow corail"><span class="sq" aria-hidden="true"></span>Libre · pour Claude Code</p>
         <h1 id="hero-title">Planifiez avec Claude avant qu’il ne code.</h1>
-        <p class="lead">Avant d’écrire la moindre ligne de code, Claude met par écrit ce qu’il s’apprête à construire : un plan court que vous lisez, corrigez et validez. Ensuite, Claude construit exactement cela, et le plan reste avec votre code.</p>
+        <p class="lead">Avant d’écrire la moindre ligne de code, Claude met par écrit ce qu’il s’apprête à construire : un plan court que vous lisez, corrigez et approuvez. Ensuite, Claude construit exactement cela, et le plan reste avec votre code.</p>
         <p class="btns">
           <a class="btn primary" href="fr/introduction.html">Lire la documentation</a>
           <a class="btn secondary" href="https://github.com/mairistem/compagnon">Voir sur GitHub</a>
@@ -332,7 +332,7 @@ figure.diagram .mono { font-family: var(--mono); }
       </div>
       <figure class="capture" aria-label="Session Claude Code : un plan pour un mode sombre">
 <div class="cc"><div class="cc-body"><div class="cc-user"><span aria-hidden="true">&gt;</span> Ajoute un mode sombre qui suit le réglage du système</div><div class="cc-row"><span class="cc-dot" aria-hidden="true">⏺</span><span>J’écris d’abord un plan ; rien n’est construit avant votre accord.</span></div><div class="cc-row"><span class="cc-dot ok" aria-hidden="true">⏺</span><span><b>Write</b>(_compagnon/changes/mode-sombre/proposal.md)</span></div><div class="cc-res"><span aria-hidden="true">⎿</span> Wrote 41 lines to _compagnon/changes/mode-sombre/proposal.md</div><div class="cc-row"><span class="cc-dot ok" aria-hidden="true">⏺</span><span><b>Write</b>(_compagnon/changes/mode-sombre/tasks.md)</span></div><div class="cc-res"><span aria-hidden="true">⎿</span> Wrote 7 tasks, each with its test</div><div class="cc-row"><span class="cc-dot" aria-hidden="true">⏺</span><span>Le plan est prêt dans <code>_compagnon/changes/mode-sombre/</code>. Lisez d’abord <code>proposal.md</code>, puis dites-moi de le réaliser.</span></div></div>
-<div class="cc-input" aria-hidden="true"><div class="box"><span>&gt;</span> <i>Le plan me va, réalise-le</i></div></div>
+<div class="cc-input" aria-hidden="true"><div class="box"><span>&gt;</span> <i>Le plan est bon, implémente-le</i></div></div>
 <div class="cc-foot" aria-hidden="true">? for shortcuts</div></div>
 <figcaption>Un exemple d’échange dans Claude Code : vous demandez, Claude rédige le plan et attend votre accord.</figcaption></figure>
     </div>
@@ -413,7 +413,7 @@ figure.diagram .mono { font-family: var(--mono); }
       <div class="section-head">
         <p class="eyebrow">Comment ça marche</p>
         <h2 id="how-title">Vous décidez à chaque étape</h2>
-        <p>Claude propose, vous décidez. Rien n’est construit avant que vous ayez validé le plan. Ouvrez une étape pour en savoir plus.</p>
+        <p>Claude propose, vous décidez. Rien n’est construit avant que vous ayez approuvé le plan. Ouvrez une étape pour en savoir plus.</p>
       </div>
 <figure class="diagram">
 <div class="scroll">
@@ -435,8 +435,8 @@ figure.diagram .mono { font-family: var(--mono); }
       <div class="accs" role="group" aria-label="Les cinq étapes">
         <details class="acc"><summary><b class="n you">1</b> Vous demandez</summary><p>Tapez <code>/compagnon-propose</code> ou demandez simplement avec vos mots : « ajoute un mode sombre qui suit le réglage du système ».</p><a href="fr/skills.html">Pour aller plus loin : Parler à Claude</a></details>
         <details class="acc"><summary><b class="n claude">2</b> Claude planifie</summary><p>Claude étudie le code, puis écrit quatre fichiers courts : pourquoi, ce qui change, comment, et les tâches. Des relecteurs indépendants le relisent avant vous.</p><a href="fr/guides/example-plan.html">Pour aller plus loin : Un exemple de plan commenté</a></details>
-        <details class="acc"><summary><b class="n you">3</b> Vous validez</summary><p>Lisez le plan, demandez des corrections, validez-le — dans la conversation ou sur GitHub. Sans terminal.</p><a href="fr/guides/review-a-plan.html">Pour aller plus loin : Relire un plan</a></details>
-        <details class="acc"><summary><b class="n claude">4</b> Claude construit</summary><p>Claude réalise les tâches dans l’ordre, lance chaque test et s’arrête au premier doute au lieu de deviner.</p><a href="fr/guides/build-and-file.html">Pour aller plus loin : Réaliser et ranger</a></details>
+        <details class="acc"><summary><b class="n you">3</b> Vous approuvez</summary><p>Lisez le plan, demandez des corrections, approuvez-le — dans la conversation ou sur GitHub. Sans terminal.</p><a href="fr/guides/review-a-plan.html">Pour aller plus loin : Relire un plan</a></details>
+        <details class="acc"><summary><b class="n claude">4</b> Claude réalise</summary><p>Claude réalise les tâches dans l’ordre, lance chaque test et s’arrête au premier doute au lieu de deviner.</p><a href="fr/guides/build-and-file.html">Pour aller plus loin : Réaliser et classer</a></details>
         <details class="acc"><summary><b class="n kept">5</b> C’est rangé</summary><p>Le plan rejoint les spécifications du projet : la personne suivante sait pourquoi le code est ainsi.</p><a href="fr/concepts.html">Pour aller plus loin : Concepts</a></details>
       </div>
     </div>

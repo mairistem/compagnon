@@ -45,7 +45,21 @@ Deux choses, avant toute commande :
   dossier, par exemple `inscription-evenement` dans vos Documents. Tout ce
   que Claude construit ira là.
 
+<figure class="video" aria-labelledby="video-c1">
+<figcaption><span class="video-title" id="video-c1">Claude Code en deux minutes</span> · vidéo, 1 min 20</figcaption>
+<p>Ce qu'est Claude Code, pour qui ne l'a jamais utilisé.</p>
+<video controls preload="none" width="1920" height="1080" aria-labelledby="video-c1" src="https://mairistem.github.io/compagnon/videos/compagnon-c1.mp4"><a href="https://mairistem.github.io/compagnon/videos/compagnon-c1.mp4">Télécharger la vidéo « Claude Code en deux minutes »</a></video>
+<p class="video-summary">Claude Code est un assistant de programmation installé sur votre poste, dans le dossier du projet. Il lit les fichiers, les explique, propose des modifications et lance les tests. On lui demande en français : « Explique-moi ce que fait ce fichier » ; il lit le fichier, l'explique, et demande votre autorisation avant toute modification : oui, oui sans redemander, ou non. Tout ce qu'il change reste dans git. Il peut mal comprendre : c'est pourquoi Compagnon lui fait dire ce qu'il a compris avant de toucher au code.</p>
+</figure>
+
 ## 1. Installer Compagnon
+
+<figure class="video" aria-labelledby="video-c3">
+<figcaption><span class="video-title" id="video-c3">Installer et préparer le projet</span> · vidéo, 1 min 27</figcaption>
+<p>Ce qu'il faut avant de commencer, puis les trois commandes qui préparent un projet.</p>
+<video controls preload="none" width="1920" height="1080" aria-labelledby="video-c3" src="https://mairistem.github.io/compagnon/videos/compagnon-c3.mp4"><a href="https://mairistem.github.io/compagnon/videos/compagnon-c3.mp4">Télécharger la vidéo « Installer et préparer le projet »</a></video>
+<p class="video-summary">Avant de commencer : Claude Code installé, le dossier du projet, Compagnon, qui s'installe en une ligne, et votre référent technique pour les accès. Au terminal, <code>compagnon init</code> crée le dossier de Compagnon, installe les compétences et le fichier <code>CLAUDE.md</code>, puis recommande de configurer Compagnon. On règle ensuite la langue des plans sur le français dans <code>config.yaml</code> (<code>language: fr</code>). Enfin, <code>compagnon doctor</code> liste ce qui manque, avec la correction ; l'absence de spécification est normale juste après l'installation.</p>
+</figure>
 
 Ouvrez un terminal : sur macOS, l'application Terminal (appuyez sur
 Cmd + Espace, tapez « Terminal », puis Entrée) ; sur Windows, PowerShell

@@ -83,6 +83,13 @@ ce que vous voulez, avec vos mots et dans votre langue. La commande
 Si Claude choisit la mauvaise compétence, ou aucune, précisez laquelle
 (« utilise Compagnon pour planifier ça ») ou tapez le raccourci.
 
+<figure class="video" aria-labelledby="video-c10">
+<figcaption><span class="video-title" id="video-c10">Les autres commandes</span> · vidéo, 1 min 22</figcaption>
+<p>Quatre compétences de plus, à demander aussi avec vos mots.</p>
+<video controls preload="none" width="1920" height="1080" aria-labelledby="video-c10" src="https://mairistem.github.io/compagnon/videos/compagnon-c10.mp4"><a href="https://mairistem.github.io/compagnon/videos/compagnon-c10.mp4">Télécharger la vidéo « Les autres commandes »</a></video>
+<p class="video-summary"><code>/compagnon-onboard</code>, « Montre-moi Compagnon », fait découvrir un projet sans rien modifier. <code>/compagnon-explore</code>, « Explorons… », compare deux pistes sans rien écrire. <code>/compagnon-configure</code>, « Configure Compagnon pour ce projet », propose le contenu de <code>config.yaml</code> et attend votre accord. <code>/compagnon-sync</code>, « Synchronise les spécifications », met à jour les spécifications du projet. La commande est facultative : parlez normalement, et si Claude se trompe de méthode, nommez la commande.</p>
+</figure>
+
 ### Pour planifier une modification (`/compagnon-propose`)
 
 L'indice : vous demandez un plan, une proposition, ou quelque chose de
@@ -118,9 +125,9 @@ projet.
 
 ### Pour réaliser une modification planifiée (`/compagnon-apply`)
 
-L'indice : un plan existe et vous le validez.
+L'indice : un plan existe et vous l'approuvez.
 
-- « Le plan me va, réalise la modification. »
+- « Le plan est bon, implémente-le. »
 - « Réalise les tâches de add-dark-mode. »
 
 ### Pour réviser un plan (`/compagnon-update`)
@@ -142,7 +149,7 @@ avant son archivage.
 
 L'indice : le travail est fini et vérifié.
 
-- « La modification est terminée, archive-la. »
+- « Le changement est terminé, archive-le. »
 - « Archive add-dark-mode. »
 
 ## Annonce des mises à jour

@@ -15,7 +15,7 @@
 - [Partir d'un ticket Jira](guides/mcp.md)
 - [Relire un plan](guides/review-a-plan.md)
 - [Approuver un plan sur GitHub](guides/approve-a-plan.md)
-- [Réaliser et ranger](guides/build-and-file.md)
+- [Réaliser et classer](guides/build-and-file.md)
 
 # Comprendre
 

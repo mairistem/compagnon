@@ -18,7 +18,7 @@
 
 Compagnon vous permet, avec Claude Code, de vous mettre d'accord sur ce
 qu'il faut construire avant d'écrire la moindre ligne de code : Claude
-rédige un plan court, vous le validez, puis Claude construit exactement
+rédige un plan court, vous l'approuvez, puis Claude construit exactement
 cela — et le plan reste dans votre dépôt.
 
 <p align="center">
