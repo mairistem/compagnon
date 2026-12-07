@@ -1999,6 +1999,119 @@ pub fn diagram_problems(text: &str) -> Vec<String> {
         if svg.lines().any(|l| l.trim().is_empty()) {
             problems.push(format!("{label} holds a blank line"));
         }
+        let figure = before.rfind("<figure").map_or("", |f| {
+            let tag = &before[f..];
+            &tag[..tag.find('>').unwrap_or(tag.len())]
+        });
+        if in_figure && attribute(figure, "class") == Some("diagram") {
+            problems.extend(
+                style_problems(svg)
+                    .into_iter()
+                    .map(|p| format!("{label} {p}")),
+            );
+        }
+    }
+    problems
+}
+
+/// The classes a diagram may use. The stylesheets color them from the
+/// `--dg-*` tokens, so a drawing holds no color of its own and follows
+/// the theme: the books', the home pages' and the offline manual's.
+pub const DIAGRAM_CLASSES: [&str; 17] = [
+    "st",
+    "you",
+    "claude",
+    "kept",
+    "neutral",
+    "box",
+    "pill",
+    "pill-text",
+    "title",
+    "sub",
+    "file",
+    "num",
+    "num-text",
+    "arrow",
+    "arrowhead",
+    "note",
+    "mono",
+];
+
+/// The classes that give a `<text>` its color, on itself or on a group
+/// around it. A text with none would be drawn in the SVG's default black,
+/// unreadable on the dark panel.
+const TEXT_CLASSES: [&str; 7] = [
+    "title",
+    "sub",
+    "note",
+    "file",
+    "pill-text",
+    "num-text",
+    "mono",
+];
+
+/// How a drawing of a `<figure class="diagram">` departs from the
+/// training's style: a color of its own, a class outside the vocabulary,
+/// no pill, a file name in parentheses, or a text no class colors.
+fn style_problems(svg: &str) -> Vec<String> {
+    let mut problems = Vec::new();
+    let mut own_color = svg.contains(" style=\"");
+    for attr in [" fill=\"", " stroke=\""] {
+        own_color |= svg
+            .match_indices(attr)
+            .any(|(i, _)| !svg[i + attr.len()..].starts_with("none\""));
+    }
+    if own_color {
+        problems.push("writes its own color".to_string());
+    }
+    let mut unknown: Vec<&str> = Vec::new();
+    let mut pill = false;
+    let mut groups: Vec<bool> = Vec::new();
+    let mut unstyled = false;
+    let mut in_parentheses = false;
+    for (i, _) in svg.match_indices('<') {
+        let rest = &svg[i..];
+        let tag = &rest[..rest.find('>').map_or(rest.len(), |e| e + 1)];
+        if tag.starts_with("</g") {
+            groups.pop();
+            continue;
+        }
+        let classes: Vec<&str> = attribute(tag, "class")
+            .map(|c| c.split_whitespace().collect())
+            .unwrap_or_default();
+        for c in &classes {
+            if !DIAGRAM_CLASSES.contains(c) && !unknown.contains(c) {
+                unknown.push(c);
+            }
+        }
+        pill |= classes.contains(&"pill");
+        let colors_text = classes.iter().any(|c| TEXT_CLASSES.contains(c));
+        if tag.starts_with("<g") && !tag.ends_with("/>") {
+            groups.push(colors_text);
+        } else if tag.starts_with("<text") {
+            if !colors_text && !groups.contains(&true) {
+                unstyled = true;
+            }
+            if classes.contains(&"file") {
+                let body = &rest[tag.len()..];
+                let body = &body[..body.find("</text>").unwrap_or(body.len())];
+                in_parentheses |= body.contains(['(', ')']);
+            }
+        }
+    }
+    problems.extend(
+        unknown
+            .into_iter()
+            .map(|c| format!("uses the class `{c}`, outside the diagram vocabulary")),
+    );
+    if !pill {
+        problems.push("has no pill".to_string());
+    }
+    if in_parentheses {
+        problems.push("puts a file name in parentheses".to_string());
+    }
+    if unstyled {
+        problems.push("draws an unstyled text".to_string());
     }
     problems
 }
@@ -2086,11 +2199,17 @@ pub fn token_themes(css: &str, marker: &str, prefix: &str) -> Vec<(String, Vec<(
 /// system: a gradient, a blur, or a `font-family` other than IBM Plex
 /// Sans, a monospace stack, a variable or `inherit`.
 pub fn design_system_problems(css: &str) -> Vec<String> {
-    let mut problems: Vec<String> = ["gradient(", "blur(", "backdrop-filter"]
+    let mut problems: Vec<String> = ["blur(", "backdrop-filter"]
         .into_iter()
         .filter(|banned| css.contains(banned))
         .map(|banned| format!("uses `{banned}`"))
         .collect();
+    if css
+        .match_indices("gradient(")
+        .any(|(i, _)| !is_dark_diagram_panel(css, i))
+    {
+        problems.insert(0, "uses `gradient(`".to_string());
+    }
     for (i, _) in css.match_indices("font-family:") {
         let rest = &css[i + "font-family:".len()..];
         let value = rest[..rest.find([';', '}']).unwrap_or(rest.len())].trim();
@@ -2103,6 +2222,132 @@ pub fn design_system_problems(css: &str) -> Vec<String> {
         }
     }
     problems
+}
+
+/// The rules of a stylesheet that style a diagram — whose selector names
+/// `figure.diagram` — each as its selector and its declarations. A block
+/// that holds other blocks (`@media`) is not a rule: its inner rules are.
+fn diagram_rules(css: &str) -> Vec<(String, &str)> {
+    let mut rules = Vec::new();
+    for (open, _) in css.match_indices('{') {
+        let body = &css[open + 1..];
+        let Some(close) = body.find('}') else {
+            continue;
+        };
+        let body = &body[..close];
+        if body.contains('{') {
+            continue;
+        }
+        let selector = selector_before(&css[..open]);
+        if selector.contains("figure.diagram") {
+            rules.push((selector, body));
+        }
+    }
+    rules
+}
+
+/// Whether a selector names the class `class` (`.pill`, not `.pill-text`).
+fn names_class(selector: &str, class: &str) -> bool {
+    let dotted = format!(".{class}");
+    selector.match_indices(&dotted).any(|(i, _)| {
+        !selector[i + dotted.len()..]
+            .starts_with(|c: char| c.is_ascii_alphanumeric() || c == '-' || c == '_')
+    })
+}
+
+/// How a stylesheet fails to draw the diagram vocabulary: a class no rule
+/// styles, a kind that does not color its box outline or its pill, a
+/// color that is not a `--dg-*` token (the themes must differ only by
+/// their tokens), or no base color for the diagrams' text (set on the
+/// `svg`, so that a text inherits it unless its group gives another).
+pub fn diagram_vocabulary_problems(css: &str) -> Vec<String> {
+    let rules = diagram_rules(css);
+    let mut problems = Vec::new();
+    for class in DIAGRAM_CLASSES {
+        if !rules.iter().any(|(s, _)| names_class(s, class)) {
+            problems.push(format!("no rule styles `.{class}`"));
+        }
+    }
+    for kind in ["you", "claude", "kept", "neutral"] {
+        for (part, property) in [("box", "stroke:"), ("pill", "fill:")] {
+            let set = rules.iter().any(|(s, body)| {
+                s.split(',')
+                    .any(|one| names_class(one, kind) && names_class(one, part))
+                    && body.contains(property)
+            });
+            if !set {
+                problems.push(format!("`.{kind} .{part}` sets no `{property}`"));
+            }
+        }
+    }
+    // The drawing's own rules: its panel, its `svg` and its parts. A
+    // caption is page text and takes the page's colors.
+    let drawing = |s: &str| {
+        s.contains("svg")
+            || s.contains(".scroll")
+            || DIAGRAM_CLASSES.iter().any(|c| names_class(s, c))
+    };
+    for (selector, body) in rules.iter().filter(|(s, _)| drawing(s)) {
+        for declaration in body.split(';') {
+            let Some((property, value)) = declaration.split_once(':') else {
+                continue;
+            };
+            let property = property.trim();
+            let value = value.trim();
+            let colors = ["fill", "stroke", "background", "color"].contains(&property);
+            let token = value.starts_with("var(--dg-") || ["none", "transparent"].contains(&value);
+            if colors && !token {
+                problems.push(format!("{selector} sets `{property}: {value}`"));
+            }
+        }
+    }
+    let base = rules.iter().any(|(s, body)| {
+        s.split(',').any(|one| one.trim() == "figure.diagram svg")
+            && body.contains("fill: var(--dg-ink)")
+    });
+    if !base {
+        problems.push("no `figure.diagram svg` rule sets `fill: var(--dg-ink)`".to_string());
+    }
+    problems
+}
+
+/// Whether the `gradient(` at `at` is the one the design system allows:
+/// the value of `--dg-panel`, the diagram panel's background, in a dark
+/// theme — a `.navy` rule or a `prefers-color-scheme: dark` block. It is
+/// the training videos' screen.
+fn is_dark_diagram_panel(css: &str, at: usize) -> bool {
+    let before = &css[..at];
+    let declaration = before.rsplit([';', '{', '}']).next().unwrap_or(before);
+    if !declaration.trim_start().starts_with("--dg-panel:") {
+        return false;
+    }
+    let Some(brace) = before.rfind('{') else {
+        return false;
+    };
+    if selector_before(&before[..brace]).contains(".navy") {
+        return true;
+    }
+    // Inside a dark media block: its `{` opens before `at` and no `}`
+    // closes it in between.
+    before
+        .match_indices("prefers-color-scheme: dark")
+        .any(|(m, _)| {
+            let Some(open) = before[m..].find('{').map(|o| m + o) else {
+                return false;
+            };
+            let mut depth = 0i32;
+            for c in before[open..].chars() {
+                match c {
+                    '{' => depth += 1,
+                    '}' => depth -= 1,
+                    _ => {}
+                }
+                if depth == 0 {
+                    return false;
+                }
+            }
+            depth > 0
+        })
 }
 
 /// The tunnel's color pairs of one theme that miss their contrast: the
@@ -2140,26 +2385,48 @@ pub fn tunnel_contrast_problems(theme: &str, tokens: &[(String, String)]) -> Vec
 /// drawn on, lines, borders and dots at least 3:1 against the page and the
 /// boxes.
 pub fn contrast_problems(theme: &str, tokens: &[(String, String)]) -> Vec<String> {
-    const TEXT: [(&str, &str); 11] = [
-        ("--dg-you-text", "--dg-bg"),
-        ("--dg-you-text", "--dg-box"),
-        ("--dg-box", "--dg-line"),
+    // Text: in a box, or drawn on the panel, whose dark gradient runs from
+    // `--dg-glow` through `--dg-plate` to `--dg-edge`; each pill's text on
+    // its pill; and the home pages' step badges (`.n.you`, `.n.claude`,
+    // `.n.kept`), which sit outside the drawings.
+    const TEXT: [(&str, &str); 19] = [
         ("--dg-ink", "--dg-box"),
         ("--dg-muted", "--dg-box"),
-        ("--dg-ink", "--dg-file"),
-        ("--dg-muted", "--dg-file"),
-        ("--dg-ink", "--dg-bg"),
-        ("--dg-muted", "--dg-bg"),
+        ("--dg-file-ink", "--dg-box"),
+        ("--dg-ink", "--dg-plate"),
+        ("--dg-muted", "--dg-plate"),
+        ("--dg-file-ink", "--dg-plate"),
+        ("--dg-ink", "--dg-glow"),
+        ("--dg-muted", "--dg-glow"),
+        ("--dg-file-ink", "--dg-glow"),
+        ("--dg-ink", "--dg-edge"),
+        ("--dg-muted", "--dg-edge"),
+        ("--dg-file-ink", "--dg-edge"),
+        ("--dg-on-pill-you", "--dg-pill-you"),
+        ("--dg-on-pill-claude", "--dg-pill-claude"),
+        ("--dg-on-pill-kept", "--dg-pill-kept"),
+        ("--dg-on-pill-neutral", "--dg-pill-neutral"),
         ("--dg-on-you", "--dg-you"),
         ("--dg-box", "--dg-claude"),
+        ("--dg-box", "--dg-line"),
     ];
-    const LINES: [(&str, &str); 6] = [
-        ("--dg-line", "--dg-bg"),
-        ("--dg-you", "--dg-bg"),
-        ("--dg-claude", "--dg-bg"),
+    // Lines and outlines: against the boxes, the page and the panel.
+    const LINES: [(&str, &str); 15] = [
         ("--dg-line", "--dg-box"),
         ("--dg-you", "--dg-box"),
         ("--dg-claude", "--dg-box"),
+        ("--dg-line", "--dg-bg"),
+        ("--dg-you", "--dg-bg"),
+        ("--dg-claude", "--dg-bg"),
+        ("--dg-line", "--dg-plate"),
+        ("--dg-you", "--dg-plate"),
+        ("--dg-claude", "--dg-plate"),
+        ("--dg-line", "--dg-glow"),
+        ("--dg-you", "--dg-glow"),
+        ("--dg-claude", "--dg-glow"),
+        ("--dg-line", "--dg-edge"),
+        ("--dg-you", "--dg-edge"),
+        ("--dg-claude", "--dg-edge"),
     ];
     let value = |k: &str| tokens.iter().find(|(n, _)| n == k).map(|(_, v)| v.as_str());
     let mut problems = Vec::new();
@@ -2416,6 +2683,20 @@ mod tests {
             design_system_problems(css),
             ["uses `gradient(`", "uses the font `Georgia, serif`"]
         );
+        let panel = "radial-gradient(ellipse, var(--dg-glow), var(--dg-plate) 55%, var(--dg-edge))";
+        let navy = format!(".navy {{\n  --dg-plate: #004a63;\n  --dg-panel: {panel};\n}}\n");
+        let media = format!(
+            "@media (prefers-color-scheme: dark) {{\n  :root {{\n    --dg-panel: {panel};\n  }}\n}}\n"
+        );
+        for dark in [&navy, &media] {
+            assert!(design_system_problems(dark).is_empty(), "{dark}");
+        }
+        let light = ".light {\n  --dg-panel: linear-gradient(#f4f8f9, #ffffff);\n}\n";
+        assert_eq!(design_system_problems(light), ["uses `gradient(`"]);
+        let elsewhere = ".navy {\n  --dg-box: linear-gradient(#000, #fff);\n}\n";
+        assert_eq!(design_system_problems(elsewhere), ["uses `gradient(`"]);
+        let after_media = format!("{media}.hero {{ --dg-panel: linear-gradient(#000, #fff); }}\n");
+        assert_eq!(design_system_problems(&after_media), ["uses `gradient(`"]);
     }
 
     #[test]
@@ -2655,8 +2936,12 @@ mod tests {
 
     const GOOD_DIAGRAM: &str = "<figure class=\"diagram\">\n\
         <svg viewBox=\"0 0 10 10\" role=\"img\" aria-label=\"Two steps: you ask, Claude plans\">\n\
-        <defs><marker id=\"a\"/></defs><line marker-end=\"url(#a)\"/><use href=\"#a\"/>\n\
-        <text x=\"1\">Ask</text>\n\
+        <defs><marker id=\"a\"><path class=\"arrowhead\" d=\"M0,0\"/></marker></defs>\n\
+        <g class=\"st you\"><rect class=\"box\"/><rect class=\"pill\"/>\
+        <text class=\"pill-text\">1 · You</text><text class=\"title\" x=\"1\">Ask</text>\
+        <text class=\"file\">proposal.md</text></g>\n\
+        <line class=\"arrow\" fill=\"none\" marker-end=\"url(#a)\"/><use href=\"#a\"/>\n\
+        <g class=\"sub\"><text>in your words</text></g>\n\
         </svg>\n<figcaption>The workflow.</figcaption>\n</figure>\n";
 
     #[test]
@@ -2676,6 +2961,57 @@ mod tests {
     }
 
     #[test]
+    fn a_diagram_drawing_its_own_colors_is_caught() {
+        let cases = [
+            (
+                GOOD_DIAGRAM.replace(
+                    "<rect class=\"box\"/>",
+                    "<rect style=\"fill:var(--dg-box)\"/>",
+                ),
+                "writes its own color",
+            ),
+            (
+                GOOD_DIAGRAM.replace(
+                    "class=\"arrow\" fill=\"none\"",
+                    "class=\"arrow\" stroke=\"#567079\"",
+                ),
+                "writes its own color",
+            ),
+            (
+                GOOD_DIAGRAM.replace("class=\"pill-text\"", "class=\"badge\""),
+                "the class `badge`",
+            ),
+            (
+                GOOD_DIAGRAM.replace("<rect class=\"pill\"/>", ""),
+                "has no pill",
+            ),
+            (
+                GOOD_DIAGRAM.replace(">proposal.md<", ">(proposal.md)<"),
+                "puts a file name in parentheses",
+            ),
+            (
+                GOOD_DIAGRAM.replace("<text class=\"title\" x", "<text x"),
+                "draws an unstyled text",
+            ),
+        ];
+        for (md, expected) in cases {
+            let problems = diagram_problems(&md);
+            assert!(
+                problems.iter().any(|p| p.contains(expected)),
+                "{expected}: {problems:?}"
+            );
+        }
+        let chart = GOOD_DIAGRAM
+            .replace("class=\"diagram\"", "class=\"rel-figure\"")
+            .replace("<rect class=\"box\"/>", "<rect style=\"fill:#fff\"/>");
+        assert!(
+            diagram_problems(&chart).is_empty(),
+            "{:?}",
+            diagram_problems(&chart)
+        );
+    }
+
+    #[test]
     fn a_diagram_without_label_is_caught() {
         let md = GOOD_DIAGRAM.replace(" aria-label=\"Two steps: you ask, Claude plans\"", "");
         let problems = diagram_problems(&md);
@@ -2687,7 +3023,7 @@ mod tests {
 
     #[test]
     fn a_diagram_split_by_a_blank_line_is_caught() {
-        let md = GOOD_DIAGRAM.replace("<text x", "\n<text x");
+        let md = GOOD_DIAGRAM.replace("<g class=\"sub\">", "\n<g class=\"sub\">");
         let problems = diagram_problems(&md);
         assert!(
             problems.iter().any(|p| p.contains("blank line")),
@@ -2725,19 +3061,38 @@ mod tests {
 
     #[test]
     fn a_diagram_pair_under_its_threshold_is_caught() {
-        let css = ".light {\n  --dg-bg: #ffffff;\n  --dg-box: #f4f8f9;\n  --dg-file: #ffffff;\n\
-                   --dg-ink: #00263a;\n  --dg-muted: #b0b0b0;\n  --dg-line: #567079;\n\
-                   --dg-you: #e0421f;\n  --dg-you-text: #c4361b;\n  --dg-on-you: #1a0a05;\n\
-                   --dg-claude: #004c66;\n}\n";
-        let themes = diagram_themes(css);
-        assert_eq!(themes.len(), 1);
-        assert_eq!(themes[0].0, ".light");
-        let problems = contrast_problems(&themes[0].0, &themes[0].1);
+        let theme = |you: &str, on_pill_claude: &str| {
+            format!(
+                ".navy {{\n  --dg-bg: #00394d;\n  --dg-plate: #004a63;\n  --dg-glow: #0c6280;\n\
+                 --dg-edge: #00303f;\n  --dg-box: #0d5369;\n  --dg-ink: #ffffff;\n\
+                 --dg-muted: #c9dbe1;\n  --dg-file-ink: #b3e2f2;\n  --dg-line: #a7c6d1;\n\
+                 --dg-you: {you};\n  --dg-claude: #7cc8e2;\n  --dg-on-you: #1a0a05;\n\
+                 --dg-pill-you: #ff5331;\n  --dg-on-pill-you: #1a0a05;\n\
+                 --dg-pill-claude: #7cc8e2;\n  --dg-on-pill-claude: {on_pill_claude};\n\
+                 --dg-pill-kept: #c9dbe1;\n  --dg-on-pill-kept: #00263a;\n\
+                 --dg-pill-neutral: #a7c6d1;\n  --dg-on-pill-neutral: #00263a;\n}}\n"
+            )
+        };
+        let problems_of = |css: &str| {
+            let themes = diagram_themes(css);
+            assert_eq!(themes.len(), 1);
+            assert_eq!(themes[0].0, ".navy");
+            contrast_problems(&themes[0].0, &themes[0].1)
+        };
+        let good = problems_of(&theme("#ff9478", "#00263a"));
+        assert!(good.is_empty(), "{good:?}");
+        let pill = problems_of(&theme("#ff9478", "#ffffff"));
         assert!(
-            problems
+            pill.iter()
+                .any(|p| p.contains(".navy") && p.contains("--dg-on-pill-claude #ffffff")),
+            "{pill:?}"
+        );
+        let coral = problems_of(&theme("#ff5331", "#00263a"));
+        assert!(
+            coral
                 .iter()
-                .any(|p| p.contains(".light") && p.contains("--dg-muted #b0b0b0")),
-            "{problems:?}"
+                .any(|p| p.contains("--dg-you #ff5331 on --dg-glow #0c6280")),
+            "{coral:?}"
         );
     }
 
@@ -4051,6 +4406,52 @@ mod chapter_tests {
             }
         }
         assert!(found.is_empty(), "{found:#?}");
+    }
+
+    #[test]
+    fn every_stylesheet_styles_the_diagram_vocabulary() {
+        let mut found = Vec::new();
+        for (file, css) in [
+            (
+                "docs/theme/mairistem.css",
+                include_str!("../../../docs/theme/mairistem.css"),
+            ),
+            ("assets/docs.css", include_str!("../assets/docs.css")),
+            (
+                "docs/site/index.html",
+                include_str!("../../../docs/site/index.html"),
+            ),
+            (
+                "docs/site/fr.html",
+                include_str!("../../../docs/site/fr.html"),
+            ),
+        ] {
+            for p in diagram_vocabulary_problems(css) {
+                found.push(format!("{file}: {p}"));
+            }
+        }
+        assert!(found.is_empty(), "{found:#?}");
+    }
+
+    #[test]
+    fn a_stylesheet_missing_a_diagram_class_is_caught() {
+        let css = "figure.diagram svg { fill: var(--dg-ink); }\n\
+                   figure.diagram .you .box { stroke: #e0421f; }\n";
+        let problems = diagram_vocabulary_problems(css);
+        for expected in [
+            "no rule styles `.pill-text`",
+            "`.claude .pill` sets no `fill:`",
+            "sets `stroke: #e0421f`",
+        ] {
+            assert!(
+                problems.iter().any(|p| p.contains(expected)),
+                "{expected}: {problems:?}"
+            );
+        }
+        assert!(
+            !problems.iter().any(|p| p.contains("figure.diagram svg")),
+            "{problems:?}"
+        );
     }
 
     #[test]

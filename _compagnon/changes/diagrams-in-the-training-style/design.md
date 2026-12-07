@@ -51,7 +51,7 @@ three stylesheets colors that vocabulary from its tokens:
 | `sub`, `note` | details (an audience line, such as "for testers", is a `sub`); a note drawn on the panel | `--dg-muted` |
 | `file` | a file name, monospace 600 | `--dg-file-ink` |
 | `arrow`, `arrowhead` | a link and its marker | stroke / fill `--dg-line` |
-| `mono` | any other monospace text | font only; its color is the base `figure.diagram text { fill: var(--dg-ink) }`, so no text is left to the SVG's default black |
+| `mono` | any other monospace text | font only; its color is the base `figure.diagram svg { fill: var(--dg-ink) }`, inherited, so no text is left to the SVG's default black |
 
 The kind is set once on the node's group, so the coral/blue meaning is
 written once per node. Each node keeps today's kind: where today's
@@ -170,7 +170,7 @@ editable where they live.
   `.pill`, `.pill-text`, … under `figure.diagram`), that the kinds
   `you`, `claude`, `kept`, `neutral` each set the box stroke and the pill,
   and that every color those rules set (`fill`, `stroke`, `background`,
-  `color`) is a `var(--dg-…)`, and that the base `figure.diagram text`
+  `color`) is a `var(--dg-…)`, and that the base `figure.diagram svg`
   rule sets `fill: var(--dg-ink)`: the themes then differ only by their
   tokens, which `every_diagram_theme_is_contrasted_enough` requires in
   both.
