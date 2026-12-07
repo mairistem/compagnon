@@ -81,6 +81,12 @@ The `/compagnon-…` command is only a shortcut that names the skill
 directly. If Claude picks the wrong skill, or none, say which one you mean
 ("use Compagnon to plan this") or type the shortcut.
 
+<div class="video-card">
+
+[Video: The other commands · 1 min 09, in French](training.md#10-the-other-commands)
+
+</div>
+
 ### To plan a change (`/compagnon-propose`)
 
 The cue: you ask for a plan, a proposal, or for something new to build or

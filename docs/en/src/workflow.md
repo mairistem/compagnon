@@ -66,6 +66,12 @@ Go further: [Concepts](concepts.md).
 </details>
 </div>
 
+<div class="video-card">
+
+[Video: What is Compagnon? · 1 min 50, in French](training.md#2-what-is-compagnon)
+
+</div>
+
 At each step, Claude follows a skill (see [Asking Claude](skills.md)).
 This page says what the main four do: propose, apply, sync and archive.
 

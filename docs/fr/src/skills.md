@@ -83,6 +83,12 @@ ce que vous voulez, avec vos mots et dans votre langue. La commande
 Si Claude choisit la mauvaise compétence, ou aucune, précisez laquelle
 (« utilise Compagnon pour planifier ça ») ou tapez le raccourci.
 
+<div class="video-card">
+
+[En vidéo : Les autres commandes · 1 min 09](training.md#10-les-autres-commandes)
+
+</div>
+
 ### Pour planifier une modification (`/compagnon-propose`)
 
 L'indice : vous demandez un plan, une proposition, ou quelque chose de
@@ -118,9 +124,9 @@ projet.
 
 ### Pour réaliser une modification planifiée (`/compagnon-apply`)
 
-L'indice : un plan existe et vous le validez.
+L'indice : un plan existe et vous l'approuvez.
 
-- « Le plan me va, réalise la modification. »
+- « Le plan est bon, implémente-le. »
 - « Réalise les tâches de add-dark-mode. »
 
 ### Pour réviser un plan (`/compagnon-update`)
@@ -142,7 +148,7 @@ avant son archivage.
 
 L'indice : le travail est fini et vérifié.
 
-- « La modification est terminée, archive-la. »
+- « Le changement est terminé, archive-le. »
 - « Archive add-dark-mode. »
 
 ## Annonce des mises à jour

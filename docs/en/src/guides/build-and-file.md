@@ -30,6 +30,12 @@ specs say what is now true.
 
 ## Build
 
+<div class="video-card">
+
+[Video: Building · 1 min 15, in French](../training.md#7-building)
+
+</div>
+
 When the plan suits you, say so:
 
 > The plan is good, implement it.
@@ -159,6 +165,12 @@ miss.
 </details>
 
 ## Archive
+
+<div class="video-card">
+
+[Video: Reviewing, testing, filing away · 1 min 13, in French](../training.md#8-reviewing-testing-filing-away)
+
+</div>
 
 When the result suits you:
 

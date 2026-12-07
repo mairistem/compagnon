@@ -105,6 +105,16 @@ lists every code, with what it means and how to fix it, along with the
 common problems that have no code, such as skills that do not appear in
 Claude Code.
 
+## When it gets stuck
+
+A failing test, a refused archive, an update notice: Claude stops and lets you decide.
+
+<div class="video-card">
+
+[Video: When it gets stuck · 1 min 14, in French](training.md#9-when-it-gets-stuck)
+
+</div>
+
 ## Go further
 
 - [Error codes and fixes](reference/errors.md)

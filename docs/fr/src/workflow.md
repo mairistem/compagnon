@@ -69,6 +69,12 @@ Pour aller plus loin : [Concepts](concepts.md).
 </details>
 </div>
 
+<div class="video-card">
+
+[En vidéo : Qu'est-ce que Compagnon ? · 1 min 50](training.md#2-quest-ce-que-compagnon-)
+
+</div>
+
 À chaque étape, Claude suit une compétence (voir
 [Parler à Claude](skills.md)). Cette page dit ce que font les quatre
 principales : proposer, réaliser, synchroniser et archiver.

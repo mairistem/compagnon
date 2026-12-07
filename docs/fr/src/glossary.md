@@ -142,7 +142,7 @@ propre dossier sous `_compagnon/changes/`, qui contient son plan.
 
 Ce que Claude rédige avant de construire quoi que ce soit : la proposition,
 les spécifications, la conception et les tâches. Vous le lisez, le
-corrigez et le validez avant que la moindre ligne de code soit écrite.
+corrigez et l'approuvez avant que la moindre ligne de code soit écrite.
 
 ## Proposition
 

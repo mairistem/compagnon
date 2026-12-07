@@ -51,6 +51,12 @@ pas de copier-coller, et le plan dit d'où il vient.
 <figcaption>D'un ticket Jira à un plan : vous nommez le ticket, Claude le lit une fois sans le modifier, et le plan le cite dès sa première ligne.</figcaption>
 </figure>
 
+<div class="video-card">
+
+[En vidéo : Demander un plan depuis Jira · 2 min 05](../training.md#4-demander-un-plan-depuis-jira)
+
+</div>
+
 <div class="example">
 <p class="example-title">Exemple</p>
 

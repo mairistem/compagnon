@@ -66,7 +66,10 @@ builds exactly that — and the plan stays in your repository.
 The documentation reads as a path in five steps — discover, get started,
 every day, understand, for your team. Start with
 [Compagnon in two minutes](https://mairistem.github.io/compagnon/en/introduction.html)
-and follow "Next step" at the end of each page.
+and follow "Next step" at the end of each page. Rather watch? The
+[video training](https://mairistem.github.io/compagnon/en/training.html)
+shows it all in twelve short chapters, about 17 minutes (in French, with
+subtitles).
 
 ## How it works
 

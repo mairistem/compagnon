@@ -153,6 +153,14 @@ Moved to: /home/you/acme-app/_compagnon/changes/archive/2026-09-30-add-dark-mode
 
 </details>
 
+<div class="video-card">
+
+[Video: Pitfalls and cheat sheet · 1 min 06, in French](training.md#11-pitfalls-and-cheat-sheet)
+
+</div>
+
+The one-page cheat sheet holds the four requests, the commands, the three pitfalls and what to do when it gets stuck: [download it as a PDF](https://mairistem.github.io/compagnon/videos/compagnon-aide-memoire.pdf) (in French).
+
 ## Next step
 
 [Asking Claude](skills.md)

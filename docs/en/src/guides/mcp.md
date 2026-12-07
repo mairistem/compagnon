@@ -51,6 +51,12 @@ and paste, and the plan says where it comes from.
 <figcaption>From a Jira ticket to a plan: you name the ticket, Claude reads it once without changing it, and the plan cites it on its first line.</figcaption>
 </figure>
 
+<div class="video-card">
+
+[Video: Asking for a plan from Jira · 2 min 05, in French](../training.md#4-asking-for-a-plan-from-jira)
+
+</div>
+
 <div class="example">
 <p class="example-title">Example</p>
 

@@ -30,6 +30,12 @@ You asked in your own words; Claude planned, waited, then built.
 
 </div>
 
+<div class="video-card">
+
+[Video: Introduction · 1 min 04, in French](training.md#introduction)
+
+</div>
+
 ## Who decides
 
 You do. Claude proposes, you decide, and nothing is built before you agree:
@@ -81,7 +87,7 @@ with a button that says who can skip it.
 
 <figure class="diagram">
 <div class="scroll">
-<svg viewBox="0 0 760 190" role="img" aria-label="The reading tunnel in five steps: 1, Discover, one page; 2, Get started, two pages; 3, Every day, five pages; 4, Understand, five pages; 5, For your team, six pages. Steps 1 to 3 are for everyone, steps 4 and 5 for experts when they want. The appendices are read when needed.">
+<svg viewBox="0 0 760 190" role="img" aria-label="The reading tunnel in five steps: 1, Discover, two pages; 2, Get started, two pages; 3, Every day, five pages; 4, Understand, five pages; 5, For your team, six pages. Steps 1 to 3 are for everyone, steps 4 and 5 for experts when they want. The appendices are read when needed.">
 <g stroke-width="2" style="fill:var(--dg-box)">
 <rect x="4" y="40" width="136" height="96" rx="14" style="stroke:var(--dg-you)"/>
 <rect x="158" y="40" width="136" height="96" rx="14" style="stroke:var(--dg-you)"/>
@@ -96,7 +102,7 @@ with a button that says who can skip it.
 <path d="M4,30H446M466,30H756" fill="none" stroke-width="2" style="stroke:var(--dg-line)"/>
 <circle cx="30" cy="66" r="12" style="fill:var(--dg-you)"/><text x="30" y="71" text-anchor="middle" font-size="13" font-weight="600" style="fill:var(--dg-on-you)">1</text>
 <text x="18" y="104" font-size="15" font-weight="600" style="fill:var(--dg-ink)">Discover</text>
-<text x="18" y="124" font-size="13" style="fill:var(--dg-muted)">1 page</text>
+<text x="18" y="124" font-size="13" style="fill:var(--dg-muted)">2 pages</text>
 <circle cx="184" cy="66" r="12" style="fill:var(--dg-you)"/><text x="184" y="71" text-anchor="middle" font-size="13" font-weight="600" style="fill:var(--dg-on-you)">2</text>
 <text x="172" y="104" font-size="15" font-weight="600" style="fill:var(--dg-ink)">Get started</text>
 <text x="172" y="124" font-size="13" style="fill:var(--dg-muted)">2 pages</text>
@@ -122,4 +128,4 @@ Compagnon's story is in [Origins](origins.md).
 
 ## Next step
 
-[Installation](installation.md)
+[Video training](training.md)

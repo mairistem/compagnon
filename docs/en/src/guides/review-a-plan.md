@@ -44,6 +44,12 @@ show them to you.
 <figcaption>Inside a plan: four short files, from the why to the tasks. The first is for everyone; the further right, the more technical.</figcaption>
 </figure>
 
+<div class="video-card">
+
+[Video: Reading the plan · 1 min 54, in French](../training.md#5-reading-the-plan)
+
+</div>
+
 Your job is not to check the code. It is to check that the plan **solves
 the right problem, in the right way for the people who will use it**: the
 proposal and the specs are where you say so. Claude and the reviewing
@@ -165,6 +171,12 @@ One sentence of yours; Claude changed every part of the plan it concerns.
 </div>
 
 Then read the parts that changed. Repeat until the plan says what you want.
+
+<div class="video-card">
+
+[Video: Correcting, then approving · 1 min 06, in French](../training.md#6-correcting-then-approving)
+
+</div>
 
 ## Approve
 

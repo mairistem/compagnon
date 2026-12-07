@@ -111,6 +111,16 @@ liste chaque code, avec ce qu'il signifie et comment le corriger, ainsi
 que les problèmes courants qui n'ont pas de code, comme des compétences
 qui n'apparaissent pas dans Claude Code.
 
+## Quand ça coince
+
+Un test qui échoue, un archivage refusé, un avis de mise à jour : Claude s'arrête et vous laisse décider.
+
+<div class="video-card">
+
+[En vidéo : Quand ça coince · 1 min 14](training.md#9-quand-ça-coince)
+
+</div>
+
 ## Pour aller plus loin
 
 - [Codes d'erreur et solutions](reference/errors.md)

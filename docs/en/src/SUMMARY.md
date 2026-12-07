@@ -3,6 +3,7 @@
 # Discover
 
 - [Compagnon in two minutes](introduction.md)
+- [Video training](training.md)
 
 # Get started
 

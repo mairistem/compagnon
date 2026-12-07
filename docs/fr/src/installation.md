@@ -45,7 +45,19 @@ Deux choses, avant toute commande :
   dossier, par exemple `inscription-evenement` dans vos Documents. Tout ce
   que Claude construit ira là.
 
+<div class="video-card">
+
+[En vidéo : Claude Code en deux minutes · 1 min 20](training.md#1-claude-code-en-deux-minutes)
+
+</div>
+
 ## 1. Installer Compagnon
+
+<div class="video-card">
+
+[En vidéo : Installer et préparer le projet · 1 min 27](training.md#3-installer-et-préparer-le-projet)
+
+</div>
 
 Ouvrez un terminal : sur macOS, l'application Terminal (appuyez sur
 Cmd + Espace, tapez « Terminal », puis Entrée) ; sur Windows, PowerShell

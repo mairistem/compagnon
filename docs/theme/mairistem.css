@@ -1941,6 +1941,98 @@ figure.diagram .mono {
   }
 }
 
+/* A video of the training: its title, what it brings, the player, then a
+ * summary for whoever does not play it. The frame is the diagrams', the
+ * title takes the heading color, and the player keeps the videos' deep
+ * blue until it is played. Nothing loads before a click (preload="none"). */
+figure.video {
+  margin: 1.5em 0;
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  border: 1px solid var(--dg-line-soft, rgba(107, 133, 144, .35));
+  border-left: 4px solid var(--mx-rule);
+  border-radius: 14px;
+  background: var(--dg-bg);
+  padding: 14px 16px;
+}
+
+figure.video figcaption {
+  font-size: .92em;
+  color: var(--dg-muted);
+}
+
+figure.video .video-title {
+  font-weight: 700;
+  font-size: 1.08em;
+  color: var(--mx-heading);
+}
+
+figure.video p {
+  margin: 0;
+}
+
+figure.video video {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border-radius: 10px;
+  background: #00394d;
+}
+
+figure.video .video-summary {
+  font-size: .95em;
+  color: var(--dg-ink);
+}
+
+/* A video card: where a page points to its video on the training page. One
+ * link, drawn as a short framed line with a coral play mark — a shape, not
+ * a glyph, so a screen reader only reads the link's words. */
+.content .video-card {
+  margin: 1.25em 0;
+}
+
+.content .video-card p {
+  margin: 0;
+}
+
+.content .video-card a {
+  display: inline-flex;
+  align-items: center;
+  gap: .65em;
+  max-width: 100%;
+  padding: .55em .95em;
+  border: 1px solid var(--dg-line-soft, rgba(107, 133, 144, .35));
+  border-left: 4px solid var(--mx-rule);
+  border-radius: 10px;
+  background: var(--dg-bg);
+  color: var(--mx-heading);
+  font-weight: 600;
+  text-decoration: none;
+  text-wrap: balance;
+}
+
+.content .video-card a::before {
+  content: "";
+  flex: none;
+  width: .7em;
+  height: .8em;
+  background: var(--mx-rule);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+.content .video-card a:hover {
+  color: var(--links);
+  border-color: var(--mx-rule);
+}
+
+.content .video-card a:focus-visible {
+  outline: 3px solid var(--tn-focus);
+  outline-offset: 2px;
+}
+
 /* On a phone the logo names the product; the menu title would be cut. */
 @media (max-width: 480px) {
   .mx-bar-brand .cp-logo {

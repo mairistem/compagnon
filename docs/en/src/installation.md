@@ -42,7 +42,19 @@ Two things, before any command:
   you start from an idea. Create it as you would any folder, for example
   `event-signup` in your Documents. Everything Claude builds will go there.
 
+<div class="video-card">
+
+[Video: Claude Code in two minutes · 1 min 20, in French](training.md#1-claude-code-in-two-minutes)
+
+</div>
+
 ## 1. Install Compagnon
+
+<div class="video-card">
+
+[Video: Installing and preparing the project · 1 min 27, in French](training.md#3-installing-and-preparing-the-project)
+
+</div>
 
 Open a terminal: on macOS, the Terminal app (press Cmd + Space, type
 "Terminal", then Enter); on Windows, PowerShell. Copy the line for your
