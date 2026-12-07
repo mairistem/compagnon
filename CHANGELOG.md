@@ -33,6 +33,7 @@ Detailed notes for each version are on the corresponding GitHub Release.
 - The documentation names GitHub only.
 - The documentation and its home page follow the Mairistem design system: each page shows its step and progress, its examples look like a Claude Code session.
 - The Compagnon mark is redrawn: the C's stroke now ends in the three dots, which leave the opening of the C free, so the sign no longer reads as an O. The logo, the favicon, the documentation and the manual written by `compagnon docs` show the new mark.
+- A "Video" card in a page of the documentation now plays its video in place, without leaving the page, and still links to the video's section of the training.
 - The French documentation uses the words of the training: "Approuver", "Réaliser", "Le plan est bon, implémente-le", "Le changement est terminé, archive-le", and the chapter "Réaliser et classer".
 
 ### Removed
