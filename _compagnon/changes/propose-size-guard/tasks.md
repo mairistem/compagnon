@@ -24,13 +24,13 @@
 
 ## 4. Documentation
 
-- [ ] 4.1 In `docs/en` and `docs/fr` (same chapters, French in vouvoiement, French lexicon):
+- [x] 4.1 In `docs/en` and `docs/fr` (same chapters, French in vouvoiement, French lexicon):
   - `reference/configuration.md`: the `propose.split_above` key, its defaults and why, and the paragraph saying that Compagnon 0.7 and earlier do not know it (0.6 and 0.7 warn and fail `validate --strict`, 0.5 and earlier reject the file), so raise `compagnon_version` to `">=0.8"` first; a row in the unknown keys table;
   - `reference/json-output.md`: the `size` object of `status`;
   - `skills.md` and `workflow.md`: the size check of `/compagnon-propose` and the split.
 
   Verified by the docs checks (`cargo test -p compagnon-cli docs_checks`) and `compagnon docs --print --lang fr` showing the new sections.
-- [ ] 4.2 Check that the proposal's release note reaches the changelog. Verified by `compagnon changelog --format json`, once the change is archived in a throwaway worktree, listing its two items, the first marked **BREAKING** with its two ways out.
+- [x] 4.2 Check that the proposal's release note reaches the changelog. Verified by `compagnon changelog --format json`, once the change is archived in a throwaway worktree, listing its two items, the first marked **BREAKING** with its two ways out.
 
 ## 5. Evaluation and checks
 

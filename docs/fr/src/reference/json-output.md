@@ -362,6 +362,11 @@ son code dans `status`.
     "pause": "group",
     "origin": "default"
   },
+  "size": {
+    "limits": { "scenarios": 60, "groups": 10, "files": 40, "origin": "default" },
+    "measured": { "scenarios": 0, "groups": 0, "tasks": 0 },
+    "over": []
+  },
   "status": []
 }
 ```
@@ -386,6 +391,21 @@ tâches que suit `/compagnon-apply`, `group` ou `none`, et `origin` vaut
 `default` sinon. Une valeur inconnue donne `group` et `default`, avec un
 avertissement `unknown_config_value` dans `status`. L'objet apparaît avec
 Compagnon 0.8 et s'ajoute sans rien changer.
+
+`size` n'est présent qu'avec `--change` : la taille de la modification,
+que `/compagnon-propose` compare à ses limites. `limits` donne les limites
+en vigueur — `scenarios`, `groups`, `files` — et `origin`, qui vaut
+`project` quand `_compagnon/config.yaml` définit une limite valide sous
+`propose.split_above`, `default` sinon. `measured` compte les scénarios
+des spécifications delta de la modification (`ADDED` et `MODIFIED`), ainsi
+que les titres de groupe (`## N. …`) et les lignes de tâche de son
+`tasks.md`, hors des blocs de code ; chacun vaut `0` tant que son fichier
+n'est pas écrit. Les fichiers n'ont pas de mesure : ils ne sont connus
+qu'une fois le code écrit. `over` liste les tailles mesurées au-delà de
+leur limite, dans l'ordre `scenarios`, `groups`. Une limite invalide
+donne sa valeur par défaut, avec un avertissement `unknown_config_value`
+dans `status`. L'objet apparaît avec Compagnon 0.8 et s'ajoute sans rien
+changer.
 
 ### self-update
 

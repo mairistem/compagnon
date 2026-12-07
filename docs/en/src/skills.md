@@ -90,6 +90,12 @@ fix "with Compagnon".
 - "Write a proposal to let users export their invoices as PDF."
 - "Prepare a plan for PROJ-123."
 
+When the change looks too large — by default, above 60 scenarios, 10
+groups of tasks or 40 files — the skill stops once the proposal is
+written and offers a split into smaller changes. Answer "split the change
+as proposed", or ask to keep it whole. See
+[Propose](workflow.md#propose).
+
 ### To think an idea through (`/compagnon-explore`)
 
 The cue: you are not sure yet what to build, or want options compared.

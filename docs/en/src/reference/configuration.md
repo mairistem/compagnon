@@ -70,6 +70,10 @@ review:
 
 apply:
   pause: group
+
+propose:
+  split_above:
+    scenarios: 80
 ```
 
 ## schema
@@ -414,6 +418,51 @@ reject the file. Before you set it, raise `compagnon_version` to
 `">=0.8"`, so every Compagnon that reads the repository, CI included,
 understands it.
 
+## propose
+
+When `/compagnon-propose` offers to split a change that is too large.
+Project only, never inherited.
+
+| Key | Meaning |
+|---|---|
+| `split_above.scenarios` | the scenarios of the change's delta specs above which a split is offered (default 60) |
+| `split_above.groups` | the groups of tasks of its `tasks.md` — the `## N. …` headings — above which a split is offered (default 10) |
+| `split_above.files` | the files of the project its implementation is expected to touch above which a split is offered (default 40) |
+
+```yaml
+propose:
+  split_above:
+    scenarios: 80
+    groups: 12
+```
+
+Once the proposal is written, and before the specs, the skill estimates
+the three sizes. When one exceeds its limit, it stops, gives the
+estimates against the limits and offers a split into smaller changes,
+each with a name, a scope and an estimated size; you split as proposed,
+or keep the change whole. A run without a user never stops on size: its
+summary reports it. Once `tasks.md` is written, the measured size is
+checked again, and a size over its limit goes under **To decide**. See
+[Skills](../skills.md#to-plan-a-change-compagnon-propose).
+
+The defaults come from Compagnon's own 81 archived changes: the median
+holds 14 scenarios and 6 groups, and nine in ten stay at or under 54
+scenarios and 8 groups, so about one change in ten would have stopped.
+The `files` default is an assumption, of the order of 10 groups of a
+few files each: the files are only known once the code exists.
+
+`compagnon status --change <name> --json` gives the limits in effect and
+the measured size under `size`. A limit that is not a whole number of at
+least 1, or a `propose` or `split_above` that is not a mapping, is an
+`unknown_config_value` warning, and the default applies; an unknown key is
+an `unknown_config_key` warning (`propose.<key>`,
+`propose.split_above.<key>`).
+
+**Compagnon 0.7 and earlier do not know this key.** Compagnon 0.6 and 0.7
+warn `unknown_config_key`, which fails their `compagnon validate
+--strict`; Compagnon 0.5 and earlier reject the file. Before you set it,
+raise `compagnon_version` to `">=0.8"`.
+
 ## Unknown keys
 
 A newer Compagnon may add keys an older one does not know. So that an older Compagnon
@@ -426,6 +475,7 @@ keys are treated according to what ignoring them would do:
 | `mcp` | warning `unknown_config_key` (`mcp.<key>`), key ignored | an unknown tool only leaves that integration unconfigured |
 | `review` | warning `unknown_config_key` (`review.<key>`), key ignored | an unknown review setting leaves the review as it was |
 | `apply` | warning `unknown_config_key` (`apply.<key>`), key ignored | an unknown setting leaves the pause as it was |
+| `propose` | warning `unknown_config_key` (`propose.<key>`, `propose.split_above.<key>`), key ignored | an unknown setting leaves the size limits as they were |
 | an `inherits` entry | error `invalid` | ignoring it would read another source than the one you described |
 | `changelog` | error `invalid` | ignoring it would make `compagnon changelog --write` write another file |
 | a `roles` entry | warning `unknown_config_key` (`roles.<id>.<key>`), key ignored | the rest of the role's mapping still applies; a key whose ignoring would drop a review comes with a raised `compagnon_version` |
@@ -458,7 +508,9 @@ A *value* Compagnon does not know — a `review.mode`, a role activation, an ADR
 `status` — stays an error: it cannot be ignored without guessing what you
 meant. The exception is `apply.pause`: no check depends on it, so an
 unknown value is an `unknown_config_value` warning and the pause stays
-`group`, the worst case being one pause too many. Files Compagnon writes itself carry their format: a
+`group`, the worst case being one pause too many; so is a
+`propose.split_above` limit, which falls back to its default, the worst
+case being one question too many or too few. Files Compagnon writes itself carry their format: a
 `_compagnon/decisions/seal.yaml` of a newer `version` is refused with
 `seal_version_unsupported`, which points to `compagnon self-update`. The policy
 is decision 0013 of Compagnon's repository.

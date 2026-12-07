@@ -354,6 +354,11 @@ and its code in `status`.
     "pause": "group",
     "origin": "default"
   },
+  "size": {
+    "limits": { "scenarios": 60, "groups": 10, "files": 40, "origin": "default" },
+    "measured": { "scenarios": 0, "groups": 0, "tasks": 0 },
+    "over": []
+  },
   "status": []
 }
 ```
@@ -376,6 +381,19 @@ reads the document as before.
 that `/compagnon-apply` follows, `group` or `none`, and `origin` is
 `project` when `_compagnon/config.yaml` sets a valid `apply.pause`,
 `default` otherwise. An unknown value gives `group` and `default`, with an
+`unknown_config_value` warning in `status`. The object appears with
+Compagnon 0.8 and is additive.
+
+`size` is present with `--change` only: the size of the change, which
+`/compagnon-propose` checks against its limits. `limits` gives the limits
+in effect — `scenarios`, `groups`, `files` — and `origin`, `project` when
+`_compagnon/config.yaml` sets a valid limit under `propose.split_above`,
+`default` otherwise. `measured` counts the scenarios of the change's delta
+specs (`ADDED` and `MODIFIED`), and the group headings (`## N. …`) and
+task lines of its `tasks.md`, outside fenced code; each is `0` until its
+file is written. Files have no measure: they are known only once the code
+exists. `over` lists the measured sizes above their limit, in the order
+`scenarios`, `groups`. An invalid limit gives its default, with an
 `unknown_config_value` warning in `status`. The object appears with
 Compagnon 0.8 and is additive.
 

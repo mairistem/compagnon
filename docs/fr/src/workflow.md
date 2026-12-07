@@ -167,6 +167,21 @@ s'arrête une fois le plan rédigé et attend votre retour.
    dans le dossier de la modification, et la réalisation n'a pas besoin
    de la conversation de planification.
 
+**Une modification trop grande est d'abord découpée.** Une fois la
+proposition écrite, et avant les spécifications, Claude estime la taille
+de la modification : ses scénarios, ses groupes de tâches et les fichiers
+qu'elle touchera. Au-delà de 60 scénarios, 10 groupes ou 40 fichiers, il
+s'arrête et propose de la découper en modifications plus petites, chacune
+avec un nom, un périmètre et une taille estimée, dans l'ordre où les
+réaliser. Dites « découpe la modification comme proposé » : la
+modification en cours garde la première partie, et les autres sont
+listées dans sa proposition, pour que vous les planifiiez une fois la
+première réalisée. Ou gardez la modification entière. Une fois les
+tâches écrites, la taille mesurée est vérifiée à nouveau ; une taille
+au-delà de sa limite figure parmi ce que vous seul pouvez décider. Une
+exécution sans utilisateur ne s'arrête jamais sur la taille. Les limites
+se règlent avec [`propose.split_above`](reference/configuration.md#propose).
+
 Quel rôle travaille à chaque étape, et ce qu'il vérifie : voir
 [Rôles](roles.md).
 

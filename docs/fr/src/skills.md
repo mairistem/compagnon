@@ -92,6 +92,13 @@ nouveau à construire ou à corriger « avec Compagnon ».
 - « Rédige une proposition pour exporter les factures en PDF. »
 - « Prépare un plan pour PROJ-123. »
 
+Quand la modification semble trop grande — par défaut, au-delà de 60
+scénarios, 10 groupes de tâches ou 40 fichiers —, la compétence
+s'arrête une fois la proposition écrite et propose un découpage en
+modifications plus petites. Répondez « découpe la modification comme
+proposé », ou demandez à la garder entière. Voir
+[Proposer](workflow.md#proposer).
+
 ### Pour réfléchir à une idée (`/compagnon-explore`)
 
 L'indice : vous ne savez pas encore quoi construire, ou voulez comparer des

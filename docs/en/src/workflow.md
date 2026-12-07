@@ -155,6 +155,19 @@ and waits for you.
    fresh session: the plan is saved in the change's folder, and the
    implementation does not need the planning's conversation.
 
+**A change that is too large is split first.** Once the proposal is
+written, and before the specs, Claude estimates the size of the change:
+its scenarios, its groups of tasks and the files it will touch. Above 60
+scenarios, 10 groups or 40 files, it stops and offers to split the change
+into smaller ones, each with a name, a scope and an estimated size, in
+the order to build them. Say "split the change as proposed": the current
+change keeps the first part, and the others are listed in its proposal,
+for you to plan when the first is built. Or keep the change whole. Once
+the tasks are written, the measured size is checked again; a size over
+its limit is listed under what only you can decide. A run without a user
+never stops on size. The limits are set with
+[`propose.split_above`](reference/configuration.md#propose).
+
 Which role works at each step, and what it checks, is in [Roles](roles.md).
 
 Some changes alter no behavior: a cleanup, an upgrade, documentation. Such

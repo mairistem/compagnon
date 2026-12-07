@@ -71,6 +71,10 @@ review:
 
 apply:
   pause: group
+
+propose:
+  split_above:
+    scenarios: 80
 ```
 
 ## schema
@@ -445,6 +449,54 @@ antérieures rejettent le fichier. Avant de la définir, relevez
 `compagnon_version` à `">=0.8"`, pour que chaque Compagnon qui lit le dépôt,
 intégration continue comprise, la comprenne.
 
+## propose
+
+Quand `/compagnon-propose` propose de découper une modification trop
+grande. Projet uniquement, jamais héritée.
+
+| Clé | Signification |
+|---|---|
+| `split_above.scenarios` | le nombre de scénarios des spécifications delta de la modification au-delà duquel un découpage est proposé (60 par défaut) |
+| `split_above.groups` | le nombre de groupes de tâches de son `tasks.md` — les titres `## N. …` — au-delà duquel un découpage est proposé (10 par défaut) |
+| `split_above.files` | le nombre de fichiers du projet que sa réalisation devrait toucher au-delà duquel un découpage est proposé (40 par défaut) |
+
+```yaml
+propose:
+  split_above:
+    scenarios: 80
+    groups: 12
+```
+
+Une fois la proposition écrite, et avant les spécifications, la
+compétence estime ces trois tailles. Si l'une dépasse sa limite, elle
+s'arrête, donne les estimations face aux limites et propose un découpage
+en modifications plus petites, chacune avec un nom, un périmètre et une
+taille estimée ; vous découpez comme proposé, ou gardez la modification
+entière. Une exécution sans utilisateur ne s'arrête jamais sur la
+taille : son résumé la signale. Une fois `tasks.md` écrit, la taille
+mesurée est vérifiée à nouveau, et une taille au-delà de sa limite figure
+sous **À décider**. Voir [Demander à Claude](../skills.md#pour-planifier-une-modification-compagnon-propose).
+
+Les valeurs par défaut viennent des 81 modifications archivées de
+Compagnon : la médiane compte 14 scénarios et 6 groupes, et neuf sur dix
+restent à 54 scénarios et 8 groupes ou moins ; environ une modification
+sur dix se serait donc arrêtée. La valeur de `files` est une hypothèse,
+de l'ordre de 10 groupes de quelques fichiers chacun : les fichiers ne
+sont connus qu'une fois le code écrit.
+
+`compagnon status --change <nom> --json` donne les limites en vigueur et
+la taille mesurée sous `size`. Une limite qui n'est pas un nombre entier
+d'au moins 1, ou un `propose` ou un `split_above` qui n'est pas une table,
+produit l'avertissement `unknown_config_value`, et la valeur par défaut
+s'applique ; une clé inconnue produit l'avertissement
+`unknown_config_key` (`propose.<clé>`, `propose.split_above.<clé>`).
+
+**Compagnon 0.7 et les versions antérieures ne connaissent pas cette
+clé.** Compagnon 0.6 et 0.7 émettent l'avertissement
+`unknown_config_key`, qui fait échouer leur `compagnon validate --strict` ;
+Compagnon 0.5 et les versions antérieures rejettent le fichier. Avant de
+la définir, relevez `compagnon_version` à `">=0.8"`.
+
 ## Clés inconnues
 
 Une version plus récente de Compagnon peut ajouter des clés qu'une version plus
@@ -458,6 +510,7 @@ inconnues sont traitées selon ce que produirait le fait de les ignorer :
 | `mcp` | avertissement `unknown_config_key` (`mcp.<clé>`), clé ignorée | un outil inconnu laisse seulement cette intégration non configurée |
 | `review` | avertissement `unknown_config_key` (`review.<clé>`), clé ignorée | un réglage de relecture inconnu laisse la relecture telle qu'elle était |
 | `apply` | avertissement `unknown_config_key` (`apply.<clé>`), clé ignorée | un réglage inconnu laisse la pause telle qu'elle était |
+| `propose` | avertissement `unknown_config_key` (`propose.<clé>`, `propose.split_above.<clé>`), clé ignorée | un réglage inconnu laisse les limites de taille telles qu'elles étaient |
 | une entrée de `inherits` | erreur `invalid` | l'ignorer ferait lire une autre source que celle que vous avez décrite |
 | `changelog` | erreur `invalid` | l'ignorer ferait écrire un autre fichier à `compagnon changelog --write` |
 | une entrée de `roles` | avertissement `unknown_config_key` (`roles.<id>.<clé>`), clé ignorée | le reste de la table du rôle s'applique ; une clé dont l'oubli ferait disparaître une relecture s'accompagne d'un `compagnon_version` relevé |
@@ -492,7 +545,8 @@ rôle, un `status` d'ADR — reste une erreur : on ne peut pas l'ignorer sans
 deviner ce que vous vouliez dire. L'exception est `apply.pause` : aucune
 vérification n'en dépend, donc une valeur inconnue produit l'avertissement
 `unknown_config_value` et la pause reste `group`, au pire une pause de
-trop. Les fichiers que Compagnon écrit lui-même
+trop ; de même pour une limite de `propose.split_above`, qui reprend sa
+valeur par défaut, au pire une question de trop ou de moins. Les fichiers que Compagnon écrit lui-même
 portent leur format : un `_compagnon/decisions/seal.yaml` d'une `version` plus
 récente est refusé avec `seal_version_unsupported`, qui renvoie à
 `compagnon self-update`. Cette politique est la décision 0013 du dépôt de Compagnon.
