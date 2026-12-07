@@ -953,6 +953,32 @@ against the fill it sits on, and its lines and arrows at least 3:1
 against the page background. Every word of the French diagrams is
 French.
 
+Each diagram — each `<svg>` in a `<figure class="diagram">`; the charts
+of `reliability.md` keep their own style — SHALL be drawn in the
+training videos' style, as the
+approved mockup (option B) shows it: each step or node is a box with
+rounded corners, its title in bold, its details below; a node labeled by
+its actor or kind carries that label in a pill on its top edge
+("1 · You", "2 · Claude", "5 · Kept" — « 1 · Vous », « 2 · Claude »,
+« 5 · Conservé »); a diagram whose nodes have a reading order numbers
+them, in their pills or, where the pills do not, with round badges; and
+a diagram with an entry point marks it with a "Start here" pill
+(« Commencez ici »); file
+names are set in monospace, without parentheses. Coral marks what you
+do, blue what Claude does, a dashed grey outline what is kept, and a
+plain grey outline the rest; each node keeps the meaning its color has
+today. In the light theme the panel is pale, with
+a coral rule along the left third of its top edge, and the boxes are
+white; in the dark theme the panel is the training's screen — a teal
+gradient with the same coral rule — and titles are white. A diagram
+MUST write no color of its own: no `style` attribute and no `fill` or
+`stroke` other than `none`; each part carries a class of the diagram
+vocabulary — `st` with one kind among `you`, `claude`, `kept` and
+`neutral`, then `box`, `pill`, `pill-text`, `title`, `sub`, `file`,
+`num`, `num-text`, `arrow`, `arrowhead`, `ring`, `note` and `mono` — which the
+books' theme, the home pages and the offline manual's stylesheet all
+color, and every text of a diagram takes a color from them.
+
 #### Scenario: Every diagram has a text alternative and no external file
 
 - **GIVEN** every chapter of both editions and both home pages
@@ -975,7 +1001,9 @@ French.
   the books, of the home pages and of the offline manual
 - **WHEN** the test suite of `compagnon-cli` runs
 - **THEN** every text color reaches 4.5:1 against the fill it is drawn
-  on, and every line color 3:1 against the page background
+  on — each pill's text on its pill, each badge's digit on its badge,
+  and the text drawn on the panel against every color of the panel's
+  gradient — and every line color 3:1 against the page background
 - **AND** a pair below its threshold fails naming the theme and the two
   colors
 
@@ -986,6 +1014,30 @@ French.
   inline, unescaped
 - **AND** its styles define the diagram colors for the light scheme and
   for `prefers-color-scheme: dark`
+
+#### Scenario: Every diagram is drawn in the training's style
+
+- **GIVEN** every chapter of both editions and both home pages
+- **WHEN** the test suite of `compagnon-cli` runs
+- **THEN** no diagram holds a `style` attribute, nor a `fill` or a
+  `stroke` other than `none`
+- **AND** each holds at least one pill, every class it uses belongs
+  to the diagram vocabulary, and no `file` text holds a parenthesis
+- **AND** the books' theme, both home pages and the offline manual's
+  stylesheet each style every class of the vocabulary, in the light and
+  in the dark theme, through the `--dg-*` tokens only
+
+#### Scenario: A diagram drawing its own colors is caught
+
+- **GIVEN** a chapter whose diagram holds `style="fill:var(--dg-box)"`,
+  one whose diagram uses the class `badge`, one whose diagram holds no
+  pill, one whose `file` text reads `(proposal.md)`, and one holding a
+  `<text>` with no class
+- **WHEN** the check runs on them
+- **THEN** the first fails saying the diagram writes its own color
+- **AND** the second fails naming the class `badge`, the third saying
+  it has no pill, the fourth saying it puts a file name in parentheses,
+  and the fifth saying it draws an unstyled text
 
 ### Requirement: The design is approved on a mockup before it is applied
 
@@ -1216,7 +1268,8 @@ manual's stylesheet (`crates/compagnon-cli/assets/docs.css`) and the home
 pages (`docs/site/index.html`, `docs/site/fr.html`) SHALL follow the
 Mairistem design system as the approved mockup shows it: the four brand
 colors (coral, deep blue, green, yellow) with black, white and the
-system's greys; no gradient and no blur; IBM Plex Sans as the only text
+system's greys; no blur, and no gradient but the dark diagram panel,
+which is the training videos' screen; IBM Plex Sans as the only text
 font, a monospace font only for code. Each tunnel chapter of the books
 SHALL show, above its title, an eyebrow naming its place — "Step <n> of
 5 · <step>" (« Étape <n> sur 5 · <étape> ») — and a five-segment progress
@@ -1230,13 +1283,22 @@ show the five steps as cards with a colored top rule.
 
 - **GIVEN** `mairistem.css`, `docs.css` and both home pages
 - **WHEN** the test suite of `compagnon-cli` runs
-- **THEN** none holds `gradient(`, `blur(` or `backdrop-filter`
+- **THEN** none holds `gradient(`, `blur(` or `backdrop-filter`, except
+  a `gradient(` as the value of `--dg-panel`, the diagram panel's
+  background, in a dark theme
 - **AND** every `font-family` names IBM Plex Sans, a monospace font, or
   inherits
 
 #### Scenario: A gradient is caught
 
 - **GIVEN** a stylesheet whose hero uses `linear-gradient(…)`
+- **WHEN** the check runs on it
+- **THEN** it fails naming the file and the gradient
+
+#### Scenario: A gradient outside the dark diagram panel is caught
+
+- **GIVEN** a stylesheet whose light theme sets `--dg-panel` to
+  `linear-gradient(…)`
 - **WHEN** the check runs on it
 - **THEN** it fails naming the file and the gradient
 
