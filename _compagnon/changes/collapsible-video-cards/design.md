@@ -39,14 +39,18 @@ deployment; pausing one video when another starts; transcripts.
 
 <video controls preload="none" src="https://mairistem.github.io/compagnon/videos/compagnon-c5.mp4" poster="https://mairistem.github.io/compagnon/videos/compagnon-c5.jpg" aria-label="Lire le plan"><a href="https://mairistem.github.io/compagnon/videos/compagnon-c5.mp4">Lire le plan (vidéo)</a></video>
 
-[Le résumé et toute la formation](../training.md#5-lire-le-plan)
+[Lire le plan : le résumé et toute la formation](../training.md#5-lire-le-plan)
 
 </details>
 ```
 
-The player's attributes and fallback link are those of the video's player
-on `training.md`, copied as they are (in English, the fallback link keeps
-`hreflang="fr"`). The browser gives `<details>` its keyboard behavior and
+The player takes the `src`, `poster`, `controls`, `preload="none"` and
+fallback link of the video's player on `training.md` (in English, the
+fallback link keeps `hreflang="fr"`), but not its name: on the training
+page the player is named by `aria-labelledby` pointing at the title in its
+figure's caption, an id that does not exist on the card's page. The card's
+player is named by `aria-label="<title>"` instead, so that two cards of one
+page (c5 and c6, c7 and c8) are told apart. The browser gives `<details>` its keyboard behavior and
 its open/closed state to screen readers, with no script; the blank lines
 let mdBook render the training link as Markdown.
 
@@ -77,7 +81,9 @@ training player: `controls`, `preload="none"`, `src` and `poster` on the
 site, the `aria-label`, the fallback link, `hreflang="fr"` and no `lang` in
 English), and its link to `training.md#<slug>` with the expected text. The
 player's checks are extracted from `video_problems` into a function both
-call. `video_placement_problems` accepts a `<video` outside `training.md`
+call, given the name the player must carry: `aria-labelledby` equal to the
+figure's title id on the training page, `aria-label` equal to the video's
+title in a card. `video_placement_problems` accepts a `<video` outside `training.md`
 only inside a video card. `details_problems` skips the blocks whose class
 is `video-card`.
 

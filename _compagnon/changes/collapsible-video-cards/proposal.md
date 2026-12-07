@@ -52,7 +52,7 @@ videos.
 - `compagnon-cli`: the documentation checks (`docs_checks.rs`) check the new
   card; the manual renderer (`docs.rs`) names a card's video link from the
   card; the manual's stylesheet (`assets/docs.css`) draws the card.
-- No change to the published files nor to the deployment.
+- No change to the deployment (`.github/workflows/docs.yml`) nor to the files of the `formation-v1` release.
 
 ## Domains
 
@@ -60,7 +60,7 @@ videos.
 - [ ] personal-data — the site embeds no third-party player and sets no cookie, as before
 - [x] user-interface
 - [x] performance
-- [ ] operations — the deployment and the published files do not change
+- [ ] operations — `.github/workflows/docs.yml` and the release's videos, title cards and cheat sheet do not change; only the pages and the theme the workflow already publishes do
 - [ ] migration — the cards' links keep their targets; no consumer reads the card's markup
 
 ## Release note

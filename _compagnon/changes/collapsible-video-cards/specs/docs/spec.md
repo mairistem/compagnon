@@ -40,6 +40,7 @@ and the browser makes it operable with the keyboard.
   vidéo : Lire le plan · 1 min 54 »
 - **WHEN** the check runs on it
 - **THEN** it reports nothing about that block
+- **AND** the card's words are not counted in the chapter's word cap
 
 ### Requirement: The training page holds the twelve videos in order
 
@@ -140,13 +141,14 @@ which holds, in this order:
 - the video's player, as on the training page: a `<video>` element with
   `controls` and `preload="none"`, whose `src` and `poster` are the video's
   file and title card on the documentation site, named by the video's
-  title, holding a link to the file whose text names the video — in the
+  title on the card's own page (`aria-label`), holding a link to the file whose text names the video — in the
   English edition with `hreflang="fr"`, and no `lang` on the `<video>`;
 - one link to the video's heading on the training page
-  (`training.md#<anchor>`, relative to the chapter), whose text says it
-  leads to the video's summary and to the whole training: "Summary and the
-  whole training" in English, « Le résumé et toute la formation » in
-  French.
+  (`training.md#<anchor>`, relative to the chapter), whose text names the
+  video and says it leads to its summary and to the whole training, so
+  that two cards of one page have two different links: "<title>: summary
+  and the whole training" in English, « <titre> : le résumé et toute la
+  formation » in French.
 
 Each video has exactly one card per edition. The card is the browser's
 native disclosure element, so the keyboard opens and closes it. Closing a
@@ -225,6 +227,8 @@ the reader clicks it.
   documentation site, with its summary
 - **AND** each video card holds a link to its video named by the video's
   title and duration, not by a figure that comes before the card
+- **AND** each video card keeps its summary line, and its link to the
+  training opens the video's section within the manual
 
 #### Scenario: A video figure without its title or duration is caught before it reaches the manual
 
