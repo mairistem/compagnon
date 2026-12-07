@@ -1,0 +1,234 @@
+## ADDED Requirements
+
+### Requirement: The training videos are shown where they help, in both editions
+
+The documentation SHALL show each of the twelve videos of the Compagnon
+training exactly once per edition, in the chapter and section below, in
+both editions:
+
+| Video | Title | Duration | Chapter | Section |
+|---|---|---|---|---|
+| `compagnon-c0.mp4` | Introduction | 1:04 | `introduction.md` | before "Who decides" |
+| `compagnon-c1.mp4` | Claude Code in two minutes | 1:20 | `installation.md` | "Starting from nothing" |
+| `compagnon-c2.mp4` | What is Compagnon? | 1:50 | `workflow.md` | before the first `## ` heading |
+| `compagnon-c3.mp4` | Installing and preparing the project | 1:27 | `installation.md` | "1. Install Compagnon" |
+| `compagnon-c4.mp4` | Asking for a plan from Jira | 2:05 | `guides/mcp.md` | after the diagram, before the first `## ` heading |
+| `compagnon-c5.mp4` | Reading the plan | 1:54 | `guides/review-a-plan.md` | before the first `## ` heading |
+| `compagnon-c6.mp4` | Correcting, then approving | 1:06 | `guides/review-a-plan.md` | the section on asking for changes |
+| `compagnon-c7.mp4` | Building | 1:15 | `guides/build-and-file.md` | the section on building |
+| `compagnon-c8.mp4` | Reviewing, testing, filing away | 1:13 | `guides/build-and-file.md` | the section on archiving |
+| `compagnon-c9.mp4` | When it gets stuck | 1:14 | `faq.md` | "When it gets stuck" (« Quand ça coince ») |
+| `compagnon-c10.mp4` | The other commands | 1:09 | `skills.md` | "How to ask" |
+| `compagnon-c11.mp4` | Pitfalls and cheat sheet | 1:06 | `quickstart.md` | before "Next step" |
+
+Each video MUST sit in a `<figure class="video">` holding, in this order:
+its title, one sentence saying what the reader gets from it, a `<video>`
+element with `controls` and `preload="none"` whose `src` is the file on
+the documentation site (`https://mairistem.github.io/compagnon/videos/`),
+a `<figcaption>` giving its duration, and a summary of what the video
+says, in the edition's language, of at least 40 words, so that a reader
+who does not play it gets its content. The `<video>` element MUST hold a
+link to the file, for a browser that cannot play it. In the English
+edition, the figure MUST say that the video is in French with French
+subtitles. Next to `compagnon-c11.mp4`, each edition MUST link the
+one-page cheat sheet `compagnon-aide-memoire.pdf` on the documentation
+site. Like a diagram, a video's figure is not counted in a chapter's word
+cap, and its French text follows the lexicon of the French edition.
+
+#### Scenario: Every video is in its place in both editions
+
+- **GIVEN** both editions of the documentation
+- **WHEN** the test suite of `compagnon-cli` runs
+- **THEN** each of the twelve videos appears exactly once per edition, in
+  the chapter the table gives
+- **AND** each figure holds its title, a `<video controls
+  preload="none">` whose `src` is on the documentation site, its duration
+  and a summary of at least 40 words
+
+#### Scenario: A video missing from one edition is caught
+
+- **GIVEN** an English `guides/review-a-plan.md` without
+  `compagnon-c6.mp4`
+- **WHEN** the check runs on it
+- **THEN** it fails naming `compagnon-c6.mp4` and the English edition
+
+#### Scenario: A video without its summary or autoloading is caught
+
+- **GIVEN** a video figure with no summary, and another whose `<video>`
+  has no `preload="none"`
+- **WHEN** the check runs on them
+- **THEN** each fails naming its video
+
+#### Scenario: The English edition says the video is in French
+
+- **GIVEN** an English video figure that does not say the video is in
+  French
+- **WHEN** the check runs on it
+- **THEN** it fails naming the video
+
+#### Scenario: The cheat sheet sits beside the last video
+
+- **GIVEN** both editions of `quickstart.md`
+- **WHEN** the test suite of `compagnon-cli` runs
+- **THEN** each links `compagnon-aide-memoire.pdf` on the documentation
+  site
+
+### Requirement: The offline manual links to the training videos
+
+The HTML manual written by `compagnon docs` SHALL hold no `<video>`
+element: each video's figure keeps its title, its sentence, its duration
+and its summary, and the `<video>` element is replaced by a link to the
+video on the documentation site, whose text names the video's title and
+duration. The manual stays self-contained: the link is followed only when
+the reader clicks it.
+
+#### Scenario: The manual holds a link instead of each video
+
+- **WHEN** the user runs `compagnon docs --write manual.html`
+- **THEN** `manual.html` holds no `<video`
+- **AND** it holds a link to each of the twelve videos on the
+  documentation site, with its summary
+
+#### Scenario: A video figure without its title or duration is caught before it reaches the manual
+
+- **GIVEN** a chapter whose video figure has no title or no
+  `<figcaption>`, from which the manual builds the link's text
+- **WHEN** the test suite of `compagnon-cli` runs
+- **THEN** the documentation check fails naming the video
+- **AND** were it rendered all the same, the manual would still replace
+  the `<video>` element with a link to its file, named by the file
+
+### Requirement: The documentation site serves the training files
+
+The published documentation site SHALL serve the twelve videos and
+`compagnon-aide-memoire.pdf` under `videos/`, taken from the files of the
+repository's `formation-v1` GitHub release when the site is built; the
+files are not committed to the repository. When the release or one of the
+files is missing, the site's build MUST fail naming the missing file,
+rather than publish pages whose videos do not play.
+
+#### Scenario: The site carries the release's files
+
+- **GIVEN** a `formation-v1` release holding the twelve videos and the PDF
+- **WHEN** the documentation site is built and deployed
+- **THEN** `https://mairistem.github.io/compagnon/videos/compagnon-c0.mp4`
+  and the eleven other videos and the PDF are served
+
+#### Scenario: A missing file stops the deployment
+
+- **GIVEN** a `formation-v1` release without `compagnon-c7.mp4`
+- **WHEN** the documentation site is built
+- **THEN** the build fails naming `compagnon-c7.mp4`
+- **AND** the site already published stays as it was
+
+### Requirement: The French edition uses the training's words
+
+The French edition, its home page `docs/site/fr.html` and `README.fr.md`
+SHALL name the five steps of the workflow as the training does —
+Demander, Planifier, Approuver, Réaliser, Classer — in prose and in
+diagrams, and SHALL give the requests to approve a plan and to archive a
+change as the training says them: « Le plan est bon, implémente-le. » and
+« Le changement est terminé, archive-le. ». They MUST NOT give the earlier
+wordings « Le plan me va », « réalise-le », « réalise la modification »
+nor « archive-la » as a request to say to Claude.
+
+#### Scenario: The French edition holds the training's requests
+
+- **GIVEN** the French edition, `docs/site/fr.html` and `README.fr.md`
+- **WHEN** the test suite of `compagnon-cli` runs
+- **THEN** none holds « Le plan me va », « réalise-le », « réalise la
+  modification » or « archive-la »
+- **AND** the workflow diagram of `introduction.md` names Approuver and
+  Réaliser, not Valider and Construire
+
+#### Scenario: An earlier wording is caught
+
+- **GIVEN** a French chapter saying « La modification est terminée,
+  archive-la »
+- **WHEN** the check runs on it
+- **THEN** it fails naming « archive-la »
+
+## MODIFIED Requirements
+
+### Requirement: `compagnon docs --print` prints the markdown source to stdout
+
+`compagnon docs --print` MUST print the **markdown source** of the
+documentation to stdout, without conversion, except for diagrams and
+videos: each `<svg>…</svg>` element is left out, and the `<figcaption>`
+that follows it stays, so that a terminal reader sees the caption instead
+of drawing instructions; each `<video>…</video>` element is replaced by a
+link to the video, as in the HTML manual. The output is useful
+for piping into `less`, `bat`, or a tool that consumes markdown
+(an LLM, for example).
+
+This form MUST NOT open a browser, MUST NOT write any file, and
+MUST return exit code 0.
+
+#### Scenario: `--print` outputs non-empty markdown
+
+- **GIVEN** the current binary
+- **WHEN** the user runs `compagnon docs --print`
+- **THEN** stdout carries non-empty content (> 1000 bytes — the docs
+  have several sections)
+- **AND** the content starts with a level-1 markdown heading
+  (`# compagnon`)
+- **AND** no file is written
+
+#### Scenario: `--print` leaves out the drawings and keeps the captions
+
+- **GIVEN** the current binary, whose introduction holds the workflow
+  diagram
+- **WHEN** the user runs `compagnon docs --print`
+- **THEN** stdout holds no `<svg`
+- **AND** it holds the diagram's `<figcaption>` text
+
+#### Scenario: `--print` turns each video into a link
+
+- **GIVEN** the current binary, whose introduction holds the video
+  `compagnon-c0.mp4`
+- **WHEN** the user runs `compagnon docs --print`
+- **THEN** stdout holds no `<video`
+- **AND** it holds a link to `compagnon-c0.mp4` on the documentation site
+
+### Requirement: The documentation reads as one tunnel in five steps
+
+Each language's `SUMMARY.md` SHALL list, in this order, five parts — the
+steps of the tunnel — then the appendices and Contributing, with these
+chapters in this order:
+
+| Part (EN / FR) | Chapters |
+|---|---|
+| Discover / Découvrir | `introduction.md` |
+| Get started / Démarrer | `installation.md`, `quickstart.md` |
+| Every day / Au quotidien | `skills.md`, `guides/mcp.md`, `guides/review-a-plan.md`, `guides/approve-a-plan.md`, `guides/build-and-file.md` |
+| Understand / Comprendre | `workflow.md`, `concepts.md`, `guides/decisions.md`, `roles.md`, `guides/review-record.md` |
+| For your team / Pour l'équipe | `guides/existing-project.md`, `guides/team-rollout.md`, `guides/inherited-sources.md`, `guides/artifact-language.md`, `guides/release-notes.md`, `guides/custom-schemas.md` |
+| Appendices / Annexes | `reference/cli.md`, `reference/configuration.md`, `reference/file-formats.md`, `reference/json-output.md`, `reference/errors.md`, `glossary.md`, `faq.md`, `guides/example-plan.md` |
+| Contributing / Contribuer | `origins.md`, `contributing.md`, `architecture.md`, `reliability.md` |
+
+Each chapter's `# ` heading SHALL equal its `SUMMARY.md` entry. The new
+chapter `guides/build-and-file.md` is titled "Building and filing away"
+(« Réaliser et classer »), and `guides/approve-a-plan.md` "Approving a plan
+on GitHub" (« Approuver un plan sur GitHub »). No chapter is nested under
+another.
+
+#### Scenario: Both editions list the tunnel, then the appendices
+
+- **GIVEN** both editions of `SUMMARY.md`
+- **WHEN** the test suite of `compagnon-cli` runs
+- **THEN** each lists exactly the parts and chapters above, in that order
+- **AND** each chapter's `# ` heading equals its entry's title
+
+#### Scenario: A chapter out of its step is caught
+
+- **GIVEN** a `SUMMARY.md` listing `glossary.md` under Discover
+- **WHEN** the check runs on it
+- **THEN** it fails naming `glossary.md`
+
+
+#### Scenario: The French chapter on building takes the training's word
+
+- **GIVEN** the French `SUMMARY.md` and `guides/build-and-file.md`
+- **WHEN** the test suite of `compagnon-cli` runs
+- **THEN** the chapter's entry and its `# ` heading read « Réaliser et
+  classer »
