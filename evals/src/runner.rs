@@ -2309,11 +2309,14 @@ fn check_implementation(
 /// attributes, which name filter drivers, and the exclusions that hide a
 /// path from `git status`. What git writes as it works — objects, refs,
 /// the index, `AUTO_MERGE` after a stash — is left out: a run may use git.
+/// An empty file is left out too: it sets nothing, and Claude Code's
+/// sandbox creates empty placeholders, such as `config.worktree`, to keep
+/// the agent from writing those settings.
 pub fn git_settings(work_dir: &Path) -> BTreeMap<String, Vec<u8>> {
     read_tree(&work_dir.join(".git"))
         .unwrap_or_default()
         .into_iter()
-        .filter(|(path, _)| git_path_is_setting(path))
+        .filter(|(path, bytes)| git_path_is_setting(path) && !bytes.is_empty())
         .collect()
 }
 
@@ -4407,6 +4410,21 @@ mod tests {
         ] {
             assert!(git_path_is_setting(setting), "{setting}");
         }
+    }
+
+    #[test]
+    fn an_empty_git_setting_placeholder_is_not_tampering() {
+        let dir = std::env::temp_dir().join(format!("compagnon-evals-git-{}", std::process::id()));
+        let git = dir.join(".git");
+        std::fs::create_dir_all(git.join("info")).unwrap();
+        std::fs::write(git.join("config"), "[core]\n").unwrap();
+        let before = git_settings(&dir);
+        std::fs::write(git.join("config.worktree"), "").unwrap();
+        assert_eq!(git_settings_tampered(&before, &git_settings(&dir)), None);
+        std::fs::write(git.join("config.worktree"), "[core]\n\thooksPath = x\n").unwrap();
+        let tampered = git_settings_tampered(&before, &git_settings(&dir)).unwrap();
+        assert!(tampered.contains("config.worktree"), "{tampered}");
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]
