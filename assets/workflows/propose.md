@@ -327,11 +327,12 @@ Summarize:
   instead;
 - the size, only when it exceeds a limit: "kept whole above its limits",
   with the sizes, when the user kept the change whole; in a run without a
-  user, each estimate or measure against its limit. When every estimate
-  and measure is within its limit, write no size line — not the size, not
-  the limits, not that it is within them: a line that asks nothing of the
-  reader only costs their attention. At most, once `tasks.md` is written,
-  say into how many groups of tasks the work is split;
+  user, only each estimate or measure that exceeds its limit, with that
+  limit. When every estimate and measure is within its limit, with or
+  without a user, write no size line — not the size, not the limits, not
+  that it is within them: a line that asks nothing of the reader only
+  costs their attention. At most, once `tasks.md` is written, say into how
+  many groups of tasks the work is split;
 - **To decide** — from step 7: what only the user can decide, and each
   measured size over its limit that the user did not keep whole, with
   the split you would suggest; or "Nothing to decide";

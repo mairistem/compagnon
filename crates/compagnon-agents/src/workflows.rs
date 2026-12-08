@@ -1930,7 +1930,8 @@ mod plain_words {
     fn propose_says_nothing_about_size_within_the_limits() {
         let output = flat(section(&body("propose"), "## Output", "## Guardrails"));
         for needle in [
-            "When every estimate and measure is within its limit, write no size line — not the size, not the limits, not that it is within them",
+            "in a run without a user, only each estimate or measure that exceeds its limit, with that limit",
+            "When every estimate and measure is within its limit, with or without a user, write no size line — not the size, not the limits, not that it is within them",
             "At most, once `tasks.md` is written, say into how many groups of tasks the work is split",
         ] {
             assert!(output.contains(needle), "missing {needle}: {output}");
