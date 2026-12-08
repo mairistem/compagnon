@@ -42,6 +42,11 @@ evaluation run — the skill SHALL NOT stop on size: it goes on writing
 the plan whole, and its summary reports each estimate or measure that
 exceeds its limit.
 
+When every estimate and every measure is within its limit, the summary
+SHALL NOT mention the size, its limits or that it is within them; it MAY
+say into how many groups of tasks the work is split, once `tasks.md` is
+written.
+
 #### Scenario: A change within its limits
 
 - **GIVEN** a project with no `propose` key, and a request whose proposal
@@ -49,7 +54,10 @@ exceeds its limit.
 - **WHEN** the user asks Claude to plan it
 - **THEN** the skill writes the specs, the design and the tasks without
   stopping on size
-- **AND** its summary says nothing about size
+- **AND** its summary mentions neither the size, nor the limits, nor that
+  the change is within them
+- **AND** its summary may say that the work is split into 4 groups of
+  tasks
 
 #### Scenario: A change estimated too large
 
