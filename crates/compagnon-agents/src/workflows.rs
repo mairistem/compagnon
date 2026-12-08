@@ -1923,7 +1923,18 @@ mod plain_words {
             output.contains("the size, only when it exceeds a limit"),
             "{output}"
         );
-        assert!(output.contains("nothing otherwise"), "{output}");
+        assert!(output.contains("write no size line"), "{output}");
+    }
+
+    #[test]
+    fn propose_says_nothing_about_size_within_the_limits() {
+        let output = flat(section(&body("propose"), "## Output", "## Guardrails"));
+        for needle in [
+            "When every estimate and measure is within its limit, write no size line — not the size, not the limits, not that it is within them",
+            "At most, once `tasks.md` is written, say into how many groups of tasks the work is split",
+        ] {
+            assert!(output.contains(needle), "missing {needle}: {output}");
+        }
     }
 
     #[test]
