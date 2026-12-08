@@ -21,6 +21,7 @@
   These assertions check the skill's text. An automated test of the agent actually stopping is not possible: the evaluation suite runs each case without a user, which by design never stops on size. Task 5.1 checks that this path is unchanged.
 - [x] 3.2 In the same file, once `tasks.md` is written, read `size.measured` and `size.over`: a measure over its limit that the user did not keep whole goes under **To decide** with the split the skill would suggest. Verified by "The measure exceeds a limit the estimate did not" → `propose_reports_a_measured_size_over_its_limit_under_to_decide` in `workflows.rs` tests, and by `propose_closes_on_the_request_to_build` still passing.
 - [x] 3.3 Re-render the installed skills of this repository (`compagnon update`), and check that `.claude/skills/compagnon-propose/SKILL.md` carries the size check. Verified by `compagnon doctor` reporting no stale skill.
+- [ ] 3.4 In the Output section of `assets/workflows/propose.md`, say that when every estimate and measure is within its limit the summary has no size line — not the size, not the limits, not that it is within them — and may at most say into how many groups of tasks the work is split, once `tasks.md` is written; then re-render the installed skills (`compagnon update`). Verified by "A change within its limits" → `propose_says_nothing_about_size_within_the_limits` in `crates/compagnon-agents/src/workflows.rs` tests, and by `compagnon doctor` reporting no stale skill.
 
 ## 4. Documentation
 
@@ -36,3 +37,4 @@
 
 - [x] 5.1 Run `compagnon-evals compare --step plan.write` against the committed baseline (decision 0008): quality stays within the baseline's range, and no case stops before its plan. Verified by the pasted `compare` output in the pull request.
 - [x] 5.2 Run `compagnon validate propose-size-guard --strict`, `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings` and `cargo test --workspace`. Verified by all four passing.
+- [ ] 5.3 Run `compagnon-evals run --step plan.write` once more, then `compare --across-models` against the committed baseline: quality stays within the baseline's range, no case stops before its plan, and no summary of a case within its limits mentions the size. Verified by the pasted `compare` output and the count of summaries that mention the size, in the pull request.
