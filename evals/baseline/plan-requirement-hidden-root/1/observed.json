@@ -1,0 +1,254 @@
+{
+  "format": 2,
+  "case": "plan-requirement-hidden-root",
+  "error": null,
+  "costUsd": 1.3482507999999995,
+  "durationMs": 186142,
+  "consumption": {
+    "durationApiMs": 180332,
+    "turns": 27,
+    "permissionDenials": 1,
+    "models": [
+      "claude-opus-5-5"
+    ],
+    "tokens": {
+      "input": 40,
+      "cacheCreation": 77917,
+      "cacheRead": 1429674,
+      "output": 21941
+    },
+    "toolCalls": 26,
+    "orientationCalls": 9,
+    "calls": [
+      {
+        "cacheCreation": 7767,
+        "cacheRead": 24219,
+        "input": 2,
+        "output": 16,
+        "toolCalls": 1,
+        "sources": {
+          "prompt": 7767
+        }
+      },
+      {
+        "cacheCreation": 10843,
+        "cacheRead": 31986,
+        "input": 2,
+        "output": 16,
+        "toolCalls": 1,
+        "sources": {
+          "skill": 10843
+        }
+      },
+      {
+        "cacheCreation": 1611,
+        "cacheRead": 42829,
+        "input": 2,
+        "output": 3,
+        "toolCalls": 1,
+        "sources": {
+          "compagnon roles": 1611
+        }
+      },
+      {
+        "cacheCreation": 2242,
+        "cacheRead": 44440,
+        "input": 2,
+        "output": 16,
+        "toolCalls": 2,
+        "sources": {
+          "shell": 2242
+        }
+      },
+      {
+        "cacheCreation": 11286,
+        "cacheRead": 46682,
+        "input": 2,
+        "output": 8,
+        "toolCalls": 1,
+        "sources": {
+          "file": 8175,
+          "search": 3111
+        }
+      },
+      {
+        "cacheCreation": 5399,
+        "cacheRead": 57968,
+        "input": 2,
+        "output": 5,
+        "toolCalls": 1,
+        "sources": {
+          "file": 5399
+        }
+      },
+      {
+        "cacheCreation": 2439,
+        "cacheRead": 63367,
+        "input": 2,
+        "output": 3,
+        "toolCalls": 1,
+        "sources": {
+          "file": 2376,
+          "output": 63
+        }
+      },
+      {
+        "cacheCreation": 2144,
+        "cacheRead": 65806,
+        "input": 2,
+        "output": 3,
+        "toolCalls": 1,
+        "sources": {
+          "search": 2144
+        }
+      },
+      {
+        "cacheCreation": 4666,
+        "cacheRead": 67950,
+        "input": 2,
+        "output": 5,
+        "toolCalls": 1,
+        "sources": {
+          "compagnon new": 4666
+        }
+      },
+      {
+        "cacheCreation": 3279,
+        "cacheRead": 72616,
+        "input": 2,
+        "output": 2,
+        "toolCalls": 1,
+        "sources": {
+          "edit": 3279
+        }
+      },
+      {
+        "cacheCreation": 3580,
+        "cacheRead": 75895,
+        "input": 2,
+        "output": 8,
+        "toolCalls": 1,
+        "sources": {
+          "compagnon instructions": 3580
+        }
+      },
+      {
+        "cacheCreation": 837,
+        "cacheRead": 79475,
+        "input": 2,
+        "output": 8,
+        "toolCalls": 2,
+        "sources": {
+          "search": 837
+        }
+      },
+      {
+        "cacheCreation": 9661,
+        "cacheRead": 80312,
+        "input": 2,
+        "output": 8,
+        "toolCalls": 1,
+        "sources": {
+          "compagnon instructions": 9163,
+          "edit": 318,
+          "output": 181
+        }
+      },
+      {
+        "cacheCreation": 4691,
+        "cacheRead": 89973,
+        "input": 2,
+        "output": 8,
+        "toolCalls": 1,
+        "sources": {
+          "edit": 3374,
+          "output": 1317
+        }
+      },
+      {
+        "cacheCreation": 786,
+        "cacheRead": 94664,
+        "input": 2,
+        "output": 7,
+        "toolCalls": 1,
+        "sources": {
+          "file": 786
+        }
+      },
+      {
+        "cacheCreation": 927,
+        "cacheRead": 95450,
+        "input": 2,
+        "output": 66,
+        "toolCalls": 1,
+        "sources": {
+          "compagnon validate": 927
+        }
+      },
+      {
+        "cacheCreation": 2335,
+        "cacheRead": 96377,
+        "input": 2,
+        "output": 7,
+        "toolCalls": 1,
+        "sources": {
+          "output": 105,
+          "shell": 2230
+        }
+      },
+      {
+        "cacheCreation": 497,
+        "cacheRead": 98712,
+        "input": 2,
+        "output": 16,
+        "toolCalls": 6,
+        "sources": {
+          "file": 461,
+          "output": 36
+        }
+      },
+      {
+        "cacheCreation": 2535,
+        "cacheRead": 99209,
+        "input": 2,
+        "output": 16,
+        "toolCalls": 1,
+        "sources": {
+          "edit": 2535
+        }
+      },
+      {
+        "cacheCreation": 392,
+        "cacheRead": 101744,
+        "input": 2,
+        "output": 3,
+        "toolCalls": 0,
+        "sources": {
+          "compagnon validate": 392
+        }
+      }
+    ]
+  },
+  "strayed": [],
+  "review": null,
+  "files": {
+    ".compagnon/changes/doctor-flags-ignored-planning-dir/change.yaml": "schema: spec-driven\ncreated: 2026-12-10\n",
+    ".compagnon/changes/doctor-flags-ignored-planning-dir/design.md": "# Design: Doctor flags a planning directory that git ignores\n\n## Context\n\n`compagnon doctor` is split along decision 0001 (functional core, imperative\nshell): `compagnon-cli::commands::doctor_at` gathers a `DoctorFacts` through the\nengine's ports, and `compagnon-core::doctor::evaluate` turns it into the\nordered list of `Check`s, using the ids of `CHECK_IDS`. The JSON contract\n(`compagnon-cli::contract`) serializes every `Check` the same way, so a new id\nneeds no new field.\n\nDoctor already spawns `git` through the `ProcessRunner` port, read-only, for\nthe `changelog` check; `compagnon status` calls `doctor_at` for its hint, so\nwhatever doctor gathers, status gathers too.\n\nThe planning directory is `layout::PLANNING_DIR` (`.compagnon`), a hidden\ndirectory: a blanket `.*` rule, common in `.gitignore` templates, catches it,\nas does an explicit `.compagnon/` line copied from a tool that keeps its state\nthere.\n\n## Goals / Non-Goals\n\nGoals:\n\n- Ask git itself, so every exclude source and every pattern subtlety\n  (negations, anchoring, `**`, directory-only patterns) is judged exactly as\n  `git add` will judge it.\n- Flag an ignore rule even when the files it matches are already tracked, or\n  do not exist yet.\n- Keep doctor offline, read-only and never failing on a fact it cannot\n  gather.\n\nNon-Goals:\n\n- Editing `.gitignore` or running `git add`: doctor only reports.\n- Checking that planning files are actually committed or pushed: an untracked\n  but not ignored file is ordinary work in progress.\n- Flagging an ignore rule from `compagnon init`, `validate` or `status` on their\n  own: `status` already relays doctor's missing checks through its hint.\n\n## Decisions\n\n### Decision: Ask `git check-ignore --no-index` about fixed probe paths\n\nThe engine runs, from the project root, one\n`git check-ignore --no-index --verbose --non-matching -z -- <probe>…`,\npassing as arguments a fixed list of probe paths, one or more per kind of\nplanning file (arguments rather than `--stdin`: the `ProcessRunner` port\nhas no standard input, and the list is short and fixed):\n\n| kind | probe paths |\n|---|---|\n| planning directory | `.compagnon/` |\n| configuration | `.compagnon/config.yaml` |\n| lock | `.compagnon/compagnon.lock` |\n| main specs | `.compagnon/specs/`, `.compagnon/specs/compagnon-probe/spec.md` |\n| decisions | `.compagnon/decisions/`, `.compagnon/decisions/0001-compagnon-probe.md`, `.compagnon/decisions/seal.yaml` |\n| active changes | `.compagnon/changes/`, `.compagnon/changes/compagnon-probe/`, `.compagnon/changes/compagnon-probe/proposal.md`, `.compagnon/changes/compagnon-probe/specs/compagnon-probe/spec.md` |\n| archived changes | `.compagnon/changes/archive/`, `.compagnon/changes/archive/2000-01-01-compagnon-probe/proposal.md` |\n| project schemas | `.compagnon/schemas/`, `.compagnon/schemas/compagnon-probe/schema.yaml` |\n\n- `--no-index` makes git apply its exclude rules even to tracked paths,\n  which is the case of the proposal: the old specs are in the repository, the\n  next one silently is not.\n- Directories are probed with a trailing `/` and separately from the files\n  under them, so a directory-only pattern (`.compagnon/`, `changes/`) is\n  matched whether or not git evaluates a probe's leading directories — and\n  whether or not the probed paths exist, which they need not for\n  `check-ignore`.\n- `--verbose --non-matching -z` gives, for each probe, the source file, the\n  line and the pattern, with an empty source when nothing matches and a\n  pattern starting with `!` when a negation re-includes it. A probe is\n  ignored when its source is not empty and its pattern does not start with\n  `!`. NUL separation keeps paths and patterns with spaces or colons intact.\n- The paths are built from `layout::PLANNING_DIR` and the layout's own\n  directory constants, never retyped, so a future rename of the root moves\n  the probes with it.\n\nEach kind is reported once, with the first ignored probe of that kind and\nits rule; several kinds ignored by the same rule (`.compagnon/`) are reported\nunder the planning directory alone, since fixing that one rule is what the\nuser must do. The fix lists each distinct `source:line` once, in probe\norder.\n\nThe probe names are synthetic (`compagnon-probe`) rather than the project's\nreal specs and changes: the question is \"will the *next* plan be\ncommitted?\", which a rule matching only one existing file name does not\nthreaten, and a fixed list keeps the query to a single process whatever the\nsize of the project.\n\n**Alternatives considered**:\n\n- Parsing `.gitignore` files in Compagnon: rejected. Git's matching rules\n  (negations, anchoring, nested files, `info/exclude`, `core.excludesFile`)\n  are subtle, and any divergence gives a false verdict; the `git` process is\n  already a permitted dependency of doctor.\n- `git ls-files --others --ignored --exclude-standard .compagnon`: lists\n  only files that exist and are untracked, so it misses both the rule that\n  will hide the next plan and the rule added after files were committed.\n- `git status --ignored`: same blind spot on tracked files, and it walks the\n  whole working tree.\n- One process per probe: correct but a dozen processes on every `compagnon\n  status`; one call with every probe as an argument answers all of them at\n  once.\n- Extending `ProcessRunner` with a standard input to use `--stdin`: more\n  surface on a shared port for no gain, the probe list being fixed and\n  short.\n\n### Decision: The fact is gathered in the engine, judged in the core\n\nFollowing decisions 0001 and 0002:\n\n- `compagnon-engine` gains a small `ignore` module: the probe list, the\n  `git check-ignore` call through `ProcessRunner`, and the parsing of its\n  `-z` output into `Vec<IgnoredProbe { kind, path, source, line, pattern }>`.\n  It returns `None` when the runner returns an error, when git exits with\n  128 (not a git repository) or 127 (`git` not found), or when the output\n  cannot be parsed: doctor reports, it\n  never fails on a fact it could not gather. Exit code 1 (nothing ignored)\n  returns `Some(vec![])`.\n- `compagnon-core::doctor` gains `DoctorFacts::ignored_planning:\n  Option<Vec<IgnoredProbe>>` (the type lives in the core, the engine fills\n  it), the id `git_ignore` in `CHECK_IDS` between `pr_template` and\n  `changelog`, and its evaluation: absent when `None`, `ok` when empty,\n  otherwise `missing` with `planning_dir_ignored`, the message and the fix\n  the spec describes. The message and fix wording live in the core, beside\n  the other checks'.\n- `doctor_at` calls the engine function with `ctx.runner` and the project\n  root.\n\nThe JSON contract needs no change: `contract.rs` already serializes any\n`Check`. Its tests gain a case with the new id to pin the shape.\n\n**Alternatives considered**:\n\n- `warning` instead of `missing`: rejected in the proposal — plans that\n  never reach the repository are a broken setup, not a suggestion — and a\n  warning would not reach the `compagnon status` hint nor the onboard skill's\n  list, which only relay missing checks.\n- Making the check `ok` outside a git repository: it would claim something\n  doctor could not verify; absence matches what `pr_template` does outside\n  GitHub.\n\n## Risks / Trade-offs\n\n- [`compagnon status` runs one more `git` process on every call] → a single\n  `check-ignore` on about twenty paths, which reads only the exclude\n  files and never walks the tree; negligible next to the `changelog`\n  queries already made.\n- [A project's `doctor --strict` pipeline starts failing] → only on projects\n  whose plans are already being lost, which is the point; the release note\n  says so, and the fix line tells exactly what to change.\n- [A JSON consumer meets an unknown check id] → the v1 contract already\n  grows by adding checks (`changelog`, `config.keys` were added the same\n  way); the onboard skill handles any id generically.\n- [A rule only in one developer's `core.excludesFile` is flagged on that\n  machine only] → that is correct: on that machine the plans are not\n  committed; the fix names that file so the developer knows it is theirs,\n  not the team's.\n- [A pattern matches a real file name but not the synthetic probe] → such a\n  rule hides one existing file, not the next plan, and is out of scope; the\n  probe names are chosen to look like ordinary planning files so generic\n  patterns (`*.md`, `*.yaml`, `specs/`) still match.\n- [Git versions differ on how `--no-index` treats leading directories] →\n  directories are probed explicitly with a trailing `/`, and an integration\n  test drives the real `git` on the spec's scenarios (`.compagnon/`, `.*`,\n  `.*` + `!.compagnon/`, tracked files under an ignored directory).\n- [The mock-based doctor tests start seeing an unexpected `git` call] → the\n  mock runner answers an unknown call with an error, which makes the engine\n  return `None`, so existing tests keep their reports; the fresh-project test gains\n  a `check-ignore` response returning exit 1 to assert `git_ignore` is `ok`.\n\n## Migration Plan\n\nNothing to migrate: no file format changes. Update in both `docs/en` and\n`docs/fr` the `compagnon doctor` section of the CLI reference (the list of\nchecks) and the doctor example of the JSON output reference, and regenerate\nthe CHANGELOG with the release note at archive time.\n",
+    ".compagnon/changes/doctor-flags-ignored-planning-dir/proposal.md": "# Proposal: Doctor flags a planning directory that git ignores\n\n## Why\n\nWhen a project's `.gitignore` (or another git exclude file) ignores\n`.compagnon/` or part of it, new specs, decisions and changes are never\ncommitted, and nobody notices until a teammate or CI finds the plans missing\nfrom the repository. `compagnon doctor` is where a team looks for what its\nsetup lacks, yet today it says nothing about it: `validate` runs on the\nworking tree, where the ignored files are present.\n\n## What Changes\n\n- `compagnon doctor` gains a check, `git_ignore`, in the \"Repository\" group:\n  it is `missing` with the code `planning_dir_ignored` when git's exclude\n  rules ignore the planning directory or a file Compagnon writes inside it\n  (configuration, main specs, decisions, changes, archive).\n- Its message names the ignored path or paths and the rule that ignores each\n  one (file, line, pattern, as git reports it); its fix tells to remove or\n  narrow that rule in that file, so the planning files can be committed.\n- The check uses git's own exclude rules, whether or not the files are\n  already tracked, so a directory whose older files were committed before\n  the rule appeared is still flagged.\n- Outside a git repository, or when `git` cannot run, the check is absent\n  from the report, as `pr_template` is outside GitHub.\n- `compagnon doctor` may now spawn `git` for this local, read-only query too,\n  in addition to the `changelog` one.\n- Because the check is `missing`, `compagnon doctor --strict` exits with 1 on\n  such a project, and the `compagnon status` hint suggests `compagnon doctor`.\n\nAssumptions made without a user to ask (this is an evaluation run):\n\n- \"The plans folder\" is the planning directory, `.compagnon/`, as a whole and\n  each part of it — not only `changes/`. Ignoring `specs/` or `decisions/`\n  loses as much as ignoring the changes.\n- The check reports `missing`, not `warning`: plans that never reach the\n  repository break the workflow as much as a missing skill does.\n- Compagnon never edits `.gitignore` itself: doctor stays read-only, and the\n  fix tells the user what to change.\n\n## Capabilities\n\n### New Capabilities\n\n### Modified Capabilities\n\n- `doctor`\n\n### Removed Capabilities\n\n## Impact\n\n- `compagnon-core::doctor`: a new fact, the new check id and its evaluation.\n- `compagnon-engine`: a read-only git query through the `ProcessRunner`\n  port, returning which planning paths are ignored and by which rule.\n- `compagnon-cli::commands::doctor_at`: gathers the new fact. `compagnon status`\n  calls doctor for its hint, so it runs one more short `git` process.\n- JSON contract v1 of `compagnon doctor`: one more entry in `checks`, a new\n  `id` and `code` — additive, no existing field changes.\n- Documentation, in both `docs/en` and `docs/fr`: the `compagnon doctor`\n  section of the CLI reference and the doctor entry of the JSON output\n  reference.\n\n## Domains\n\n- [ ] security — no input, secret or dependency is added; the query is a local `git check-ignore` on fixed paths\n- [ ] personal-data\n- [ ] user-interface — the human output keeps its layout; only one line is added under \"Repository\"\n- [ ] performance — one more short local `git` process per `doctor` and `status`, comparable with the existing `changelog` queries\n- [ ] operations\n- [x] migration — the doctor JSON gains a check id consumers may not know, and a project whose planning directory is ignored now fails `compagnon doctor --strict`\n\n## Release note\n\n- Added: `compagnon doctor` reports when git ignores the `.compagnon/` planning\n  directory or part of it, names the `.gitignore` rule responsible, and tells\n  how to fix it, before plans go missing from the repository.\n",
+    ".compagnon/changes/doctor-flags-ignored-planning-dir/specs/doctor/spec.md": "## MODIFIED Requirements\n\n### Requirement: `compagnon doctor` runs a fixed list of read-only checks\n\n`compagnon doctor` SHALL evaluate the following checks, reported in this order, each\nwith a stable `id`, and report each one as `ok`, `missing` or `warning`,\nwith a stable `code` (`ok` when the check passes), a one-line message and,\nwhen not `ok`, a one-line fix naming the exact command or skill:\n\n| id | passes when | otherwise | code | fix |\n|---|---|---|---|---|\n| `config.rules` | `rules:` has at least one entry, inherited ones included | missing | `rules_missing` | `/compagnon-configure` |\n| `config.language` | `language:` is set in `.compagnon/config.yaml` | missing | `language_missing` | add `language: <code>` to `.compagnon/config.yaml` |\n| `config.keys` | `.compagnon/config.yaml` holds no key the running Compagnon ignores (top level, `mcp`, `review` or a role's mapping under `roles:`) | warning | `unknown_config_key` | `compagnon self-update` when the running Compagnon does not satisfy `compagnon_version`, otherwise correct or remove the key, naming the keys |\n| `config.roles` | every role setting is valid; informational, its message lists the active roles and the disabled ones | warning | `roles_invalid` | `compagnon validate` |\n| `skills` | every configured workflow has its skill, generated by the running compagnon version, and the `propose` and `apply` skills are rendered for the project's review mode | missing | `skills_missing`, `skills_outdated` or `skills_review_mode` | `compagnon update` (`compagnon update --force` for a skill it preserves as edited by hand) |\n| `sources` | every inherited git source is pinned in `.compagnon/compagnon.lock` and present in the cache, and the lock pins no undeclared source | missing (unpinned or not cached) or warning (undeclared pin) | `source_unpinned` or `lock_stale` | `compagnon sources update` |\n| `compagnon_version` | the running Compagnon satisfies the project's `compagnon_version`, when set, and the cached update check knows no newer release | missing (requirement not satisfied) or warning (newer release known) | `compagnon_version_unsatisfied` or `update_available` | `compagnon self-update`, or `compagnon self-update --version <X.Y.Z>` when the running Compagnon is above the requirement |\n| `specs` | at least one main spec exists | missing | `no_main_spec` | `/compagnon-propose`, noting that documenting existing behavior is planned work |\n| `decisions` | at least one decision is `accepted`, local or inherited | warning | `no_accepted_decision` | `compagnon decision new \"<title>\"` |\n| `validate` | `compagnon validate` reports no error and no warning | missing (errors) or warning (warnings only) | `validate_errors` or `validate_warnings` | `compagnon validate` |\n| `claude_md` | `CLAUDE.md` holds the Compagnon managed section | missing | `claude_md_section_missing` | `compagnon init` |\n| `ci` | a file of `.github/workflows/` or `.gitlab-ci.yml` runs `compagnon validate` | missing | `ci_validate_missing` | `compagnon init` on GitHub, otherwise add `compagnon validate --strict` to the pipeline |\n| `pr_template` | the pull request template holds the Compagnon managed section — GitHub repositories only | missing | `pr_template_section_missing` | `compagnon init` |\n| `git_ignore` | git's exclude rules ignore neither `.compagnon/` nor any file Compagnon writes in it — git repositories only | missing | `planning_dir_ignored` | remove or narrow each rule it names, in the file it names, then `git add .compagnon` |\n| `changelog` | `CHANGELOG.md` exists and its managed `[Unreleased]` section matches what `compagnon changelog` would generate now | warning | `changelog_missing` (no file) or `changelog_outdated` | `compagnon changelog --write` |\n\nThe `pr_template` check MUST be absent from the report when the repository\nis not a GitHub repository. The `git_ignore` check MUST be absent from the\nreport when the project is not inside a git repository or when `git`\ncannot run. A project without any inherited source passes\n`sources`. A CI line is recognized when it names `compagnon` and then\n`validate`, so `cargo run --bin compagnon -- validate` counts.\n\nWhen the running Compagnon does not satisfy `compagnon_version` because it is\nabove the requirement's upper bound, the fix MUST be\n`compagnon self-update --version <X.Y.Z>`, a plain `compagnon self-update` refusing\nto downgrade. `X.Y.Z` is, in this order of preference: the latest release\nknown to the update cache, when it satisfies the requirement; the highest\nversion the requirement admits, when an upper bound names it exactly (`<=`\nor `=` with a full version); the lowest version the requirement admits,\nwhen it has a lower bound. When none applies, the fix names the\nrequirement and asks for a release that satisfies it. When the running\nCompagnon is below the requirement, the fix stays `compagnon self-update`.\n\nThe `compagnon_version` check reads the per-user update cache that\n`compagnon status` maintains and never refreshes it: with no cache, or with\n`CI` set or `COMPAGNON_NO_UPDATE_CHECK=1`, it only evaluates the requirement.\n\n`compagnon doctor` MUST NOT write any file or access the network. The only\nprocess it MAY spawn is `git`, for the local, read-only queries the\n`changelog` and `git_ignore` checks need; outside a git repository, the\n`changelog` check compares with every archived change. Outside a Compagnon\nproject, it fails with the code `no_compagnon_root`.\n\n#### Scenario: A freshly initialized project\n\n- **GIVEN** a project just initialized with `compagnon init --yes` in a git\n  repository outside GitHub, whose git exclude rules ignore nothing under\n  `.compagnon/`, without rules, specs or decisions, and no newer Compagnon\n  release known\n- **WHEN** the user runs `compagnon doctor`\n- **THEN** `config.rules` and `specs` are `missing`, `decisions` is a\n  `warning`, `ci` is `missing`\n- **AND** `config.keys`, `config.roles`, `config.language`, `skills`, `sources`,\n  `compagnon_version`, `claude_md`, `validate` and `git_ignore` are `ok`\n- **AND** `changelog` is a `warning` with the code `changelog_missing`\n- **AND** no `pr_template` check is reported\n\n#### Scenario: Outdated skills\n\n- **GIVEN** a project whose skills were generated by an earlier Compagnon\n  version\n- **WHEN** the user runs `compagnon doctor`\n- **THEN** `skills` is `missing` with the code `skills_outdated` and the fix\n  `compagnon update`\n\n#### Scenario: An unpinned git source\n\n- **GIVEN** a project declaring a git source absent from\n  `.compagnon/compagnon.lock`\n- **WHEN** the user runs `compagnon doctor`\n- **THEN** `sources` is `missing` with the code `source_unpinned` and the\n  fix `compagnon sources update`\n\n#### Scenario: CI recognized through `cargo run`\n\n- **GIVEN** a GitHub project whose `.github/workflows/ci.yml` runs\n  `cargo run --bin compagnon -- validate --strict`\n- **WHEN** the user runs `compagnon doctor`\n- **THEN** `ci` is `ok`\n\n#### Scenario: Doctor writes nothing\n\n- **GIVEN** any Compagnon project\n- **WHEN** the user runs `compagnon doctor`\n- **THEN** no file of the project is created or modified\n\n#### Scenario: Outside a Compagnon project\n\n- **GIVEN** a folder with no `.compagnon/` above it\n- **WHEN** the user runs `compagnon doctor`\n- **THEN** the command fails with the code `no_compagnon_root`\n\n#### Scenario: CHANGELOG.md up to date\n\n- **GIVEN** a project where `compagnon changelog --write` was just run\n- **WHEN** the user runs `compagnon doctor`\n- **THEN** `changelog` is `ok`\n\n#### Scenario: CHANGELOG.md behind the archive\n\n- **GIVEN** a project whose `CHANGELOG.md` managed section predates the\n  latest archived change\n- **WHEN** the user runs `compagnon doctor`\n- **THEN** `changelog` is a `warning` with the code `changelog_outdated`\n  and the fix `compagnon changelog --write`\n- **AND** the exit code of `compagnon doctor --strict` is unaffected by it\n\n#### Scenario: Running Compagnon below the project's requirement\n\n- **GIVEN** a project with `compagnon_version: \">=0.7\"` and Compagnon 0.6.0 running\n- **WHEN** the user runs `compagnon doctor`\n- **THEN** `compagnon_version` is `missing` with the code\n  `compagnon_version_unsatisfied` and the fix `compagnon self-update`\n\n#### Scenario: A newer release is known\n\n- **GIVEN** a project without `compagnon_version`, and an update cache knowing\n  a release newer than the running Compagnon\n- **WHEN** the user runs `compagnon doctor`\n- **THEN** `compagnon_version` is a `warning` with the code `update_available`\n  and the fix `compagnon self-update`\n- **AND** no network request is made\n\n#### Scenario: Running Compagnon above the project's requirement\n\n- **GIVEN** a project with `compagnon_version: \">=0.5, <0.7\"`, Compagnon 0.7.1\n  running, and an update cache whose latest known release is 0.6.4\n- **WHEN** the user runs `compagnon doctor`\n- **THEN** `compagnon_version` is `missing` with the code\n  `compagnon_version_unsatisfied` and the fix\n  `compagnon self-update --version 0.6.4`\n\n#### Scenario: Running Compagnon above an exact upper bound, no usable cache\n\n- **GIVEN** a project with `compagnon_version: \"<=0.6.2\"`, Compagnon 0.7.0 running,\n  and no update cache\n- **WHEN** the user runs `compagnon doctor`\n- **THEN** `compagnon_version` is `missing` with the fix\n  `compagnon self-update --version 0.6.2`\n\n#### Scenario: Running Compagnon above a requirement with no exact bound\n\n- **GIVEN** a project with `compagnon_version: \"^0.5\"`, Compagnon 0.6.0 running, and\n  an update cache whose latest known release, 0.6.0, does not satisfy it\n- **WHEN** the user runs `compagnon doctor`\n- **THEN** `compagnon_version` is `missing` with the fix\n  `compagnon self-update --version 0.5.0`\n\n#### Scenario: An unknown configuration key\n\n- **GIVEN** a project whose `.compagnon/config.yaml` holds the top-level key\n  `review_policy`, unknown to the running Compagnon, which satisfies\n  `compagnon_version`\n- **WHEN** the user runs `compagnon doctor`\n- **THEN** `config.keys` is a `warning` with the code `unknown_config_key`\n  whose message names `review_policy`\n- **AND** its fix tells to correct or remove the key\n- **AND** the exit code of `compagnon doctor --strict` is unaffected by it\n\n#### Scenario: An unknown key with an unsatisfied requirement\n\n- **GIVEN** a project whose `.compagnon/config.yaml` holds an unknown key and\n  `compagnon_version: \">=9\"`\n- **WHEN** the user runs `compagnon doctor`\n- **THEN** `config.keys` is a `warning` with the fix `compagnon self-update`\n\n#### Scenario: The roles in effect\n\n- **GIVEN** a project whose configuration holds `roles: { newcomer: never }`\n- **WHEN** the user runs `compagnon doctor`\n- **THEN** `config.roles` is `ok` and its message lists the active roles\n  and names `newcomer` as disabled\n\n#### Scenario: An invalid role setting\n\n- **GIVEN** a project whose configuration holds `roles: { reviewer: never }`\n- **WHEN** the user runs `compagnon doctor`\n- **THEN** `config.roles` is a `warning` with the code `roles_invalid`\n  and the fix `compagnon validate`\n- **AND** `validate` is `missing`\n\n#### Scenario: An unknown key in a role's mapping\n\n- **GIVEN** a project whose configuration holds\n  `roles: { skeptic: { cadence: weekly } }`\n- **WHEN** the user runs `compagnon doctor`\n- **THEN** `config.keys` is a `warning` with the code `unknown_config_key`\n  naming `roles.skeptic.cadence`\n- **AND** `config.roles` is `ok`\n\n## ADDED Requirements\n\n### Requirement: The `git_ignore` check names the rule that hides the plans and how to fix it\n\nThe `git_ignore` check of `compagnon doctor` SHALL ask git, read-only, whether\nits exclude rules — any `.gitignore` of the repository,\n`.git/info/exclude` and the user's `core.excludesFile` — ignore the\nplanning directory `.compagnon/` or a file Compagnon writes in it: its\n`config.yaml`, its `compagnon.lock`, a main spec, a decision, the decisions\nseal, a file of an active change, a file of an archived change, or a project\nschema. The verdict MUST follow git's own rules, negations included, and\nMUST NOT depend on whether those files are already tracked or even exist:\na rule that would keep the next new spec out of the repository is reported.\n\nWhen something is ignored, the check SHALL be `missing` with the code\n`planning_dir_ignored`. Its message MUST name, for each kind of planning\nfile ignored, its path relative to the project root, and the rule that\nignores it as git reports it — the exclude file, the line and the pattern.\nIts fix MUST name each such rule with its file and line, tell to remove it\nor narrow it so that it no longer matches under `.compagnon/`, and end with\n`git add .compagnon` so that the files already kept out get committed.\n\n#### Scenario: `.gitignore` ignores the whole planning directory\n\n- **GIVEN** a Compagnon project in a git repository whose `.gitignore` holds,\n  on line 7, the pattern `.compagnon/`\n- **WHEN** the user runs `compagnon doctor`\n- **THEN** `git_ignore` is `missing` with the code `planning_dir_ignored`\n- **AND** its message names `.compagnon/` and `.gitignore:7` with the\n  pattern `.compagnon/`\n- **AND** its fix names `.gitignore` line 7 and ends with `git add .compagnon`\n- **AND** the exit code of `compagnon doctor --strict` is 1\n\n#### Scenario: A hidden-files rule catches the planning directory\n\n- **GIVEN** a Compagnon project whose `.gitignore` holds the pattern `.*`\n  followed by `!.gitignore`\n- **WHEN** the user runs `compagnon doctor`\n- **THEN** `git_ignore` is `missing` and its message names the pattern `.*`\n\n#### Scenario: Only the changes are ignored\n\n- **GIVEN** a Compagnon project whose `.gitignore` holds the pattern\n  `.compagnon/changes/`, while specs and decisions are not ignored\n- **WHEN** the user runs `compagnon doctor`\n- **THEN** `git_ignore` is `missing` and its message names the active and\n  archived changes, not the specs or the decisions\n\n#### Scenario: Files already tracked are still flagged\n\n- **GIVEN** a Compagnon project whose main specs were committed before\n  `.compagnon/specs/` was added to `.gitignore`\n- **WHEN** the user runs `compagnon doctor`\n- **THEN** `git_ignore` is `missing` and its message names the main specs\n\n#### Scenario: A rule re-included by a negation passes\n\n- **GIVEN** a Compagnon project whose `.gitignore` holds the pattern\n  `.*` followed by `!.compagnon/`\n- **WHEN** the user runs `compagnon doctor`\n- **THEN** `git_ignore` is `ok`\n\n#### Scenario: A rule outside the repository\n\n- **GIVEN** a Compagnon project whose user-level `core.excludesFile` ignores\n  `.compagnon/`, and no `.gitignore` rule does\n- **WHEN** the user runs `compagnon doctor`\n- **THEN** `git_ignore` is `missing` and its fix names that exclude file\n\n#### Scenario: Outside a git repository\n\n- **GIVEN** a Compagnon project that is not inside a git repository\n- **WHEN** the user runs `compagnon doctor --json`\n- **THEN** no `git_ignore` entry appears in `checks`\n- **AND** the command does not fail\n"
+  },
+  "validate": {
+    "doctor-flags-ignored-planning-dir": {
+      "hasWarnings": false,
+      "items": [
+        {
+          "findings": [],
+          "kind": "change",
+          "name": "doctor-flags-ignored-planning-dir",
+          "path": ".compagnon/changes/doctor-flags-ignored-planning-dir"
+        }
+      ],
+      "status": []
+    }
+  }
+}

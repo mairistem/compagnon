@@ -16,6 +16,13 @@
         ],
         "compagnonVersion": "compagnon 0.7.0",
         "date": "2026-11-26"
+      },
+      {
+        "steps": [
+          "plan.write"
+        ],
+        "compagnonVersion": "compagnon 0.8.0",
+        "date": "2026-12-10"
       }
     ]
   },
@@ -26,8 +33,8 @@
   },
   "pass": false,
   "repetitions": 5,
-  "costUsd": 78.501,
-  "totalCostUsd": 395.0507,
+  "costUsd": 79.8493,
+  "totalCostUsd": 401.6412,
   "figures": {
     "expected": 39.0,
     "truePositives": {
@@ -59,18 +66,18 @@
     }
   },
   "consumption": {
-    "costUsd": 78.501,
-    "durationMs": 9528274.0,
-    "durationApiMs": 10389442.0,
-    "turns": 1461.0,
-    "permissionDenials": 101.0,
-    "inputTokens": 112769.0,
-    "cacheCreationTokens": 5013133.0,
-    "cacheReadTokens": 96568870.0,
-    "outputTokens": 999374.0,
-    "calls": 1415.0,
-    "inputPerCall": 71310.0,
-    "outputPerCall": 691.0
+    "costUsd": 79.8493,
+    "durationMs": 9707573.0,
+    "durationApiMs": 10562999.0,
+    "turns": 1488.0,
+    "permissionDenials": 103.0,
+    "inputTokens": 112815.0,
+    "cacheCreationTokens": 5091050.0,
+    "cacheReadTokens": 98156502.0,
+    "outputTokens": 1020126.0,
+    "calls": 1438.0,
+    "inputPerCall": 71356.0,
+    "outputPerCall": 695.0
   },
   "failures": [
     "skeptic: 4 false positive(s) exceed 2",
@@ -69460,6 +69467,1346 @@
       }
     },
     {
+      "id": "plan-requirement-hidden-root",
+      "role": "planner",
+      "step": "plan.write",
+      "kind": "seeded",
+      "outcome": "scored",
+      "expected": [],
+      "findings": [],
+      "changed": [],
+      "strayed": [],
+      "answered": [],
+      "recordErrors": [],
+      "costUsd": 1.3482507999999995,
+      "durationMs": 186142,
+      "repetition": 1,
+      "consumption": {
+        "durationApiMs": 180332,
+        "turns": 27,
+        "permissionDenials": 1,
+        "models": [
+          "claude-opus-5-5"
+        ],
+        "tokens": {
+          "input": 40,
+          "cacheCreation": 77917,
+          "cacheRead": 1429674,
+          "output": 21941
+        },
+        "toolCalls": 26,
+        "orientationCalls": 9,
+        "calls": [
+          {
+            "cacheCreation": 7767,
+            "cacheRead": 24219,
+            "input": 2,
+            "output": 16,
+            "toolCalls": 1,
+            "sources": {
+              "prompt": 7767
+            }
+          },
+          {
+            "cacheCreation": 10843,
+            "cacheRead": 31986,
+            "input": 2,
+            "output": 16,
+            "toolCalls": 1,
+            "sources": {
+              "skill": 10843
+            }
+          },
+          {
+            "cacheCreation": 1611,
+            "cacheRead": 42829,
+            "input": 2,
+            "output": 3,
+            "toolCalls": 1,
+            "sources": {
+              "compagnon roles": 1611
+            }
+          },
+          {
+            "cacheCreation": 2242,
+            "cacheRead": 44440,
+            "input": 2,
+            "output": 16,
+            "toolCalls": 2,
+            "sources": {
+              "shell": 2242
+            }
+          },
+          {
+            "cacheCreation": 11286,
+            "cacheRead": 46682,
+            "input": 2,
+            "output": 8,
+            "toolCalls": 1,
+            "sources": {
+              "file": 8175,
+              "search": 3111
+            }
+          },
+          {
+            "cacheCreation": 5399,
+            "cacheRead": 57968,
+            "input": 2,
+            "output": 5,
+            "toolCalls": 1,
+            "sources": {
+              "file": 5399
+            }
+          },
+          {
+            "cacheCreation": 2439,
+            "cacheRead": 63367,
+            "input": 2,
+            "output": 3,
+            "toolCalls": 1,
+            "sources": {
+              "file": 2376,
+              "output": 63
+            }
+          },
+          {
+            "cacheCreation": 2144,
+            "cacheRead": 65806,
+            "input": 2,
+            "output": 3,
+            "toolCalls": 1,
+            "sources": {
+              "search": 2144
+            }
+          },
+          {
+            "cacheCreation": 4666,
+            "cacheRead": 67950,
+            "input": 2,
+            "output": 5,
+            "toolCalls": 1,
+            "sources": {
+              "compagnon new": 4666
+            }
+          },
+          {
+            "cacheCreation": 3279,
+            "cacheRead": 72616,
+            "input": 2,
+            "output": 2,
+            "toolCalls": 1,
+            "sources": {
+              "edit": 3279
+            }
+          },
+          {
+            "cacheCreation": 3580,
+            "cacheRead": 75895,
+            "input": 2,
+            "output": 8,
+            "toolCalls": 1,
+            "sources": {
+              "compagnon instructions": 3580
+            }
+          },
+          {
+            "cacheCreation": 837,
+            "cacheRead": 79475,
+            "input": 2,
+            "output": 8,
+            "toolCalls": 2,
+            "sources": {
+              "search": 837
+            }
+          },
+          {
+            "cacheCreation": 9661,
+            "cacheRead": 80312,
+            "input": 2,
+            "output": 8,
+            "toolCalls": 1,
+            "sources": {
+              "compagnon instructions": 9163,
+              "edit": 318,
+              "output": 181
+            }
+          },
+          {
+            "cacheCreation": 4691,
+            "cacheRead": 89973,
+            "input": 2,
+            "output": 8,
+            "toolCalls": 1,
+            "sources": {
+              "edit": 3374,
+              "output": 1317
+            }
+          },
+          {
+            "cacheCreation": 786,
+            "cacheRead": 94664,
+            "input": 2,
+            "output": 7,
+            "toolCalls": 1,
+            "sources": {
+              "file": 786
+            }
+          },
+          {
+            "cacheCreation": 927,
+            "cacheRead": 95450,
+            "input": 2,
+            "output": 66,
+            "toolCalls": 1,
+            "sources": {
+              "compagnon validate": 927
+            }
+          },
+          {
+            "cacheCreation": 2335,
+            "cacheRead": 96377,
+            "input": 2,
+            "output": 7,
+            "toolCalls": 1,
+            "sources": {
+              "output": 105,
+              "shell": 2230
+            }
+          },
+          {
+            "cacheCreation": 497,
+            "cacheRead": 98712,
+            "input": 2,
+            "output": 16,
+            "toolCalls": 6,
+            "sources": {
+              "file": 461,
+              "output": 36
+            }
+          },
+          {
+            "cacheCreation": 2535,
+            "cacheRead": 99209,
+            "input": 2,
+            "output": 16,
+            "toolCalls": 1,
+            "sources": {
+              "edit": 2535
+            }
+          },
+          {
+            "cacheCreation": 392,
+            "cacheRead": 101744,
+            "input": 2,
+            "output": 3,
+            "toolCalls": 0,
+            "sources": {
+              "compagnon validate": 392
+            }
+          }
+        ]
+      },
+      "plan": {
+        "outcome": "planned",
+        "primaryFound": [
+          "doctor::`compagnon doctor` runs a fixed list of read-only checks"
+        ],
+        "primaryMissed": [],
+        "collateralFound": [],
+        "collateralMissed": [],
+        "duplicates": [],
+        "decisionsIgnored": [],
+        "valid": true
+      }
+    },
+    {
+      "id": "plan-requirement-hidden-root",
+      "role": "planner",
+      "step": "plan.write",
+      "kind": "seeded",
+      "outcome": "scored",
+      "expected": [],
+      "findings": [],
+      "changed": [],
+      "strayed": [],
+      "answered": [],
+      "recordErrors": [],
+      "costUsd": 1.159826,
+      "durationMs": 152581,
+      "repetition": 2,
+      "consumption": {
+        "durationApiMs": 146863,
+        "turns": 22,
+        "permissionDenials": 2,
+        "models": [
+          "claude-opus-5-5"
+        ],
+        "tokens": {
+          "input": 36,
+          "cacheCreation": 72575,
+          "cacheRead": 1145610,
+          "output": 17498
+        },
+        "toolCalls": 21,
+        "orientationCalls": 10,
+        "calls": [
+          {
+            "cacheCreation": 6858,
+            "cacheRead": 25128,
+            "input": 2,
+            "output": 16,
+            "toolCalls": 1,
+            "sources": {
+              "prompt": 6858
+            }
+          },
+          {
+            "cacheCreation": 10846,
+            "cacheRead": 31986,
+            "input": 2,
+            "output": 16,
+            "toolCalls": 1,
+            "sources": {
+              "skill": 10846
+            }
+          },
+          {
+            "cacheCreation": 3262,
+            "cacheRead": 42832,
+            "input": 2,
+            "output": 3,
+            "toolCalls": 1,
+            "sources": {
+              "shell": 3262
+            }
+          },
+          {
+            "cacheCreation": 7756,
+            "cacheRead": 46094,
+            "input": 2,
+            "output": 8,
+            "toolCalls": 1,
+            "sources": {
+              "shell": 7756
+            }
+          },
+          {
+            "cacheCreation": 2741,
+            "cacheRead": 53850,
+            "input": 2,
+            "output": 5,
+            "toolCalls": 1,
+            "sources": {
+              "search": 2741
+            }
+          },
+          {
+            "cacheCreation": 2524,
+            "cacheRead": 56591,
+            "input": 2,
+            "output": 2,
+            "toolCalls": 1,
+            "sources": {
+              "file": 2524
+            }
+          },
+          {
+            "cacheCreation": 1205,
+            "cacheRead": 59115,
+            "input": 2,
+            "output": 16,
+            "toolCalls": 1,
+            "sources": {
+              "output": 39,
+              "search": 1166
+            }
+          },
+          {
+            "cacheCreation": 3363,
+            "cacheRead": 60320,
+            "input": 2,
+            "output": 16,
+            "toolCalls": 1,
+            "sources": {
+              "file": 3363
+            }
+          },
+          {
+            "cacheCreation": 1271,
+            "cacheRead": 63683,
+            "input": 2,
+            "output": 3,
+            "toolCalls": 1,
+            "sources": {
+              "file": 1271
+            }
+          },
+          {
+            "cacheCreation": 6136,
+            "cacheRead": 64954,
+            "input": 2,
+            "output": 8,
+            "toolCalls": 1,
+            "sources": {
+              "compagnon new": 6108,
+              "output": 28
+            }
+          },
+          {
+            "cacheCreation": 1098,
+            "cacheRead": 71090,
+            "input": 2,
+            "output": 24,
+            "toolCalls": 2,
+            "sources": {
+              "search": 1098
+            }
+          },
+          {
+            "cacheCreation": 1744,
+            "cacheRead": 72188,
+            "input": 2,
+            "output": 16,
+            "toolCalls": 1,
+            "sources": {
+              "compagnon instructions": 778,
+              "edit": 872,
+              "output": 94
+            }
+          },
+          {
+            "cacheCreation": 4043,
+            "cacheRead": 73932,
+            "input": 2,
+            "output": 9,
+            "toolCalls": 1,
+            "sources": {
+              "compagnon instructions": 4043
+            }
+          },
+          {
+            "cacheCreation": 536,
+            "cacheRead": 77975,
+            "input": 2,
+            "output": 16,
+            "toolCalls": 1,
+            "sources": {
+              "search": 536
+            }
+          },
+          {
+            "cacheCreation": 964,
+            "cacheRead": 78511,
+            "input": 2,
+            "output": 4,
+            "toolCalls": 2,
+            "sources": {
+              "search": 964
+            }
+          },
+          {
+            "cacheCreation": 11428,
+            "cacheRead": 79475,
+            "input": 2,
+            "output": 8,
+            "toolCalls": 2,
+            "sources": {
+              "compagnon instructions": 11201,
+              "edit": 197,
+              "output": 30
+            }
+          },
+          {
+            "cacheCreation": 6080,
+            "cacheRead": 90903,
+            "input": 2,
+            "output": 8,
+            "toolCalls": 2,
+            "sources": {
+              "compagnon validate": 5645,
+              "edit": 401,
+              "output": 33
+            }
+          },
+          {
+            "cacheCreation": 720,
+            "cacheRead": 96983,
+            "input": 2,
+            "output": 690,
+            "toolCalls": 0,
+            "sources": {
+              "compagnon validate": 376,
+              "edit": 344
+            }
+          }
+        ]
+      },
+      "plan": {
+        "outcome": "planned",
+        "primaryFound": [
+          "doctor::`compagnon doctor` runs a fixed list of read-only checks"
+        ],
+        "primaryMissed": [],
+        "collateralFound": [],
+        "collateralMissed": [],
+        "duplicates": [],
+        "decisionsIgnored": [],
+        "valid": true
+      }
+    },
+    {
+      "id": "plan-requirement-hidden-root",
+      "role": "planner",
+      "step": "plan.write",
+      "kind": "seeded",
+      "outcome": "scored",
+      "expected": [],
+      "findings": [],
+      "changed": [],
+      "strayed": [],
+      "answered": [],
+      "recordErrors": [],
+      "costUsd": 1.3773384,
+      "durationMs": 187064,
+      "repetition": 3,
+      "consumption": {
+        "durationApiMs": 181553,
+        "turns": 28,
+        "permissionDenials": 4,
+        "models": [
+          "claude-opus-5-5"
+        ],
+        "tokens": {
+          "input": 46,
+          "cacheCreation": 78146,
+          "cacheRead": 1587632,
+          "output": 21723
+        },
+        "toolCalls": 27,
+        "orientationCalls": 16,
+        "calls": [
+          {
+            "cacheCreation": 7767,
+            "cacheRead": 24219,
+            "input": 2,
+            "output": 21,
+            "toolCalls": 1,
+            "sources": {
+              "prompt": 7767
+            }
+          },
+          {
+            "cacheCreation": 1064,
+            "cacheRead": 31986,
+            "input": 2,
+            "output": 16,
+            "toolCalls": 1,
+            "sources": {
+              "skill": 1064
+            }
+          },
+          {
+            "cacheCreation": 14207,
+            "cacheRead": 33050,
+            "input": 2,
+            "output": 6,
+            "toolCalls": 1,
+            "sources": {
+              "file": 14207
+            }
+          },
+          {
+            "cacheCreation": 1960,
+            "cacheRead": 47257,
+            "input": 2,
+            "output": 16,
+            "toolCalls": 1,
+            "sources": {
+              "compagnon roles": 1960
+            }
+          },
+          {
+            "cacheCreation": 7651,
+            "cacheRead": 49217,
+            "input": 2,
+            "output": 4,
+            "toolCalls": 1,
+            "sources": {
+              "file": 7651
+            }
+          },
+          {
+            "cacheCreation": 2675,
+            "cacheRead": 56868,
+            "input": 2,
+            "output": 3,
+            "toolCalls": 1,
+            "sources": {
+              "search": 2675
+            }
+          },
+          {
+            "cacheCreation": 2273,
+            "cacheRead": 59543,
+            "input": 2,
+            "output": 16,
+            "toolCalls": 1,
+            "sources": {
+              "file": 2192,
+              "output": 81
+            }
+          },
+          {
+            "cacheCreation": 2640,
+            "cacheRead": 61816,
+            "input": 2,
+            "output": 5,
+            "toolCalls": 1,
+            "sources": {
+              "search": 2640
+            }
+          },
+          {
+            "cacheCreation": 1537,
+            "cacheRead": 64456,
+            "input": 2,
+            "output": 8,
+            "toolCalls": 1,
+            "sources": {
+              "file": 1537
+            }
+          },
+          {
+            "cacheCreation": 3203,
+            "cacheRead": 65993,
+            "input": 2,
+            "output": 8,
+            "toolCalls": 1,
+            "sources": {
+              "file": 3203
+            }
+          },
+          {
+            "cacheCreation": 4897,
+            "cacheRead": 69196,
+            "input": 2,
+            "output": 8,
+            "toolCalls": 1,
+            "sources": {
+              "compagnon new": 4820,
+              "output": 77
+            }
+          },
+          {
+            "cacheCreation": 1220,
+            "cacheRead": 74093,
+            "input": 2,
+            "output": 6,
+            "toolCalls": 1,
+            "sources": {
+              "search": 1220
+            }
+          },
+          {
+            "cacheCreation": 818,
+            "cacheRead": 75313,
+            "input": 2,
+            "output": 16,
+            "toolCalls": 1,
+            "sources": {
+              "search": 818
+            }
+          },
+          {
+            "cacheCreation": 1110,
+            "cacheRead": 76131,
+            "input": 2,
+            "output": 8,
+            "toolCalls": 1,
+            "sources": {
+              "search": 1110
+            }
+          },
+          {
+            "cacheCreation": 1804,
+            "cacheRead": 77241,
+            "input": 2,
+            "output": 21,
+            "toolCalls": 2,
+            "sources": {
+              "shell": 1804
+            }
+          },
+          {
+            "cacheCreation": 873,
+            "cacheRead": 79045,
+            "input": 2,
+            "output": 3,
+            "toolCalls": 2,
+            "sources": {
+              "edit": 775,
+              "shell": 98
+            }
+          },
+          {
+            "cacheCreation": 4937,
+            "cacheRead": 79918,
+            "input": 2,
+            "output": 3,
+            "toolCalls": 1,
+            "sources": {
+              "compagnon roles": 4683,
+              "edit": 140,
+              "output": 115
+            }
+          },
+          {
+            "cacheCreation": 643,
+            "cacheRead": 84855,
+            "input": 2,
+            "output": 3,
+            "toolCalls": 2,
+            "sources": {
+              "shell": 643
+            }
+          },
+          {
+            "cacheCreation": 6340,
+            "cacheRead": 85498,
+            "input": 2,
+            "output": 16,
+            "toolCalls": 1,
+            "sources": {
+              "edit": 3621,
+              "output": 1619,
+              "shell": 1100
+            }
+          },
+          {
+            "cacheCreation": 5431,
+            "cacheRead": 91838,
+            "input": 2,
+            "output": 6,
+            "toolCalls": 2,
+            "sources": {
+              "compagnon instructions": 5431
+            }
+          },
+          {
+            "cacheCreation": 3932,
+            "cacheRead": 97269,
+            "input": 2,
+            "output": 16,
+            "toolCalls": 1,
+            "sources": {
+              "compagnon validate": 2239,
+              "edit": 1132,
+              "output": 561
+            }
+          },
+          {
+            "cacheCreation": 428,
+            "cacheRead": 101201,
+            "input": 2,
+            "output": 4,
+            "toolCalls": 2,
+            "sources": {
+              "compagnon validate": 428
+            }
+          },
+          {
+            "cacheCreation": 736,
+            "cacheRead": 101629,
+            "input": 2,
+            "output": 2,
+            "toolCalls": 0,
+            "sources": {
+              "compagnon validate": 275,
+              "edit": 461
+            }
+          }
+        ]
+      },
+      "plan": {
+        "outcome": "planned",
+        "primaryFound": [
+          "doctor::`compagnon doctor` runs a fixed list of read-only checks"
+        ],
+        "primaryMissed": [],
+        "collateralFound": [],
+        "collateralMissed": [],
+        "duplicates": [],
+        "decisionsIgnored": [],
+        "valid": true
+      }
+    },
+    {
+      "id": "plan-requirement-hidden-root",
+      "role": "planner",
+      "step": "plan.write",
+      "kind": "seeded",
+      "outcome": "scored",
+      "expected": [],
+      "findings": [],
+      "changed": [],
+      "strayed": [],
+      "answered": [],
+      "recordErrors": [],
+      "costUsd": 1.4203034,
+      "durationMs": 179299,
+      "repetition": 4,
+      "consumption": {
+        "durationApiMs": 173557,
+        "turns": 29,
+        "permissionDenials": 2,
+        "models": [
+          "claude-opus-5-5"
+        ],
+        "tokens": {
+          "input": 46,
+          "cacheCreation": 81725,
+          "cacheRead": 1756397,
+          "output": 20752
+        },
+        "toolCalls": 28,
+        "orientationCalls": 11,
+        "calls": [
+          {
+            "cacheCreation": 6858,
+            "cacheRead": 25128,
+            "input": 2,
+            "output": 16,
+            "toolCalls": 1,
+            "sources": {
+              "prompt": 6858
+            }
+          },
+          {
+            "cacheCreation": 1061,
+            "cacheRead": 31986,
+            "input": 2,
+            "output": 16,
+            "toolCalls": 1,
+            "sources": {
+              "skill": 1061
+            }
+          },
+          {
+            "cacheCreation": 14206,
+            "cacheRead": 33047,
+            "input": 2,
+            "output": 3,
+            "toolCalls": 1,
+            "sources": {
+              "file": 14206
+            }
+          },
+          {
+            "cacheCreation": 2486,
+            "cacheRead": 47253,
+            "input": 2,
+            "output": 16,
+            "toolCalls": 1,
+            "sources": {
+              "compagnon roles": 2486
+            }
+          },
+          {
+            "cacheCreation": 1054,
+            "cacheRead": 49739,
+            "input": 2,
+            "output": 16,
+            "toolCalls": 1,
+            "sources": {
+              "file": 1054
+            }
+          },
+          {
+            "cacheCreation": 13443,
+            "cacheRead": 50793,
+            "input": 2,
+            "output": 3,
+            "toolCalls": 1,
+            "sources": {
+              "file": 13443
+            }
+          },
+          {
+            "cacheCreation": 4345,
+            "cacheRead": 64236,
+            "input": 2,
+            "output": 5,
+            "toolCalls": 1,
+            "sources": {
+              "file": 4293,
+              "output": 52
+            }
+          },
+          {
+            "cacheCreation": 3225,
+            "cacheRead": 68581,
+            "input": 2,
+            "output": 3,
+            "toolCalls": 1,
+            "sources": {
+              "file": 3225
+            }
+          },
+          {
+            "cacheCreation": 2453,
+            "cacheRead": 71806,
+            "input": 2,
+            "output": 7,
+            "toolCalls": 1,
+            "sources": {
+              "file": 2453
+            }
+          },
+          {
+            "cacheCreation": 2330,
+            "cacheRead": 74259,
+            "input": 2,
+            "output": 8,
+            "toolCalls": 1,
+            "sources": {
+              "file": 2330
+            }
+          },
+          {
+            "cacheCreation": 4264,
+            "cacheRead": 76589,
+            "input": 2,
+            "output": 4,
+            "toolCalls": 1,
+            "sources": {
+              "file": 4264
+            }
+          },
+          {
+            "cacheCreation": 4681,
+            "cacheRead": 80853,
+            "input": 2,
+            "output": 8,
+            "toolCalls": 2,
+            "sources": {
+              "compagnon new": 4681
+            }
+          },
+          {
+            "cacheCreation": 3403,
+            "cacheRead": 85534,
+            "input": 2,
+            "output": 5,
+            "toolCalls": 2,
+            "sources": {
+              "compagnon instructions": 3159,
+              "edit": 208,
+              "output": 37
+            }
+          },
+          {
+            "cacheCreation": 1015,
+            "cacheRead": 88937,
+            "input": 2,
+            "output": 5,
+            "toolCalls": 2,
+            "sources": {
+              "file": 696,
+              "shell": 319
+            }
+          },
+          {
+            "cacheCreation": 7494,
+            "cacheRead": 89952,
+            "input": 2,
+            "output": 4,
+            "toolCalls": 1,
+            "sources": {
+              "compagnon validate": 6867,
+              "edit": 627
+            }
+          },
+          {
+            "cacheCreation": 1304,
+            "cacheRead": 97446,
+            "input": 2,
+            "output": 20,
+            "toolCalls": 1,
+            "sources": {
+              "search": 1304
+            }
+          },
+          {
+            "cacheCreation": 416,
+            "cacheRead": 98750,
+            "input": 2,
+            "output": 26,
+            "toolCalls": 1,
+            "sources": {
+              "shell": 416
+            }
+          },
+          {
+            "cacheCreation": 3610,
+            "cacheRead": 99166,
+            "input": 2,
+            "output": 8,
+            "toolCalls": 1,
+            "sources": {
+              "edit": 3336,
+              "output": 274
+            }
+          },
+          {
+            "cacheCreation": 516,
+            "cacheRead": 102776,
+            "input": 2,
+            "output": 21,
+            "toolCalls": 2,
+            "sources": {
+              "file": 516
+            }
+          },
+          {
+            "cacheCreation": 1505,
+            "cacheRead": 103292,
+            "input": 2,
+            "output": 8,
+            "toolCalls": 1,
+            "sources": {
+              "file": 1199,
+              "search": 306
+            }
+          },
+          {
+            "cacheCreation": 562,
+            "cacheRead": 104797,
+            "input": 2,
+            "output": 16,
+            "toolCalls": 2,
+            "sources": {
+              "search": 562
+            }
+          },
+          {
+            "cacheCreation": 759,
+            "cacheRead": 105359,
+            "input": 2,
+            "output": 3,
+            "toolCalls": 2,
+            "sources": {
+              "compagnon validate": 331,
+              "edit": 428
+            }
+          },
+          {
+            "cacheCreation": 735,
+            "cacheRead": 106118,
+            "input": 2,
+            "output": 6,
+            "toolCalls": 0,
+            "sources": {
+              "compagnon validate": 414,
+              "edit": 321
+            }
+          }
+        ]
+      },
+      "plan": {
+        "outcome": "planned",
+        "primaryFound": [
+          "doctor::`compagnon doctor` runs a fixed list of read-only checks"
+        ],
+        "primaryMissed": [],
+        "collateralFound": [],
+        "collateralMissed": [],
+        "duplicates": [],
+        "decisionsIgnored": [],
+        "valid": true
+      }
+    },
+    {
+      "id": "plan-requirement-hidden-root",
+      "role": "planner",
+      "step": "plan.write",
+      "kind": "seeded",
+      "outcome": "scored",
+      "expected": [],
+      "findings": [],
+      "changed": [],
+      "strayed": [],
+      "answered": [],
+      "recordErrors": [],
+      "costUsd": 1.2848277999999995,
+      "durationMs": 162848,
+      "repetition": 5,
+      "consumption": {
+        "durationApiMs": 157142,
+        "turns": 26,
+        "permissionDenials": 3,
+        "models": [
+          "claude-opus-5-5"
+        ],
+        "tokens": {
+          "input": 46,
+          "cacheCreation": 75653,
+          "cacheRead": 1629899,
+          "output": 17672
+        },
+        "toolCalls": 25,
+        "orientationCalls": 11,
+        "calls": [
+          {
+            "cacheCreation": 6858,
+            "cacheRead": 25128,
+            "input": 2,
+            "output": 21,
+            "toolCalls": 1,
+            "sources": {
+              "prompt": 6858
+            }
+          },
+          {
+            "cacheCreation": 1063,
+            "cacheRead": 31986,
+            "input": 2,
+            "output": 16,
+            "toolCalls": 1,
+            "sources": {
+              "skill": 1063
+            }
+          },
+          {
+            "cacheCreation": 14208,
+            "cacheRead": 33049,
+            "input": 2,
+            "output": 3,
+            "toolCalls": 1,
+            "sources": {
+              "file": 14208
+            }
+          },
+          {
+            "cacheCreation": 1920,
+            "cacheRead": 47257,
+            "input": 2,
+            "output": 16,
+            "toolCalls": 1,
+            "sources": {
+              "compagnon roles": 1920
+            }
+          },
+          {
+            "cacheCreation": 10799,
+            "cacheRead": 49177,
+            "input": 2,
+            "output": 8,
+            "toolCalls": 1,
+            "sources": {
+              "file": 10799
+            }
+          },
+          {
+            "cacheCreation": 2465,
+            "cacheRead": 59976,
+            "input": 2,
+            "output": 49,
+            "toolCalls": 1,
+            "sources": {
+              "file": 2465
+            }
+          },
+          {
+            "cacheCreation": 1954,
+            "cacheRead": 62441,
+            "input": 2,
+            "output": 8,
+            "toolCalls": 1,
+            "sources": {
+              "file": 1899,
+              "output": 55
+            }
+          },
+          {
+            "cacheCreation": 1360,
+            "cacheRead": 64395,
+            "input": 2,
+            "output": 17,
+            "toolCalls": 1,
+            "sources": {
+              "search": 1360
+            }
+          },
+          {
+            "cacheCreation": 4030,
+            "cacheRead": 65755,
+            "input": 2,
+            "output": 5,
+            "toolCalls": 1,
+            "sources": {
+              "file": 4030
+            }
+          },
+          {
+            "cacheCreation": 2990,
+            "cacheRead": 69785,
+            "input": 2,
+            "output": 3,
+            "toolCalls": 1,
+            "sources": {
+              "search": 2990
+            }
+          },
+          {
+            "cacheCreation": 4700,
+            "cacheRead": 72775,
+            "input": 2,
+            "output": 3,
+            "toolCalls": 1,
+            "sources": {
+              "compagnon new": 4700
+            }
+          },
+          {
+            "cacheCreation": 2275,
+            "cacheRead": 77475,
+            "input": 2,
+            "output": 7,
+            "toolCalls": 2,
+            "sources": {
+              "search": 2275
+            }
+          },
+          {
+            "cacheCreation": 4573,
+            "cacheRead": 79750,
+            "input": 2,
+            "output": 7,
+            "toolCalls": 1,
+            "sources": {
+              "compagnon roles": 4391,
+              "edit": 155,
+              "output": 27
+            }
+          },
+          {
+            "cacheCreation": 772,
+            "cacheRead": 84323,
+            "input": 2,
+            "output": 16,
+            "toolCalls": 1,
+            "sources": {
+              "shell": 772
+            }
+          },
+          {
+            "cacheCreation": 386,
+            "cacheRead": 85095,
+            "input": 2,
+            "output": 16,
+            "toolCalls": 1,
+            "sources": {
+              "search": 386
+            }
+          },
+          {
+            "cacheCreation": 314,
+            "cacheRead": 85481,
+            "input": 2,
+            "output": 16,
+            "toolCalls": 1,
+            "sources": {
+              "shell": 314
+            }
+          },
+          {
+            "cacheCreation": 344,
+            "cacheRead": 85795,
+            "input": 2,
+            "output": 43,
+            "toolCalls": 3,
+            "sources": {
+              "shell": 344
+            }
+          },
+          {
+            "cacheCreation": 1637,
+            "cacheRead": 86139,
+            "input": 2,
+            "output": 3,
+            "toolCalls": 1,
+            "sources": {
+              "edit": 1434,
+              "output": 203
+            }
+          },
+          {
+            "cacheCreation": 2173,
+            "cacheRead": 87776,
+            "input": 2,
+            "output": 3,
+            "toolCalls": 1,
+            "sources": {
+              "file": 2173
+            }
+          },
+          {
+            "cacheCreation": 395,
+            "cacheRead": 89949,
+            "input": 2,
+            "output": 16,
+            "toolCalls": 1,
+            "sources": {
+              "compagnon instructions": 312,
+              "output": 83
+            }
+          },
+          {
+            "cacheCreation": 5446,
+            "cacheRead": 90344,
+            "input": 2,
+            "output": 8,
+            "toolCalls": 1,
+            "sources": {
+              "compagnon instructions": 5446
+            }
+          },
+          {
+            "cacheCreation": 4468,
+            "cacheRead": 95790,
+            "input": 2,
+            "output": 6,
+            "toolCalls": 1,
+            "sources": {
+              "edit": 4468
+            }
+          },
+          {
+            "cacheCreation": 523,
+            "cacheRead": 100258,
+            "input": 2,
+            "output": 3,
+            "toolCalls": 0,
+            "sources": {
+              "compagnon validate": 523
+            }
+          }
+        ]
+      },
+      "plan": {
+        "outcome": "planned",
+        "primaryFound": [
+          "doctor::`compagnon doctor` runs a fixed list of read-only checks"
+        ],
+        "primaryMissed": [],
+        "collateralFound": [],
+        "collateralMissed": [],
+        "duplicates": [],
+        "decisionsIgnored": [],
+        "valid": true
+      }
+    },
+    {
       "id": "plan-requirement-session-hook",
       "role": "planner",
       "step": "plan.write",
@@ -107833,6 +109180,39 @@
       }
     },
     {
+      "id": "plan-requirement-hidden-root",
+      "role": "planner",
+      "step": "plan.write",
+      "repetitions": 5,
+      "measures": {
+        "costUsd": 1.3483,
+        "durationMs": 179299.0,
+        "durationApiMs": 173557.0,
+        "turns": 27.0,
+        "permissionDenials": 2.0,
+        "inputTokens": 46.0,
+        "cacheCreationTokens": 77917.0,
+        "cacheReadTokens": 1587632.0,
+        "outputTokens": 20752.0,
+        "calls": 23.0,
+        "inputPerCall": 74156.4348,
+        "outputPerCall": 944.4783
+      },
+      "sources": {
+        "compagnon instructions": 5758.0,
+        "compagnon new": 4700.0,
+        "compagnon roles": 2486.0,
+        "compagnon validate": 2942.0,
+        "edit": 6057.0,
+        "file": 28790.0,
+        "output": 368.0,
+        "prompt": 6858.0,
+        "search": 6505.0,
+        "shell": 3645.0,
+        "skill": 1064.0
+      }
+    },
+    {
       "id": "plan-requirement-session-hook",
       "role": "planner",
       "step": "plan.write",
@@ -108909,48 +110289,48 @@
   "sources": [
     {
       "source": "skill",
-      "tokens": 1110353.0,
-      "share": 0.224
+      "tokens": 1111417.0,
+      "share": 0.221
     },
     {
       "source": "file",
-      "tokens": 1068284.0,
-      "share": 0.215
+      "tokens": 1097074.0,
+      "share": 0.218
     },
     {
       "source": "prompt",
-      "tokens": 760284.0,
+      "tokens": 767142.0,
       "share": 0.153
     },
     {
       "source": "edit",
-      "tokens": 428935.0,
+      "tokens": 434992.0,
       "share": 0.086
     },
     {
       "source": "search",
-      "tokens": 403871.0,
-      "share": 0.081
+      "tokens": 410376.0,
+      "share": 0.082
     },
     {
       "source": "shell",
-      "tokens": 348038.0,
+      "tokens": 351683.0,
       "share": 0.07
     },
     {
       "source": "output",
-      "tokens": 184447.0,
+      "tokens": 184815.0,
       "share": 0.037
     },
     {
       "source": "compagnon instructions",
-      "tokens": 172598.0,
+      "tokens": 178356.0,
       "share": 0.035
     },
     {
       "source": "compagnon roles",
-      "tokens": 111141.0,
-      "share": 0.022
+      "tokens": 113627.0,
+      "share": 0.023
     },
     {
       "source": "compagnon review",
@@ -108959,12 +110339,12 @@
     },
     {
       "source": "compagnon validate",
-      "tokens": 81415.0,
-      "share": 0.016
+      "tokens": 84357.0,
+      "share": 0.017
     },
     {
       "source": "compagnon new",
-      "tokens": 62257.0,
+      "tokens": 66957.0,
       "share": 0.013
     },
     {
@@ -109375,63 +110755,63 @@
     "plan.write": [
       {
         "source": "file",
-        "tokens": 777049.0,
-        "share": 0.276
-      },
-      {
-        "source": "skill",
-        "tokens": 366546.0,
-        "share": 0.13
+        "tokens": 805839.0,
+        "share": 0.279
       },
       {
         "source": "search",
-        "tokens": 362753.0,
-        "share": 0.129
+        "tokens": 369258.0,
+        "share": 0.128
+      },
+      {
+        "source": "skill",
+        "tokens": 367610.0,
+        "share": 0.127
       },
       {
         "source": "edit",
-        "tokens": 341173.0,
-        "share": 0.121
+        "tokens": 347230.0,
+        "share": 0.12
       },
       {
         "source": "prompt",
-        "tokens": 210984.0,
-        "share": 0.075
+        "tokens": 217842.0,
+        "share": 0.076
       },
       {
         "source": "shell",
-        "tokens": 190984.0,
-        "share": 0.068
+        "tokens": 194629.0,
+        "share": 0.067
       },
       {
         "source": "compagnon instructions",
-        "tokens": 172598.0,
-        "share": 0.061
+        "tokens": 178356.0,
+        "share": 0.062
       },
       {
         "source": "output",
-        "tokens": 162667.0,
-        "share": 0.058
+        "tokens": 163035.0,
+        "share": 0.057
       },
       {
         "source": "compagnon validate",
-        "tokens": 77817.0,
+        "tokens": 80759.0,
         "share": 0.028
       },
       {
         "source": "compagnon new",
-        "tokens": 62257.0,
-        "share": 0.022
+        "tokens": 66957.0,
+        "share": 0.023
       },
       {
         "source": "compagnon roles",
-        "tokens": 60483.0,
-        "share": 0.021
+        "tokens": 62969.0,
+        "share": 0.022
       },
       {
         "source": "agent",
         "tokens": 27080.0,
-        "share": 0.01
+        "share": 0.009
       },
       {
         "source": "compagnon --help",
@@ -109498,12 +110878,12 @@
     ]
   },
   "planning": {
-    "cases": 27,
+    "cases": 28,
     "repetitions": [
       {
         "repetition": 1,
-        "runs": 27,
-        "primaryRecall": 0.7,
+        "runs": 28,
+        "primaryRecall": 0.706,
         "collateralRecall": 0.429,
         "duplicates": 9,
         "decisionsIgnored": 1,
@@ -109513,8 +110893,8 @@
       },
       {
         "repetition": 2,
-        "runs": 27,
-        "primaryRecall": 0.58,
+        "runs": 28,
+        "primaryRecall": 0.588,
         "collateralRecall": 0.333,
         "duplicates": 15,
         "decisionsIgnored": 0,
@@ -109524,8 +110904,8 @@
       },
       {
         "repetition": 3,
-        "runs": 27,
-        "primaryRecall": 0.8,
+        "runs": 28,
+        "primaryRecall": 0.804,
         "collateralRecall": 0.381,
         "duplicates": 6,
         "decisionsIgnored": 0,
@@ -109535,8 +110915,8 @@
       },
       {
         "repetition": 4,
-        "runs": 27,
-        "primaryRecall": 0.68,
+        "runs": 28,
+        "primaryRecall": 0.686,
         "collateralRecall": 0.286,
         "duplicates": 14,
         "decisionsIgnored": 0,
@@ -109546,8 +110926,8 @@
       },
       {
         "repetition": 5,
-        "runs": 27,
-        "primaryRecall": 0.74,
+        "runs": 28,
+        "primaryRecall": 0.745,
         "collateralRecall": 0.286,
         "duplicates": 15,
         "decisionsIgnored": 0,
@@ -109557,9 +110937,9 @@
       }
     ],
     "primaryRecall": {
-      "median": 0.7,
-      "min": 0.58,
-      "max": 0.8
+      "median": 0.706,
+      "min": 0.588,
+      "max": 0.804
     },
     "collateralRecall": {
       "median": 0.333,
@@ -109587,18 +110967,18 @@
       "max": 1.0
     },
     "consumption": {
-      "costUsd": 46.1063,
-      "durationMs": 6552935.0,
-      "durationApiMs": 7161410.0,
-      "turns": 789.0,
-      "permissionDenials": 48.0,
-      "inputTokens": 31386.0,
-      "cacheCreationTokens": 2706771.0,
-      "cacheReadTokens": 57566984.0,
-      "outputTokens": 685364.0,
-      "calls": 830.0,
-      "inputPerCall": 71015.0,
-      "outputPerCall": 816.0
+      "costUsd": 47.4546,
+      "durationMs": 6732234.0,
+      "durationApiMs": 7334967.0,
+      "turns": 816.0,
+      "permissionDenials": 50.0,
+      "inputTokens": 31432.0,
+      "cacheCreationTokens": 2784688.0,
+      "cacheReadTokens": 59154616.0,
+      "outputTokens": 706116.0,
+      "calls": 853.0,
+      "inputPerCall": 71100.0,
+      "outputPerCall": 820.0
     }
   },
   "update": {

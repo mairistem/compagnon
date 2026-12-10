@@ -14,6 +14,13 @@
       ],
       "compagnonVersion": "compagnon 0.7.0",
       "date": "2026-11-26"
+    },
+    {
+      "steps": [
+        "plan.write"
+      ],
+      "compagnonVersion": "compagnon 0.8.0",
+      "date": "2026-12-10"
     }
   ]
 }

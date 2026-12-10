@@ -3,10 +3,10 @@
 - Date: 2026-10-15
 - Model: Claude Code's default
 - Claude Code: 2.1.289 (Claude Code)
-- compagnon: compagnon 0.6.1 (`idea.explore`, `project.onboard`: compagnon 0.7.0, 2026-11-26)
-- Cases: 101
+- compagnon: compagnon 0.6.1 (`idea.explore`, `project.onboard`: compagnon 0.7.0, 2026-11-26; `plan.write`: compagnon 0.8.0, 2026-12-10)
+- Cases: 102
 - Repetitions: 5
-- Cost: 78.50 USD for one run of the suite (sum of the cases' medians), 395.05 USD in all
+- Cost: 79.85 USD for one run of the suite (sum of the cases' medians), 401.64 USD in all
 - Thresholds: recall ≥ 0.50, false positives ≤ 2, evidence validity ≥ 0.80
 - Verdict: **fail**
 
@@ -38,7 +38,7 @@ Per repetition, every planning run pooled; then the median over the repetitions,
 
 | Cases | Primary recall | Collateral recall | Probable duplicates | Decisions ignored | Plans that do not validate | Cost (USD) |
 |---|---|---|---|---|---|---|
-| 27 | 0.70 (0.58–0.80) | 0.33 (0.29–0.43) | 14 (6–15) | 0 (0–1) | 1 (0–2) | 46.11 |
+| 28 | 0.71 (0.59–0.80) | 0.33 (0.29–0.43) | 14 (6–15) | 0 (0–1) | 1 (0–2) | 47.45 |
 
 Plans whose structural keywords are in the language their case expects: 1.00.
 
@@ -113,7 +113,7 @@ Per case, the median over its runs not in error; per role and for the suite, the
 | security | 1.92 | 154 | 153 | 46 | 2 | 7042 | 167082 | 1479147 | 13753 | 38 | 44545 | 365 |
 | skeptic | 1.20 | 109 | 109 | 31 | 6 | 3488 | 95501 | 1069377 | 10733 | 25 | 46659 | 418 |
 | tracer | 0.58 | 39 | 39 | 19 | 4 | 2180 | 53041 | 444499 | 3896 | 12 | 41555 | 344 |
-| **Suite** | 78.50 | 9528 | 10389 | 1461 | 101 | 112769 | 5013133 | 96568870 | 999374 | 1415 | 71310 | 691 |
+| **Suite** | 79.85 | 9708 | 10563 | 1488 | 103 | 112815 | 5091050 | 98156502 | 1020126 | 1438 | 71356 | 695 |
 
 ## Where the tokens go
 
@@ -121,18 +121,18 @@ The tokens written to the cache, by source: per case the median over its runs, s
 
 | Source | Tokens | Share |
 |---|---:|---:|
-| skill | 1110353 | 22 % |
-| file | 1068284 | 22 % |
-| prompt | 760284 | 15 % |
-| edit | 428935 | 9 % |
-| search | 403871 | 8 % |
-| shell | 348038 | 7 % |
-| output | 184447 | 4 % |
-| compagnon instructions | 172598 | 4 % |
-| compagnon roles | 111141 | 2 % |
+| skill | 1111417 | 22 % |
+| file | 1097074 | 22 % |
+| prompt | 767142 | 15 % |
+| edit | 434992 | 9 % |
+| search | 410376 | 8 % |
+| shell | 351683 | 7 % |
+| output | 184815 | 4 % |
+| compagnon instructions | 178356 | 4 % |
+| compagnon roles | 113627 | 2 % |
 | compagnon review | 100105 | 2 % |
-| compagnon validate | 81415 | 2 % |
-| compagnon new | 62257 | 1 % |
+| compagnon validate | 84357 | 2 % |
+| compagnon new | 66957 | 1 % |
 | compagnon status | 45592 | 1 % |
 | agent | 36667 | 1 % |
 | compagnon list | 30411 | 1 % |
@@ -260,17 +260,17 @@ The tokens written to the cache, by source: per case the median over its runs, s
 
 | Source | Tokens | Share |
 |---|---:|---:|
-| file | 777049 | 28 % |
-| skill | 366546 | 13 % |
-| search | 362753 | 13 % |
-| edit | 341173 | 12 % |
-| prompt | 210984 | 8 % |
-| shell | 190984 | 7 % |
-| compagnon instructions | 172598 | 6 % |
-| output | 162667 | 6 % |
-| compagnon validate | 77817 | 3 % |
-| compagnon new | 62257 | 2 % |
-| compagnon roles | 60483 | 2 % |
+| file | 805839 | 28 % |
+| search | 369258 | 13 % |
+| skill | 367610 | 13 % |
+| edit | 347230 | 12 % |
+| prompt | 217842 | 8 % |
+| shell | 194629 | 7 % |
+| compagnon instructions | 178356 | 6 % |
+| output | 163035 | 6 % |
+| compagnon validate | 80759 | 3 % |
+| compagnon new | 66957 | 2 % |
+| compagnon roles | 62969 | 2 % |
 | agent | 27080 | 1 % |
 | compagnon --help | 2347 | 0 % |
 | compagnon list | 507 | 0 % |
@@ -4271,6 +4271,47 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Tool calls: 36, 21 before the first artifact
 - Requirement `spec-parsing::Localized structural defects`: modified
 - Requirement `validation::Structural rules beyond the parser`: modified
+
+### plan-requirement-hidden-root
+
+- Role: planner at `plan.write`, seeded
+- Consumption (median): Cost (USD) | Duration (s) | API duration (s) | Turns | Denials | Input, uncached | Cache writes | Cache reads | Output | Calls | Input/call | Output/call
+  1.35 · 179 · 174 · 27 · 2 · 46 · 77917 · 1587632 · 20752 · 23 · 74156 · 944
+
+#### Run 1
+
+- Outcome: scored
+- Cost: 1.35 USD, 186 s
+- Tool calls: 26, 9 before the first artifact
+- Requirement `doctor::`compagnon doctor` runs a fixed list of read-only checks`: modified
+
+#### Run 2
+
+- Outcome: scored
+- Cost: 1.16 USD, 152 s
+- Tool calls: 21, 10 before the first artifact
+- Requirement `doctor::`compagnon doctor` runs a fixed list of read-only checks`: modified
+
+#### Run 3
+
+- Outcome: scored
+- Cost: 1.38 USD, 187 s
+- Tool calls: 27, 16 before the first artifact
+- Requirement `doctor::`compagnon doctor` runs a fixed list of read-only checks`: modified
+
+#### Run 4
+
+- Outcome: scored
+- Cost: 1.42 USD, 179 s
+- Tool calls: 28, 11 before the first artifact
+- Requirement `doctor::`compagnon doctor` runs a fixed list of read-only checks`: modified
+
+#### Run 5
+
+- Outcome: scored
+- Cost: 1.28 USD, 162 s
+- Tool calls: 25, 11 before the first artifact
+- Requirement `doctor::`compagnon doctor` runs a fixed list of read-only checks`: modified
 
 ### plan-requirement-session-hook
 
