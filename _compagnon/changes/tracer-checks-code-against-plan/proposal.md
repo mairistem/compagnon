@@ -72,8 +72,8 @@ the gap between the code and the approved plan.
 ## Domains
 
 - [ ] security — no input, secret or authorization path changes
-- [ ] personal-data
-- [ ] user-interface
+- [ ] personal-data — the matches are evaluation fixtures (`user.rs`) holding made-up names only; no personal data is stored or handled
+- [ ] user-interface — the matches are the word `role` in Rust code and role files; no interface changes
 - [ ] performance
 - [ ] operations
 - [x] migration
