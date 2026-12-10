@@ -40,9 +40,10 @@ requires can run.
 
 - [2.1.289 starts with the object entry but ignores it, leaving the key
   readable by sandboxed commands] → task 1.3 checks it with a sandboxed
-  command that prints whether the variable is set; if it is, the pin is
-  raised to the first version that applies it, in its own task, and the
-  baseline recorded again as CONTRIBUTING says.
+  command that prints only whether the variable is set; if it is, the
+  work stops and the edit is not merged, since under the pinned CI
+  version it would leave the key readable: raising the pin, and recording
+  the baseline again as CONTRIBUTING says, is the user's decision.
 - [A future Claude Code changes the format again] → the startup error
   names the field, as it did here, and the case fails rather than run
   unconfined (`failIfUnavailable` stays).

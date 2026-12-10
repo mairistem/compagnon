@@ -2,13 +2,15 @@
 
 ## Why
 
-Every case of `compagnon-evals run` stops before it starts with a current
-Claude Code (2.1.341): the sandbox setting the runner passes with
+Every case of `compagnon-evals run` stops before it starts with a Claude
+Code newer than the version the suite pins (2.1.289), such as 2.1.341: the sandbox setting the runner passes with
 `--settings` lists `sandbox.credentials.envVars` as names, and Claude Code
 now expects one object per variable. Since the runner also sets
 `failIfUnavailable`, Claude Code refuses to start ("sandbox required but
 unavailable … sandbox.credentials.envVars.0: Expected object, but received
-string"), so no role change can be measured, as decision 0008 requires.
+string"). A contributor whose Claude Code updates itself can no longer
+measure a role change, as decision 0008 requires, without installing the
+pinned version by hand.
 
 ## What Changes
 
