@@ -38,7 +38,8 @@ Claude takes the tasks one by one, in order. After each, it runs the
 [test](../glossary.md#test) the task names, and ticks the task only when
 the test passes. If something is unclear, it stops and asks you rather
 than guessing. When every task is done, it re-reads its own code with
-fresh eyes, fixes what is clear-cut, and gives you a short summary.
+fresh eyes, checks that it does what the plan says and nothing more,
+fixes what is clear-cut, and gives you a short summary.
 
 <div class="example">
 <p class="example-title">Example</p>
@@ -74,7 +75,8 @@ The shortcut is `/compagnon-apply <name>`.
    habits and your [`rules`](../reference/configuration.md#rules), and asks
    you how to run them when your project does not say.
 4. Once every task is ticked, Claude re-reads the code it touched, the way
-   a newcomer to the project would, joined by the
+   a newcomer to the project would, joined by the tracer, which checks
+   the code against the plan and the decisions, and by the
    [experts](../roles.md#experts-and-domains) of the domains the proposal
    ticks. It simplifies what is clear-cut, without widening the scope, and
    lists up to five review notes. A serious security or privacy finding is

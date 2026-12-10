@@ -38,8 +38,9 @@ Claude prend les tâches une à une, dans l'ordre. Après chacune, il lance
 le [test](../glossary.md#test) que la tâche indique, et ne coche la tâche
 que si le test réussit. Si quelque chose n'est pas clair, il s'arrête et
 vous demande plutôt que de deviner. Une fois toutes les tâches faites, il
-relit son propre code d'un œil neuf, corrige ce qui ne fait pas de doute,
-et vous donne un résumé court.
+relit son propre code d'un œil neuf, vérifie qu'il fait ce que dit le
+plan et rien de plus, corrige ce qui ne fait pas de doute, et vous donne un
+résumé court.
 
 <div class="example">
 <p class="example-title">Exemple</p>
@@ -77,8 +78,9 @@ La commande raccourcie est `/compagnon-apply <name>`.
    lancer quand votre projet ne le dit pas.
 4. Une fois toutes les tâches cochées, Claude relit le code qu'il a
    touché, comme le ferait un nouvel arrivant sur le projet, rejoint par
-   les [experts](../roles.md#experts-et-domaines) des domaines que coche la
-   proposition. Il simplifie ce qui ne fait pas de doute, sans élargir le
+   le contrôleur de traçabilité, qui compare le code au plan et aux
+   décisions, et par les [experts](../roles.md#experts-et-domaines) des
+   domaines que coche la proposition. Il simplifie ce qui ne fait pas de doute, sans élargir le
    périmètre, et liste au plus cinq notes de relecture. Un constat grave de
    sécurité ou de données personnelles est toujours signalé.
 5. Enfin, elle lance une fois tous les tests du projet.

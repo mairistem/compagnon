@@ -17,8 +17,8 @@
 
 ## 4. Documentation
 
-- [ ] 4.1 In `docs/en/src/roles.md` and `docs/fr/src/roles.md`: the roles table row of the tracer gives both steps; the steps table's `code.review` row, the "Who reviews when" diagram and its text alternative, and every passage naming the code-review reviewers ("the newcomer and the experts") or their material include the tracer and the plan it reads; the tracer's section says what it checks in the code. Verified by the existing Roles chapter and diagram tests (`cargo test -p compagnon-cli docs_checks`) passing, and by `grep -n -i "newcomer and the\|nouvel arrivant et les" docs/*/src/roles.md` showing each remaining hit also names the tracer
-- [ ] 4.2 In `guides/build-and-file.md` and `guides/review-record.md`, both editions: the code review names the check against the plan, in plain words in the French edition. Verified by the existing book tests (word cap, glossary links, French lexicon, beginner blocks) passing, run with `cargo test -p compagnon-cli docs_checks`
+- [x] 4.1 In `docs/en/src/roles.md` and `docs/fr/src/roles.md`: the roles table row of the tracer gives both steps; the steps table's `code.review` row, the "Who reviews when" diagram and its text alternative, and every passage naming the code-review reviewers ("the newcomer and the experts") or their material include the tracer and the plan it reads; the tracer's section says what it checks in the code. Verified by the existing Roles chapter and diagram tests (`cargo test -p compagnon-cli docs_checks`) passing, and by `grep -n -i "newcomer and the\|nouvel arrivant et les" docs/*/src/roles.md` showing each remaining hit also names the tracer
+- [x] 4.2 In `guides/build-and-file.md` and `guides/review-record.md`, both editions: the code review names the check against the plan, in plain words in the French edition. Verified by the existing book tests (word cap, glossary links, French lexicon, beginner blocks) passing, run with `cargo test -p compagnon-cli docs_checks`
 
 ## 5. Whole verification
 

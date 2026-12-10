@@ -1,7 +1,7 @@
 # Compte rendu de relecture
 
 Quand le contradicteur et les experts mettent un plan à l'épreuve, ou que le nouvel
-arrivant et les experts relisent le code, ce qu'ils trouvent ne reste pas
+arrivant, le contrôleur de traçabilité et les experts relisent le code, ce qu'ils trouvent ne reste pas
 dans la conversation. Tout va dans le compte rendu de relecture de la modification,
 `_compagnon/changes/<name>/review.md` : chaque constat avec sa gravité, la
 preuve sur laquelle il repose, et chaque réponse qu'il a reçue — qui l'a
@@ -255,6 +255,7 @@ relecture dans son `change.yaml` :
 roles:
   skeptic: never
   newcomer: never
+  tracer: never
 ```
 
 Une équipe qui n'utilise pas du tout les compétences fait de même dans

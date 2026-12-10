@@ -37,7 +37,7 @@ ses propres critères et changer l'activation pour une seule modification — vo
 | `qa` | Analyste QA | artefact (`specs`) | `plan.write` | Quel comportement observable doit tenir ? |
 | `architect` | Architecte | artefact (`design`) | `plan.write` | Comment le construire ? |
 | `lead` | Tech lead | artefact (`tasks`) | `plan.write` | Dans quel ordre, et comment vérifier chaque étape ? |
-| `tracer` | Contrôleur de traçabilité | étape | `plan.trace` | Les artefacts concordent-ils entre eux ? |
+| `tracer` | Contrôleur de traçabilité | étape | `plan.trace`, `code.review` | Les artefacts concordent-ils entre eux ? |
 | `skeptic` | Contradicteur | étape | `plan.challenge` | Le plan résisterait-il à un relecteur qui ne l'a pas écrit ? |
 | `security` | Sécurité | expert (domaine `security`) | `plan.challenge`, `code.review` | Un attaquant peut-il détourner ce que la modification ajoute ? |
 | `privacy` | Données personnelles | expert (domaine `personal-data`) | `plan.challenge`, `code.review` | La modification ne collecte-t-elle, ne conserve-t-elle et ne partage-t-elle des données personnelles que dans la mesure nécessaire ? |
@@ -72,7 +72,7 @@ décidez après les relectures :
 
 <figure class="diagram">
 <div class="scroll">
-<svg viewBox="0 0 760 406" role="img" aria-label="Qui relit quand. Les étapes d'une modification, de gauche à droite : comprendre (plan.understand), enquêter (plan.investigate), rédiger (plan.write), confronter (plan.trace) et contester (plan.challenge) dans /compagnon-propose, puis implémenter (code.implement) et relire (code.review) dans /compagnon-apply. Les rôles, de haut en bas : l'analyste travaille à l'étape comprendre ; l'enquêteur à l'étape enquêter ; les quatre rôles d'artefact rédigent ; le contrôleur de traçabilité relit à l'étape confronter ; le contradicteur relit à l'étape contester ; les six experts relisent aux étapes contester et relire quand la modification coche leur domaine ; le développeur travaille à l'étape implémenter ; le nouvel arrivant relit à l'étape relire ; vous validez le plan après l'étape contester et tranchez ce qui reste après l'étape relire.">
+<svg viewBox="0 0 760 406" role="img" aria-label="Qui relit quand. Les étapes d'une modification, de gauche à droite : comprendre (plan.understand), enquêter (plan.investigate), rédiger (plan.write), confronter (plan.trace) et contester (plan.challenge) dans /compagnon-propose, puis implémenter (code.implement) et relire (code.review) dans /compagnon-apply. Les rôles, de haut en bas : l'analyste travaille à l'étape comprendre ; l'enquêteur à l'étape enquêter ; les quatre rôles d'artefact rédigent ; le contrôleur de traçabilité relit à l'étape confronter, puis à l'étape relire, où il vérifie que le code respecte le plan ; le contradicteur relit à l'étape contester ; les six experts relisent aux étapes contester et relire quand la modification coche leur domaine ; le développeur travaille à l'étape implémenter ; le nouvel arrivant relit à l'étape relire ; vous validez le plan après l'étape contester et tranchez ce qui reste après l'étape relire.">
 <text x="365" y="20" text-anchor="middle" class="mono" font-size="13" style="fill:var(--dg-muted)">/compagnon-propose</text>
 <line x1="154" y1="30" x2="576" y2="30" style="stroke:var(--dg-line)" stroke-width="2"/>
 <text x="666" y="20" text-anchor="middle" class="mono" font-size="13" style="fill:var(--dg-muted)">/compagnon-apply</text>
@@ -104,6 +104,7 @@ décidez après les relectures :
 <circle cx="279" cy="123" r="8" style="fill:var(--dg-claude)"/>
 <circle cx="365" cy="153" r="8" style="fill:var(--dg-claude)"/>
 <circle cx="451" cy="183" r="7" style="fill:var(--dg-bg);stroke:var(--dg-claude)" stroke-width="3"/>
+<circle cx="709" cy="183" r="7" style="fill:var(--dg-bg);stroke:var(--dg-claude)" stroke-width="3"/>
 <circle cx="537" cy="213" r="7" style="fill:var(--dg-bg);stroke:var(--dg-claude)" stroke-width="3"/>
 <circle cx="537" cy="243" r="7" style="fill:var(--dg-bg);stroke:var(--dg-claude)" stroke-width="3" stroke-dasharray="3 2.5"/>
 <circle cx="709" cy="243" r="7" style="fill:var(--dg-bg);stroke:var(--dg-claude)" stroke-width="3" stroke-dasharray="3 2.5"/>
@@ -134,7 +135,7 @@ décidez après les relectures :
 | `plan.trace` | `/compagnon-propose` | Les artefacts sont confrontés entre eux ; les manques sont corrigés dans les artefacts |
 | `plan.challenge` | `/compagnon-propose` | Le contradicteur et les experts actifs relisent le plan ; leurs constats vont dans le [compte rendu de relecture](#gravité-confiance-et-compte-rendu-de-relecture) ; au plus cinq **points à discuter**, chacun marqué de son rôle, puis ce qu'il vous revient de décider terminent le résumé |
 | `code.implement` | `/compagnon-apply` | Chaque tâche est implémentée, vérifiée, puis cochée |
-| `code.review` | `/compagnon-apply` | Le nouvel arrivant et les experts actifs relisent le code de la modification ; ce qui ne fait pas de doute est simplifié ; au plus cinq **notes de relecture**, chacune marquée de son rôle, puis ce qu'il vous revient de décider terminent le résumé — un constat de sécurité ou de données personnelles de gravité haute n'est jamais écarté |
+| `code.review` | `/compagnon-apply` | Le nouvel arrivant, le contrôleur de traçabilité et les experts actifs relisent le code de la modification — le contrôleur vérifie qu'il respecte le plan et les décisions ; ce qui ne fait pas de doute est simplifié ; au plus cinq **notes de relecture**, chacune marquée de son rôle, puis ce qu'il vous revient de décider terminent le résumé — un constat de sécurité ou de données personnelles de gravité haute n'est jamais écarté |
 
 La procédure de chaque étape — ce qu'il faut écrire, les plafonds, les
 garde-fous — reste dans la compétence et se lit dans
@@ -316,7 +317,8 @@ tout est conservé. `compagnon roles --all-stacks` sert tous les langages.
 ## Gravité, confiance et compte rendu de relecture
 
 Ce que trouvent les rôles de relecture — le contradicteur et les experts à
-`plan.challenge`, le nouvel arrivant et les experts à `code.review` — est
+`plan.challenge`, le nouvel arrivant, le contrôleur de traçabilité et les
+experts à `code.review` — est
 écrit dans le **compte rendu de relecture** de la modification,
 `_compagnon/changes/<name>/review.md`, avant d'être corrigé ou signalé. Chaque
 constat cite sa preuve mot pour mot, à un emplacement que Compagnon peut
@@ -368,7 +370,8 @@ En mode **isolé** (`isolated`) — `review.mode` dans la
 `change.yaml` d'une modification — chaque rôle relecteur travaille d'abord seul,
 comme [sous-agent](glossary.md#sous-agent) de Claude Code : le contrôleur
 de traçabilité à `plan.trace`, le contradicteur et les experts actifs à
-`plan.challenge`, le nouvel arrivant et les experts actifs à `code.review`,
+`plan.challenge`, le nouvel arrivant, le contrôleur de traçabilité et les
+experts actifs à `code.review`,
 tous ceux d'une étape en même temps. Un relecteur ne reçoit jamais la
 conversation, le raisonnement de l'auteur ni les constats d'un autre rôle.
 La compétence fusionne ensuite ce qu'ils ont trouvé, comme une équipe après
@@ -387,7 +390,10 @@ Un relecteur reçoit seulement :
 - son rôle : question, critères et connaissances, filtrées par pile technique ;
 - le `context` et les `rules` du projet ;
 - la matière : les artefacts de la modification aux étapes du plan, les fichiers
-  que la modification touche et leurs différences à `code.review` ;
+  que la modification touche et leurs différences à `code.review` — et,
+  pour le contrôleur de traçabilité, la proposition, les deltas, la
+  conception et les tâches de la modification et les décisions en vigueur,
+  le plan auquel il compare le code ;
 - les identifiants déjà présents dans le compte rendu et le format d'un
   constat.
 
@@ -528,8 +534,8 @@ domaine avec leurs domaines, et les rôles désactivés.
 ## Implémenter une modification (`/compagnon-apply`)
 
 Le développeur implémente les tâches dans l'ordre, et ne coche une tâche
-qu'une fois sa vérification réussie. Puis le nouvel arrivant et les
-experts actifs relisent le code que la modification a ajouté ou modifié,
+qu'une fois sa vérification réussie. Puis le nouvel arrivant, le
+contrôleur de traçabilité et les experts actifs relisent le code que la modification a ajouté ou modifié,
 avant que la suite de tests complète tourne une fois.
 [Comment ça marche](workflow.md) raconte toute l'étape ; les critères des
 rôles sont ci-dessous.
@@ -581,6 +587,15 @@ jamais le comportement. Un expert ne le modifie jamais en silence : une
 correction qui change le comportement devient une note de relecture, sauf
 s'il s'agit d'un défaut manifeste dans le périmètre de la modification, alors
 corrigé avec un test et mentionné dans le résumé.
+
+Le contrôleur de traçabilité compare le code au plan : chaque cas des
+deltas réalisé et testé, rien que le plan ne demande, aucune décision
+acceptée contredite, la documentation annoncée mise à jour. Un cas oublié
+est un tel défaut manifeste : le développeur le réalise avec son test. Un
+comportement non prévu et une décision contredite ne sont jamais retirés
+par la relecture : c'est à vous de décider si le plan ou le code change.
+Ses critères à `code.review` lui sont propres ; à `plan.trace`, il continue
+de vérifier que le plan concorde avec lui-même.
 
 </details>
 

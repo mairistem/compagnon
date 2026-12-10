@@ -34,7 +34,7 @@ activation for one change — see [Configuring roles](#configuring-roles).
 | `qa` | QA analyst | artifact (`specs`) | `plan.write` | What observable behavior must hold? |
 | `architect` | Architect | artifact (`design`) | `plan.write` | How will it be built? |
 | `lead` | Tech lead | artifact (`tasks`) | `plan.write` | In what order, and how is each step verified? |
-| `tracer` | Tracer | step | `plan.trace` | Do the artifacts agree with each other? |
+| `tracer` | Tracer | step | `plan.trace`, `code.review` | Do the artifacts agree with each other? |
 | `skeptic` | Skeptic | step | `plan.challenge` | Would the plan survive a reviewer who did not write it? |
 | `security` | Security | expert (domain `security`) | `plan.challenge`, `code.review` | Can an attacker abuse what this change adds? |
 | `privacy` | Privacy | expert (domain `personal-data`) | `plan.challenge`, `code.review` | Does this change collect, keep or share personal data only as it must? |
@@ -68,7 +68,7 @@ write or build, others review, and you decide after the reviews:
 
 <figure class="diagram">
 <div class="scroll">
-<svg viewBox="0 0 760 406" role="img" aria-label="Who reviews when. The steps of a change across: plan.understand, plan.investigate, plan.write, plan.trace and plan.challenge in /compagnon-propose, then code.implement and code.review in /compagnon-apply. The roles down: the analyst works at plan.understand; the investigator at plan.investigate; the four artifact roles write at plan.write; the tracer reviews at plan.trace; the skeptic reviews at plan.challenge; the six experts review at plan.challenge and code.review when the change ticks their domain; the developer works at code.implement; the newcomer reviews at code.review; you approve the plan after plan.challenge and settle what is left after code.review.">
+<svg viewBox="0 0 760 406" role="img" aria-label="Who reviews when. The steps of a change across: plan.understand, plan.investigate, plan.write, plan.trace and plan.challenge in /compagnon-propose, then code.implement and code.review in /compagnon-apply. The roles down: the analyst works at plan.understand; the investigator at plan.investigate; the four artifact roles write at plan.write; the tracer reviews at plan.trace and at code.review, where it checks the code against the plan; the skeptic reviews at plan.challenge; the six experts review at plan.challenge and code.review when the change ticks their domain; the developer works at code.implement; the newcomer reviews at code.review; you approve the plan after plan.challenge and settle what is left after code.review.">
 <text x="365" y="20" text-anchor="middle" class="mono" font-size="13" style="fill:var(--dg-muted)">/compagnon-propose</text>
 <line x1="154" y1="30" x2="576" y2="30" style="stroke:var(--dg-line)" stroke-width="2"/>
 <text x="666" y="20" text-anchor="middle" class="mono" font-size="13" style="fill:var(--dg-muted)">/compagnon-apply</text>
@@ -106,6 +106,7 @@ write or build, others review, and you decide after the reviews:
 <circle cx="279" cy="123" r="8" style="fill:var(--dg-claude)"/>
 <circle cx="365" cy="153" r="8" style="fill:var(--dg-claude)"/>
 <circle cx="451" cy="183" r="7" style="fill:var(--dg-bg);stroke:var(--dg-claude)" stroke-width="3"/>
+<circle cx="709" cy="183" r="7" style="fill:var(--dg-bg);stroke:var(--dg-claude)" stroke-width="3"/>
 <circle cx="537" cy="213" r="7" style="fill:var(--dg-bg);stroke:var(--dg-claude)" stroke-width="3"/>
 <circle cx="537" cy="243" r="7" style="fill:var(--dg-bg);stroke:var(--dg-claude)" stroke-width="3" stroke-dasharray="3 2.5"/>
 <circle cx="709" cy="243" r="7" style="fill:var(--dg-bg);stroke:var(--dg-claude)" stroke-width="3" stroke-dasharray="3 2.5"/>
@@ -136,7 +137,7 @@ write or build, others review, and you decide after the reviews:
 | `plan.trace` | `/compagnon-propose` | The artifacts are checked against each other; gaps are fixed in the artifacts |
 | `plan.challenge` | `/compagnon-propose` | The skeptic and the active experts re-read the plan; their findings go to the [review record](#findings-severity-confidence-and-the-review-record); at most five **Points to challenge**, each tagged with its role, and what you must decide end the summary |
 | `code.implement` | `/compagnon-apply` | Each task is implemented, verified, then checked off |
-| `code.review` | `/compagnon-apply` | The newcomer and the active experts re-read the change's code; what is unambiguous is simplified; at most five **Review notes**, each tagged with its role, and what you must decide end the summary — a high-severity security or privacy finding is never dropped |
+| `code.review` | `/compagnon-apply` | The newcomer, the tracer and the active experts re-read the change's code — the tracer checks it against the plan and the decisions; what is unambiguous is simplified; at most five **Review notes**, each tagged with its role, and what you must decide end the summary — a high-severity security or privacy finding is never dropped |
 
 The procedure of each step — what to write, the caps, the guardrails —
 stays in the skill and is told in [How it works](workflow.md). The
@@ -311,7 +312,7 @@ serves keeps those languages only. `compagnon roles --json` says which in
 ## Findings: severity, confidence and the review record
 
 What the reviewing roles find — the skeptic and the experts at
-`plan.challenge`, the newcomer and the experts at `code.review` — is
+`plan.challenge`, the newcomer, the tracer and the experts at `code.review` — is
 written to the change's **review record**, `_compagnon/changes/<name>/review.md`,
 before anything is fixed or reported. Each finding quotes its evidence
 verbatim at a location Compagnon can check, and carries a severity and a
@@ -358,8 +359,8 @@ In **isolated** mode (`isolated`) — `review.mode` in the
 [configuration](reference/configuration.md#review), or in a change's
 `change.yaml` — each reviewing role works alone first, as a Claude Code
 [sub-agent](glossary.md#sub-agent): the tracer at `plan.trace`, the
-skeptic and the active experts at `plan.challenge`, the newcomer and the
-active experts at `code.review`, all of a step at once. A reviewer never
+skeptic and the active experts at `plan.challenge`, the newcomer, the
+tracer and the active experts at `code.review`, all of a step at once. A reviewer never
 receives the conversation, the author's reasoning or another role's
 findings. Then the skill merges what they found, as a team would after
 reading separately.
@@ -376,7 +377,9 @@ A reviewer receives only:
 - its role: question, criteria and knowledge, filtered by stack;
 - the project's `context` and `rules`;
 - the material: the change's artifacts at the plan steps, the files the
-  change touches and their diff at `code.review`;
+  change touches and their diff at `code.review` — and, for the tracer,
+  the change's proposal, delta specs, design and tasks and the decisions
+  in force, the plan it checks the code against;
 - the ids already in the record and the finding format.
 
 It may read the rest of the repository — the decisions, the main specs,
@@ -509,8 +512,8 @@ their domains, and the disabled ones.
 ## Implementing a change (`/compagnon-apply`)
 
 The developer implements the tasks in order, and checks a task off only
-once its verification passes. Then the newcomer and the active experts
-review the code the change added or modified, before the full test suite
+once its verification passes. Then the newcomer, the tracer and the
+active experts review the code the change added or modified, before the full test suite
 runs once. [How it works](workflow.md) tells the whole step; the roles'
 criteria are below.
 
@@ -558,6 +561,16 @@ change did not add or modify. The newcomer never changes behavior. An
 expert never changes it silently: a behavior-changing fix becomes a review
 note, unless it is a clear defect within the change's scope, which is then
 fixed with a test and named in the summary.
+
+The tracer checks the code against the plan: every scenario of the delta
+specs implemented and tested, nothing the plan does not ask for, no
+accepted decision contradicted, the announced documentation updated. A
+scenario left unimplemented is such a clear defect: the developer
+implements it with its test. Unplanned behavior and a contradicted
+decision are never removed by the review: they stay for you to decide
+whether the plan or the code changes. Its criteria at `code.review` are
+its own; at `plan.trace` it keeps checking that the plan agrees with
+itself.
 
 </details>
 
