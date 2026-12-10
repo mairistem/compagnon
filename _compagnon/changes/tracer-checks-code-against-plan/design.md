@@ -99,13 +99,22 @@ transition, and leave old changes archived without a plan check anyway.
 ### Decision: Measured as decision 0008 requires
 
 Four `tracer` cases at `code.review` (three seeded, one control) join the
-suite, in at least two stacks. The `code.review` and `code.implement`
-steps are compared with `compagnon-evals compare --step` against the
-baseline, and the pull request pastes the output. Running them costs
-money: the implementation asks the user before running them.
+suite, in at least two stacks, run five times each to record their
+baseline observations and to meet the bar the tasks set. The other
+reviewing roles' `code.review` cases run once, and `compagnon-evals
+compare --quality-only` checks their quality against the baseline: the
+question decision 0008 asks of a role change is whether the other roles
+keep their quality, and the cost increase is reported, not judged.
+`code.implement` is not run. Its cases carry the apply skill through its
+review, so the tracer's effect on implementation runs stays unmeasured:
+the pull request names that gap. The user chose this reduced run, about
+a fifth of the full one's cost, knowing it.
 
-**Alternatives considered**: shipping without cases. Decision 0008 makes
-a role change evaluated before merging, and the suite's coverage
+**Alternatives considered**: the full run decision 0008 implies — five
+repetitions of every `code.review` case and of `code.implement`, about
+100 to 115 USD — declined by the user for its cost. Recording only the
+four tracer cases: it would leave the other roles' quality unchecked
+next to a new reviewer. Shipping without cases: the suite's coverage
 requirement would fail.
 
 Decision 0007 is followed: the skill starts the tracer's sub-agent, the
