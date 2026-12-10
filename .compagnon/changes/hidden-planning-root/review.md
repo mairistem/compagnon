@@ -221,3 +221,171 @@ history:
   - status: fixed
     by: migration
 ```
+
+## code.review
+
+Mode: isolated.
+Summarized: none — each reviewer read the change's code diff (`git diff main...HEAD -- crates evals/src evals/tests` and the documentation it names) itself, and sampled the mechanical path sweep.
+
+### accessibility
+
+No finding.
+
+### ops
+
+#### R-ops-4 `compagnon migrate` drops an unanswered git check without a word and moves the plans anyway
+
+```yaml
+severity: medium
+confidence: high
+location: 'crates/compagnon-cli/src/commands.rs:460'
+evidence: |
+      let moves = !facts.former_roots.is_empty();
+recommendation: 'Handle GitKeeps::Unchecked in migrate: refuse, or at least a warning notice in the human and JSON output, with a test where check-ignore exits 128.'
+history:
+  - status: open
+    by: ops
+  - status: fixed
+    by: developer
+    ref: '4a978a0 — an unanswered git adds a `planning_root_unchecked` warning notice and the move goes ahead; test an_unanswered_git_is_said_and_the_move_goes_ahead'
+```
+
+#### R-ops-5 A `rev-parse` failure inside a repository counts as "not a repository"
+
+```yaml
+severity: medium
+confidence: low
+location: 'crates/compagnon-engine/src/planning_root.rs:36'
+evidence: |
+  pub fn git_keeps(runner: &dyn ProcessRunner, root: &Path) -> GitKeeps {
+recommendation: 'NotARepository only when rev-parse says so (stdout false, or "not a git repository"); any other failure is Unchecked; doctor says "not in a git repository" when outside git, "kept by git" only after git answered.'
+history:
+  - status: open
+    by: ops
+  - status: fixed
+    by: developer
+    ref: '4a978a0 — rev-parse failures other than "not a git repository" are Unchecked (test a_repository_git_refuses_is_unchecked); doctor says ".compagnon/ is not in a git repository" outside git'
+```
+
+### migration
+
+#### R-migration-3 A negated pattern deciding for the file is taken for an ignoring one
+
+```yaml
+severity: high
+confidence: high
+location: 'crates/compagnon-engine/src/planning_root.rs:79'
+evidence: |
+  fn deciding_pattern(verbose: &str) -> Option<(String, String)> {
+recommendation: 'git check-ignore -v exits 0 on a path whose deciding pattern is a negation: treat a pattern starting with `!` as kept, with a unit test and a migrate test showing the fix unblocks the move.'
+history:
+  - status: open
+    by: migration
+  - status: fixed
+    by: developer
+    ref: '4a978a0 — checked with git 2.43: `!.compagnon/` after `.*` exits 1 (kept), but `!.compagnon/**` exits 0 with the negation printed; a deciding `!` pattern is now Kept (tests a_negation_deciding_for_the_file_keeps_it, a_negation_in_the_gitignore_unblocks_the_move)'
+```
+
+### newcomer
+
+#### R-newcomer-1 `git_keeps` asks git about a file and never says why
+
+```yaml
+severity: low
+confidence: high
+location: 'crates/compagnon-engine/src/planning_root.rs:36'
+evidence: |
+  pub fn git_keeps(runner: &dyn ProcessRunner, root: &Path) -> GitKeeps {
+recommendation: 'Say why a file inside the folder is asked about rather than the folder.'
+history:
+  - status: open
+    by: newcomer
+  - status: fixed
+    by: developer
+    ref: '4a978a0 — the doc comment says that with --no-index a file is matched by folder and broad patterns, and -v names the deciding one'
+```
+
+#### R-newcomer-2 Two different rules decide "this is a decision, keep its text"
+
+```yaml
+severity: low
+confidence: high
+location: 'evals/src/runner.rs:2700'
+evidence: |
+  pub fn through_history_at(path: &str, text: &str) -> String {
+recommendation: 'One helper used by the runner and the history reader.'
+history:
+  - status: open
+    by: newcomer
+  - status: fixed
+    by: developer
+    ref: '4a978a0 — through_history_at, called from runner.rs and suite.rs'
+```
+
+#### R-newcomer-3 The `compagnon migrate` section is cut out two ways, with different ends
+
+```yaml
+severity: low
+confidence: high
+location: 'crates/compagnon-cli/src/docs_checks.rs:661'
+evidence: |
+  fn migrate_section(md: &str) -> Option<std::ops::Range<usize>> {
+recommendation: 'One helper giving the section range, used by both functions.'
+history:
+  - status: open
+    by: newcomer
+  - status: fixed
+    by: developer
+    ref: '4a978a0 — migrate_section, ending at the next ## or ### heading'
+```
+
+#### R-newcomer-4 `ignored_by` is set to `None` in `gather`, then filled in by the CLI
+
+```yaml
+severity: low
+confidence: high
+location: 'crates/compagnon-cli/src/commands.rs:460'
+evidence: |
+      let moves = !facts.former_roots.is_empty();
+recommendation: 'Compute moves first and use it; say at gather that the shell fills ignored_by.'
+history:
+  - status: open
+    by: newcomer
+  - status: fixed
+    by: developer
+    ref: '4a978a0 — moves computed first and reused; comments at both places'
+```
+
+#### R-newcomer-5 The `planning_root_unchecked` fix line repeats the reason
+
+```yaml
+severity: low
+confidence: high
+location: 'crates/compagnon-core/src/doctor.rs:290'
+evidence: |
+              format!("run `git check-ignore -v {root}/config.yaml` to see why git cannot answer"),
+recommendation: 'Give an action as the fix.'
+history:
+  - status: open
+    by: newcomer
+  - status: fixed
+    by: developer
+    ref: '4a978a0'
+```
+
+#### R-newcomer-6 One test covers four behaviors, and its helper puts a failure on every response
+
+```yaml
+severity: low
+confidence: high
+location: 'crates/compagnon-engine/src/planning_root.rs:79'
+evidence: |
+  fn deciding_pattern(verbose: &str) -> Option<(String, String)> {
+recommendation: 'Empty stderr by default; one test per outcome.'
+history:
+  - status: open
+    by: newcomer
+  - status: fixed
+    by: developer
+    ref: '4a978a0 — answer() and failure() helpers; one test per outcome'
+```
