@@ -483,7 +483,7 @@ Generate a shell completion script for local installation
 
 The output goes to stdout — redirect it to your shell's completions folder. Typical setups:
 
-- bash: `compagnon completions bash > ~/.local/share/bash-completion/completions/compagnon` - zsh: `compagnon completions zsh > "${fpath[1]}/.compagnon"`, then `compinit` - fish: `compagnon completions fish > ~/.config/fish/completions/compagnon.fish` - powershell: `compagnon completions powershell | Out-String | Invoke-Expression`
+- bash: `compagnon completions bash > ~/.local/share/bash-completion/completions/compagnon` - zsh: `compagnon completions zsh > "${fpath[1]}/_compagnon"`, then `compinit` - fish: `compagnon completions fish > ~/.config/fish/completions/compagnon.fish` - powershell: `compagnon completions powershell | Out-String | Invoke-Expression`
 
 The command touches no file; it does not read `.compagnon/` either and works in any directory.
 

@@ -309,7 +309,7 @@ The binary is installed to `~/.cargo/bin/compagnon`.
 compagnon completions bash > ~/.local/share/bash-completion/completions/compagnon
 
 # zsh — then run `compinit`
-compagnon completions zsh > "${fpath[1]}/.compagnon"
+compagnon completions zsh > "${fpath[1]}/_compagnon"
 
 # fish
 compagnon completions fish > ~/.config/fish/completions/compagnon.fish

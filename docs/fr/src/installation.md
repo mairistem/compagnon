@@ -323,7 +323,7 @@ complétion pour `bash`, `zsh`, `fish`, `powershell` ou `elvish` :
 compagnon completions bash > ~/.local/share/bash-completion/completions/compagnon
 
 # zsh — puis lancez `compinit`
-compagnon completions zsh > "${fpath[1]}/.compagnon"
+compagnon completions zsh > "${fpath[1]}/_compagnon"
 
 # fish
 compagnon completions fish > ~/.config/fish/completions/compagnon.fish

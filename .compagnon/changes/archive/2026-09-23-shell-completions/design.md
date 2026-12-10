@@ -52,7 +52,7 @@ list the recommended procedure per shell — short, copy-pasteable,
 unambiguous:
 
 - **bash**: `compagnon completions bash > ~/.local/share/bash-completion/completions/compagnon`
-- **zsh**: `compagnon completions zsh > "${fpath[1]}/.compagnon"` then
+- **zsh**: `compagnon completions zsh > "${fpath[1]}/_compagnon"` then
   `compinit`
 - **fish**: `compagnon completions fish > ~/.config/fish/completions/compagnon.fish`
 - **powershell**: `compagnon completions powershell | Out-String |
