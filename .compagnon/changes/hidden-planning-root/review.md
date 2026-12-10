@@ -248,6 +248,8 @@ history:
   - status: fixed
     by: developer
     ref: '4a978a0 — an unanswered git adds a `planning_root_unchecked` warning notice and the move goes ahead; test an_unanswered_git_is_said_and_the_move_goes_ahead'
+  - status: fixed
+    by: ops
 ```
 
 #### R-ops-5 A `rev-parse` failure inside a repository counts as "not a repository"
@@ -265,6 +267,8 @@ history:
   - status: fixed
     by: developer
     ref: '4a978a0 — rev-parse failures other than "not a git repository" are Unchecked (test a_repository_git_refuses_is_unchecked); doctor says ".compagnon/ is not in a git repository" outside git'
+  - status: fixed
+    by: ops
 ```
 
 ### migration
@@ -284,6 +288,8 @@ history:
   - status: fixed
     by: developer
     ref: '4a978a0 — checked with git 2.43: `!.compagnon/` after `.*` exits 1 (kept), but `!.compagnon/**` exits 0 with the negation printed; a deciding `!` pattern is now Kept (tests a_negation_deciding_for_the_file_keeps_it, a_negation_in_the_gitignore_unblocks_the_move)'
+  - status: fixed
+    by: migration
 ```
 
 ### newcomer
@@ -303,6 +309,8 @@ history:
   - status: fixed
     by: developer
     ref: '4a978a0 — the doc comment says that with --no-index a file is matched by folder and broad patterns, and -v names the deciding one'
+  - status: fixed
+    by: newcomer
 ```
 
 #### R-newcomer-2 Two different rules decide "this is a decision, keep its text"
@@ -320,6 +328,8 @@ history:
   - status: fixed
     by: developer
     ref: '4a978a0 — through_history_at, called from runner.rs and suite.rs'
+  - status: fixed
+    by: newcomer
 ```
 
 #### R-newcomer-3 The `compagnon migrate` section is cut out two ways, with different ends
@@ -337,6 +347,8 @@ history:
   - status: fixed
     by: developer
     ref: '4a978a0 — migrate_section, ending at the next ## or ### heading'
+  - status: fixed
+    by: newcomer
 ```
 
 #### R-newcomer-4 `ignored_by` is set to `None` in `gather`, then filled in by the CLI
@@ -354,6 +366,8 @@ history:
   - status: fixed
     by: developer
     ref: '4a978a0 — moves computed first and reused; comments at both places'
+  - status: fixed
+    by: newcomer
 ```
 
 #### R-newcomer-5 The `planning_root_unchecked` fix line repeats the reason
@@ -371,6 +385,8 @@ history:
   - status: fixed
     by: developer
     ref: '4a978a0'
+  - status: fixed
+    by: newcomer
 ```
 
 #### R-newcomer-6 One test covers four behaviors, and its helper puts a failure on every response
@@ -388,4 +404,6 @@ history:
   - status: fixed
     by: developer
     ref: '4a978a0 — answer() and failure() helpers; one test per outcome'
+  - status: fixed
+    by: newcomer
 ```
