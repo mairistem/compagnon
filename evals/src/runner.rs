@@ -2666,14 +2666,7 @@ pub fn bring_through_rename_with(dir: &Path, rustfmt: &Path) -> Result<(), Strin
         let renamed = through_history(&relative.to_string_lossy());
         let to = dir.join(&renamed);
         if let (false, Ok(text)) = (is_link, fs::read_to_string(&from)) {
-            // A decision keeps the folder's name it was written with: the
-            // move rewrites paths, not what a decision decided (0003 chose
-            // the visible folder, and says so).
-            let through = if is_decision(&renamed) {
-                legacy::through_rename(&text)
-            } else {
-                through_history(&text)
-            };
+            let through = through_history_at(&renamed, &text);
             if through != text {
                 fs::write(&from, through).map_err(io)?;
                 if renamed.ends_with(".rs") {
@@ -2700,11 +2693,19 @@ pub fn bring_through_rename_with(dir: &Path, rustfmt: &Path) -> Result<(), Strin
     Ok(())
 }
 
-/// Whether `relative`, a path in the fixture, is a decision file.
-fn is_decision(relative: &str) -> bool {
-    relative
+/// `text`, the file at `path` (relative, current names), as the history
+/// reads today. A decision keeps the folder's name it was written with:
+/// the move rewrites paths, not what a decision decided (0003 chose the
+/// visible folder, and says so).
+pub fn through_history_at(path: &str, text: &str) -> String {
+    let is_decision = path
         .strip_prefix(compagnon_core::layout::PLANNING_DIR)
-        .is_some_and(|rest| rest.starts_with("/decisions/"))
+        .is_some_and(|rest| rest.starts_with("/decisions/"));
+    if is_decision {
+        compagnon_core::legacy::through_rename(text)
+    } else {
+        through_history(text)
+    }
 }
 
 /// The id of a decision file, the digits its name starts with.

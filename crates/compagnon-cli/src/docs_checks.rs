@@ -656,20 +656,26 @@ pub fn former_folder_mentions(text: &str) -> Vec<String> {
         .collect()
 }
 
+/// The byte range of the command-line reference's `### compagnon migrate`
+/// section, up to the next `## ` or `### ` heading.
+fn migrate_section(md: &str) -> Option<std::ops::Range<usize>> {
+    let start = md.find("### compagnon migrate\n")?;
+    let after = start + 1;
+    let end = ["\n## ", "\n### "]
+        .iter()
+        .filter_map(|h| md[after..].find(h))
+        .min()
+        .map_or(md.len(), |e| after + e + 1);
+    Some(start..end)
+}
+
 /// `md` without its `### compagnon migrate` section: the one place the
 /// former folder is named, to describe the move.
 pub fn without_migrate_section(md: &str) -> String {
-    let Some(start) = md.find("### compagnon migrate\n") else {
-        return md.to_string();
-    };
-    let rest = &md[start + 1..];
-    let end = rest
-        .find("\n## ")
-        .into_iter()
-        .chain(rest.find("\n### "))
-        .min()
-        .map_or(md.len(), |e| start + 1 + e);
-    format!("{}{}", &md[..start], &md[end..])
+    match migrate_section(md) {
+        Some(range) => format!("{}{}", &md[..range.start], &md[range.end..]),
+        None => md.to_string(),
+    }
 }
 
 /// What Installation's beginner text lacks to say that `.compagnon/` is
@@ -695,11 +701,10 @@ pub fn hidden_folder_problems(md: &str, lang: Lang) -> Vec<String> {
 /// What the command-line reference's `compagnon migrate` section lacks, or
 /// names that it must not.
 pub fn migrate_section_problems(md: &str) -> Vec<String> {
-    let Some(start) = md.find("### compagnon migrate\n") else {
+    let Some(range) = migrate_section(md) else {
         return vec!["no `### compagnon migrate` section".into()];
     };
-    let rest = &md[start..];
-    let section = &rest[..rest[1..].find("\n### ").map_or(rest.len(), |e| e + 1)];
+    let section = &md[range];
     let mut problems: Vec<String> = [
         ".compagnon/",
         "--dry-run",

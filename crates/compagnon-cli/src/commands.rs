@@ -457,13 +457,18 @@ pub fn migrate(ctx: &Ctx, dry_run: bool) -> Result<MigrateOutcome> {
         &compagnon_agents::claude::is_generated_rendering,
         skills_need_refresh,
     );
-    if !facts.former_roots.is_empty()
-        && let compagnon_engine::planning_root::GitKeeps::Ignored(pattern) =
-            compagnon_engine::planning_root::git_keeps(ctx.runner, &root)
-    {
-        facts.ignored_by = Some(pattern);
-    }
     let moves = !facts.former_roots.is_empty();
+    // Asked here, not in `gather`: asking git needs the process runner. An
+    // unanswered git does not block the move, but is said.
+    let mut unchecked = None;
+    if moves {
+        use compagnon_engine::planning_root::{GitKeeps, git_keeps};
+        match git_keeps(ctx.runner, &root) {
+            GitKeeps::Ignored(pattern) => facts.ignored_by = Some(pattern),
+            GitKeeps::Unchecked(reason) => unchecked = Some(reason),
+            GitKeeps::Kept | GitKeeps::NotARepository => {}
+        }
+    }
     let mut outcome = MigrateOutcome {
         root: root.clone(),
         dry_run,
@@ -504,6 +509,17 @@ pub fn migrate(ctx: &Ctx, dry_run: bool) -> Result<MigrateOutcome> {
         } => (ops, sources_update),
     };
     outcome.sources_update = sources_update;
+    if let Some(reason) = unchecked {
+        outcome.notices.push(MigrateNotice {
+            level: "warning",
+            code: "planning_root_unchecked",
+            message: format!(
+                "could not ask git whether it keeps {root}/ ({reason}): check that `.gitignore` \
+                 does not ignore it before you commit",
+                root = compagnon_core::layout::PLANNING_DIR
+            ),
+        });
+    }
     if moves {
         for path in engine_migrate::unowned_ci(ctx.fs, &root) {
             outcome.notices.push(MigrateNotice {
@@ -2274,7 +2290,8 @@ fn doctor_at(ctx: &Ctx, layout: &Layout) -> Result<DoctorOutcome> {
         match git_keeps(ctx.runner, root) {
             GitKeeps::Ignored(pattern) => facts.ignored_by = Some(pattern),
             GitKeeps::Unchecked(reason) => facts.unchecked = Some(reason),
-            GitKeeps::Kept | GitKeeps::NotARepository => {}
+            GitKeeps::NotARepository => facts.outside_git = true,
+            GitKeeps::Kept => {}
         }
         facts
     };
@@ -5647,6 +5664,51 @@ The rationale for the choice.
         }
         assert_eq!(h.fs.paths(), before);
         assert!(h.fs.exists(Path::new("/p/_compagnon")));
+    }
+
+    fn git_answering(check_ignore: compagnon_engine::ports::ProcessOutput) -> MockProcessRunner {
+        MockProcessRunner::new()
+            .with_response(
+                "git",
+                &["rev-parse"],
+                compagnon_engine::ports::ProcessOutput {
+                    stdout: b"true\n".to_vec(),
+                    stderr: Vec::new(),
+                    exit_code: 0,
+                },
+            )
+            .with_response("git", &["check-ignore"], check_ignore)
+    }
+
+    #[test]
+    fn a_negation_in_the_gitignore_unblocks_the_move() {
+        let kept = compagnon_engine::ports::ProcessOutput {
+            stdout: b".gitignore:3:!.compagnon/**\t.compagnon/config.yaml\n".to_vec(),
+            stderr: Vec::new(),
+            exit_code: 0,
+        };
+        let h = visible_root_project().with_runner(git_answering(kept));
+        migrate(&h.ctx(), false).expect("the move goes ahead");
+        assert!(h.fs.exists(Path::new("/p/.compagnon")));
+    }
+
+    #[test]
+    fn an_unanswered_git_is_said_and_the_move_goes_ahead() {
+        let broken = compagnon_engine::ports::ProcessOutput {
+            stdout: Vec::new(),
+            stderr: b"fatal: bad index".to_vec(),
+            exit_code: 128,
+        };
+        let h = visible_root_project().with_runner(git_answering(broken));
+        let outcome = migrate(&h.ctx(), false).unwrap();
+        assert!(
+            outcome
+                .notices
+                .iter()
+                .any(|n| n.code == "planning_root_unchecked" && n.level == "warning"),
+            "{:?}",
+            outcome.notices
+        );
     }
 
     #[test]

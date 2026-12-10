@@ -27,14 +27,29 @@ pub enum GitKeeps {
     Unchecked(String),
 }
 
-/// Asks git, from `root`, whether it ignores `.compagnon/config.yaml`.
+/// Asks git, from `root`, whether it ignores the planning root.
+///
+/// Git is asked about a file inside the folder, `.compagnon/config.yaml`,
+/// not the folder: with `--no-index`, a file is matched both by patterns
+/// naming the folder (`.compagnon/`) and by broad ones (`.*`), and `-v`
+/// names the pattern that decided.
 pub fn git_keeps(runner: &dyn ProcessRunner, root: &Path) -> GitKeeps {
-    let inside = match runner.run("git", &["rev-parse", "--is-inside-work-tree"], Some(root)) {
-        Ok(out) => out.exit_code == 0 && out.stdout_str().trim() == "true",
+    match runner.run("git", &["rev-parse", "--is-inside-work-tree"], Some(root)) {
+        Ok(out) if out.exit_code == 0 && out.stdout_str().trim() == "true" => {}
+        Ok(out)
+            if out.stdout_str().trim() == "false"
+                || out.stderr_str().contains("not a git repository") =>
+        {
+            return GitKeeps::NotARepository;
+        }
+        Ok(out) => {
+            return GitKeeps::Unchecked(format!(
+                "git rev-parse failed ({}): {}",
+                out.exit_code,
+                out.stderr_str().trim()
+            ));
+        }
         Err(err) => return GitKeeps::Unchecked(format!("git could not run: {err}")),
-    };
-    if !inside {
-        return GitKeeps::NotARepository;
     }
     let target = format!("{PLANNING_DIR}/{CONFIG_FILE}");
     match runner.run(
@@ -42,7 +57,13 @@ pub fn git_keeps(runner: &dyn ProcessRunner, root: &Path) -> GitKeeps {
         &["check-ignore", "-v", "--no-index", &target],
         Some(root),
     ) {
-        Ok(out) if out.exit_code == 0 => GitKeeps::Ignored(pattern_of(&out.stdout_str())),
+        // With `-v`, git also reports a path whose deciding pattern is a
+        // negation (`!…`), and exits 0: that path is kept.
+        Ok(out) if out.exit_code == 0 => match deciding_pattern(&out.stdout_str()) {
+            Some((pattern, _)) if pattern.starts_with('!') => GitKeeps::Kept,
+            Some((pattern, location)) => GitKeeps::Ignored(format!("`{pattern}` in {location}")),
+            None => GitKeeps::Ignored(out.stdout_str().trim().to_string()),
+        },
         Ok(out) if out.exit_code == 1 => GitKeeps::Kept,
         Ok(out) => GitKeeps::Unchecked(format!(
             "git check-ignore failed ({}): {}",
@@ -53,18 +74,12 @@ pub fn git_keeps(runner: &dyn ProcessRunner, root: &Path) -> GitKeeps {
     }
 }
 
-/// `"<file>:<line>:<pattern>\t<path>"`, git's verbose answer, as
-/// "`<pattern>` in <file>:<line>".
-fn pattern_of(verbose: &str) -> String {
-    let source = verbose.lines().next().unwrap_or_default();
-    let source = source.split('\t').next().unwrap_or(source);
-    let mut parts = source.rsplitn(2, ':');
-    match (parts.next(), parts.next()) {
-        (Some(pattern), Some(location)) if !pattern.is_empty() => {
-            format!("`{pattern}` in {location}")
-        }
-        _ => source.to_string(),
-    }
+/// The pattern and its `<file>:<line>` from git's verbose answer,
+/// `"<file>:<line>:<pattern>\t<path>"`.
+fn deciding_pattern(verbose: &str) -> Option<(String, String)> {
+    let source = verbose.lines().next()?.split('\t').next()?;
+    let (location, pattern) = source.rsplit_once(':')?;
+    (!pattern.is_empty()).then(|| (pattern.to_string(), location.to_string()))
 }
 
 #[cfg(test)]
@@ -72,16 +87,28 @@ mod tests {
     use super::*;
     use crate::ports::{MockProcessRunner, ProcessOutput};
 
-    fn out(code: i32, stdout: &str) -> ProcessOutput {
+    fn answer(code: i32, stdout: &str) -> ProcessOutput {
         ProcessOutput {
             stdout: stdout.as_bytes().to_vec(),
-            stderr: b"fatal: bad index".to_vec(),
+            stderr: Vec::new(),
+            exit_code: code,
+        }
+    }
+
+    fn failure(code: i32, stderr: &str) -> ProcessOutput {
+        ProcessOutput {
+            stdout: Vec::new(),
+            stderr: stderr.as_bytes().to_vec(),
             exit_code: code,
         }
     }
 
     fn repo() -> MockProcessRunner {
-        MockProcessRunner::new().with_response("git", &["rev-parse"], out(0, "true\n"))
+        MockProcessRunner::new().with_response("git", &["rev-parse"], answer(0, "true\n"))
+    }
+
+    fn keeps(runner: &MockProcessRunner) -> GitKeeps {
+        git_keeps(runner, Path::new("/p"))
     }
 
     #[test]
@@ -89,34 +116,68 @@ mod tests {
         let runner = repo().with_response(
             "git",
             &["check-ignore"],
-            out(0, ".gitignore:1:.*\t.compagnon/config.yaml\n"),
+            answer(0, ".gitignore:1:.*\t.compagnon/config.yaml\n"),
         );
         assert_eq!(
-            git_keeps(&runner, Path::new("/p")),
+            keeps(&runner),
             GitKeeps::Ignored("`.*` in .gitignore:1".into())
         );
     }
 
     #[test]
-    fn a_kept_root_outside_git_or_unanswered_is_told_apart() {
-        let kept = repo().with_response("git", &["check-ignore"], out(1, ""));
-        assert_eq!(git_keeps(&kept, Path::new("/p")), GitKeeps::Kept);
-
-        let outside = MockProcessRunner::new().with_response("git", &["rev-parse"], out(128, ""));
-        assert_eq!(
-            git_keeps(&outside, Path::new("/p")),
-            GitKeeps::NotARepository
+    fn a_negation_deciding_for_the_file_keeps_it() {
+        // `git check-ignore -v` exits 0 on `!.compagnon/**`, as git 2.43 does.
+        let runner = repo().with_response(
+            "git",
+            &["check-ignore"],
+            answer(0, ".gitignore:3:!.compagnon/**\t.compagnon/config.yaml\n"),
         );
+        assert_eq!(keeps(&runner), GitKeeps::Kept);
+    }
 
-        let broken = repo().with_response("git", &["check-ignore"], out(128, ""));
-        assert!(matches!(
-            git_keeps(&broken, Path::new("/p")),
-            GitKeeps::Unchecked(_)
-        ));
+    #[test]
+    fn a_root_git_does_not_ignore_is_kept() {
+        let runner = repo().with_response("git", &["check-ignore"], answer(1, ""));
+        assert_eq!(keeps(&runner), GitKeeps::Kept);
+    }
 
-        let missing = MockProcessRunner::new();
+    #[test]
+    fn outside_a_repository_nothing_is_asked() {
+        let runner = MockProcessRunner::new().with_response(
+            "git",
+            &["rev-parse"],
+            failure(
+                128,
+                "fatal: not a git repository (or any of the parent directories): .git",
+            ),
+        );
+        assert_eq!(keeps(&runner), GitKeeps::NotARepository);
+    }
+
+    #[test]
+    fn a_repository_git_refuses_is_unchecked() {
+        let runner = MockProcessRunner::new().with_response(
+            "git",
+            &["rev-parse"],
+            failure(
+                128,
+                "fatal: detected dubious ownership in repository at '/p'",
+            ),
+        );
+        assert!(matches!(keeps(&runner), GitKeeps::Unchecked(_)));
+    }
+
+    #[test]
+    fn a_failing_check_ignore_is_unchecked() {
+        let runner =
+            repo().with_response("git", &["check-ignore"], failure(128, "fatal: bad index"));
+        assert!(matches!(keeps(&runner), GitKeeps::Unchecked(_)));
+    }
+
+    #[test]
+    fn a_missing_git_is_unchecked() {
         assert!(matches!(
-            git_keeps(&missing, Path::new("/p")),
+            keeps(&MockProcessRunner::new()),
             GitKeeps::Unchecked(_)
         ));
     }

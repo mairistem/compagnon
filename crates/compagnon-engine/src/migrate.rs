@@ -159,6 +159,7 @@ pub fn gather(
         has_git_sources,
         skills_need_refresh,
         integration_stale: integration_stale(fs, project_root, running_version),
+        // The shell asks git, which needs the process runner, and fills it.
         ignored_by: None,
     }
 }

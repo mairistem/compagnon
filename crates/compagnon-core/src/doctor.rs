@@ -135,6 +135,8 @@ pub struct PlanningRootFacts {
     pub unchecked: Option<String>,
     /// Former planning roots left next to `.compagnon/`.
     pub leftovers: Vec<&'static str>,
+    /// The project is not in a git repository: nothing to ask git.
+    pub outside_git: bool,
 }
 
 /// Everything [`evaluate`] needs, read by the shell.
@@ -285,14 +287,15 @@ fn planning_root_check(facts: &PlanningRootFacts) -> Check {
             Warning,
             "planning_root_unchecked",
             format!("could not ask git whether it keeps {root}/: {reason}"),
-            reason.clone(),
+            format!("run `git check-ignore -v {root}/config.yaml` to see why git cannot answer"),
         );
     }
-    ok(
-        "planning_root",
-        CheckGroup::Repository,
-        format!("{root}/ is kept by git"),
-    )
+    let message = if facts.outside_git {
+        format!("{root}/ is not in a git repository")
+    } else {
+        format!("{root}/ is kept by git")
+    };
+    ok("planning_root", CheckGroup::Repository, message)
 }
 
 /// Evaluates every check, in the order of [`CHECK_IDS`]. `pr_template` is
