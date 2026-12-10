@@ -641,17 +641,16 @@ pub const GITLAB_EXCEPTIONS: [&str; 2] = ["reference/cli.md", "reference/json-ou
 /// in the `compagnon migrate` section of the command-line reference.
 pub const FORMER_FOLDER: &str = compagnon_core::layout::FORMER_PLANNING_DIRS[0];
 
-/// The lines naming the former planning folder as a word of its own — not
-/// inside an identifier such as `no_compagnon_root`.
+/// The lines naming the former planning folder — `_compagnon/`, as a
+/// folder: not inside an identifier such as `no_compagnon_root`, nor the
+/// zsh completion file `_compagnon`.
 pub fn former_folder_mentions(text: &str) -> Vec<String> {
     let word = |c: char| c.is_ascii_alphanumeric() || c == '_';
+    let folder = format!("{FORMER_FOLDER}/");
     text.lines()
         .filter(|line| {
-            line.match_indices(FORMER_FOLDER).any(|(at, _)| {
-                let before = line[..at].chars().next_back();
-                let after = line[at + FORMER_FOLDER.len()..].chars().next();
-                !before.is_some_and(word) && !after.is_some_and(word)
-            })
+            line.match_indices(&folder)
+                .any(|(at, _)| !line[..at].chars().next_back().is_some_and(word))
         })
         .map(|line| line.trim().to_string())
         .collect()
@@ -2178,6 +2177,10 @@ mod tests {
             ["Open `_compagnon/changes/` on GitHub."]
         );
         assert!(former_folder_mentions("Fails with `no_compagnon_root`.\n").is_empty());
+        assert!(
+            former_folder_mentions("compagnon completions zsh > \"${fpath[1]}/_compagnon\"\n")
+                .is_empty()
+        );
         let reference = "## Project\n\n### compagnon migrate\n\nMoves `_compagnon/`.\n\n### compagnon self-update\n\nNothing.\n";
         assert!(former_folder_mentions(&without_migrate_section(reference)).is_empty());
     }
