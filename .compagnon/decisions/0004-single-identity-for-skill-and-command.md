@@ -1,9 +1,9 @@
 ---
-id: 0004
-title: A single identity for the skill and the slash command; no command files
-status: accepted
+id: "0004"
+title: "A single identity for the skill and the slash command; no command files"
+status: superseded
 date: 2026-09-08
-tags: [skills, claude-code]
+tags: ["skills", "claude-code"]
 ---
 
 ## Context

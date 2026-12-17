@@ -1,7 +1,7 @@
 ---
 id: "0015"
 title: "The planning root is .compagnon/, hidden"
-status: accepted
+status: superseded
 date: 2026-11-30
 supersedes: ["0014"]
 ---
