@@ -195,3 +195,159 @@ history:
     by: migration
     note: "The hint no longer offers a way out that does nothing."
 ```
+
+## code.review
+
+Mode: isolated.
+
+### migration
+
+#### R-migration-3 The upgrade path's first step runs the move silently, so the kept former skills go unreported
+
+```yaml
+severity: medium
+confidence: high
+location: "crates/compagnon-engine/src/update.rs:455-460"
+evidence: |
+      let failure = match ports.runner.run(&program, &["update"], Some(&project)) {
+          Ok(output) if output.is_ok() => {
+              outcome.project_updated = Some(project);
+              return;
+          }
+recommendation: >
+  `compagnon self-update` run inside a project already runs the new binary's `compagnon update` there and keeps only `project_updated`, so a hand-edited former skill kept by that run (`former_skills_kept`) is never reported: the user picks "Update now" from a 0.7 skill, the project moves to `/compagnon:<workflow>`, and the edited folder goes on loading as a stale second skill with no message. Run the child `update` with `--json` and pass its warnings on to self-update's own warnings; say in team-rollout (both editions) that `self-update` run inside a project already moves it.
+history:
+  - status: open
+    by: migration
+```
+
+#### R-migration-4 The JSON and error references leave out the new `retired` field and the `former_skills_kept` code
+
+```yaml
+severity: low
+confidence: high
+location: "docs/en/src/reference/json-output.md:88-89"
+evidence: |
+    "preserved": ["/home/you/acme-app/.claude/commands/compagnon/apply.md"],
+    "skills": ["compagnon:propose", "compagnon:explore", "…"],
+recommendation: >
+  Add `retired` to the example and the field list of `init`/`update` in json-output.md, and a `former_skills_kept` entry to errors.md with its way out (delete by hand, or `--force` for a configured workflow; by hand only for an unconfigured one), in both editions.
+history:
+  - status: open
+    by: migration
+```
+
+### newcomer
+
+#### R-newcomer-1 "Skill" names now point at command files, beside new "former skill" names
+
+```yaml
+severity: medium
+confidence: high
+location: "crates/compagnon-cli/src/commands.rs:8154-8156"
+evidence: |
+      fn skill_path(workflow: &str) -> PathBuf {
+          PathBuf::from(format!("/p/.claude/commands/compagnon/{workflow}.md"))
+      }
+recommendation: >
+  Code that now means a command file still says "skill", beside "former skill" for `.claude/skills/`: `assert!(h.fs.exists(&skill_path("propose")))` sits above `assert!(!h.fs.exists(Path::new("/p/.claude/skills")))`. Rename the test helper to `command_path` and the local `skill` variables of evals/src/runner.rs to `workflow`; rename `plan_skills`/`SkillsPlan`/`SetupOutcome.skills` or say on their doc comments that "skill" there means the command file. The JSON key `skills` is public contract and stays.
+history:
+  - status: open
+    by: newcomer
+```
+
+#### R-newcomer-2 migrate: the comment and the "edited by hand" label do not match what `former_kept` holds
+
+```yaml
+severity: medium
+confidence: high
+location: "crates/compagnon-cli/src/commands.rs:581-588"
+evidence: |
+      // The former skill folders the refresh left in place were edited by
+      // hand: kept, like a former file the move itself keeps.
+      for kept in refresh.former_kept.iter().filter(|k| k.configured) {
+          outcome.kept.push(format!(
+              "kept {}/SKILL.md (edited by hand)",
+recommendation: >
+  A folder is also kept when it holds another file, or when `--force` removed its SKILL.md but not the folder; the line then names a SKILL.md that may not exist. Word it as `former_kept_warning` does ("edited by hand or holds another file"), name the folder, and say that unconfigured folders are already reported by their warning.
+history:
+  - status: open
+    by: newcomer
+```
+
+#### R-newcomer-3 `plan_skills` now does two jobs, with a 4-way branch inlined in the second
+
+```yaml
+severity: low
+confidence: high
+location: "crates/compagnon-agents/src/claude.rs:335-337"
+evidence: |
+          let mut retired = Vec::new();
+          let mut former_kept = Vec::new();
+          for workflow in crate::workflows::CATALOG {
+recommendation: >
+  Extract the retirement of former skill folders into its own function, with a doc line on why it walks the whole catalog rather than the configured workflows, so that each outcome is written once.
+history:
+  - status: open
+    by: newcomer
+```
+
+#### R-newcomer-4 Stale doc comments in `ClaudeCode` describe the former skill layout
+
+```yaml
+severity: low
+confidence: high
+location: "crates/compagnon-agents/src/claude.rs:182"
+evidence: |
+      /// Renders the complete `SKILL.md`: generated frontmatter, body as is.
+recommendation: >
+  `render` now produces the command file; say "Renders the complete command file", and "A command file edited by hand…" in the loop comment of `plan_skills`.
+history:
+  - status: open
+    by: newcomer
+```
+
+#### R-newcomer-5 The new `present_before` block is wedged between the deletions' comment and the deletion loop
+
+```yaml
+severity: low
+confidence: high
+location: "crates/compagnon-engine/src/apply.rs:83-91"
+evidence: |
+      // Deletions come after writes — "write what is new, remove what no
+      // longer belongs" — and before moves, to keep the destructive step
+      // atomic. A file missing at deletion time is not an error — the
+      // change may already have been applied, or the file may have been
+      // deleted by hand between planning and execution.
+      // Which emptied-directory removals target a directory present now,
+      // before the deletions: one that vanishes with its last file (as a
+      // directory does in an in-memory tree) still counts as removed.
+      let present_before: Vec<bool> = plan.dir_removals.iter().map(|d| fs.exists(d)).collect();
+recommendation: >
+  Put the `present_before` comment and line above the deletions' comment, separated by a blank line, so that the deletions' comment sits on its loop again.
+history:
+  - status: open
+    by: newcomer
+```
+
+#### R-newcomer-6 `former_kept_warning` hand-rolls the path slashing that `slashed` already does
+
+```yaml
+severity: low
+confidence: high
+location: "crates/compagnon-cli/src/commands.rs:726-732"
+evidence: |
+      let dir = kept
+          .dir
+          .strip_prefix(layout.project_root())
+          .unwrap_or(&kept.dir)
+          .display()
+          .to_string()
+          .replace('\\', "/");
+recommendation: >
+  Use `slashed(kept.dir.strip_prefix(layout.project_root()).unwrap_or(&kept.dir))`, as the migrate code above does.
+history:
+  - status: open
+    by: newcomer
+```
+
