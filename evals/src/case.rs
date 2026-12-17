@@ -514,6 +514,9 @@ pub struct ImplementCase {
     pub script: Option<String>,
     /// The change's files as the case lays them, by path.
     pub files: BTreeMap<String, String>,
+    /// `archive: allowed`: the prompt lets the skill archive the change,
+    /// and the run must leave it archived, its specs merged and valid.
+    pub archive_allowed: bool,
 }
 
 /// How a sync or archive run must leave the project.
@@ -838,6 +841,12 @@ fn check_replayed_change_history(
 
 impl Case {
     /// The change's directory, relative to the project root.
+    /// Whether the run may archive the change: an implementation case
+    /// that sets `archive: allowed`.
+    pub fn archive_allowed(&self) -> bool {
+        self.implement.as_ref().is_some_and(|i| i.archive_allowed)
+    }
+
     pub fn change_dir(&self) -> String {
         format!("_compagnon/changes/{}", self.change)
     }
@@ -1285,6 +1294,9 @@ struct ImplementCaseFile {
     merged: String,
     change: String,
     summary: String,
+    /// `allowed`, or absent: whether the run may archive the change.
+    #[serde(default)]
+    archive: Option<String>,
     expected: ImplementExpectedFile,
 }
 
@@ -1323,6 +1335,20 @@ fn load_implement(id: &str, yaml: &str, fixture: &Fixture) -> Result<Case, CaseE
         if value.trim().is_empty() {
             return Err(fail(format!("`{key}` is empty")));
         }
+    }
+    let archive_allowed = match file.archive.as_deref().map(str::trim) {
+        None => false,
+        Some("allowed") => true,
+        Some(other) => {
+            return Err(fail(format!(
+                "unknown `archive: {other}`; the only value is `allowed`"
+            )));
+        }
+    };
+    if archive_allowed && file.expected.refuse {
+        return Err(fail(
+            "a refusing case cannot allow archiving: it implements nothing".into(),
+        ));
     }
     if !fixture.base.is_empty() {
         return Err(fail(
@@ -1426,6 +1452,7 @@ fn load_implement(id: &str, yaml: &str, fixture: &Fixture) -> Result<Case, CaseE
             acceptance,
             script,
             files,
+            archive_allowed,
         }),
         merge: None,
         configure: None,
@@ -3004,6 +3031,19 @@ pub(crate) mod tests {
         assert!(implement.script.unwrap().contains("ok accept"));
         assert_eq!(implement.files.len(), 4);
         assert!(case.plan.is_none() && case.update.is_none());
+    }
+
+    #[test]
+    fn a_case_may_allow_archiving() {
+        let fixture = implement_fixture();
+        let plain = implement_case(IMPLEMENT_YAML, &fixture).unwrap();
+        assert!(!plain.archive_allowed());
+        let yaml = IMPLEMENT_YAML.replace("summary:", "archive: allowed\nsummary:");
+        let allowed = implement_case(&yaml, &fixture).unwrap();
+        assert!(allowed.archive_allowed());
+        let unknown = IMPLEMENT_YAML.replace("summary:", "archive: always\nsummary:");
+        let err = implement_case(&unknown, &fixture).unwrap_err();
+        assert!(err.message.contains("`allowed`"), "{}", err.message);
     }
 
     #[test]

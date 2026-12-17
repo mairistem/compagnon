@@ -150,6 +150,23 @@ pub struct ImplementObserved {
     /// The reads and searches of the repository the cases come from.
     #[serde(default)]
     pub read_repository: Vec<String>,
+    /// The change as the run archived it, for a case that allows it;
+    /// `None` when the change is still in `_compagnon/changes/`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub archived: Option<ArchivedObserved>,
+}
+
+/// A change an implementation run archived.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ArchivedObserved {
+    /// Its folder under `_compagnon/changes/archive/`.
+    pub folder: String,
+    /// Whether `compagnon validate --specs` reports no error on the merged
+    /// specs.
+    pub specs_valid: bool,
+    /// Whether its review record holds a `## code.review` section.
+    pub code_review_recorded: bool,
 }
 
 /// What Claude Code reports a run consumed, besides its cost and duration.

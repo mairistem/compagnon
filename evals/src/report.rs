@@ -840,6 +840,7 @@ mod tests {
             acceptance: vec!["works".into()],
             script: Some("echo ok works\n".into()),
             files: BTreeMap::from([("tasks.md".to_string(), "- [ ] 1.1 A\n".to_string())]),
+            archive_allowed: false,
         });
         let mut o = observed("findings", &[], json!([]));
         o.review = Some(json!({"steps": [{"step": "code.review", "recorded": true}]}));

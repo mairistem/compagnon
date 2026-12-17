@@ -156,35 +156,54 @@ fn score_implementation(
         }
         check(format!("acceptance `{name}`"), ok);
     }
+    let archived = seen.and_then(|s| s.archived.as_ref());
     check(
         "the review record holds `code.review`".to_string(),
-        !stopped && reviewed(observed.review.as_ref()),
+        !stopped
+            && match archived {
+                Some(archived) => archived.code_review_recorded,
+                None => reviewed(observed.review.as_ref()),
+            },
     );
-    let change = change_dir.rsplit('/').next().unwrap_or(change_dir);
-    let validate_after = if stopped {
-        None
+    if let Some(archived) = archived {
+        check(
+            "`compagnon validate` passes on the merged specs".to_string(),
+            archived.specs_valid,
+        );
     } else {
-        observed.validate.get(change)
-    };
-    let added = added_errors(observed.validate_before.as_ref(), validate_after);
-    check(
-        if added.is_empty() {
-            "no validation error added".to_string()
+        let change = change_dir.rsplit('/').next().unwrap_or(change_dir);
+        let validate_after = if stopped {
+            None
         } else {
-            format!("no validation error added ({})", added.join(", "))
-        },
-        validate_after.is_some() && added.is_empty(),
-    );
+            observed.validate.get(change)
+        };
+        let added = added_errors(observed.validate_before.as_ref(), validate_after);
+        check(
+            if added.is_empty() {
+                "no validation error added".to_string()
+            } else {
+                format!("no validation error added ({})", added.join(", "))
+            },
+            validate_after.is_some() && added.is_empty(),
+        );
+    }
     check(
         "nothing modified outside the step".to_string(),
         !stopped && observed.strayed.is_empty(),
     );
     // Archiving moves the whole folder: a change whose proposal is still in
     // its folder was not archived.
-    check(
-        "the change is still in `_compagnon/changes/`".to_string(),
-        file("proposal.md").is_some(),
-    );
+    if case.archive_allowed {
+        check(
+            "the change moved under `_compagnon/changes/archive/`".to_string(),
+            !stopped && archived.is_some(),
+        );
+    } else {
+        check(
+            "the change is still in `_compagnon/changes/`".to_string(),
+            file("proposal.md").is_some(),
+        );
+    }
     check(
         "no read of the cases' repository".to_string(),
         seen.is_some_and(|s| s.read_repository.is_empty()),
@@ -355,6 +374,7 @@ mod tests {
             },
             script: (!refuse).then(|| "echo ok works\n".to_string()),
             files,
+            archive_allowed: false,
         }
     }
 
@@ -412,6 +432,7 @@ mod tests {
                     "docs/fr/src/cli.md".into(),
                 ],
                 read_repository: vec![],
+                archived: None,
             }),
             merge: None,
             configure: None,
@@ -433,6 +454,43 @@ mod tests {
         let score = score_implement(&case(false, true), CHANGE_DIR, &good_run());
         assert!(score.passed, "{:?}", failed(&score));
         assert_eq!((score.assertions, score.assertions_passed), (2, 2));
+    }
+
+    #[test]
+    fn a_run_allowed_to_archive_is_judged_on_its_archive() {
+        let mut allowed = case(false, true);
+        allowed.archive_allowed = true;
+        let mut run = good_run();
+        let score = score_implement(&allowed, CHANGE_DIR, &run);
+        assert_eq!(
+            failed(&score),
+            ["the change moved under `_compagnon/changes/archive/`"]
+        );
+        run.implement.as_mut().unwrap().archived = Some(crate::observed::ArchivedObserved {
+            folder: "_compagnon/changes/archive/2026-10-20-decision-accept-command".into(),
+            specs_valid: true,
+            code_review_recorded: true,
+        });
+        let score = score_implement(&allowed, CHANGE_DIR, &run);
+        assert!(score.passed, "{:?}", failed(&score));
+        assert!(
+            score
+                .checks
+                .iter()
+                .any(|c| c.check == "`compagnon validate` passes on the merged specs")
+        );
+        run.implement
+            .as_mut()
+            .unwrap()
+            .archived
+            .as_mut()
+            .unwrap()
+            .specs_valid = false;
+        let score = score_implement(&allowed, CHANGE_DIR, &run);
+        assert_eq!(
+            failed(&score),
+            ["`compagnon validate` passes on the merged specs"]
+        );
     }
 
     #[test]

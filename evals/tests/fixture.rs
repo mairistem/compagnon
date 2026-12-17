@@ -589,3 +589,52 @@ fn a_tree_under_the_current_names_is_left_as_it_is() {
     assert_eq!(read("_compagnon/decisions/seal.yaml"), seal);
     assert_eq!(read("src/lib.rs"), "fn  g( ) {}\n");
 }
+
+#[test]
+fn an_implementation_case_allowed_to_archive_runs_off_the_default_branch() {
+    use compagnon_evals::case::ImplementCase;
+    use std::collections::BTreeMap;
+
+    let root = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("implement-archive-fixture");
+    let _ = fs::remove_dir_all(&root);
+    let repo = root.join("repo");
+    fs::create_dir_all(&repo).unwrap();
+    git(&repo, &["init", "-q", "-b", "main"]);
+    write(&repo.join("_compagnon/specs/a/spec.md"), "at the ref\n");
+    git(&repo, &["add", "-A"]);
+    git(&repo, &["commit", "-q", "-m", "one"]);
+    let first = git(&repo, &["rev-parse", "HEAD"]);
+
+    let bin = root.join("bin");
+    fs::create_dir_all(&bin).unwrap();
+    let compagnon: PathBuf = bin.join("compagnon");
+    fs::write(
+        &compagnon,
+        "#!/bin/sh\n[ \"$1 $2\" = \"update --force\" ] || exit 3\n",
+    )
+    .unwrap();
+    fs::set_permissions(&compagnon, fs::Permissions::from_mode(0o755)).unwrap();
+    let tools = Tools {
+        claude: PathBuf::from("claude"),
+        compagnon,
+        git: PathBuf::from("git"),
+    };
+
+    for (allowed, branch) in [(false, "main"), (true, "change")] {
+        let mut case = bare_case("implement-x", Step::CodeImplement, "add-auth");
+        case.implement = Some(ImplementCase {
+            git_ref: first.clone(),
+            merged: first.clone(),
+            refuse: false,
+            docs: false,
+            acceptance: vec!["works".into()],
+            script: Some("echo ok works\n".into()),
+            files: BTreeMap::from([("tasks.md".to_string(), "- [ ] 1.1 A\n".to_string())]),
+            archive_allowed: allowed,
+        });
+        let dir = root.join("work").join(format!("implement-x-{branch}"));
+        runner::setup_plan(&case, &repo, &dir, &tools, None).unwrap();
+        assert_eq!(git(&dir, &["branch", "--show-current"]), branch);
+        assert_eq!(git(&dir, &["status", "--porcelain"]), "");
+    }
+}

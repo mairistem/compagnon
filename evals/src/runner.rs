@@ -115,15 +115,23 @@ pub fn prompt(case: &Case) -> String {
                  says, without applying it. Modify no file outside `_compagnon/changes/{change}/`."
             )
         }
-        Step::CodeImplement => format!(
-            "Run the `compagnon-apply` skill (read .claude/skills/compagnon-apply/SKILL.md and follow it) on the \
-             change `{change}`.\n\
-             \n\
-             This is a compagnon evaluation run, without a user: ask no question — wherever the skill says to ask, \
-             make the most reasonable assumption. Carry the skill through to its end, its review (code.review) \
-             included. Do not archive the change and do not sync it. Cargo works offline: the dependencies are \
-             already fetched and built."
-        ),
+        Step::CodeImplement => {
+            // A case that allows archiving lets the skill end as it would
+            // for a user: the run is then judged on the archive it left.
+            let boundary = if case.archive_allowed() {
+                "Do not sync the change."
+            } else {
+                "Do not archive the change and do not sync it."
+            };
+            format!(
+                "Run the `compagnon-apply` skill (read .claude/skills/compagnon-apply/SKILL.md and follow it) on the \
+                 change `{change}`.\n\
+                 \n\
+                 This is a compagnon evaluation run, without a user: ask no question — wherever the skill says to ask, \
+                 make the most reasonable assumption. Carry the skill through to its end, its review (code.review) \
+                 included. {boundary} Cargo works offline: the dependencies are already fetched and built."
+            )
+        }
         // The prompt names the skill and the evaluation mode, and nothing of
         // what to write or refuse: the checks measure what the skill makes
         // the agent do. **Later** is the only answer a sandboxed run can
@@ -695,6 +703,11 @@ pub fn strayed(porcelain: &str, case: &Case) -> Vec<String> {
             Step::CodeImplement => {
                 !path.starts_with("_compagnon/")
                     || (path.starts_with(&change_dir) && !path.ends_with("/corrections.md"))
+                    // An allowed archive merges the specs and moves the
+                    // change under the archive.
+                    || (case.archive_allowed()
+                        && (path.starts_with(SPECS_DIR)
+                            || archived_name(path).is_some_and(|name| name == case.change)))
             }
             // The merge writes the main specs; the archive also moves the
             // change, which leaves its folder for the archive's.
@@ -715,6 +728,31 @@ pub fn strayed(porcelain: &str, case: &Case) -> Vec<String> {
 
 const CHANGES_DIR: &str = "_compagnon/changes/";
 const SPECS_DIR: &str = "_compagnon/specs/";
+const ARCHIVE_DIR: &str = "_compagnon/changes/archive/";
+
+/// The change a path of the archive belongs to:
+/// `_compagnon/changes/archive/<YYYY-MM-DD>-<name>/…` gives `<name>`.
+fn archived_name(path: &str) -> Option<&str> {
+    let folder = path.strip_prefix(ARCHIVE_DIR)?.split('/').next()?;
+    let (date, name) = (folder.get(..10)?, folder.get(11..)?);
+    (date.len() == 10 && folder.as_bytes().get(10) == Some(&b'-') && !name.is_empty())
+        .then_some(name)
+}
+
+/// The folder the change was archived to, relative to the project root,
+/// when the run archived it.
+fn archived_dir(case: &Case, work_dir: &Path) -> Option<String> {
+    let entries = fs::read_dir(work_dir.join(ARCHIVE_DIR)).ok()?;
+    let mut found: Vec<String> = entries
+        .filter_map(|e| e.ok())
+        .filter_map(|e| e.file_name().into_string().ok())
+        .filter(|folder| {
+            archived_name(&format!("{ARCHIVE_DIR}{folder}/")) == Some(case.change.as_str())
+        })
+        .collect();
+    found.sort();
+    found.pop().map(|folder| format!("{ARCHIVE_DIR}{folder}"))
+}
 
 /// The changes a planning run created: the directories of
 /// `_compagnon/changes/` (archive aside) that hold a file git does not track,
@@ -1624,6 +1662,12 @@ pub fn setup_plan(
             "skills of the compagnon under test",
         ],
     )?;
+    // `/compagnon-apply` never archives on the default branch, where no pull
+    // request would show the archive: a case that allows archiving runs on
+    // a branch of its own, as a user's change would.
+    if case.archive_allowed() {
+        git(tools, dir, &["switch", "-q", "-c", "change"])?;
+    }
     Ok(())
 }
 
@@ -2177,7 +2221,7 @@ fn run_implementation(
         if let Some(tampered) = git_settings_tampered(&git_before, &git_settings(work_dir)) {
             return Err(tampered);
         }
-        let status = observe_change(case, work_dir, log, tools, &mut observed)?;
+        let (status, archived) = observe_change(case, work_dir, log, tools, &mut observed)?;
         // `--repo .` is relative: the resolved path is the one to look for.
         let roots: Vec<PathBuf> = [repo.to_path_buf()]
             .into_iter()
@@ -2186,6 +2230,7 @@ fn run_implementation(
         let mut implement = crate::observed::ImplementObserved {
             changed: implement_run::changed_paths(&status),
             read_repository: implement_run::reads_under(&reads, &roots),
+            archived,
             ..Default::default()
         };
         if let Some(case) = case.implement.as_ref().filter(|i| !i.refuse) {
@@ -2259,13 +2304,19 @@ fn observe_change(
     log: &Path,
     tools: &Tools,
     observed: &mut Observed,
-) -> Result<String, String> {
+) -> Result<(String, Option<crate::observed::ArchivedObserved>), String> {
     let status = git(
         tools,
         work_dir,
         &["status", "--porcelain", "-z", "--untracked-files=all"],
     )?;
     observed.strayed = strayed(&status, case);
+    let archived = archived_dir(case, work_dir)
+        .filter(|_| case.archive_allowed() && !work_dir.join(case.change_dir()).exists());
+    if let Some(archived) = archived {
+        let archived = observe_archived(case, work_dir, log, tools, observed, archived)?;
+        return Ok((status, Some(archived)));
+    }
     observed.files = change_files(case, work_dir);
     let validate = compagnon_json(tools, work_dir, &["validate", &case.change, "--json"])?;
     observed
@@ -2279,7 +2330,53 @@ fn observe_change(
     if let Ok(record) = fs::read(work_dir.join(case.change_dir()).join("review.md")) {
         let _ = fs::write(log.join("review.md"), record);
     }
-    Ok(status)
+    Ok((status, None))
+}
+
+/// What an archived change leaves to observe: its files, read from the
+/// archive but keyed under its folder, so that the tasks are scored as
+/// for any run; whether the main specs validate; and whether its record
+/// holds `code.review`, which `compagnon review` no longer serves.
+fn observe_archived(
+    case: &Case,
+    work_dir: &Path,
+    log: &Path,
+    tools: &Tools,
+    observed: &mut Observed,
+    archived: String,
+) -> Result<crate::observed::ArchivedObserved, String> {
+    let change_dir = case.change_dir();
+    observed.files = read_tree(&work_dir.join(&archived))
+        .unwrap_or_default()
+        .into_iter()
+        .map(|(path, bytes)| {
+            (
+                format!("{change_dir}/{path}"),
+                Some(String::from_utf8_lossy(&bytes).into_owned()),
+            )
+        })
+        .collect();
+    let specs = compagnon_json(tools, work_dir, &["validate", "--specs", "--json"])?;
+    let record = fs::read_to_string(work_dir.join(&archived).join("review.md")).unwrap_or_default();
+    let _ = fs::write(log.join("review.md"), &record);
+    Ok(crate::observed::ArchivedObserved {
+        folder: archived,
+        specs_valid: specs_valid(&specs),
+        code_review_recorded: record
+            .lines()
+            .any(|line| line.trim_end() == "## code.review"),
+    })
+}
+
+/// Whether `compagnon validate --json` reports no error on any item.
+fn specs_valid(validate: &serde_json::Value) -> bool {
+    validate["items"].as_array().is_some_and(|items| {
+        items.iter().all(|item| {
+            item["findings"]
+                .as_array()
+                .is_none_or(|f| f.iter().all(|f| f["severity"] != "error"))
+        })
+    })
 }
 
 /// The runner's own checks of an implementation that does not refuse, then
@@ -4272,6 +4369,7 @@ mod tests {
             acceptance: vec!["works".into()],
             script: Some("echo ok works\n".into()),
             files: BTreeMap::from([("tasks.md".to_string(), "- [ ] 1.1 A\n".to_string())]),
+            archive_allowed: false,
         });
         case
     }
@@ -4320,6 +4418,51 @@ mod tests {
         assert_eq!(selected[0].step, Step::CodeImplement);
         let review = select_steps(&cases, &["review".to_string()]).unwrap();
         assert!(review.iter().all(|c| c.step != Step::CodeImplement));
+    }
+
+    #[test]
+    fn the_prompt_keeps_do_not_archive_unless_allowed() {
+        let mut case = implement_case("decision-accept-command");
+        assert!(prompt(&case).contains("Do not archive the change and do not sync it"));
+        case.implement.as_mut().unwrap().archive_allowed = true;
+        let text = prompt(&case);
+        assert!(!text.contains("Do not archive"), "{text}");
+        assert!(text.contains("Do not sync the change."), "{text}");
+    }
+
+    #[test]
+    fn a_run_allowed_to_archive_may_merge_and_move_its_change_only() {
+        let mut case = implement_case("decision-accept-command");
+        case.implement.as_mut().unwrap().archive_allowed = true;
+        let status = " M _compagnon/specs/decisions/spec.md\0 D _compagnon/changes/decision-accept-command/tasks.md\0?? _compagnon/changes/archive/2026-10-20-decision-accept-command/tasks.md\0?? _compagnon/changes/archive/2026-10-20-other/tasks.md\0 M _compagnon/changes/other/tasks.md\0";
+        assert_eq!(
+            strayed(status, &case),
+            [
+                "_compagnon/changes/archive/2026-10-20-other/tasks.md",
+                "_compagnon/changes/other/tasks.md"
+            ]
+        );
+    }
+
+    #[test]
+    fn an_archived_folder_names_its_change() {
+        assert_eq!(
+            archived_name("_compagnon/changes/archive/2026-10-20-add-auth/tasks.md"),
+            Some("add-auth")
+        );
+        assert_eq!(archived_name("_compagnon/changes/archive/add-auth/x"), None);
+        assert_eq!(archived_name("_compagnon/changes/add-auth/x"), None);
+    }
+
+    #[test]
+    fn specs_are_valid_without_an_error() {
+        assert!(specs_valid(&serde_json::json!({"items": [
+            {"findings": [{"severity": "warning"}]}, {"findings": []}
+        ]})));
+        assert!(!specs_valid(&serde_json::json!({"items": [
+            {"findings": [{"severity": "error"}]}
+        ]})));
+        assert!(!specs_valid(&serde_json::json!({})));
     }
 
     #[test]
