@@ -1798,10 +1798,6 @@ apply:
         assert!(rendered.contains(
             "skipped: no GitHub repository detected — add `compagnon validate --strict` to your CI"
         ));
-        assert!(
-            !rendered.contains("        compagnon:\n"),
-            "no job to paste: {rendered}"
-        );
         assert!(rendered.contains("- pull request template"));
         assert!(rendered.contains("skipped: not a GitHub repository"));
     }

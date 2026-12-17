@@ -4,7 +4,8 @@
 //! lines. Reading the file rather than running `git remote -v` keeps the
 //! detection free of process spawns.
 
-/// A code forge compagnon knows how to integrate with.
+/// A code forge compagnon knows how to integrate with. GitHub is the only
+/// one; the enum stays the single place where another forge would be added.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Forge {
     GitHub,

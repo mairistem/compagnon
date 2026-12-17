@@ -63,3 +63,59 @@ history:
 ### migration
 
 No finding.
+
+## code.review
+
+Mode: isolated.
+Material: the change's own diff from 189b6f3 to HEAD, planning files excluded — the project has no local default branch, and a diff against `main` would include the unmerged work of mairistem/compagnon#77.
+
+### migration
+
+No finding.
+
+### newcomer
+
+#### R-newcomer-1 Render test asserts the absence of a removed job a newcomer cannot identify
+
+```yaml
+severity: low
+confidence: high
+location: "crates/compagnon-cli/src/render.rs:1801-1804"
+evidence: |
+          assert!(
+              !rendered.contains("        compagnon:\n"),
+              "no job to paste: {rendered}"
+          );
+recommendation: Remove the assertion; `integration_line` has no code path that prints an indented block any more, and the assertions above already describe the CI line and its reason.
+history:
+  - status: open
+    by: newcomer
+  - status: fixed
+    by: developer
+    ref: "crates/compagnon-cli/src/render.rs: assertion removed"
+  - status: fixed
+    by: newcomer
+```
+
+#### R-newcomer-2 `Forge` is a one-variant enum wrapped in `Option`
+
+```yaml
+severity: low
+confidence: low
+location: "crates/compagnon-core/src/detect/forge.rs:7-11"
+evidence: |
+  /// A code forge compagnon knows how to integrate with.
+  #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+  pub enum Forge {
+      GitHub,
+  }
+recommendation: Replace the enum with a boolean helper, or keep it and say in a comment that it stays as the place to add another forge.
+history:
+  - status: open
+    by: newcomer
+  - status: fixed
+    by: developer
+    ref: "crates/compagnon-core/src/detect/forge.rs: comment on the enum, kept as the place to add a forge"
+  - status: fixed
+    by: newcomer
+```
