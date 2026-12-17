@@ -165,21 +165,37 @@ impl SizeV1 {
 }
 
 /// `apply` in `compagnon status --json`: the pause that applies, and where it
-/// comes from (`project` or `default`).
+/// comes from (`project` or `default`); the archive value that applies,
+/// and where it comes from.
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ApplyV1 {
     pub pause: &'static str,
     pub origin: &'static str,
+    pub archive: &'static str,
+    pub archive_origin: &'static str,
+}
+
+/// The project's `apply:` as read: its valid pause and archive values, and
+/// whether its archive value could not be read.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct ApplySetting {
+    pub pause: Option<compagnon_core::apply::ApplyPause>,
+    pub archive: Option<compagnon_core::apply::ApplyArchive>,
+    pub archive_unreadable: bool,
 }
 
 impl ApplyV1 {
-    /// From the project's valid `apply.pause`, `None` when it sets none.
-    pub fn new(project: Option<compagnon_core::apply::ApplyPause>) -> Self {
-        let (pause, origin) = compagnon_core::apply::resolve(project);
+    /// From the project's `apply:` as read.
+    pub fn new(project: ApplySetting) -> Self {
+        let (pause, origin) = compagnon_core::apply::resolve(project.pause);
+        let (archive, archive_origin) =
+            compagnon_core::apply::resolve_archive(project.archive, project.archive_unreadable);
         Self {
             pause: pause.as_str(),
             origin: origin.as_str(),
+            archive: archive.as_str(),
+            archive_origin: archive_origin.as_str(),
         }
     }
 }
@@ -292,7 +308,7 @@ impl StatusV1 {
                 .collect(),
             update: None,
             version_requirement: None,
-            apply: ApplyV1::new(None),
+            apply: ApplyV1::new(ApplySetting::default()),
             size: None,
             status: statuses(warnings),
         }
@@ -312,8 +328,8 @@ impl StatusV1 {
         self
     }
 
-    /// Sets the pause from the project's valid `apply.pause`.
-    pub fn with_apply_pause(mut self, project: Option<compagnon_core::apply::ApplyPause>) -> Self {
+    /// Sets the pause and the archive value from the project's `apply:`.
+    pub fn with_apply(mut self, project: ApplySetting) -> Self {
         self.apply = ApplyV1::new(project);
         self
     }

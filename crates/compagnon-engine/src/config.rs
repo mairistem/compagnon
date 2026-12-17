@@ -2,7 +2,7 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 use compagnon_core::Layout;
-use compagnon_core::apply::ApplyPause;
+use compagnon_core::apply::{ApplyArchive, ApplyPause};
 use compagnon_core::config::DEFAULT_LANGUAGE;
 use compagnon_core::detect::locale::is_valid_language_code;
 use compagnon_core::review::ReviewMode;
@@ -52,7 +52,7 @@ const SECTION_KEYS: &[(&str, &[&str])] = &[
 
 /// The keys of the `apply:` section this compagnon knows. Tolerant like
 /// `review`: a newer compagnon may add a setting there.
-pub const APPLY_KEYS: &[&str] = &["pause"];
+pub const APPLY_KEYS: &[&str] = &["pause", "archive"];
 
 /// The keys of the `mcp:` section this compagnon knows. The section grows one
 /// tool per integration, and ignoring an unknown tool only leaves that
@@ -66,7 +66,7 @@ pub const UNKNOWN_CONFIG_KEY: &str = "unknown_config_key";
 /// The code of the warning (and of the validate finding, and of the doctor
 /// check) for a value this compagnon does not know, under a key it knows.
 /// Only for a value whose ignoring weakens no check (decision 0013):
-/// `apply.pause`.
+/// `apply.pause`, and `apply.archive`, read as `explicit` meanwhile.
 pub const UNKNOWN_CONFIG_VALUE: &str = "unknown_config_value";
 
 /// A value of `_compagnon/config.yaml` this compagnon does not know, under a
@@ -79,6 +79,8 @@ pub struct UnknownValue {
     pub value: String,
     /// The values this compagnon accepts, for the message: `group or none`.
     pub accepted: String,
+    /// The value used instead, for the message: `group`.
+    pub fallback: String,
     /// The 1-based line of the key.
     pub line: usize,
 }
@@ -156,6 +158,15 @@ pub struct ProjectConfig {
     /// project only: an inherited source's is not read.
     #[serde(skip)]
     pub apply_pause: Option<ApplyPause>,
+    /// `apply.archive`, when the project sets a value this compagnon knows —
+    /// project only, as `apply_pause`.
+    #[serde(skip)]
+    pub apply_archive: Option<ApplyArchive>,
+    /// Whether the project set an `apply.archive` this compagnon cannot
+    /// read — an unknown value, or an `apply` that is not a mapping:
+    /// `explicit` applies then, not the default.
+    #[serde(skip)]
+    pub apply_archive_unreadable: bool,
     /// Values this compagnon does not know under keys it knows, in file
     /// order.
     #[serde(skip)]
@@ -266,6 +277,11 @@ pub struct ResolvedConfig {
     /// this compagnon does not know (reported in `unknown_values`). An
     /// inherited source's is not read: how the team implements is its own.
     pub apply_pause: Option<ApplyPause>,
+    /// The project's `apply.archive`; `None` when not set or unreadable.
+    pub apply_archive: Option<ApplyArchive>,
+    /// Whether the project's `apply.archive` could not be read: `explicit`
+    /// applies then.
+    pub apply_archive_unreadable: bool,
     /// The project's unknown values under known keys.
     pub unknown_values: Vec<UnknownValue>,
     /// The project's unknown keys — inherited sources' are not reported:
@@ -314,8 +330,11 @@ pub fn load(fs: &dyn FileSystem, path: &Path) -> Result<Option<ProjectConfig>> {
         }
     })?;
     let (pause, unknown) = read_apply_pause(config.apply.as_ref(), &raw);
+    let archive = read_apply_archive(config.apply.as_ref(), &raw);
     config.apply_pause = pause;
-    config.unknown_values = unknown.into_iter().collect();
+    config.apply_archive = archive.value;
+    config.apply_archive_unreadable = archive.unreadable;
+    config.unknown_values = unknown.into_iter().chain(archive.unknown).collect();
     Ok(Some(config))
 }
 
@@ -332,6 +351,7 @@ pub fn read_apply_pause(
         key: "apply.pause".to_string(),
         value: yaml_text(value),
         accepted: ApplyPause::allowed(),
+        fallback: ApplyPause::default().as_str().to_string(),
         line,
     };
     let Some(apply) = apply.filter(|value| !value.is_null()) else {
@@ -348,6 +368,55 @@ pub fn read_apply_pause(
                 None,
                 Some(unknown(value, key_line(raw, Some("apply"), "pause"))),
             ),
+        },
+    }
+}
+
+/// `apply.archive` as read from the `apply:` value as written.
+#[derive(Debug, Default, PartialEq, Eq)]
+pub struct ApplyArchiveRead {
+    /// The value, when it is one this compagnon knows.
+    pub value: Option<ApplyArchive>,
+    /// Whether the project set one this compagnon cannot read: an unknown
+    /// value, or an `apply` that is not a mapping.
+    pub unreadable: bool,
+    /// The warning for an unknown value. None for an `apply` that is not a
+    /// mapping: [`read_apply_pause`] already reports it, once.
+    pub unknown: Option<UnknownValue>,
+}
+
+/// `apply.archive` from the `apply:` value as written. Lenient like
+/// `apply.pause` (decision 0013), but an unreadable value means
+/// `explicit`: ignoring it then keeps a person's request before the
+/// archive, which weakens no check.
+pub fn read_apply_archive(apply: Option<&serde_norway::Value>, raw: &str) -> ApplyArchiveRead {
+    let Some(apply) = apply.filter(|value| !value.is_null()) else {
+        return ApplyArchiveRead::default();
+    };
+    let Some(mapping) = apply.as_mapping() else {
+        return ApplyArchiveRead {
+            unreadable: true,
+            ..ApplyArchiveRead::default()
+        };
+    };
+    match mapping.get("archive") {
+        None | Some(serde_norway::Value::Null) => ApplyArchiveRead::default(),
+        Some(value) => match value.as_str().and_then(ApplyArchive::parse) {
+            Some(archive) => ApplyArchiveRead {
+                value: Some(archive),
+                ..ApplyArchiveRead::default()
+            },
+            None => ApplyArchiveRead {
+                value: None,
+                unreadable: true,
+                unknown: Some(UnknownValue {
+                    key: "apply.archive".to_string(),
+                    value: yaml_text(value),
+                    accepted: ApplyArchive::allowed(),
+                    fallback: ApplyArchive::Explicit.as_str().to_string(),
+                    line: key_line(raw, Some("apply"), "archive"),
+                }),
+            },
         },
     }
 }
@@ -369,7 +438,6 @@ fn yaml_text(value: &serde_norway::Value) -> String {
 pub fn unknown_value_message(
     file: &str,
     unknown: &UnknownValue,
-    default: &str,
     compagnon_version: Option<&str>,
 ) -> String {
     let requirement = compagnon_version
@@ -377,9 +445,9 @@ pub fn unknown_value_message(
         .unwrap_or_default();
     format!(
         "{file}: `{}: {}` is not a value this compagnon knows; it accepts {}, \
-         and uses `{default}` meanwhile. The project may need a newer compagnon{requirement} \
+         and uses `{}` meanwhile. The project may need a newer compagnon{requirement} \
          — run `compagnon self-update`, or correct the value if it is a typo",
-        unknown.key, unknown.value, unknown.accepted
+        unknown.key, unknown.value, unknown.accepted, unknown.fallback
     )
 }
 
@@ -643,12 +711,7 @@ pub fn resolve(fs: &dyn FileSystem, env: &dyn Env, layout: &Layout) -> Result<Re
     warnings.extend(project.unknown_values.iter().map(|u| {
         Warning::new(
             UNKNOWN_CONFIG_VALUE,
-            unknown_value_message(
-                CONFIG_FILE,
-                u,
-                ApplyPause::default().as_str(),
-                project.compagnon_version.as_deref(),
-            ),
+            unknown_value_message(CONFIG_FILE, u, project.compagnon_version.as_deref()),
         )
     }));
 
@@ -769,6 +832,8 @@ pub fn resolve(fs: &dyn FileSystem, env: &dyn Env, layout: &Layout) -> Result<Re
         triggers_line: project.triggers_line,
         review_mode: project.review_mode,
         apply_pause: project.apply_pause,
+        apply_archive: project.apply_archive,
+        apply_archive_unreadable: project.apply_archive_unreadable,
         unknown_values: project.unknown_values.clone(),
         unknown_keys: project.unknown_keys.clone(),
         warnings,
@@ -1301,6 +1366,7 @@ mod tests {
                 key: "apply.pause".into(),
                 value: "task".into(),
                 accepted: "group or none".into(),
+                fallback: "group".into(),
                 line: 4,
             }]
         );
@@ -1329,6 +1395,87 @@ mod tests {
         assert_eq!(scalar.unknown_values.len(), 1);
         assert_eq!(scalar.unknown_values[0].value, "none");
         assert_eq!(scalar.unknown_values[0].line, 1);
+    }
+
+    #[test]
+    fn apply_archive_defaults_to_auto() {
+        let fs =
+            MemoryFileSystem::new().with_file("/p/_compagnon/config.yaml", "schema: spec-driven\n");
+        let config = resolve(&fs, &env_with_home(), &Layout::new("/p")).unwrap();
+        assert_eq!(config.apply_archive, None);
+        assert!(!config.apply_archive_unreadable);
+        assert_eq!(
+            compagnon_core::apply::resolve_archive(
+                config.apply_archive,
+                config.apply_archive_unreadable
+            )
+            .0,
+            ApplyArchive::Auto
+        );
+        let empty = load_str("apply:\n  pause: none\n").unwrap().unwrap();
+        assert_eq!(empty.apply_archive, None);
+        assert!(!empty.apply_archive_unreadable);
+        assert!(empty.unknown_values.is_empty());
+    }
+
+    #[test]
+    fn a_project_apply_archive_is_read() {
+        let config = load_str("apply:\n  archive: explicit\n").unwrap().unwrap();
+        assert_eq!(config.apply_archive, Some(ApplyArchive::Explicit));
+        assert!(config.unknown_keys.is_empty(), "{:?}", config.unknown_keys);
+        let config = load_str("apply:\n  archive: auto\n").unwrap().unwrap();
+        assert_eq!(config.apply_archive, Some(ApplyArchive::Auto));
+    }
+
+    #[test]
+    fn an_unknown_apply_archive_warns_and_falls_back_to_explicit() {
+        let fs = MemoryFileSystem::new().with_file(
+            "/p/_compagnon/config.yaml",
+            "schema: spec-driven\napply:\n  archive: never\n",
+        );
+        let config = resolve(&fs, &env_with_home(), &Layout::new("/p")).unwrap();
+        assert_eq!(config.apply_archive, None);
+        assert!(config.apply_archive_unreadable);
+        assert_eq!(
+            config.unknown_values,
+            [UnknownValue {
+                key: "apply.archive".into(),
+                value: "never".into(),
+                accepted: "auto or explicit".into(),
+                fallback: "explicit".into(),
+                line: 3,
+            }]
+        );
+        assert_eq!(config.warnings.len(), 1, "{:?}", config.warnings);
+        let warning = &config.warnings[0];
+        assert_eq!(warning.code, UNKNOWN_CONFIG_VALUE);
+        for part in [
+            "`apply.archive: never`",
+            "auto or explicit",
+            "uses `explicit`",
+            "compagnon self-update",
+        ] {
+            assert!(
+                warning.message.contains(part),
+                "{part}: {}",
+                warning.message
+            );
+        }
+    }
+
+    #[test]
+    fn a_non_mapping_apply_uses_group_and_explicit() {
+        let fs = MemoryFileSystem::new().with_file("/p/_compagnon/config.yaml", "apply: 5\n");
+        let config = resolve(&fs, &env_with_home(), &Layout::new("/p")).unwrap();
+        assert_eq!(config.apply_pause, None);
+        assert_eq!(config.apply_archive, None);
+        assert!(config.apply_archive_unreadable, "explicit applies");
+        assert_eq!(config.warnings.len(), 1, "{:?}", config.warnings);
+        assert!(
+            config.warnings[0].message.contains("`apply.pause: 5`"),
+            "{}",
+            config.warnings[0].message
+        );
     }
 
     #[test]

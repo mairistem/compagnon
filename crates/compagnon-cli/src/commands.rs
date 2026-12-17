@@ -697,8 +697,8 @@ pub struct StatusOutcome {
     pub update: Option<UpdateNotice>,
     /// `compagnon_version`, and whether the running version satisfies it.
     pub requirement: Option<(String, bool)>,
-    /// The project's valid `apply.pause`; `None` when it sets none.
-    pub apply_pause: Option<compagnon_core::apply::ApplyPause>,
+    /// The project's `apply:` as read.
+    pub apply: crate::contract::ApplySetting,
     /// The change's size against its limits; `None` without `--change`.
     pub size: Option<crate::contract::SizeV1>,
 }
@@ -721,7 +721,11 @@ pub fn status(ctx: &Ctx, requested: Option<&str>) -> Result<StatusOutcome> {
         warnings,
         update: update_notice(ctx),
         requirement: version_requirement(ctx, config.compagnon_version.as_deref()),
-        apply_pause: config.apply_pause,
+        apply: crate::contract::ApplySetting {
+            pause: config.apply_pause,
+            archive: config.apply_archive,
+            archive_unreadable: config.apply_archive_unreadable,
+        },
         size: match requested {
             Some(_) => Some(crate::contract::SizeV1::new(
                 &compagnon_engine::size::measure(ctx.fs, &layout.change_dir(&change))?,
@@ -6100,7 +6104,7 @@ The rationale for the choice.
                 &outcome.warnings,
             )
             .with_update(outcome.update.as_ref(), outcome.requirement.as_ref())
-            .with_apply_pause(outcome.apply_pause)
+            .with_apply(outcome.apply)
             .with_size(outcome.size.clone()),
         )
         .unwrap()
@@ -6234,7 +6238,7 @@ The rationale for the choice.
         let json = status_json(&status(&h.ctx(), Some("add-auth")).unwrap());
         assert_eq!(
             json["apply"],
-            serde_json::json!({ "pause": "group", "origin": "default" })
+            serde_json::json!({ "pause": "group", "origin": "default", "archive": "auto", "archiveOrigin": "default" })
         );
         let statuses = json["status"].as_array().unwrap();
         assert!(
@@ -6250,7 +6254,7 @@ The rationale for the choice.
         let json = status_json(&status(&h.ctx(), Some("add-auth")).unwrap());
         assert_eq!(
             json["apply"],
-            serde_json::json!({ "pause": "none", "origin": "project" })
+            serde_json::json!({ "pause": "none", "origin": "project", "archive": "auto", "archiveOrigin": "default" })
         );
     }
 
@@ -6261,7 +6265,7 @@ The rationale for the choice.
         let json = status_json(&status(&h.ctx(), Some("add-auth")).unwrap());
         assert_eq!(
             json["apply"],
-            serde_json::json!({ "pause": "group", "origin": "default" })
+            serde_json::json!({ "pause": "group", "origin": "default", "archive": "auto", "archiveOrigin": "default" })
         );
         let warning = json["status"]
             .as_array()
@@ -6281,6 +6285,37 @@ The rationale for the choice.
     }
 
     #[test]
+    fn status_json_carries_the_project_apply_archive() {
+        let h = Harness::new().with("/p/_compagnon/config.yaml", "apply:\n  archive: explicit\n");
+        project_with_change(&h);
+        let json = status_json(&status(&h.ctx(), Some("add-auth")).unwrap());
+        assert_eq!(json["apply"]["archive"], "explicit");
+        assert_eq!(json["apply"]["archiveOrigin"], "project");
+        assert_eq!(json["apply"]["origin"], "default");
+    }
+
+    #[test]
+    fn status_json_reports_an_unknown_apply_archive_value() {
+        let h = Harness::new().with("/p/_compagnon/config.yaml", "apply:\n  archive: never\n");
+        project_with_change(&h);
+        let json = status_json(&status(&h.ctx(), Some("add-auth")).unwrap());
+        assert_eq!(
+            json["apply"],
+            serde_json::json!({ "pause": "group", "origin": "default", "archive": "explicit", "archiveOrigin": "default" })
+        );
+        let warning = json["status"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|s| s["code"] == "unknown_config_value")
+            .expect("an unknown_config_value warning");
+        let message = warning["message"].as_str().unwrap();
+        for part in ["apply.archive", "never", "auto or explicit"] {
+            assert!(message.contains(part), "{part}: {message}");
+        }
+    }
+
+    #[test]
     fn status_json_reports_an_unknown_apply_key() {
         let h = Harness::new().with(
             "/p/_compagnon/config.yaml",
@@ -6290,7 +6325,7 @@ The rationale for the choice.
         let json = status_json(&status(&h.ctx(), Some("add-auth")).unwrap());
         assert_eq!(
             json["apply"],
-            serde_json::json!({ "pause": "group", "origin": "project" })
+            serde_json::json!({ "pause": "group", "origin": "project", "archive": "auto", "archiveOrigin": "default" })
         );
         assert!(
             json["status"]

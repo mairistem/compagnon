@@ -197,7 +197,6 @@ pub fn validate_config(
         message: crate::config::unknown_value_message(
             crate::config::CONFIG_FILE,
             unknown,
-            compagnon_core::apply::ApplyPause::default().as_str(),
             config.compagnon_version.as_deref(),
         ),
     });
@@ -740,6 +739,26 @@ mod tests {
             "schema: spec-driven\nlanguage: en\napply:\n  pause: task\n",
         );
         let (report, _) = unknown_apply_pause_finding(&fs);
+        assert!(!report.has_errors(), "a plain run exits 0");
+    }
+
+    #[test]
+    fn validate_strict_fails_on_an_unknown_apply_archive_value() {
+        let fs = project_with_well_formed_change().with_file(
+            "/p/_compagnon/config.yaml",
+            "language: en\napply:\n  archive: never\n",
+        );
+        let (report, located) = unknown_apply_pause_finding(&fs);
+        let finding = &located.finding;
+        assert_eq!(finding.code, "unknown_config_value");
+        assert_eq!(finding.severity, Severity::Warning);
+        assert_eq!(finding.line, 3);
+        assert!(
+            finding.message.contains("`apply.archive: never`"),
+            "{}",
+            finding.message
+        );
+        assert!(report.has_warnings(), "`--strict` fails on warnings");
         assert!(!report.has_errors(), "a plain run exits 0");
     }
 
