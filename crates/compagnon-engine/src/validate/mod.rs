@@ -190,6 +190,17 @@ pub fn validate_config(
             config.compagnon_version.as_deref(),
         ),
     });
+    let unknown_values = config.unknown_values.iter().map(|unknown| Finding {
+        severity: Severity::Warning,
+        code: crate::config::UNKNOWN_CONFIG_VALUE,
+        line: line_number(unknown.line),
+        message: crate::config::unknown_value_message(
+            crate::config::CONFIG_FILE,
+            unknown,
+            compagnon_core::apply::ApplyPause::default().as_str(),
+            config.compagnon_version.as_deref(),
+        ),
+    });
     let roles = crate::roles::project_findings(fs, layout, config)
         .into_iter()
         .map(|finding| {
@@ -223,6 +234,7 @@ pub fn validate_config(
             }
         });
     let mut findings: Vec<LocatedFinding> = unknown_keys
+        .chain(unknown_values)
         .chain(roles)
         .chain(role_warnings)
         .chain(triggers)
@@ -688,6 +700,47 @@ mod tests {
         );
         assert!(report.has_warnings());
         assert!(!report.has_errors());
+    }
+
+    fn unknown_apply_pause_finding(fs: &MemoryFileSystem) -> (ValidateReport, LocatedFinding) {
+        let report = validate_all(fs, &env(), &Layout::new("/p"), &config(fs)).unwrap();
+        let item = report
+            .items
+            .iter()
+            .find(|i| i.kind == ItemKind::Config)
+            .expect("a config item");
+        assert_eq!(item.findings.len(), 1, "{:?}", item.findings);
+        let finding = item.findings[0].clone();
+        (report, finding)
+    }
+
+    #[test]
+    fn validate_strict_fails_on_an_unknown_apply_pause_value() {
+        let fs = project_with_well_formed_change().with_file(
+            "/p/_compagnon/config.yaml",
+            "schema: spec-driven\nlanguage: en\napply:\n  pause: task\n",
+        );
+        let (report, located) = unknown_apply_pause_finding(&fs);
+        let finding = &located.finding;
+        assert_eq!(finding.code, "unknown_config_value");
+        assert_eq!(finding.severity, Severity::Warning);
+        assert_eq!(finding.line, 4);
+        assert!(
+            finding.message.contains("`apply.pause: task`"),
+            "{}",
+            finding.message
+        );
+        assert!(report.has_warnings(), "`--strict` fails on warnings");
+    }
+
+    #[test]
+    fn validate_reports_an_unknown_apply_pause_value_without_failing() {
+        let fs = project_with_well_formed_change().with_file(
+            "/p/_compagnon/config.yaml",
+            "schema: spec-driven\nlanguage: en\napply:\n  pause: task\n",
+        );
+        let (report, _) = unknown_apply_pause_finding(&fs);
+        assert!(!report.has_errors(), "a plain run exits 0");
     }
 
     #[test]

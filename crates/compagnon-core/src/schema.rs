@@ -5,6 +5,7 @@ use serde::Deserialize;
 use crate::error::{CoreError, Result};
 use crate::id::is_kebab_case;
 use crate::roles::{self, ARTIFACT_ROLE_KEYS, ArtifactRole};
+use crate::size::Limits;
 use crate::yaml_lines::{Step, UnknownKey, unknown_keys_of};
 
 /// The keys of `yaml` this compagnon does not know, at every level it reads.
@@ -41,6 +42,15 @@ fn unknown_keys(yaml: &str) -> Vec<UnknownKey> {
             }
         }
     }
+    if let Some(fits) = map.get("fits").and_then(|f| f.as_mapping()) {
+        unknown.extend(unknown_keys_of(
+            yaml,
+            fits,
+            FITS_KEYS,
+            &[Step::Key("fits")],
+            "fits.",
+        ));
+    }
     if let Some(apply) = map.get("apply").and_then(|a| a.as_mapping()) {
         unknown.extend(unknown_keys_of(
             yaml,
@@ -75,8 +85,16 @@ pub struct Schema {
     pub description: Option<String>,
     pub artifacts: Vec<Artifact>,
     pub apply: Apply,
+    /// `fits:` as written, read into `fits` by [`Schema::parse`], which
+    /// names the key and the value of an invalid limit.
+    #[serde(default, rename = "fits")]
+    fits_source: Option<serde_norway::Value>,
+    /// The size of the changes this schema fits, from `fits:`; `None`
+    /// without the key, so that no size is checked.
+    #[serde(skip)]
+    pub fits: Option<Limits>,
     /// The keys this compagnon ignored, in file order, named
-    /// `<key>`, `apply.<key>`, `artifacts.<id>.<key>` or
+    /// `<key>`, `apply.<key>`, `fits.<key>`, `artifacts.<id>.<key>` or
     /// `artifacts.<id>.role.<key>`.
     #[serde(skip)]
     pub unknown_keys: Vec<UnknownKey>,
@@ -86,7 +104,14 @@ pub struct Schema {
 /// sync with the structs by hand: `every_known_key_is_recognized` only fails
 /// when a key is removed or the counts change, not when a field is added to
 /// a struct alone.
-pub const SCHEMA_KEYS: &[&str] = &["name", "version", "description", "artifacts", "apply"];
+pub const SCHEMA_KEYS: &[&str] = &[
+    "name",
+    "version",
+    "description",
+    "artifacts",
+    "apply",
+    "fits",
+];
 pub const ARTIFACT_KEYS: &[&str] = &[
     "id",
     "generates",
@@ -97,6 +122,7 @@ pub const ARTIFACT_KEYS: &[&str] = &[
     "role",
 ];
 pub const APPLY_KEYS: &[&str] = &["requires", "tracks", "instruction"];
+pub const FITS_KEYS: &[&str] = &["scenarios", "groups", "files"];
 
 fn default_version() -> u32 {
     1
@@ -153,6 +179,7 @@ impl Schema {
         let mut schema: Self =
             serde_norway::from_str(yaml).map_err(|e| CoreError::SchemaUnreadable(e.to_string()))?;
         schema.validate()?;
+        schema.fits = schema.read_fits()?;
         schema.unknown_keys = unknown_keys(yaml);
         Ok(schema)
     }
@@ -162,6 +189,42 @@ impl Schema {
             schema: self.name.clone(),
             reason: reason.into(),
         }
+    }
+
+    /// `fits:` as limits: a mapping whose known keys are whole numbers of at
+    /// least 1. Anything else refuses the schema, as a structural defect
+    /// does: a typo in a limit must not silently remove the check. Unknown
+    /// keys are left to `unknown_keys`.
+    fn read_fits(&self) -> Result<Option<Limits>> {
+        let Some(source) = &self.fits_source else {
+            return Ok(None);
+        };
+        let Some(map) = source.as_mapping() else {
+            return Err(self.invalid(
+                "`fits` is not a mapping of `scenarios`, `groups` and `files`".to_string(),
+            ));
+        };
+        let limit = |key: &str| -> Result<Option<u32>> {
+            let Some(value) = map.get(key) else {
+                return Ok(None);
+            };
+            value
+                .as_u64()
+                .and_then(|n| u32::try_from(n).ok())
+                .filter(|&n| n >= 1)
+                .map(Some)
+                .ok_or_else(|| {
+                    self.invalid(format!(
+                        "`fits.{key}` is `{}`; it accepts a whole number of at least 1",
+                        yaml_text(value)
+                    ))
+                })
+        };
+        Ok(Some(Limits {
+            scenarios: limit("scenarios")?,
+            groups: limit("groups")?,
+            files: limit("files")?,
+        }))
     }
 
     /// Checks everything that would make the graph unusable.
@@ -297,6 +360,13 @@ impl Schema {
     }
 }
 
+/// A YAML value on one line, to quote it in a message.
+fn yaml_text(value: &serde_norway::Value) -> String {
+    serde_norway::to_string(value)
+        .map(|text| text.trim_end().to_string())
+        .unwrap_or_default()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -380,14 +450,98 @@ apply:
   requires: [a]
   tracks: a.md
   instruction: i
+fits:
+  scenarios: 1
+  groups: 1
+  files: 1
 "#;
         assert!(Schema::parse(yaml).unwrap().unknown_keys.is_empty());
         assert_eq!(
-            (SCHEMA_KEYS.len(), ARTIFACT_KEYS.len(), APPLY_KEYS.len()),
-            (5, 7, 3),
+            (
+                SCHEMA_KEYS.len(),
+                ARTIFACT_KEYS.len(),
+                APPLY_KEYS.len(),
+                FITS_KEYS.len()
+            ),
+            (6, 7, 3, 3),
             "a new key belongs in this test too"
         );
         assert_eq!(ARTIFACT_ROLE_KEYS.len(), 4);
+    }
+
+    #[test]
+    fn the_built_in_schema_fits_60_10_40() {
+        let yaml = include_str!("../../../assets/schemas/spec-driven/schema.yaml");
+        let schema = Schema::parse(yaml).unwrap();
+        assert_eq!(
+            schema.fits,
+            Some(Limits {
+                scenarios: Some(60),
+                groups: Some(10),
+                files: Some(40),
+            })
+        );
+        assert!(schema.unknown_keys.is_empty());
+    }
+
+    #[test]
+    fn a_schema_without_fits_sets_no_limit_and_a_partial_one_some() {
+        assert_eq!(Schema::parse(MINIMAL).unwrap().fits, None);
+        let yaml = format!("{MINIMAL}fits:\n  scenarios: 30\n  groups: 4\n");
+        assert_eq!(
+            Schema::parse(&yaml).unwrap().fits,
+            Some(Limits {
+                scenarios: Some(30),
+                groups: Some(4),
+                files: None,
+            })
+        );
+    }
+
+    #[test]
+    fn a_fits_limit_that_is_not_a_whole_number_is_invalid() {
+        for value in ["many", "2.5", "-3"] {
+            let yaml = format!("{MINIMAL}fits:\n  groups: {value}\n");
+            let err = Schema::parse(&yaml).unwrap_err();
+            assert_eq!(err.code(), "schema_invalid", "{value}");
+            let message = err.to_string();
+            assert!(message.contains("minimal"), "{message}");
+            assert!(message.contains("`fits.groups`"), "{message}");
+            assert!(message.contains(value), "{message}");
+        }
+    }
+
+    #[test]
+    fn a_zero_fits_limit_is_invalid() {
+        let yaml = format!("{MINIMAL}fits:\n  scenarios: 0\n");
+        let err = Schema::parse(&yaml).unwrap_err();
+        assert_eq!(err.code(), "schema_invalid");
+        assert!(err.to_string().contains("`fits.scenarios`"), "{err}");
+    }
+
+    #[test]
+    fn a_fits_that_is_not_a_mapping_is_invalid() {
+        let yaml = format!("{MINIMAL}fits: 5\n");
+        let err = Schema::parse(&yaml).unwrap_err();
+        assert_eq!(err.code(), "schema_invalid");
+        let message = err.to_string();
+        assert!(message.contains("minimal"), "{message}");
+        assert!(message.contains("`fits`"), "{message}");
+    }
+
+    #[test]
+    fn an_unknown_fits_key_is_reported_at_its_line() {
+        let yaml = format!("{MINIMAL}fits:\n  scenarios: 40\n  lines: 900\n");
+        let schema = Schema::parse(&yaml).unwrap();
+        assert_eq!(schema.fits.and_then(|f| f.scenarios), Some(40));
+        let line = yaml.lines().position(|l| l.contains("lines:")).unwrap() + 1;
+        assert_eq!(
+            schema.unknown_keys,
+            [UnknownKey {
+                key: "fits.lines".into(),
+                line,
+            }]
+        );
     }
 
     #[test]

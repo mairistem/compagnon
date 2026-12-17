@@ -103,6 +103,13 @@ nouveau à construire ou à corriger « avec Compagnon ».
 - « Rédige une proposition pour exporter les factures en PDF. »
 - « Prépare un plan pour PROJ-123. »
 
+Quand la modification semble trop grande — par défaut, au-delà de 60
+scénarios, 10 groupes de tâches ou 40 fichiers —, la compétence
+s'arrête une fois la proposition écrite et propose un découpage en
+modifications plus petites. Répondez « découpe la modification comme
+proposé », ou demandez à la garder entière. Voir
+[Proposer](workflow.md#proposer).
+
 ### Pour réfléchir à une idée (`/compagnon-explore`)
 
 L'indice : vous ne savez pas encore quoi construire, ou voulez comparer des
@@ -133,6 +140,16 @@ L'indice : un plan existe et vous l'approuvez.
 
 - « Le plan est bon, implémente-le. »
 - « Réalise les tâches de add-dark-mode. »
+
+Claude fait une pause après chaque groupe de tâches : il dit ce que le
+groupe a produit et comment le voir, liste les fichiers non enregistrés
+dans git et propose un message d'enregistrement — c'est vous qui
+enregistrez —, puis conseille de continuer dans une nouvelle session,
+puisque l'avancement de la modification est conservé dans `tasks.md`.
+Dites alors « continue la modification add-dark-mode », dans cette
+session ou une nouvelle. La relecture et le résumé viennent une seule
+fois, à la fin, et couvrent tous les groupes. Pour réaliser sans pause,
+définissez [`apply: { pause: none }`](reference/configuration.md#apply).
 
 ### Pour réviser un plan (`/compagnon-update`)
 

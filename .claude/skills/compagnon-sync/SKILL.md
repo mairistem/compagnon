@@ -1,12 +1,12 @@
 ---
 name: compagnon-sync
-description: "Merge the deltas of an already planned compagnon change into the main specs, without moving the change. Use when a new capability must appear in the specs before another change consumes it, or to review the merge before archiving. Does not archive."
+description: "Merge the deltas of an already planned compagnon change into the main specs, without moving the change. Use when a new capability must appear in the specs before another change consumes it, or to review the merge before archiving. Does not archive. Use for requests like \"merge the specs of this change without archiving\", \"sync the specs now\", « reporte les spécifications sans archiver », « synchronise les spécifications »."
 allowed-tools: "Bash(compagnon:*), Read"
 license: MIT
 metadata:
   generator: compagnon
   version: "0.7.0"
-  checksum: "5a5d34befaada0806f8bc4a0cc928e2807b5f4f375ca72d04c6fb2e27a118ea7"
+  checksum: "e1544707cb0c67fac27211073756872773da33260f40528904b03bf290099fb6"
 ---
 
 Merge a Compagnon change's deltas into the main specs, **without moving the
@@ -18,6 +18,25 @@ archiving. In the normal case, `compagnon-archive` already runs the sync as a
 pre-flight step — there is no need to `sync` then `archive` separately.
 
 ---
+
+## Suggesting the next step
+
+Whenever you tell the user what to do next — the step after this one, the
+way out of a refusal, the fix for a problem you report — give first the
+words to say to you, in plain language and in the language the user writes
+in, then the command in parentheses as a shortcut: say “archive it”
+(shortcut: `/compagnon-archive`). The quoted requests below are written in
+English: say them in the user's language. In French, use French words:
+« modification » (not change), « compétence » (not skill), « spécification »
+(not spec), « déroulé » (not workflow) — say « réalise la modification »,
+not « applique le change ». Never present a command as the
+only way, and never drop the command a reply below names: it stays, as the
+shortcut.
+
+When your reply ends with a next step, end it on that step alone: the last
+line holds one quoted request with its shortcut — one request, never a
+list of options — so that the user can send it as it is. Name any other
+choice before that last line.
 
 ## Input
 
@@ -63,8 +82,8 @@ In the first two cases, ask one question with two answers:
 Never ask again during this action, and never in the middle of it.
 
 If `isPlanningComplete` is `false`, stop: planning is not ready. Name the
-missing artifacts and suggest `/compagnon-propose` or `/compagnon-continue`
-(depending on what already exists). Do not run `sync`.
+missing artifacts and suggest finishing the plan, say “finish the plan of
+<name>” (shortcut: `/compagnon-propose`). Do not run `sync`.
 
 ### 2. Run the merge in JSON mode
 
@@ -83,9 +102,10 @@ Fields to use:
 
 On a **non-zero exit**, read `status[0].code`:
 
-- If `code == "validation_failed"` → reply **exactly**:
-  > The change has errors. Run `compagnon validate <name>` to see the details.
-  Nothing more. Do not retry, and do not try to fix the change yourself.
+- If `code == "validation_failed"` → reply with this sentence, said in
+  the user's language, and nothing more:
+  > The change has errors. Say “show me the errors” and I will list them (shortcut: `compagnon validate <name>`).
+  Do not retry, and do not try to fix the change yourself.
 - For **any other code** → relay `status[0].message` as is, and stop.
 
 ### 3. Report to the user
@@ -110,7 +130,7 @@ Updated:
 If `created` or `updated` is non-empty, add **a single line**, without
 pressing the point:
 
-> The change is ready to be archived if you want to close the cycle.
+> The change is ready to be archived if you want to close the cycle: say “archive it” (shortcut: `/compagnon-archive`).
 
 If both lists are empty (`unchanged` only), suggest nothing — a no-op
 sync does not call for an archive.
@@ -126,7 +146,7 @@ archive, or something else).
 - **Never move the change** — the power of `compagnon sync` ends at the
   merge. Moving is the job of `compagnon-archive`.
 - **Do not archive** — if the user wanted to archive, they would have
-  typed `/compagnon-archive`.
+  asked for it.
 - **Do not parse any JSON other than `sync`'s** — the skill knows the
   shape of no other contract.
 - **Do not hide an error** — if the CLI returns a non-zero exit, relay

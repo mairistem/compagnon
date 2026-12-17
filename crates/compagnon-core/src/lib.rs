@@ -13,6 +13,7 @@
 //! already-installed skills; it has its own types in
 //! `compagnon-cli::contract`, so that an internal refactor cannot break it.
 
+pub mod apply;
 pub mod changelog;
 pub mod config;
 pub mod corrections;
@@ -36,6 +37,7 @@ pub mod review;
 pub mod roles;
 pub mod schema;
 pub mod search;
+pub mod size;
 pub mod status;
 pub mod triggers;
 pub mod update;

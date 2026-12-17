@@ -294,6 +294,20 @@ Lorsque `compagnon doctor` propose `compagnon self-update --version <X.Y.Z>`,
 votre Compagnon est plus récent que ce qu'autorise le `compagnon_version` du
 projet. Cette commande installe une version qui convient.
 
+### `unknown_config_value`
+
+`_compagnon/config.yaml` donne à une clé une valeur que ce Compagnon ne
+connaît pas, comme `apply: { pause: task }`. La valeur est ignorée et la
+valeur par défaut s'applique — pour `apply.pause`, `group`. Il y a deux
+raisons possibles :
+
+- la valeur vient d'une version plus récente de Compagnon : lancez
+  `compagnon self-update` ;
+- c'est une faute de frappe : corrigez-la. `apply.pause` accepte `group`
+  ou `none`.
+
+D'ici là, `compagnon validate --strict` échoue.
+
 ### `change_unknown_key`
 
 Le `change.yaml` d'une modification contient une clé que ce Compagnon ne

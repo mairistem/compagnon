@@ -2,6 +2,16 @@ name: spec-driven
 version: 1
 description: Default compagnon workflow — proposal → specs → design → tasks
 
+# The size of the changes this schema fits. Above one of these limits,
+# /compagnon-propose offers to split the change before writing its specs.
+# Chosen against Compagnon's own archived changes: nine in ten stay under
+# 54 scenarios and 8 groups. A project sets its own by copying this schema
+# into _compagnon/schemas/spec-driven/ and editing these numbers.
+fits:
+  scenarios: 60
+  groups: 10
+  files: 40
+
 artifacts:
   - id: proposal
     generates: proposal.md

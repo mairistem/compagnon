@@ -53,7 +53,8 @@ Go further: [Reviewing a plan](guides/review-a-plan.md).
 <details><summary>4. Claude builds</summary>
 
 Claude does the tasks in order and runs each one's test. It stops at the
-first doubt instead of guessing.
+first doubt instead of guessing, and pauses after each group of tasks so
+you can look at the result, commit it and continue in a fresh session.
 Go further: [Roles](roles.md).
 
 </details>
@@ -161,7 +162,22 @@ and waits for you.
    reviewer checks each answer once. This pass never adds scope.
 6. **You approve.** The summary ends with up to five **points to
    discuss**, most serious first, then what **only you can decide**.
-   Start your own review there.
+   Start your own review there. It recommends building the plan in a
+   fresh session: the plan is saved in the change's folder, and the
+   implementation does not need the planning's conversation.
+
+**A change that is too large is split first.** Once the proposal is
+written, and before the specs, Claude estimates the size of the change:
+its scenarios, its groups of tasks and the files it will touch. Above 60
+scenarios, 10 groups or 40 files, it stops and offers to split the change
+into smaller ones, each with a name, a scope and an estimated size, in
+the order to build them. Say "split the change as proposed": the current
+change keeps the first part, and the others are listed in its proposal,
+for you to plan when the first is built. Or keep the change whole. Once
+the tasks are written, the measured size is checked again; a size over
+its limit is listed under what only you can decide. A run without a user
+never stops on size. The limits come from the change's schema, under
+[`fits:`](guides/custom-schemas.md#declaring-the-size-a-schema-fits).
 
 Which role works at each step, and what it checks, is in [Roles](roles.md).
 

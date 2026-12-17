@@ -1,12 +1,12 @@
 ---
 name: compagnon-configure
-description: "Enrich a project's `_compagnon/config.yaml` by analyzing its code: read README, CONTRIBUTING, docs and a sample of sources, then propose a detailed `context:` and per-artifact `rules:`. Shows a diff, writes only on confirmation. Never touches the workflows, the MCPs or the schema."
+description: "Enrich a project's `_compagnon/config.yaml` by analyzing its code: read README, CONTRIBUTING, docs and a sample of sources, then propose a detailed `context:` and per-artifact `rules:`. Shows a diff, writes only on confirmation. Never touches the workflows, the MCPs or the schema. Use for requests like \"configure Compagnon for this project\", \"suggest rules for the plans\", « configure Compagnon pour ce projet », « propose des règles pour les plans »."
 allowed-tools: "Bash(compagnon:*), Read, Write, Edit, Glob, Grep"
 license: MIT
 metadata:
   generator: compagnon
   version: "0.7.0"
-  checksum: "f36e857166e1bd306ec9683ed7c1025ee94da8d0f63b311c7221f384c66df6ab"
+  checksum: "80264dfe8a1bf5cf3c1dcf91159f1631b406182d4d4952ad7c45a2b55f61a728"
 ---
 
 Enrich `_compagnon/config.yaml` by analyzing the project — propose a detailed
@@ -28,6 +28,25 @@ point the user to `compagnon init` and stop.
 
 ---
 
+## Suggesting the next step
+
+Whenever you tell the user what to do next — the step after this one, the
+way out of a refusal, the fix for a problem you report — give first the
+words to say to you, in plain language and in the language the user writes
+in, then the command in parentheses as a shortcut: say “archive it”
+(shortcut: `/compagnon-archive`). The quoted requests below are written in
+English: say them in the user's language. In French, use French words:
+« modification » (not change), « compétence » (not skill), « spécification »
+(not spec), « déroulé » (not workflow) — say « réalise la modification »,
+not « applique le change ». Never present a command as the
+only way, and never drop the command a reply below names: it stays, as the
+shortcut.
+
+When your reply ends with a next step, end it on that step alone: the last
+line holds one quoted request with its shortcut — one request, never a
+list of options — so that the user can send it as it is. Name any other
+choice before that last line.
+
 ## Input
 
 None. If the user asks a question, answer within the same boundary — no
@@ -43,8 +62,8 @@ compagnon status --json
 
 If the command fails with `no_compagnon_root`, say:
 
-> This project has no `_compagnon/`. Run `compagnon init` first, then
-> come back to `/compagnon-configure`.
+> This project has no `_compagnon/`. Run `compagnon init` first, then say
+> “configure Compagnon for this project” (shortcut: `/compagnon-configure`).
 
 Then stop.
 
@@ -178,8 +197,9 @@ If `yes`:
 If `no`:
 
 - Write nothing.
-- Say: "No changes made. Run `/compagnon-configure` again whenever you
-  want to retry."
+- Begin the reply with "No changes made." word for word.
+- Then, alone on the last line, the way to retry: say “configure
+  Compagnon” (shortcut: `/compagnon-configure`).
 
 ## Output
 

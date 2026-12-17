@@ -81,9 +81,10 @@ apply:
 | `apply.requires` | yes | Artifacts that must exist before implementation starts |
 | `apply.tracks` | yes | The file whose checkboxes track implementation progress |
 | `apply.instruction` | no | Guidance for the implementation phase |
+| `fits` | no | The size of the changes the schema fits — see [Declaring the size a schema fits](#declaring-the-size-a-schema-fits) |
 
-An unknown key — at the top level, in an artifact, in `apply` or in an
-artifact's `role:` — is not rejected: it is ignored with a
+An unknown key — at the top level, in an artifact, in `apply`, in `fits`
+or in an artifact's `role:` — is not rejected: it is ignored with a
 `schema_unknown_key` warning that names the key and its line, in every command
 that uses the schema, and `compagnon validate --strict` fails on it. The schema
 may have been written for a newer Compagnon (run `compagnon self-update`), or the key
@@ -125,6 +126,49 @@ criteria before moving on; `compagnon roles --at plan.write` lists it.
 A project extends the criteria under [`roles:`](../reference/configuration.md#roles)
 with the role's id; an artifact role cannot be disabled. An artifact without
 `role:` has none, and its `instruction` is used as written.
+
+## Declaring the size a schema fits
+
+A schema may declare, under `fits:`, the size of the changes it is made
+for. Once the proposal is written, `/compagnon-propose` estimates the
+change's size; above one of these limits, it stops before the specs and
+offers to split the change.
+
+```yaml
+fits:
+  scenarios: 60
+  groups: 10
+  files: 40
+```
+
+| Key | Meaning |
+|---|---|
+| `fits.scenarios` | the scenarios of the change's delta specs |
+| `fits.groups` | the groups of tasks of its `tasks.md`, the `## N. …` headings |
+| `fits.files` | the files of the project its implementation is expected to touch |
+
+Each limit is a whole number of at least 1. A limit left out sets no
+limit on that size, and a schema without `fits:` sets none: the skill
+checks no size. Any other value, or a `fits:` that is not a mapping,
+refuses the schema with `schema_invalid`; an unknown key under `fits:` is
+a `schema_unknown_key` warning.
+
+The built-in `spec-driven` schema fits 60 scenarios, 10 groups and 40
+files. These come from Compagnon's own 81 archived changes: the median
+holds 14 scenarios and 6 groups, and nine in ten stay at or under 54
+scenarios and 8 groups, so about one change in ten would have stopped.
+The `files` limit is an assumption, of the order of 10 groups of a few
+files each: the files are only known once the code exists. To change
+them, copy the built-in schema into `_compagnon/schemas/spec-driven/`, with
+its templates, and edit its `fits:`.
+
+**Compagnon 0.7 and earlier do not know `fits:`.** They warn
+`schema_unknown_key`, which fails their `compagnon validate --strict`, and
+check no size. Before you set it in a project schema, raise
+`compagnon_version` to `">=0.8"`.
+
+`compagnon status --change <name> --json` gives the schema's limits and
+the measured size under `size`.
 
 ## Using a schema
 

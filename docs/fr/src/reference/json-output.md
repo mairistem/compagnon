@@ -60,7 +60,7 @@ Codes d'erreur courants :
 | `invalid_change_id` | Un nom de modification qui n'est pas en kebab-case, ou le nom réservé `archive` ; le message nomme la règle enfreinte |
 | `change_exists` | `new change` avec un nom déjà pris |
 | `schema_not_found` | Nom de schéma inconnu |
-| `schema_invalid`, `schema_unreadable` | Un fichier de schéma que Compagnon refuse : un défaut de structure, ou un YAML invalide ou un champ obligatoire manquant. Une clé inconnue n'est pas refusée : c'est un avertissement `schema_unknown_key` |
+| `schema_invalid`, `schema_unreadable` | Un fichier de schéma que Compagnon refuse : un défaut de structure, un `fits:` invalide, ou un YAML invalide ou un champ obligatoire manquant. Une clé inconnue n'est pas refusée : c'est un avertissement `schema_unknown_key` |
 | `unknown_artifact` | `instructions` avec un artefact que le schéma de la modification n'a pas |
 | `no_artifact_ready` | `instructions` sans artefact, alors qu'aucun n'est prêt |
 | `template_not_found` | Un schéma fait référence à un modèle manquant |
@@ -176,7 +176,7 @@ tableau ci-dessous ; `pr_template` n'apparaît que pour un dépôt GitHub.
 |---|---|---|
 | `config.rules` | `configuration` | `rules_missing` |
 | `config.language` | `configuration` | `language_missing` |
-| `config.keys` | `configuration` | `unknown_config_key` (avertissement) |
+| `config.keys` | `configuration` | `unknown_config_key` (avertissement) ; `unknown_config_value` (avertissement) quand seules des valeurs sont inconnues |
 | `config.roles` | `configuration` | `roles_invalid` (avertissement) ; lorsqu'il est `ok`, `message` liste les rôles actifs, les rôles actifs selon le domaine avec leurs domaines, et les rôles désactivés |
 | `skills` | `configuration` | `skills_missing`, `skills_outdated`, `skills_review_mode` |
 | `sources` | `configuration` | `source_unpinned`, `lock_stale` (avertissement) |
@@ -358,6 +358,15 @@ son code dans `status`.
     "requirement": ">=0.5",
     "satisfied": true
   },
+  "apply": {
+    "pause": "group",
+    "origin": "default"
+  },
+  "size": {
+    "limits": { "scenarios": 60, "groups": 10, "files": 40 },
+    "measured": { "scenarios": 0, "groups": 0, "tasks": 0 },
+    "over": []
+  },
   "status": []
 }
 ```
@@ -375,6 +384,27 @@ jamais réussi. `versionRequirement` est présent lorsque `_compagnon/config.yam
 définit `compagnon_version` : `requirement` est sa valeur, `satisfied` indique si
 la version en cours la respecte. Ces deux objets s'ajoutent sans rien
 changer : un consommateur qui les ignore lit le document comme avant.
+
+`apply` est toujours présent : `pause` est la pause entre groupes de
+tâches que suit `/compagnon-apply`, `group` ou `none`, et `origin` vaut
+`project` quand `_compagnon/config.yaml` définit un `apply.pause` valide,
+`default` sinon. Une valeur inconnue donne `group` et `default`, avec un
+avertissement `unknown_config_value` dans `status`. L'objet apparaît avec
+Compagnon 0.8 et s'ajoute sans rien changer.
+
+`size` n'est présent qu'avec `--change` : la taille de la modification,
+que `/compagnon-propose` compare à ses limites. `limits` donne les limites
+que le schéma de la modification déclare sous `fits:` — `scenarios`,
+`groups`, `files`, chacune `null` quand le schéma ne fixe pas de limite
+sur cette taille — et vaut lui-même `null` quand le schéma n'a pas de
+`fits:`. `measured` compte les scénarios des spécifications delta de la
+modification (`ADDED` et `MODIFIED`), ainsi que les titres de groupe (`##
+N. …`) et les lignes de tâche de son `tasks.md`, hors des blocs de code ;
+chacun vaut `0` tant que son fichier n'est pas écrit. Les fichiers n'ont
+pas de mesure : ils ne sont connus qu'une fois le code écrit. `over` liste
+les tailles mesurées au-delà de leur limite, dans l'ordre `scenarios`,
+`groups` ; elle est vide quand `limits` vaut `null`. L'objet apparaît avec
+Compagnon 0.8 et s'ajoute sans rien changer.
 
 ### self-update
 

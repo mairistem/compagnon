@@ -284,6 +284,7 @@ pub fn select(requested: Option<&[String]>) -> (Vec<&'static Workflow>, Vec<Warn
 
 #[cfg(test)]
 mod tests {
+    use super::plain_words::{body, plain_request_before};
     use super::*;
 
     #[test]
@@ -761,7 +762,7 @@ mod tests {
 
     /// The section of a workflow body between two headings, so that an
     /// assertion targets the step that must carry the instruction.
-    fn section<'a>(body: &'a str, from: &str, to: &str) -> &'a str {
+    pub(super) fn section<'a>(body: &'a str, from: &str, to: &str) -> &'a str {
         let start = body
             .find(from)
             .unwrap_or_else(|| panic!("missing `{from}`"));
@@ -1506,6 +1507,171 @@ mod tests {
         );
     }
 
+    /// The pause between groups of the apply skill, as rendered, flattened.
+    fn apply_pause() -> String {
+        let body = body("apply");
+        flat(section(
+            &body,
+            "**The pause between groups.**",
+            "**When the `developer` has a model**",
+        ))
+    }
+
+    fn assert_contains_all(text: &str, needles: &[&str]) {
+        for needle in needles {
+            assert!(text.contains(needle), "missing {needle}: {text}");
+        }
+    }
+
+    #[test]
+    fn apply_pauses_after_a_group_without_committing() {
+        let skill = body("apply");
+        let resolve_step = flat(section(&skill, "### 1. Resolve", "### 2. Read"));
+        assert!(
+            resolve_step.contains("Keep `apply.pause` from the same JSON"),
+            "{resolve_step}"
+        );
+        let pause = apply_pause();
+        assert_contains_all(
+            &pause,
+            &[
+                "The pause applies when `apply.pause` is `group` or absent",
+                "once you have checked the last task of a group while a later group still has unchecked tasks, stop before the next task",
+                "say which group is done, and how many groups and tasks remain",
+                "propose a commit message for the group",
+                "Run no git command that writes — no `git add`, no `git commit`",
+                "recommend continuing in a fresh session",
+                "Then wait for the user.",
+            ],
+        );
+        assert!(plain_request_before(
+            &skill,
+            &["recommend continuing in a fresh session", "last line"],
+            "/compagnon-apply <name>"
+        ));
+        let guardrails = flat(skill.split("## Guardrails").nth(1).unwrap_or_default());
+        assert!(
+            guardrails.contains("it never runs `git add` or `git commit`"),
+            "{guardrails}"
+        );
+    }
+
+    #[test]
+    fn apply_does_not_pause_in_a_run_without_a_user_or_with_pause_none() {
+        let skill = body("apply");
+        let resolve_step = flat(section(&skill, "### 1. Resolve", "### 2. Read"));
+        assert!(
+            resolve_step.contains("`none` means it does not"),
+            "{resolve_step}"
+        );
+        assert_contains_all(
+            &apply_pause(),
+            &[
+                "in a run without a user — a session told to ask no question, such as an evaluation run — never pause, whatever `apply.pause` says, and go on with the next group",
+                "A `tasks.md` with a single group, or with no group heading, never pauses.",
+                "A group whose tasks were all checked before this run started does not cause a pause",
+            ],
+        );
+    }
+
+    #[test]
+    fn apply_resumes_at_the_first_unchecked_task_and_reviews_only_at_the_end() {
+        assert_contains_all(
+            &apply_pause(),
+            &[
+                "resumes at the first unchecked task",
+                "The pause runs neither the review (step 5) nor the summary (step 6): they run once, when every task is checked",
+            ],
+        );
+    }
+
+    #[test]
+    fn apply_does_not_pause_on_a_group_stopped_by_a_blocker() {
+        assert!(
+            apply_pause().contains(
+                "a group stopped by an ambiguity or a blocker is not finished: step 4 applies, not the pause"
+            ),
+            "{}",
+            apply_pause()
+        );
+    }
+
+    #[test]
+    fn apply_final_review_and_summary_cover_every_group() {
+        let body = flat(&body("apply"));
+        assert_contains_all(
+            &body,
+            &[
+                "its diff against the default branch, which holds the groups committed on the change's branch as well as the uncommitted work",
+                "number of tasks done, counted from the boxes checked in `tasks.md` — every group, whichever session implemented it",
+            ],
+        );
+        assert!(
+            apply_pause()
+                .contains("cover every group of the change, whichever session implemented it"),
+            "{}",
+            apply_pause()
+        );
+    }
+
+    #[test]
+    fn apply_pause_recommends_a_branch_on_the_default_branch() {
+        assert!(
+            apply_pause().contains(
+                "when the current branch is the repository's default branch, recommend creating a branch for the change before committing"
+            ),
+            "{}",
+            apply_pause()
+        );
+    }
+
+    #[test]
+    fn apply_pause_lists_uncommitted_work_of_earlier_groups() {
+        assert_contains_all(
+            &apply_pause(),
+            &[
+                "list the uncommitted files",
+                "When an earlier group was not committed, say that the list also holds that group's work, and make the message cover every uncommitted group",
+            ],
+        );
+    }
+
+    #[test]
+    fn apply_hands_one_group_at_a_time_to_the_developer_model() {
+        assert_contains_all(
+            &implement_step(),
+            &[
+                "(when the pause applies, the current group's tasks only, telling it to stop after the group's last task, otherwise every remaining task)",
+                "when the pause applies and the sub-agent has checked the last task of its group, pause as above, without starting a sub-agent for the next group",
+            ],
+        );
+    }
+
+    #[test]
+    fn apply_restarts_the_developer_on_the_rest_of_the_group_after_a_stop() {
+        assert!(
+            implement_step().contains(
+                "start a new sub-agent on the same model for the remaining tasks, with that answer — when the pause applies, the rest of the current group only"
+            ),
+            "{}",
+            implement_step()
+        );
+    }
+
+    #[test]
+    fn propose_recommends_a_fresh_session_for_the_implementation() {
+        let propose = body("propose");
+        let output = flat(section(&propose, "## Output", "## Guardrails"));
+        let advice = output
+            .find("the advice to implement in a fresh session")
+            .expect("the fresh-session advice");
+        assert!(
+            output.contains("the plan is saved in the change's folder"),
+            "{output}"
+        );
+        assert!(advice < output.find("Review them.").unwrap(), "{output}");
+    }
+
     #[test]
     fn the_apply_skill_falls_back_after_two_failures() {
         let step = implement_step();
@@ -1549,6 +1715,7 @@ mod tests {
 /// their text, run without a model.
 #[cfg(test)]
 mod plain_words {
+    use super::tests::{flat, section};
     use super::*;
 
     /// The skills whose next steps lead with a plain request: the eight of
@@ -1637,7 +1804,7 @@ mod plain_words {
 
     /// Whether a paragraph of `body` holding every one of `markers` gives a
     /// quoted plain request before `command`, which it names as a shortcut.
-    fn plain_request_before(body: &str, markers: &[&str], command: &str) -> bool {
+    pub(super) fn plain_request_before(body: &str, markers: &[&str], command: &str) -> bool {
         body.split("\n\n").any(|paragraph| {
             let flat = paragraph.split_whitespace().collect::<Vec<_>>().join(" ");
             let Some(at) = flat.find(command) else {
@@ -1650,7 +1817,7 @@ mod plain_words {
     }
 
     /// A skill as installed, without its frontmatter.
-    fn body(id: &str) -> String {
+    pub(super) fn body(id: &str) -> String {
         let rendered = crate::claude::ClaudeCode::render(
             find(id).unwrap(),
             "0.6.0",
@@ -1732,6 +1899,179 @@ mod plain_words {
                 super::tests::flat(&body(id)).contains("the last line holds one quoted request"),
                 "{id}"
             );
+        }
+    }
+
+    /// The size check of `propose`, as rendered, whitespace collapsed.
+    fn size_check() -> String {
+        flat(section(
+            &body("propose"),
+            "**f. The size check",
+            "### 5. Loop",
+        ))
+    }
+
+    #[test]
+    fn propose_goes_on_without_a_size_item_when_within_the_limits() {
+        let check = size_check();
+        assert!(
+            check.contains("Every estimate within its limit → go on, and say nothing about size."),
+            "{check}"
+        );
+        let output = flat(section(&body("propose"), "## Output", "## Guardrails"));
+        assert!(
+            output.contains("the size, only when it exceeds a limit"),
+            "{output}"
+        );
+        assert!(output.contains("write no size line"), "{output}");
+    }
+
+    #[test]
+    fn propose_says_nothing_about_size_within_the_limits() {
+        let output = flat(section(&body("propose"), "## Output", "## Guardrails"));
+        for needle in [
+            "in a run without a user, only each estimate or measure that exceeds its limit, with that limit",
+            "When every estimate and measure is within its limit, with or without a user, write no size line — not the size, not the limits, not that it is within them",
+            "At most, once `tasks.md` is written, say into how many groups of tasks the work is split",
+        ] {
+            assert!(output.contains(needle), "missing {needle}: {output}");
+        }
+    }
+
+    #[test]
+    fn propose_checks_no_size_when_the_schema_sets_no_limit() {
+        let check = size_check();
+        for needle in [
+            "the limits the change's schema declares under `fits:`",
+            "A size whose limit is `null` is not compared.",
+            "When `size.limits` is `null`, the schema sets no limit: skip this check and the measured size check below, and say nothing about size.",
+        ] {
+            assert!(check.contains(needle), "missing {needle}: {check}");
+        }
+    }
+
+    #[test]
+    fn propose_estimates_the_size_after_the_proposal_and_before_the_specs() {
+        let check = size_check();
+        for needle in [
+            "Right after the proposal, before the specs",
+            "the scenarios its delta specs will hold",
+            "the groups of tasks of its `tasks.md`",
+            "the files of the project its implementation will touch",
+            "`size.limits` in `compagnon status --change \"<name>\" --json`",
+            "stop before writing the specs",
+            "when that JSON has no `size`, as from a Compagnon older than 0.8, with 60 scenarios, 10 groups and 40 files",
+        ] {
+            assert!(check.contains(needle), "missing {needle}: {check}");
+        }
+        let propose = body("propose");
+        let step4 = section(&propose, "### 4. Create each artifact", "### 5. Loop");
+        assert!(
+            step4
+                .find("**Special case: the proposal's `## Domains`.**")
+                .unwrap()
+                < step4.find("**f. The size check").unwrap(),
+            "the size check comes after the proposal is written"
+        );
+    }
+
+    #[test]
+    fn propose_offers_a_split_with_a_plain_request_on_the_last_line() {
+        let check = size_check();
+        for needle in [
+            "give each estimate that exceeds its limit, with the limit",
+            "propose a split into two or more parts, in the order to build them",
+            "its scope in one or two sentences and its estimated size",
+            "The first part is the current change, under its name",
+            "each later part gets a new kebab-case name",
+            "Name keeping the change whole as the other choice",
+            "end on the plain request, quoted, alone on the last line, such as \"split the change as proposed\"",
+        ] {
+            assert!(check.contains(needle), "missing {needle}: {check}");
+        }
+        assert!(!check.contains("/compagnon-"), "{check}");
+    }
+
+    #[test]
+    fn propose_stops_when_any_one_estimate_exceeds_its_limit() {
+        let check = size_check();
+        assert!(
+            check.contains(
+                "At least one estimate exceeds its limit → stop before writing the specs."
+            ),
+            "{check}"
+        );
+    }
+
+    #[test]
+    fn propose_split_narrows_the_proposal_and_creates_no_other_change() {
+        let check = size_check();
+        for needle in [
+            "rewrite the proposal so that the current change covers the first part only",
+            "list the other parts under its Impact as later changes, each with its name and scope",
+            "go on with the plan of the first part",
+            "Create no other change",
+        ] {
+            assert!(check.contains(needle), "missing {needle}: {check}");
+        }
+        let guardrails = flat(section(&body("propose"), "## Guardrails", "**Jira MCP"));
+        assert!(
+            guardrails.contains("a split creates no other change"),
+            "{guardrails}"
+        );
+    }
+
+    #[test]
+    fn propose_kept_whole_is_said_in_the_summary_and_not_under_to_decide() {
+        let check = size_check();
+        assert!(
+            check.contains("When the user keeps the change whole, go on with the whole plan"),
+            "{check}"
+        );
+        let output = flat(section(&body("propose"), "## Output", "## Guardrails"));
+        assert!(
+            output.contains("\"kept whole above its limits\""),
+            "{output}"
+        );
+        assert!(
+            output.contains("each measured size over its limit that the user did not keep whole"),
+            "{output}"
+        );
+    }
+
+    #[test]
+    fn propose_does_not_stop_on_size_in_a_run_without_a_user() {
+        let check = size_check();
+        for needle in [
+            "In a run without a user — a session told to ask no question, such as an evaluation run — never stop on size",
+            "write the plan whole",
+            "report in the summary each estimate that exceeds its limit",
+        ] {
+            assert!(check.contains(needle), "missing {needle}: {check}");
+        }
+        let guardrails = flat(section(&body("propose"), "## Guardrails", "**Jira MCP"));
+        assert!(
+            guardrails.contains("never in a run without a user"),
+            "{guardrails}"
+        );
+    }
+
+    #[test]
+    fn propose_reports_a_measured_size_over_its_limit_under_to_decide() {
+        let propose = body("propose");
+        let step5 = flat(section(
+            &propose,
+            "### 5. Loop",
+            "### 6. Check traceability",
+        ));
+        for needle in [
+            "Once `tasks.md` is written, read `size.measured` and `size.over`",
+            "that the user did not keep whole goes under **To decide**",
+            "the split you would suggest",
+            "not a second stop",
+            "Without `size` in that JSON, or with `size.limits` `null`, skip this check.",
+        ] {
+            assert!(step5.contains(needle), "missing {needle}: {step5}");
         }
     }
 

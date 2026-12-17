@@ -1,12 +1,12 @@
 ---
 name: compagnon-apply
-description: "Implement the tasks of an already planned compagnon change: read tasks.md, work through each unchecked box in order, checking them off along the way. Modifies project code. Does not modify other changes, does not archive and does not sync — those steps stay explicit on the user's side."
+description: "Implement the tasks of an already planned compagnon change: read tasks.md, work through each unchecked box in order, checking them off along the way. Modifies project code. Does not modify other changes, does not archive and does not sync — those steps stay explicit on the user's side. Use for requests like \"the plan is good, implement it\", \"carry out the tasks of add-dark-mode\", « le plan me va, réalise la modification », « réalise les tâches de add-dark-mode »."
 allowed-tools: "Bash(compagnon:*), Read, Write, Edit, Glob, Grep, Bash, Agent"
 license: MIT
 metadata:
   generator: compagnon
   version: "0.7.0"
-  checksum: "6357f7bfd390fd102420fb76449e550584fadf26a2c3798e27e48d3171e81fb7"
+  checksum: "d8d8bfeb140bcadcb1d0d849f15cec1478cf185a26607f77ed297468bfc0745a"
 ---
 
 Implement the tasks of a compagnon change — work through each `- [ ]` box in
@@ -19,6 +19,25 @@ change, it does not archive, it does not sync. Those are explicit next
 steps, for the user to request.
 
 ---
+
+## Suggesting the next step
+
+Whenever you tell the user what to do next — the step after this one, the
+way out of a refusal, the fix for a problem you report — give first the
+words to say to you, in plain language and in the language the user writes
+in, then the command in parentheses as a shortcut: say “archive it”
+(shortcut: `/compagnon-archive`). The quoted requests below are written in
+English: say them in the user's language. In French, use French words:
+« modification » (not change), « compétence » (not skill), « spécification »
+(not spec), « déroulé » (not workflow) — say « réalise la modification »,
+not « applique le change ». Never present a command as the
+only way, and never drop the command a reply below names: it stays, as the
+shortcut.
+
+When your reply ends with a next step, end it on that step alone: the last
+line holds one quoted request with its shortcut — one request, never a
+list of options — so that the user can send it as it is. Name any other
+choice before that last line.
 
 ## Input
 
@@ -52,7 +71,8 @@ compagnon list
 - A single active change → use it.
 - Several active changes → ask the user which one, listing the names. Do
   not guess.
-- No active change → say so, and suggest `/compagnon-propose` to create one.
+- No active change → say so, and suggest describing the change to plan,
+  say “plan <what you want to build>” (shortcut: `/compagnon-propose`).
 
 Then check the planning:
 
@@ -78,8 +98,13 @@ In the first two cases, ask one question with two answers:
 
 Never ask again during this action, and never in the middle of it.
 
+Keep `apply.pause` from the same JSON: `group`, or no `apply` at all,
+means the pause between groups of step 3 applies; `none` means it does
+not.
+
 If `isPlanningComplete` is `false`, stop: planning is not ready. Say which
-artifacts are missing and suggest `/compagnon-propose` or editing by hand.
+artifacts are missing and suggest finishing the plan, say “finish the plan
+of <name>” (shortcut: `/compagnon-propose`), or editing it by hand.
 Implement nothing.
 
 ### 2. Read the tasks
@@ -104,12 +129,51 @@ Ask for the roles of this step once, before the first task: the
 developer's criteria apply to every task. The project's `rules` and
 `context` come from `compagnon instructions tasks --change "<name>" --json`.
 
+**The pause between groups.** A group is the tasks under one `## N. …`
+heading. The pause applies when `apply.pause` is `group` or absent, and
+the run has a user: in a run without a user — a session told to ask no
+question, such as an evaluation run — never pause, whatever
+`apply.pause` says, and go on with the next group. A `tasks.md` with a
+single group, or with no group heading, never pauses.
+
+When the pause applies, once you have checked the last task of a group
+while a later group still has unchecked tasks, stop before the next
+task. A group whose tasks were all checked before this run started does
+not cause a pause, and a group stopped by an ambiguity or a blocker is
+not finished: step 4 applies, not the pause. At the pause, in the user's
+language:
+
+- say which group is done, and how many groups and tasks remain;
+- summarize what the group produced, in a few lines, and how to see it:
+  the test or command to run, or what to look at;
+- list the uncommitted files (`git status --short`) and propose a commit
+  message for the group. Run no git command that writes — no `git add`,
+  no `git commit`: the user commits. When an earlier group was not
+  committed, say that the list also holds that group's work, and make the
+  message cover every uncommitted group;
+- when the current branch is the repository's default branch, recommend
+  creating a branch for the change before committing, so that the final
+  review still sees every group;
+- recommend continuing in a fresh session — a new session, or the
+  conversation cleared: the change's state is in `tasks.md` and
+  `review.md`, and a fresh session reads only what the next group needs;
+- end on the request to continue, alone on the last line: say “continue
+  the change <name>” (shortcut: `/compagnon-apply <name>`).
+
+Then wait for the user. Continuing, in this session or a new one,
+resumes at the first unchecked task. The pause runs neither the review
+(step 5) nor the summary (step 6): they run once, when every task is
+checked, and cover every group of the change, whichever session
+implemented it.
+
 **When the `developer` has a model** — `model` is not `null` in
 `compagnon roles --at code.implement --change "<name>" --json` — do not
 implement the tasks yourself: hand them to one sub-agent started with
 the `Agent` tool on that model. Its brief holds the change's name; the
 path of this skill, whose steps 2 to 4 it follows and no other; the
-developer's criteria; the project's `rules` and `context` for the tasks;
+tasks to implement (when the pause applies, the current group's tasks
+only, telling it to stop after the group's last task, otherwise every
+remaining task); the developer's criteria; the project's `rules` and `context` for the tasks;
 and any instruction you run under yourself, such as a run without a
 user. It answers with the tasks it checked and, if it stopped, the task
 with the interpretations or the blocker. Then:
@@ -118,7 +182,8 @@ with the interpretations or the blocker. Then:
 - if it stopped, relay the stop as step 4 says; once the user answers —
   or, in a run without a user, once you have made the most reasonable
   assumption — start a new sub-agent on the same model for the remaining
-  tasks, with that answer. Never implement a task yourself while the
+  tasks, with that answer — when the pause applies, the rest of the
+  current group only. Never implement a task yourself while the
   developer has a model, but in the fallback below;
 - a sub-agent **fails** when the platform cannot start it or stops it,
   or when its answer reports neither checked tasks nor a stop — a
@@ -127,6 +192,9 @@ with the interpretations or the blocker. Then:
   unchecked task; after a second failure, implement the remaining tasks
   yourself as below, and say in the summary that the developer's model
   could not be used;
+- when the pause applies and the sub-agent has checked the last task of
+  its group, pause as above, without starting a sub-agent for the next
+  group;
 - once every task is checked, go on to step 5: the review and the
   summary stay yours.
 
@@ -147,7 +215,8 @@ tasks from other changes read earlier; avoid it. Use the full old line as
 the anchor.
 
 **f. Brief feedback to the user.** "✓ X.Y — <what it produced, in one
-line>". Move on to the next one.
+line>". Move on to the next one, or pause, as above, after the last task
+of a group.
 
 ### 4. Stop on ambiguity or blocker
 
@@ -172,7 +241,8 @@ processed until the obstacle is cleared.
 ### 5. Review the change — `code.review`
 
 When every box is checked, re-read only the code this change added or
-modified — its diff — with every role returned, each along its criteria
+modified — its diff against the default branch, which holds the groups
+committed on the change's branch as well as the uncommitted work — with every role returned, each along its criteria
 and knowledge: the newcomer, as a developer joining the project who has
 seen neither the plan nor this conversation; and the experts the
 proposal's `## Domains` activates, asking whether the implementation
@@ -397,7 +467,8 @@ failure instead of the summary below: the change is not done.
 
 Otherwise, summarize:
 
-- number of tasks done,
+- number of tasks done, counted from the boxes checked in `tasks.md` —
+  every group, whichever session implemented it,
 - main files touched (one line),
 - the defects the experts fixed in step 5, one line each,
 - **Review notes** — from the record's `code.review` findings reported to
@@ -411,8 +482,9 @@ Otherwise, summarize:
 - **To decide** — from step 5: what only the user can decide, the
   suggested domains still `unticked` included, or "Nothing to decide".
   `compagnon archive` refuses while a `high` finding is `open` or `disputed`,
-- "The change is ready to be archived. Run `/compagnon-archive` or
-  `compagnon archive` as the next step."
+- "The change is ready to be archived. Once you have reviewed it, say
+  “archive the change” (shortcut: `/compagnon-archive`, or
+  `compagnon archive` in a terminal)."
 
 **Do not archive yourself.** The user must review first.
 
@@ -446,6 +518,8 @@ A final summary, as described in step 6.
 
 ## Guardrails
 
+- **No git write**: at the pause as anywhere else, this workflow proposes
+  a commit message; it never runs `git add` or `git commit`.
 - **Change boundary**: do not modify any file of another active or
   archived change. If a task forces you to touch another change, that is a
   sign the current change is poorly scoped — stop and ask.

@@ -309,6 +309,9 @@ signalée par `compagnon validate` comme une erreur de la modification (`unknown
 Les artefacts d'un `schema.yaml` peuvent déclarer leur [rôle](../roles.md)
 comme une donnée, sous `role:` — voir
 [Schémas personnalisés](../guides/custom-schemas.md#déclarer-les-rôles-des-artefacts).
+Un schéma peut déclarer la taille des modifications qu'il accepte, sous
+`fits:` — voir
+[Schémas personnalisés](../guides/custom-schemas.md#déclarer-la-taille-quun-schéma-accepte).
 Une clé d'un schéma de projet que Compagnon ne connaît pas, à tout niveau, est
 ignorée avec un avertissement `schema_unknown_key` qui nomme la clé et sa
 ligne.
@@ -637,6 +640,7 @@ peuvent être reformulés d'une version à l'autre ; les codes, non.
 | `delta_section_empty` | avertissement | Une section de delta ne comporte aucune entrée : rien n'en est fusionné |
 | `decision_unsealed` | avertissement | Une décision locale acceptée ou remplacée n'a pas de sceau |
 | `unknown_config_key` | avertissement | `_compagnon/config.yaml` contient une clé de premier niveau ou de `mcp` que ce Compagnon ne connaît pas — voir [Clés inconnues](configuration.md#clés-inconnues) |
+| `unknown_config_value` | avertissement | `_compagnon/config.yaml` donne à `apply.pause` une valeur que ce Compagnon ne connaît pas ; `group` s'applique — voir [apply](configuration.md#apply) |
 | `decision_orphan_seal` | avertissement | Un sceau ne correspond à aucune décision |
 | `decision_supersedes_unknown` | avertissement | `supersedes` désigne une décision inconnue |
 | `decision_id_collision` | avertissement | Une décision locale et une décision héritée partagent un identifiant |

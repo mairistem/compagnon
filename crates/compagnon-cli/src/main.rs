@@ -900,7 +900,9 @@ fn run(cli: Cli) -> i32 {
                         &outcome.change_root,
                         &outcome.warnings,
                     )
-                    .with_update(outcome.update.as_ref(), outcome.requirement.as_ref()),
+                    .with_update(outcome.update.as_ref(), outcome.requirement.as_ref())
+                    .with_apply_pause(outcome.apply_pause)
+                    .with_size(outcome.size),
                     || render::status(&outcome.status),
                 );
                 if !json {

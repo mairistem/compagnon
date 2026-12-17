@@ -83,9 +83,10 @@ apply:
 | `apply.requires` | oui | Artefacts qui doivent exister avant le début de l'implémentation |
 | `apply.tracks` | oui | Fichier dont les cases à cocher suivent l'avancement de l'implémentation |
 | `apply.instruction` | non | Consignes pour la phase d'implémentation |
+| `fits` | non | La taille des modifications que le schéma accepte — voir [Déclarer la taille qu'un schéma accepte](#déclarer-la-taille-quun-schéma-accepte) |
 
-Une clé inconnue — au premier niveau, dans un artefact, dans `apply` ou dans
-le `role:` d'un artefact — n'est pas rejetée : elle est ignorée avec un
+Une clé inconnue — au premier niveau, dans un artefact, dans `apply`, dans
+`fits` ou dans le `role:` d'un artefact — n'est pas rejetée : elle est ignorée avec un
 avertissement `schema_unknown_key` qui nomme la clé et sa ligne, dans chaque
 commande qui utilise le schéma, et `compagnon validate --strict` échoue dessus.
 Le schéma a peut-être été écrit pour une version plus récente de Compagnon
@@ -132,6 +133,52 @@ Un projet complète les critères sous [`roles:`](../reference/configuration.md#
 avec l'identifiant du rôle ; un rôle d'artefact ne peut pas être désactivé.
 Un artefact sans `role:` n'en a pas, et son `instruction` est utilisée telle
 quelle.
+
+## Déclarer la taille qu'un schéma accepte
+
+Un schéma peut déclarer, sous `fits:`, la taille des modifications pour
+lesquelles il est fait. Une fois la proposition écrite,
+`/compagnon-propose` estime la taille de la modification ; au-delà de
+l'une de ces limites, il s'arrête avant les spécifications et propose de
+découper la modification.
+
+```yaml
+fits:
+  scenarios: 60
+  groups: 10
+  files: 40
+```
+
+| Clé | Signification |
+|---|---|
+| `fits.scenarios` | les scénarios des spécifications delta de la modification |
+| `fits.groups` | les groupes de tâches de son `tasks.md`, les titres `## N. …` |
+| `fits.files` | les fichiers du projet que sa réalisation devrait toucher |
+
+Chaque limite est un nombre entier d'au moins 1. Une limite omise ne fixe
+pas de limite sur cette taille, et un schéma sans `fits:` n'en fixe
+aucune : la compétence ne vérifie pas la taille. Toute autre valeur, ou un
+`fits:` qui n'est pas une table, fait refuser le schéma avec
+`schema_invalid` ; une clé inconnue sous `fits:` produit l'avertissement
+`schema_unknown_key`.
+
+Le schéma intégré `spec-driven` accepte 60 scénarios, 10 groupes et
+40 fichiers. Ces valeurs viennent des 81 modifications archivées de
+Compagnon lui-même : la médiane compte 14 scénarios et 6 groupes, et neuf
+sur dix restent à 54 scénarios et 8 groupes ou moins, si bien qu'environ
+une modification sur dix se serait arrêtée. La limite `files` est une
+hypothèse, de l'ordre de 10 groupes de quelques fichiers chacun : les
+fichiers ne sont connus qu'une fois le code écrit. Pour les changer,
+copiez le schéma intégré dans `_compagnon/schemas/spec-driven/`, avec ses
+modèles, et modifiez son `fits:`.
+
+**Compagnon 0.7 et les versions antérieures ne connaissent pas `fits:`.**
+Elles signalent `schema_unknown_key`, ce qui fait échouer leur
+`compagnon validate --strict`, et ne vérifient pas la taille. Avant de le
+définir dans un schéma de projet, passez `compagnon_version` à `">=0.8"`.
+
+`compagnon status --change <nom> --json` donne les limites du schéma et la
+taille mesurée sous `size`.
 
 ## Utiliser un schéma
 
