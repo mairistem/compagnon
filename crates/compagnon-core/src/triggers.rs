@@ -22,7 +22,7 @@ use crate::parser::ast::Finding;
 
 /// Stable codes of the trigger findings.
 pub mod codes {
-    /// A trigger group of `_compagnon/config.yaml` that cannot be used, or a
+    /// A trigger group of `.compagnon/config.yaml` that cannot be used, or a
     /// key of a group this compagnon does not know (then a warning).
     pub const INVALID_TRIGGER: &str = "invalid_trigger";
     /// A domain the change's diff suggests, neither ticked nor justified
@@ -331,7 +331,8 @@ pub struct AddedLine {
 /// Why a file was left out of some or all triggers.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Skip {
-    /// The planning directory or a compagnon-generated skill: every trigger.
+    /// The planning directory, Compagnon's command files or a former
+    /// compagnon-generated skill: every trigger.
     Planning,
     /// A dependency vendored in the repository: every trigger.
     Vendored,
@@ -404,6 +405,26 @@ const GENERATED_SUFFIXES: &[&str] = &[
 
 const PROSE_EXTENSIONS: &[&str] = &[".md", ".markdown", ".rst", ".txt", ".adoc"];
 
+/// A command file Compagnon renders, under `.claude/commands/compagnon/`:
+/// generated from the workflows, it is planning, not the project's code.
+/// Another command of the project, `.claude/commands/deploy.md`, is not.
+fn is_compagnon_command(segments: &[&str]) -> bool {
+    segments.len() > 3
+        && segments[0] == ".claude"
+        && segments[1] == "commands"
+        && segments[2] == "compagnon"
+}
+
+/// A former skill folder Compagnon rendered, `.claude/skills/compagnon-*/`,
+/// still met in the diff that retires it.
+fn is_former_compagnon_skill(path: &str) -> bool {
+    path.strip_prefix(crate::legacy::SKILLS_DIR)
+        .and_then(|rest| rest.strip_prefix('/'))
+        .is_some_and(|rest| {
+            rest.contains('/') && rest.starts_with(crate::legacy::FORMER_SKILL_PREFIX)
+        })
+}
+
 /// The category a path falls in by its name alone, if any: the noise list
 /// and prose. Binary and size are the file's, see [`skip_of`].
 pub fn classify(path: &str) -> Option<Skip> {
@@ -411,10 +432,8 @@ pub fn classify(path: &str) -> Option<Skip> {
     let (name, dirs) = segments.split_last().unwrap_or((&"", &[]));
     let lower = name.to_ascii_lowercase();
     if segments.first() == Some(&crate::layout::PLANNING_DIR)
-        || (segments.len() > 2
-            && segments[0] == ".claude"
-            && segments[1] == "skills"
-            && segments[2].starts_with("compagnon-"))
+        || is_compagnon_command(&segments)
+        || is_former_compagnon_skill(path)
     {
         return Some(Skip::Planning);
     }
@@ -848,7 +867,7 @@ mod tests {
     fn vendored_and_planning_files_are_skipped() {
         let files = [
             file("vendor/auth/token.go", &[(1, "password")]),
-            file("_compagnon/changes/x/design.md", &[(1, "password")]),
+            file(".compagnon/changes/x/design.md", &[(1, "password")]),
             file(
                 ".claude/skills/compagnon-apply/SKILL.md",
                 &[(1, "password")],
@@ -862,6 +881,31 @@ mod tests {
         assert_eq!(summary.skipped.get("vendored"), Some(&2));
         assert_eq!(summary.skipped.get("planning"), Some(&2));
         assert_eq!(summary.skipped.get("generated"), Some(&2));
+    }
+
+    #[test]
+    fn regenerated_workflow_files_suggest_nothing() {
+        let files = [
+            file(".claude/commands/compagnon/apply.md", &[(1, "password")]),
+            file(
+                ".claude/skills/compagnon-apply/SKILL.md",
+                &[(1, "password")],
+            ),
+        ];
+        let (matches, summary) = evaluate(&files, &triggers(SECURITY));
+        assert!(matches.is_empty(), "{matches:?}");
+        assert_eq!(summary.skipped.get("planning"), Some(&2));
+    }
+
+    #[test]
+    fn another_project_command_is_not_planning() {
+        assert_eq!(classify(".claude/commands/deploy.md"), Some(Skip::Prose));
+        assert_eq!(classify(".claude/commands/compagnon.md"), Some(Skip::Prose));
+        assert_eq!(classify(".claude/skills/compagnon-helper"), None);
+        assert_eq!(
+            classify(".claude/commands/compagnon/propose.md"),
+            Some(Skip::Planning)
+        );
     }
 
     #[test]

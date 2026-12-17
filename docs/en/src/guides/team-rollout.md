@@ -19,7 +19,7 @@ plan in the pull request, on GitHub — see
 
 ## One version for everyone
 
-Set the versions the team accepts in `_compagnon/config.yaml`:
+Set the versions the team accepts in `.compagnon/config.yaml`:
 
 ```yaml
 compagnon_version: ">=0.6, <0.8"
@@ -44,16 +44,45 @@ Run `compagnon init` once, on one machine, and commit what it wrote:
 
 | Path | Why |
 |---|---|
-| `_compagnon/` | the specs, the decisions, the changes and the configuration, including `_compagnon/decisions/seal.yaml` and `_compagnon/compagnon.lock` |
-| `.claude/skills/` | everyone gets the same skills without running `compagnon init` |
+| `.compagnon/` | the specs, the decisions, the changes and the configuration, including `.compagnon/decisions/seal.yaml` and `.compagnon/compagnon.lock` |
+| `.claude/commands/compagnon/` | everyone gets the same skills without running `compagnon init` |
 | `CLAUDE.md` | tells Claude Code, in every session, to plan before changing behavior |
 | `.github/workflows/compagnon.yml` | the check on every push and pull request (GitHub) |
 | the pull request template (`.github/PULL_REQUEST_TEMPLATE.md` or yours) | the line where the developer names the change (GitHub) |
 
 After upgrading Compagnon, `compagnon update` refreshes the skills, the
 managed sections and the workflow's pinned version: commit the result too.
-See [Should I save `_compagnon/` and `.claude/skills/` in the project's
-history?](../faq.md#should-i-save-_compagnon-and-claudeskills-in-the-projects-history-commit-them) in the FAQ.
+See [Should I save `.compagnon/` and `.claude/commands/compagnon/` in the project's
+history?](../faq.md#should-i-save-compagnon-and-claudecommandscompagnon-in-the-projects-history-commit-them) in the FAQ.
+
+### Moving to the `/compagnon:` commands
+
+Since Compagnon 0.8, the skills are commands typed `/compagnon:propose`,
+`/compagnon:apply`… — with a colon, where they used to take a dash — written
+to `.claude/commands/compagnon/` instead of `.claude/skills/compagnon-*/`.
+
+1. Have everyone on the project upgrade (`compagnon self-update`) first:
+   a Compagnon older than 0.8 that runs `compagnon update` writes the
+   former skills back, next to the commands. Run inside the project,
+   `compagnon self-update` already runs the new `compagnon update` there:
+   it does step 2, and names the former skills it kept
+   (`former_skills_kept`).
+2. Run `compagnon update` once. It writes the commands and removes the
+   former skill folders it generated. A former skill you edited by hand,
+   or a folder holding another file, stays and is named in the output
+   (`former_skills_kept`): carry your edits over, then delete it, or run
+   `compagnon update --force`.
+3. Commit the result in one commit, so that an older `update` shows up as
+   a visible change.
+
+Once the release is out, you can raise `compagnon_version` to `">=0.8"`:
+an older Compagnon then refuses `validate`, `sync` and `archive`, which
+prompts the upgrade. It does not stop an older `compagnon update`.
+
+To go back: lower `compagnon_version` again, reinstall the previous
+release, run `compagnon update --force` (it writes the former skills and
+the former `CLAUDE.md` section), and delete `.claude/commands/compagnon/`
+by hand.
 
 ## The check that blocks a pull request
 
@@ -88,21 +117,21 @@ in your team that person should be. A policy that works:
 
 This is a suggestion, not something Compagnon enforces: it is your site's
 rules — required approvals, a `CODEOWNERS` file naming who must approve
-`_compagnon/changes/` or `_compagnon/decisions/` — that make it binding.
+`.compagnon/changes/` or `.compagnon/decisions/` — that make it binding.
 The [roles page](../roles.md#where-you-decide) lists every point where
 Compagnon hands over.
 
 If your team uses Claude Ship, two rules keep these approvals with people:
 
-- **Claude Approvals never approves a change to `_compagnon/changes/` or
-  `_compagnon/decisions/`**: a person approves the plan and the decisions.
+- **Claude Approvals never approves a change to `.compagnon/changes/` or
+  `.compagnon/decisions/`**: a person approves the plan and the decisions.
   This holds only when branch protection requires a code owner's approval,
   dismisses stale approvals when new commits are pushed, and the Claude
   app is not a code owner of those paths.
 - **PR Steward never edits a change's `review.md`, the plan or the specs.**
   Nothing on GitHub enforces this: `CODEOWNERS` decides whose approval a
   pull request needs, not who may push to it. A person therefore checks
-  every PR Steward push that touches `_compagnon/`. The order to follow is
+  every PR Steward push that touches `.compagnon/`. The order to follow is
   in [Building and filing away](build-and-file.md#following-with-claude-ship).
 
 ## The review roles
@@ -110,7 +139,7 @@ If your team uses Claude Ship, two rules keep these approvals with people:
 Before a person reads the plan or the code, Compagnon's reviewing roles
 have challenged it, and their findings are in the change's `review.md`.
 Which roles run, with which criteria and in which mode, is set for the
-whole team in `_compagnon/config.yaml` — see [Roles](../roles.md).
+whole team in `.compagnon/config.yaml` — see [Roles](../roles.md).
 
 ## What compagnon init writes
 
@@ -126,18 +155,18 @@ behavior without a compagnon change:
 
 This repository follows spec-driven development with compagnon.
 
-- `_compagnon/specs/` describes the current behavior and is authoritative.
-- `_compagnon/decisions/` holds accepted architecture decisions: follow them, do not re-debate them.
-- For any change of behavior, start with `/compagnon-propose`, then implement it with `/compagnon-apply`. Do not modify behavior without a compagnon change.
+- `.compagnon/specs/` describes the current behavior and is authoritative.
+- `.compagnon/decisions/` holds accepted architecture decisions: follow them, do not re-debate them.
+- For any change of behavior, start with `/compagnon:propose`, then implement it with `/compagnon:apply`. Do not modify behavior without a compagnon change.
 - Trivial fixes (typos, documentation wording) are exempt.
 - Run `compagnon validate` before committing.
 
-Installed skills: `/compagnon-propose`, `/compagnon-explore`, `/compagnon-onboard`, `/compagnon-apply`, `/compagnon-sync`, `/compagnon-archive`, `/compagnon-update`, `/compagnon-configure`.
+Installed skills: `/compagnon:propose`, `/compagnon:explore`, `/compagnon:onboard`, `/compagnon:apply`, `/compagnon:sync`, `/compagnon:archive`, `/compagnon:update`, `/compagnon:configure`.
 <!-- compagnon:end -->
 ```
 
 The section is in English whatever the `language:` of the project: it is
-written for the agent. When `/compagnon-apply` is not installed, it asks to
+written for the agent. When `/compagnon:apply` is not installed, it asks to
 implement by following the change's `tasks.md` instead.
 
 ### CI workflow
@@ -190,7 +219,7 @@ first `pull_request_template.md` found in `.github/`, the project root or
 <!-- compagnon:begin — managed by compagnon; `compagnon update` rewrites this block, edit outside it -->
 ## compagnon
 
-- compagnon change: <!-- folder under `_compagnon/changes/`, or "trivial fix, no change" -->
+- compagnon change: <!-- folder under `.compagnon/changes/`, or "trivial fix, no change" -->
 - [ ] `compagnon validate --strict` passes.
 <!-- compagnon:end -->
 ```
@@ -249,18 +278,18 @@ compagnon doctor
 compagnon doctor — /home/you/acme-app
 
 Configuration
-  ✗ config.rules     no rules: in _compagnon/config.yaml
-      fix: /compagnon-configure
+  ✗ config.rules     no rules: in .compagnon/config.yaml
+      fix: /compagnon:configure
   ✓ config.language  language: is set
-  ✓ config.keys      no unknown key in _compagnon/config.yaml
+  ✓ config.keys      no unknown key in .compagnon/config.yaml
   ✓ config.roles     active roles: analyst, investigator, product, qa, architect, lead, tracer, skeptic, developer, newcomer; on domain: security (security), privacy (personal-data), accessibility (user-interface), performance (performance), ops (operations), migration (migration); disabled: none
   ✓ skills           8 skill(s) installed and current
   ✓ sources          no inherited git source
   ✓ compagnon_version    no newer compagnon release known
 
 Planning
-  ✗ specs            no main spec in _compagnon/specs/
-      fix: /compagnon-propose <a change> — documenting existing behavior is planned work too
+  ✗ specs            no main spec in .compagnon/specs/
+      fix: /compagnon:propose <a change> — documenting existing behavior is planned work too
   ! decisions        no accepted decision (not every project needs one)
       fix: compagnon decision new "<title>"
   ✓ validate         compagnon validate reports no issue
@@ -285,12 +314,12 @@ the running Compagnon does not satisfy the project's
 warning when the update cache knows a newer release; the fix is
 `compagnon self-update`, or `compagnon self-update --version <X.Y.Z>` when the running
 Compagnon is newer than the requirement allows. The `config.keys` check warns
-about keys of `_compagnon/config.yaml` this Compagnon does not know — see
+about keys of `.compagnon/config.yaml` this Compagnon does not know — see
 [Unknown keys](../reference/configuration.md#unknown-keys). The full list of checks is in the
 [CLI reference](../reference/cli.md#compagnon-doctor).
 
 `compagnon init` and `compagnon status` end with a one-line hint when something is
-missing, and `/compagnon-onboard` lists the missing items with their fix.
+missing, and `/compagnon:onboard` lists the missing items with their fix.
 
 In CI, `compagnon doctor --strict` exits with status `1` when a check is missing;
 warnings never fail. `compagnon doctor --json` gives the same report to scripts,

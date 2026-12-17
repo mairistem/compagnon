@@ -13,14 +13,14 @@ substituted for `{{REVIEW_RECORD}}` by `compagnon-agents::claude::render`.
 
 A skill's `allowed-tools` is a static string of the catalog
 (`compagnon-agents::workflows::CATALOG`), with one placeholder,
-`{{JIRA_MCP_TOOL}}`, substituted from `_compagnon/config.yaml.mcp.jira_tool`
+`{{JIRA_MCP_TOOL}}`, substituted from `.compagnon/config.yaml.mcp.jira_tool`
 through `RenderCtx` (`substitute_jira_mcp`: the placeholder and its
 leading comma vanish when unset). `plan_skills` preserves a skill whose
 version stamp is current but whose content differs from the rendering:
 it treats it as edited by hand. `compagnon doctor`'s `skills` check only
 compares version stamps (`SkillState`).
 
-`_compagnon/config.yaml` is read by `compagnon-engine::config::load` into
+`.compagnon/config.yaml` is read by `compagnon-engine::config::load` into
 `ProjectConfig`: unknown top-level and `mcp` keys warn
 (`unknown_config_key`), invalid values of known keys fail
 (`invalid_compagnon_version` has its own stable code). `change.yaml`
@@ -96,7 +96,7 @@ number of roles for every user, unmeasured).
 
 ### Decision: compagnon's own repository sets `mode: isolated`
 
-compagnon is developed with compagnon, and its own `_compagnon/config.yaml` exists
+compagnon is developed with compagnon, and its own `.compagnon/config.yaml` exists
 to try formats and workflows on real changes. Its changes routinely
 activate several reviewers (the skeptic or the newcomer, `migration` for
 the JSON contract, often `security`), which is where isolation and the
@@ -112,7 +112,7 @@ procedure would rot untested).
 ### Decision: The mode lives under `review:`, project then change
 
 ```yaml
-# _compagnon/config.yaml, or a change's change.yaml
+# .compagnon/config.yaml, or a change's change.yaml
 review:
   mode: isolated   # inline (default) | isolated
 ```
@@ -185,7 +185,7 @@ tokenizer, model-specific).
 
 ### Decision: The skills dispatch sub-agents; compagnon only renders the permission
 
-> Promoted to ADR **0007** — see `_compagnon/decisions/0007-the-skills-dispatch-sub-agents-compagnon-only-renders-the-permission.md`.
+> Promoted to ADR **0007** — see `.compagnon/decisions/0007-the-skills-dispatch-sub-agents-compagnon-only-renders-the-permission.md`.
 
 ### Decision: The meeting merges by place and fix, credits with `raised_by`
 

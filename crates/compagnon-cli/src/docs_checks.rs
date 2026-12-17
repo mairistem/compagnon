@@ -11,14 +11,14 @@ const SHELL_LANGS: &[&str] = &["bash", "sh", "shell", "console", "powershell", "
 
 /// The skills, as their commands name them.
 pub const SKILLS: [&str; 8] = [
-    "compagnon-propose",
-    "compagnon-explore",
-    "compagnon-onboard",
-    "compagnon-configure",
-    "compagnon-apply",
-    "compagnon-update",
-    "compagnon-sync",
-    "compagnon-archive",
+    "compagnon:propose",
+    "compagnon:explore",
+    "compagnon:onboard",
+    "compagnon:configure",
+    "compagnon:apply",
+    "compagnon:update",
+    "compagnon:sync",
+    "compagnon:archive",
 ];
 
 /// One line of a chapter with what surrounds it: inside a fenced block
@@ -633,12 +633,94 @@ pub fn without_figures(md: &str) -> String {
     out
 }
 
-/// The chapters allowed to name GitLab: they describe literally what
-/// `compagnon init` prints on a GitLab repository.
-pub const GITLAB_EXCEPTIONS: [&str; 2] = ["reference/cli.md", "reference/json-output.md"];
+/// The former, visible planning folder, which the documentation names only
+/// in the `compagnon migrate` section of the command-line reference.
+pub const FORMER_FOLDER: &str = compagnon_core::layout::FORMER_PLANNING_DIRS[0];
+
+/// The lines naming the former planning folder — `_compagnon/`, as a
+/// folder: not inside an identifier such as `no_compagnon_root`, nor the
+/// zsh completion file `_compagnon`.
+pub fn former_folder_mentions(text: &str) -> Vec<String> {
+    let word = |c: char| c.is_ascii_alphanumeric() || c == '_';
+    let folder = format!("{FORMER_FOLDER}/");
+    text.lines()
+        .filter(|line| {
+            line.match_indices(&folder)
+                .any(|(at, _)| !line[..at].chars().next_back().is_some_and(word))
+        })
+        .map(|line| line.trim().to_string())
+        .collect()
+}
+
+/// The byte range of the command-line reference's `### compagnon migrate`
+/// section, up to the next `## ` or `### ` heading.
+fn migrate_section(md: &str) -> Option<std::ops::Range<usize>> {
+    let start = md.find("### compagnon migrate\n")?;
+    let after = start + 1;
+    let end = ["\n## ", "\n### "]
+        .iter()
+        .filter_map(|h| md[after..].find(h))
+        .min()
+        .map_or(md.len(), |e| after + e + 1);
+    Some(start..end)
+}
+
+/// `md` without its `### compagnon migrate` section: the one place the
+/// former folder is named, to describe the move.
+pub fn without_migrate_section(md: &str) -> String {
+    match migrate_section(md) {
+        Some(range) => format!("{}{}", &md[..range.start], &md[range.end..]),
+        None => md.to_string(),
+    }
+}
+
+/// What Installation's beginner text lacks to say that `.compagnon/` is
+/// hidden and how to see it.
+pub fn hidden_folder_problems(md: &str, lang: Lang) -> Vec<String> {
+    let shown: String = lines(md)
+        .iter()
+        .filter(|l| !l.details)
+        .map(|l| l.text)
+        .collect::<Vec<_>>()
+        .join("\n");
+    let keys = match lang {
+        Lang::En => "Cmd + Shift + .",
+        Lang::Fr => "Cmd + Maj + .",
+    };
+    [".compagnon/", keys, "Hidden items", "`ls -a`"]
+        .into_iter()
+        .filter(|needle| !shown.contains(needle))
+        .map(|needle| format!("does not name {needle} outside \"Under the hood\""))
+        .collect()
+}
+
+/// What the command-line reference's `compagnon migrate` section lacks, or
+/// names that it must not.
+pub fn migrate_section_problems(md: &str) -> Vec<String> {
+    let Some(range) = migrate_section(md) else {
+        return vec!["no `### compagnon migrate` section".into()];
+    };
+    let section = &md[range];
+    let mut problems: Vec<String> = [
+        ".compagnon/",
+        "--dry-run",
+        "migration_conflict",
+        "migration_incomplete",
+        "migration_version_unsatisfied",
+    ]
+    .into_iter()
+    .filter(|needle| !section.contains(needle))
+    .map(|needle| format!("the migrate section does not name {needle}"))
+    .collect();
+    if !lines_naming(section, "codev").is_empty() {
+        problems.push("the migrate section names codev".into());
+    }
+    problems
+}
 
 /// The lines of a text naming `word`, in any case: the documentation names
-/// neither codev, the product's former name, nor GitLab.
+/// neither codev, the product's former name, nor GitLab, which compagnon
+/// does not integrate with — not even in the reference chapters.
 pub fn lines_naming(text: &str, word: &str) -> Vec<String> {
     text.lines()
         .filter(|line| line.to_lowercase().contains(word))
@@ -1298,8 +1380,8 @@ pub fn approval_rules_problems(md: &str) -> Vec<String> {
     let mut problems: Vec<String> = [
         "Claude Approvals",
         "PR Steward",
-        "_compagnon/changes/",
-        "_compagnon/decisions/",
+        ".compagnon/changes/",
+        ".compagnon/decisions/",
         "review.md",
     ]
     .iter()
@@ -1486,10 +1568,10 @@ pub fn how_to_ask_problems(section: &str) -> Vec<String> {
 pub fn requests_after_commands(md: &str) -> Vec<String> {
     sections(md, "## ")
         .into_iter()
-        .filter(|(h, _)| h.contains("/compagnon-"))
+        .filter(|(h, _)| h.contains("/compagnon:"))
         .filter(|(_, body)| {
             let request = body.lines().position(|l| l.trim_start().starts_with("> "));
-            let command = body.lines().position(|l| l.contains("/compagnon-"));
+            let command = body.lines().position(|l| l.contains("/compagnon:"));
             match (request, command) {
                 (Some(r), Some(c)) => r > c,
                 (None, _) => true,
@@ -2530,21 +2612,21 @@ mod tests {
     fn a_skill_without_examples_is_caught() {
         let mut md = String::new();
         for skill in SKILLS {
-            let examples = if skill == "compagnon-sync" { 1 } else { 2 };
+            let examples = if skill == "compagnon:sync" { 1 } else { 2 };
             md.push_str(&format!("### X (`/{skill}`)\n\n"));
             for i in 0..examples {
                 md.push_str(&format!("- \"ask {i}\"\n"));
             }
         }
-        assert_eq!(how_to_ask_problems(&md), ["compagnon-sync: 1 example(s)"]);
+        assert_eq!(how_to_ask_problems(&md), ["compagnon:sync: 1 example(s)"]);
     }
 
     #[test]
     fn a_step_naming_the_command_before_the_request_is_caught() {
-        let md = "## 1. Propose (`/compagnon-propose`)\n\n> \"Add a dark mode\"\n\nOr `/compagnon-propose`.\n\n## 2. Apply (`/compagnon-apply`)\n\nRun `/compagnon-apply`.\n\n> \"Implement it\"\n";
+        let md = "## 1. Propose (`/compagnon:propose`)\n\n> \"Add a dark mode\"\n\nOr `/compagnon:propose`.\n\n## 2. Apply (`/compagnon:apply`)\n\nRun `/compagnon:apply`.\n\n> \"Implement it\"\n";
         assert_eq!(
             requests_after_commands(md),
-            ["2. Apply (`/compagnon-apply`)"]
+            ["2. Apply (`/compagnon:apply`)"]
         );
     }
 
@@ -2619,8 +2701,8 @@ mod tests {
 
     #[test]
     fn the_english_word_in_parentheses_code_or_path_is_allowed() {
-        let md = "Une compétence (skill) se lance avec `/compagnon-apply`, \
-                  dans `_compagnon/changes/` ; voir [le guide](guides/review-a-plan.md).\n";
+        let md = "Une compétence (skill) se lance avec `/compagnon:apply`, \
+                  dans `.compagnon/changes/` ; voir [le guide](guides/review-a-plan.md).\n";
         assert!(anglicisms(md).is_empty(), "{:?}", anglicisms(md));
         assert!(anglicisms("Spec Kit vous conviendra mieux.\n").is_empty());
     }
@@ -2738,6 +2820,53 @@ mod tests {
                 .iter()
                 .any(|p| p.contains(".light") && p.contains("--dg-muted #b0b0b0")),
             "{problems:?}"
+        );
+    }
+
+    #[test]
+    fn a_chapter_still_naming_the_former_folder_is_caught() {
+        let md = "# Reviewing a plan\n\nOpen `_compagnon/changes/` on GitHub.\n";
+        assert_eq!(
+            former_folder_mentions(md),
+            ["Open `_compagnon/changes/` on GitHub."]
+        );
+        assert!(former_folder_mentions("Fails with `no_compagnon_root`.\n").is_empty());
+        assert!(
+            former_folder_mentions("compagnon completions zsh > \"${fpath[1]}/_compagnon\"\n")
+                .is_empty()
+        );
+        let reference = "## Project\n\n### compagnon migrate\n\nMoves `_compagnon/`.\n\n### compagnon self-update\n\nNothing.\n";
+        assert!(former_folder_mentions(&without_migrate_section(reference)).is_empty());
+    }
+
+    #[test]
+    fn an_installation_that_does_not_say_how_to_see_the_folder_is_caught() {
+        let md = "# Installation\n\nIt adds a `.compagnon/` folder. Press Cmd + Shift + . in the Finder; View, then Hidden items.\n";
+        assert_eq!(
+            hidden_folder_problems(md, Lang::En),
+            ["does not name `ls -a` outside \"Under the hood\""]
+        );
+    }
+
+    #[test]
+    fn a_reference_without_the_migration_or_naming_codev_is_caught() {
+        assert_eq!(
+            migrate_section_problems("## Project\n\n### compagnon update\n\nx\n"),
+            ["no `### compagnon migrate` section"]
+        );
+        let codev = "### compagnon migrate\n\nMoves a codev project to `.compagnon/`; `--dry-run`; `migration_conflict`, `migration_incomplete`, `migration_version_unsatisfied`.\n";
+        assert_eq!(
+            migrate_section_problems(codev),
+            ["the migrate section names codev"]
+        );
+    }
+
+    #[test]
+    fn a_reference_chapter_naming_gitlab_is_caught() {
+        let md = "## compagnon migrate\n\n- lists, as `ci_pin_outdated` warnings, the CI\n  configurations it does not rewrite — a `.gitlab-ci.yml`, a workflow\n";
+        assert_eq!(
+            lines_naming(md, "gitlab"),
+            ["configurations it does not rewrite — a `.gitlab-ci.yml`, a workflow"]
         );
     }
 
@@ -3249,7 +3378,7 @@ mod tests {
 
     /// A "Who approves what" section holding both Claude Ship rules.
     const RULES_GOOD: &str = "## Who approves what\n\nClaude Approvals never approves \
-        `_compagnon/changes/` or `_compagnon/decisions/`. PR Steward never \
+        `.compagnon/changes/` or `.compagnon/decisions/`. PR Steward never \
         edits `review.md`. A `CODEOWNERS` file decides whose approval is \
         required.\n\n## Next\n\nStop here.\n";
 
@@ -3456,9 +3585,9 @@ mod chapter_tests {
                     .unwrap_or_else(|| panic!("{}: no step heading for {skill}", lang.tag()))
             };
             let (p, a, r) = (
-                position("compagnon-propose"),
-                position("compagnon-apply"),
-                position("compagnon-archive"),
+                position("compagnon:propose"),
+                position("compagnon:apply"),
+                position("compagnon:archive"),
             );
             // Four steps: propose, then reading the plan — a step of its
             // own, with no skill — then apply, then archive.
@@ -3902,13 +4031,39 @@ mod chapter_tests {
     }
 
     #[test]
+    fn the_books_name_the_hidden_folder() {
+        let mut found = Vec::new();
+        for lang in LANGS {
+            for (path, md) in lang.chapters() {
+                for line in former_folder_mentions(&without_migrate_section(md)) {
+                    found.push(format!("{}/{path}: {line}", lang.tag()));
+                }
+            }
+            for p in hidden_folder_problems(chapter(lang, "installation.md"), lang) {
+                found.push(format!("{}/installation.md: {p}", lang.tag()));
+            }
+        }
+        for (name, text) in ENTRY_POINTS {
+            for line in former_folder_mentions(text) {
+                found.push(format!("{name}: {line}"));
+            }
+        }
+        assert!(found.is_empty(), "{found:#?}");
+    }
+
+    #[test]
+    fn both_references_document_the_migration() {
+        for lang in LANGS {
+            let problems = migrate_section_problems(chapter(lang, "reference/cli.md"));
+            assert!(problems.is_empty(), "{}: {problems:?}", lang.tag());
+        }
+    }
+
+    #[test]
     fn the_documentation_names_github_only() {
         let mut found = Vec::new();
         for lang in LANGS {
             for (path, md) in lang.chapters() {
-                if GITLAB_EXCEPTIONS.contains(path) {
-                    continue;
-                }
                 for line in lines_naming(md, "gitlab") {
                     found.push(format!("{}/{path}: {line}", lang.tag()));
                 }
@@ -4167,7 +4322,7 @@ mod chapter_tests {
                 lang.tag(),
                 shell_blocks(approve)
             );
-            for name in ["GitHub", "_compagnon/changes/"] {
+            for name in ["GitHub", ".compagnon/changes/"] {
                 assert!(
                     approve.contains(name),
                     "{}: the approving page lacks {name}",

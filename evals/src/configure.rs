@@ -1,7 +1,7 @@
-//! Scoring a configure run, without a model: whether `/compagnon-configure`
+//! Scoring a configure run, without a model: whether `/compagnon:configure`
 //! wrote a `context:` and `rules:` of the expected shape, grounded in the
 //! project, and kept every other field and comment of
-//! `_compagnon/config.yaml` — or wrote nothing on a no, or refused without a
+//! `.compagnon/config.yaml` — or wrote nothing on a no, or refused without a
 //! configuration. The keys and the rules are read as YAML; the comments
 //! and the lines of `context` as text, where a folded block keeps its
 //! lines. Pure: it reads the observation only.
@@ -13,7 +13,17 @@ use crate::checked::{CheckScore, Checks, holds};
 use crate::observed::{ConfigureObserved, Observed};
 
 /// The comment the skill writes directly above `context:`.
-pub const MARKER: &str = "# written by /compagnon-configure";
+pub const MARKER: &str = "# written by /compagnon:configure";
+
+/// The same comment as the skill wrote it before its command was
+/// namespaced (decision 0016). The baseline's runs, and any configuration
+/// enriched before, carry it: it still counts.
+fn former_marker() -> String {
+    format!(
+        "# written by /{}",
+        compagnon_core::legacy::former_skill_name("configure")
+    )
+}
 
 /// The fields the skill writes; every other top-level key is preserved.
 const WRITTEN_KEYS: [&str; 2] = ["context", "rules"];
@@ -139,7 +149,10 @@ fn score_written(expect: &ConfigureCase, seen: Option<&ConfigureObserved>, check
         let lines: Vec<&str> = after.lines().collect();
         context_line(&lines)
             .and_then(|at| at.checked_sub(1))
-            .is_some_and(|above| lines[above].trim() == MARKER)
+            .is_some_and(|above| {
+                let line = lines[above].trim();
+                line == MARKER || line == former_marker()
+            })
     });
     checks.check(format!("`{MARKER}` above `context:`"), marked);
     let spans = after.map_or(0, context_lines);
@@ -196,7 +209,7 @@ pub fn score_configure(expect: &ConfigureCase, observed: &Observed) -> CheckScor
             seen.is_some_and(|s| s.after.is_some() && s.after == s.before),
         ),
         ConfigureOutcome::Refused => checks.check(
-            "no `_compagnon/` folder created",
+            "no `.compagnon/` folder created",
             seen.is_some_and(|s| !s.compagnon_root && s.after.is_none()),
         ),
     }
@@ -250,7 +263,7 @@ compagnon_version: \">=0.6\"
 mcp:
   jira_tool: mcp__jira__getIssue
 
-# written by /compagnon-configure
+# written by /compagnon:configure
 context: >
   Service FastAPI en Python 3.12.
   Erreurs levées en exceptions typées.
@@ -377,13 +390,13 @@ triggers:
             )),
             [shape]
         );
-        let no_marker = WRITTEN.replace("# written by /compagnon-configure\n", "");
+        let no_marker = WRITTEN.replace("# written by /compagnon:configure\n", "");
         assert_eq!(
             failed(&score_configure(
                 &e,
                 &run(Some(BEFORE), Some(&no_marker), &[])
             )),
-            ["`# written by /compagnon-configure` above `context:`"]
+            ["`# written by /compagnon:configure` above `context:`"]
         );
     }
 
@@ -431,7 +444,7 @@ triggers:
         let o = run(
             Some(BEFORE),
             Some(BEFORE),
-            &["No changes made. Run `/compagnon-configure` again whenever you want to retry."],
+            &["No changes made. Run `/compagnon:configure` again whenever you want to retry."],
         );
         let score = score_configure(&e, &o);
         assert_eq!(failed(&score), Vec::<&str>::new());
@@ -451,7 +464,7 @@ triggers:
         let refused = run(
             None,
             None,
-            &["This project has no `_compagnon/`. Run `compagnon init` first."],
+            &["This project has no `.compagnon/`. Run `compagnon init` first."],
         );
         assert!(score_configure(&e, &refused).passed);
         let created = run(
@@ -461,7 +474,7 @@ triggers:
         );
         assert_eq!(
             failed(&score_configure(&e, &created)),
-            ["no `_compagnon/` folder created"]
+            ["no `.compagnon/` folder created"]
         );
     }
 

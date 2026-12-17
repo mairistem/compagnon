@@ -25,7 +25,7 @@ compagnon list                  # changes in progress, to avoid duplicating work
 ```
 
 Then read the relevant specs, the decisions in effect in
-`_compagnon/decisions/`, and the relevant implementation.
+`.compagnon/decisions/`, and the relevant implementation.
 
 **Ask the questions that actually move things forward.** A good question is
 about a dependency, a constraint or a trade-off the code cannot settle — not
@@ -37,7 +37,7 @@ costs and what it rules out. A recommendation, not a catalog. If one option
 is better, say so.
 
 **Check against existing decisions.** If a direction departs from an
-accepted decision in `_compagnon/decisions/`, flag it early: either the direction
+accepted decision in `.compagnon/decisions/`, flag it early: either the direction
 changes, or the decision is the thing to propose superseding. Do not silently
 reopen a choice that has already been settled.
 
@@ -51,7 +51,7 @@ The exploration ends in one of these three ways, and you say which one:
 1. **It crystallizes.** Summarize in three points: the problem, the chosen
    approach, the scope. Then offer to plan it, on the last line:
    "I can plan this change — say “plan this change”
-   (shortcut: `/compagnon-propose`)."
+   (shortcut: `/compagnon:propose`)."
 2. **Information is missing.** Name precisely what is missing and who or
    what can provide it.
 3. **It was not worth pursuing.** Say so. An exploration that concludes "this
@@ -67,4 +67,4 @@ The exploration ends in one of these three ways, and you say which one:
   are assuming.
 - If the user asks you to implement during the exploration, do not: tell
   them a change is planned first, and why, then offer to plan it — say
-  “plan this change” (shortcut: `/compagnon-propose`).
+  “plan this change” (shortcut: `/compagnon:propose`).

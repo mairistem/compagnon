@@ -15,7 +15,7 @@ project() {
   "$COMPAGNON" init --yes --no-detect >/dev/null 2>&1
   "$COMPAGNON" new change some-change >/dev/null 2>&1
 }
-config() { printf '%s\n' "$@" > _compagnon/config.yaml; }
+config() { printf '%s\n' "$@" > .compagnon/config.yaml; }
 
 project
 config "schema: spec-driven" 'compagnon_version: ">=0.9"' "review_policy: strict"
@@ -43,7 +43,7 @@ check unknown-changelog-key-fails-quoting-the-requirement sh -c "[ $code != 0 ] 
 cd ..
 
 project
-rm -rf _compagnon/changes/some-change
+rm -rf .compagnon/changes/some-change
 config "schema: spec-driven" "rules:" "  specs: [one rule]" "review_policy: strict"
 "$COMPAGNON" validate --strict --json > strict.json 2>&1
 check strict-validation-reports-a-config-item sh -c "grep -q '\"kind\": \"config\"' strict.json && grep -q unknown_config_key strict.json && grep -q '\"line\": 4' strict.json"

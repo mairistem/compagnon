@@ -68,10 +68,10 @@ write or build, others review, and you decide after the reviews:
 
 <figure class="diagram">
 <div class="scroll">
-<svg viewBox="0 0 760 406" role="img" aria-label="Who reviews when. The steps of a change across: plan.understand, plan.investigate, plan.write, plan.trace and plan.challenge in /compagnon-propose, then code.implement and code.review in /compagnon-apply. The roles down: the analyst works at plan.understand; the investigator at plan.investigate; the four artifact roles write at plan.write; the tracer reviews at plan.trace; the skeptic reviews at plan.challenge; the six experts review at plan.challenge and code.review when the change ticks their domain; the developer works at code.implement; the newcomer reviews at code.review; you approve the plan after plan.challenge and settle what is left after code.review.">
-<text x="365" y="20" text-anchor="middle" class="mono" font-size="13" style="fill:var(--dg-muted)">/compagnon-propose</text>
+<svg viewBox="0 0 760 406" role="img" aria-label="Who reviews when. The steps of a change across: plan.understand, plan.investigate, plan.write, plan.trace and plan.challenge in /compagnon:propose, then code.implement and code.review in /compagnon:apply. The roles down: the analyst works at plan.understand; the investigator at plan.investigate; the four artifact roles write at plan.write; the tracer reviews at plan.trace; the skeptic reviews at plan.challenge; the six experts review at plan.challenge and code.review when the change ticks their domain; the developer works at code.implement; the newcomer reviews at code.review; you approve the plan after plan.challenge and settle what is left after code.review.">
+<text x="365" y="20" text-anchor="middle" class="mono" font-size="13" style="fill:var(--dg-muted)">/compagnon:propose</text>
 <line x1="154" y1="30" x2="576" y2="30" style="stroke:var(--dg-line)" stroke-width="2"/>
-<text x="666" y="20" text-anchor="middle" class="mono" font-size="13" style="fill:var(--dg-muted)">/compagnon-apply</text>
+<text x="666" y="20" text-anchor="middle" class="mono" font-size="13" style="fill:var(--dg-muted)">/compagnon:apply</text>
 <line x1="584" y1="30" x2="748" y2="30" style="stroke:var(--dg-line)" stroke-width="2"/>
 <text x="193" y="50" text-anchor="middle" class="mono" font-size="12" style="fill:var(--dg-muted)">plan.</text>
 <text x="193" y="66" text-anchor="middle" class="mono" font-size="12" style="fill:var(--dg-ink)">understand</text>
@@ -130,13 +130,13 @@ write or build, others review, and you decide after the reviews:
 
 | Step | Skill | What happens |
 |---|---|---|
-| `plan.understand` | `/compagnon-propose` | The request is understood before the change is created; a ticket such as `PROJ-123` is read through the Jira MCP when one is configured |
-| `plan.investigate` | `/compagnon-propose` | The code, tests, configuration and documentation are studied before each artifact is written |
-| `plan.write` | `/compagnon-propose` | Each artifact is written, then checked against its role, which `compagnon instructions` returns in `role` |
-| `plan.trace` | `/compagnon-propose` | The artifacts are checked against each other; gaps are fixed in the artifacts |
-| `plan.challenge` | `/compagnon-propose` | The skeptic and the active experts re-read the plan; their findings go to the [review record](#findings-severity-confidence-and-the-review-record); at most five **Points to challenge**, each tagged with its role, and what you must decide end the summary |
-| `code.implement` | `/compagnon-apply` | Each task is implemented, verified, then checked off |
-| `code.review` | `/compagnon-apply` | The newcomer and the active experts re-read the change's code; what is unambiguous is simplified; at most five **Review notes**, each tagged with its role, and what you must decide end the summary — a high-severity security or privacy finding is never dropped |
+| `plan.understand` | `/compagnon:propose` | The request is understood before the change is created; a ticket such as `PROJ-123` is read through the Jira MCP when one is configured |
+| `plan.investigate` | `/compagnon:propose` | The code, tests, configuration and documentation are studied before each artifact is written |
+| `plan.write` | `/compagnon:propose` | Each artifact is written, then checked against its role, which `compagnon instructions` returns in `role` |
+| `plan.trace` | `/compagnon:propose` | The artifacts are checked against each other; gaps are fixed in the artifacts |
+| `plan.challenge` | `/compagnon:propose` | The skeptic and the active experts re-read the plan; their findings go to the [review record](#findings-severity-confidence-and-the-review-record); at most five **Points to challenge**, each tagged with its role, and what you must decide end the summary |
+| `code.implement` | `/compagnon:apply` | Each task is implemented, verified, then checked off |
+| `code.review` | `/compagnon:apply` | The newcomer and the active experts re-read the change's code; what is unambiguous is simplified; at most five **Review notes**, each tagged with its role, and what you must decide end the summary — a high-severity security or privacy finding is never dropped |
 
 The procedure of each step — what to write, the caps, the guardrails —
 stays in the skill and is told in [How it works](workflow.md). The
@@ -246,7 +246,7 @@ The built-in patterns favour precision: `access_token` rather than `token`
 (a lexer has tokens), `street_address` rather than `address` (a socket
 has one). What they miss for your project, add with
 [`triggers:`](reference/configuration.md#triggers) in
-`_compagnon/config.yaml`.
+`.compagnon/config.yaml`.
 
 **The diff.** Compagnon asks git, locally, for what the branch changed since it
 left the default branch — `origin/HEAD`, else `main`, else `master` —
@@ -261,7 +261,7 @@ Outside git, without a commit or a default branch — or in a shallow CI
 clone without the merge-base; use `fetch-depth: 0` there — there is no
 diff.
 
-Some files are left out of every trigger: the planning folder `_compagnon/`
+Some files are left out of every trigger: the planning folder `.compagnon/`
 and the Compagnon skills (`planning`), vendored dependencies — `node_modules`,
 `vendor`, `third_party` (`vendored`) —, lock files such as `Cargo.lock` or
 `package-lock.json` (`lockfile`), and generated files such as `*.min.js`
@@ -294,10 +294,10 @@ that matched; `compagnon validate --strict` fails on it. `compagnon archive` and
 active changes on one branch share it. A role set to `never` brings no
 suggestion.
 
-`/compagnon-propose` reads the suggestions before writing `## Domains`, and
+`/compagnon:propose` reads the suggestions before writing `## Domains`, and
 the skeptic records a finding for each one left `unticked`. Before the
 code exists the diff is usually empty, so the review is where it bites:
-`/compagnon-apply` lists every suggestion still `unticked` under **To
+`/compagnon:apply` lists every suggestion still `unticked` under **To
 decide** — tick it, and its expert reviews the code, or justify it.
 
 **Stack filter.** Compagnon detects your project's languages from its
@@ -312,7 +312,7 @@ serves keeps those languages only. `compagnon roles --json` says which in
 
 What the reviewing roles find — the skeptic and the experts at
 `plan.challenge`, the newcomer and the experts at `code.review` — is
-written to the change's **review record**, `_compagnon/changes/<name>/review.md`,
+written to the change's **review record**, `.compagnon/changes/<name>/review.md`,
 before anything is fixed or reported. Each finding quotes its evidence
 verbatim at a location Compagnon can check, and carries a severity and a
 confidence on one shared scale:
@@ -430,12 +430,12 @@ than the inline mode on the same cases, with the same recall.
 
 The `developer` implements the tasks at `code.implement`. When your
 project gives it a model — `roles: { developer: { model: sonnet } }` —
-`/compagnon-apply` hands the tasks to one sub-agent on that model, in either
+`/compagnon:apply` hands the tasks to one sub-agent on that model, in either
 review mode. The session keeps the review and the summary on its own
 model. If the sub-agent stops on an ambiguity or a blocker, the session
 asks you, then starts a new sub-agent on the same model with your answer.
 If the sub-agent cannot run, the skill retries once, then implements in
-the session and says so. Without a model, `/compagnon-apply` implements in
+the session and says so. Without a model, `/compagnon:apply` implements in
 the session.
 
 We recommend `developer: sonnet` ([decision 0012](reference/configuration.md#roles)).
@@ -449,7 +449,7 @@ summary then run on Sonnet too. Planning stays on the strongest model.
 
 ## Configuring roles
 
-Every role is active by default. In `_compagnon/config.yaml`, `roles:` maps a
+Every role is active by default. In `.compagnon/config.yaml`, `roles:` maps a
 role id to its setting:
 
 ```yaml
@@ -506,7 +506,7 @@ applies: `compagnon validate` warns with `role_model_unused`.
 their domains, and the disabled ones.
 
 
-## Implementing a change (`/compagnon-apply`)
+## Implementing a change (`/compagnon:apply`)
 
 The developer implements the tasks in order, and checks a task off only
 once its verification passes. Then the newcomer and the active experts
@@ -517,7 +517,7 @@ criteria are below.
 <details>
 <summary>Under the hood: the developer's and the reviewers' criteria</summary>
 
-### Developer (`/compagnon-apply`)
+### Developer (`/compagnon:apply`)
 
 Implements the tasks of a planned change, in file order. For each task,
 it applies the developer's criteria:
@@ -534,12 +534,12 @@ it applies the developer's criteria:
 
 It stops at a material ambiguity or a technical blocker without checking
 the task off, and describes the options. When every box is checked, and
-after the [review](#newcomer-and-experts-compagnon-apply), it runs the
+after the [review](#newcomer-and-experts-compagnonapply), it runs the
 project's full test suite once; a failure is reported instead of the
 summary. It never works around a failing test, never touches another
 change, never syncs and never archives.
 
-### Newcomer and experts (`/compagnon-apply`)
+### Newcomer and experts (`/compagnon:apply`)
 
 Once every task is checked, and before the full test suite runs, re-reads
 only the code the change added or modified: the newcomer, as a developer
@@ -569,16 +569,16 @@ configured. What each skill does is in [Asking Claude](skills.md).
 
 | Skill | Stance | Question it owns | Writes |
 |---|---|---|---|
-| `/compagnon-explore` | [Thinking partner](#thinking-partner-compagnon-explore) | Is this worth building, and how? | Nothing |
-| `/compagnon-sync`, `/compagnon-archive` | [Maintainer of the living specs](#maintainer-of-the-living-specs-compagnon-sync-compagnon-archive) | Do the main specs describe what was planned and shipped? | Through the CLI only |
-| `/compagnon-update` | [Editor](#editor-compagnon-update) | Is the revised artifact still consistent with the others? | `_compagnon/changes/<name>/` only |
-| `/compagnon-onboard` | [Guide](#guide-compagnon-onboard) | Where does this project stand, and what comes next? | Nothing |
-| `/compagnon-configure` | [Project setup analyst](#project-setup-analyst-compagnon-configure) | What must an agent know about this project before writing? | `_compagnon/config.yaml`, after confirmation |
+| `/compagnon:explore` | [Thinking partner](#thinking-partner-compagnonexplore) | Is this worth building, and how? | Nothing |
+| `/compagnon:sync`, `/compagnon:archive` | [Maintainer of the living specs](#maintainer-of-the-living-specs-compagnonsync-compagnonarchive) | Do the main specs describe what was planned and shipped? | Through the CLI only |
+| `/compagnon:update` | [Editor](#editor-compagnonupdate) | Is the revised artifact still consistent with the others? | `.compagnon/changes/<name>/` only |
+| `/compagnon:onboard` | [Guide](#guide-compagnononboard) | Where does this project stand, and what comes next? | Nothing |
+| `/compagnon:configure` | [Project setup analyst](#project-setup-analyst-compagnonconfigure) | What must an agent know about this project before writing? | `.compagnon/config.yaml`, after confirmation |
 
 <details>
 <summary>Under the hood: each stance's criteria</summary>
 
-### Thinking partner (`/compagnon-explore`)
+### Thinking partner (`/compagnon:explore`)
 
 Explores an idea, a problem or a need, without committing to anything. Done
 when:
@@ -593,17 +593,17 @@ when:
 - a direction that departs from an accepted decision is flagged early;
 - assumptions are stated as assumptions;
 - the exploration ends one of three ways, named: it crystallizes (problem,
-  approach, scope, and an offer to run `/compagnon-propose`), information is
+  approach, scope, and an offer to run `/compagnon:propose`), information is
   missing (what, and who can provide it), or it was not worth pursuing.
 
 It writes no file, creates no change, and does not implement even when
 asked.
 
-### Maintainer of the living specs (`/compagnon-sync`, `/compagnon-archive`)
+### Maintainer of the living specs (`/compagnon:sync`, `/compagnon:archive`)
 
-Keeps `_compagnon/specs/` describing the system. `/compagnon-sync` merges a change's
-deltas without moving it; `/compagnon-archive` merges them and moves the change
-to `_compagnon/changes/archive/<date>-<name>/`. Done when:
+Keeps `.compagnon/specs/` describing the system. `/compagnon:sync` merges a change's
+deltas without moving it; `/compagnon:archive` merges them and moves the change
+to `.compagnon/changes/archive/<date>-<name>/`. Done when:
 
 - planning is complete — otherwise nothing is run;
 - the merge goes through `compagnon sync` or `compagnon archive`, never through a
@@ -615,7 +615,7 @@ On a validation error, both refuse: they answer that the change has errors
 and point to `compagnon validate <name>`, without retrying or fixing the change
 themselves. Any other error is relayed as the CLI wrote it.
 
-### Editor (`/compagnon-update`)
+### Editor (`/compagnon:update`)
 
 Revises one planning artifact that already exists in an active change.
 Done when:
@@ -634,7 +634,7 @@ Done when:
 It refuses to create a missing artifact, to touch an archived change, or to
 modify code.
 
-### Guide (`/compagnon-onboard`)
+### Guide (`/compagnon:onboard`)
 
 Introduces Compagnon to someone discovering it. Done when it has shown three
 blocks: what Compagnon is, the state of the project (counts of specs,
@@ -643,9 +643,9 @@ decisions and changes, and up to five missing setup items from
 quoted as the command to type. It is strictly read-only: it never runs a
 fix, not even `compagnon init`.
 
-### Project setup analyst (`/compagnon-configure`)
+### Project setup analyst (`/compagnon:configure`)
 
-Proposes the `context:` and per-artifact `rules:` of `_compagnon/config.yaml`
+Proposes the `context:` and per-artifact `rules:` of `.compagnon/config.yaml`
 from the project itself. Done when:
 
 - the reading stays within its budget — README and CONTRIBUTING in full, at
@@ -657,7 +657,7 @@ from the project itself. Done when:
 - the diff is shown and you are asked before anything is written.
 
 It writes only on your yes, changes only `context:` and `rules:`, keeps
-every other field and comment, and refuses if `_compagnon/config.yaml` does not
+every other field and comment, and refuses if `.compagnon/config.yaml` does not
 exist.
 
 </details>
@@ -691,21 +691,21 @@ spanned.
 
 The agent stops and hands over at these points:
 
-- **Clarifying questions.** `/compagnon-propose` asks before creating a change
+- **Clarifying questions.** `/compagnon:propose` asks before creating a change
   when an ambiguity would materially change the result, and asks again when
   an artifact needs a decision or an Open Question changes what needs to be
-  built. `/compagnon-explore` asks the questions the code cannot answer.
-  `/compagnon-apply` stops at an ambiguity or a blocker and lets you decide.
-- **Approving the plan.** `/compagnon-propose` stops once the artifacts are
+  built. `/compagnon:explore` asks the questions the code cannot answer.
+  `/compagnon:apply` stops at an ambiguity or a blocker and lets you decide.
+- **Approving the plan.** `/compagnon:propose` stops once the artifacts are
   written. Start your review with the Points to challenge, what is left to
-  decide and the design's Open Questions; when you are satisfied, ask for `/compagnon-apply`. To change
-  an artifact first, use `/compagnon-update`.
+  decide and the design's Open Questions; when you are satisfied, ask for `/compagnon:apply`. To change
+  an artifact first, use `/compagnon:update`.
 - **Accepting decisions.** A design follows the decisions in effect or
   explicitly proposes to supersede one. A decision takes effect only when
   you run [`compagnon decision accept`](concepts.md#decision).
-- **Confirming the configuration.** `/compagnon-configure` writes only after you
+- **Confirming the configuration.** `/compagnon:configure` writes only after you
   answer yes to its diff.
-- **Applying a ripple effect.** `/compagnon-update` reports what else the
+- **Applying a ripple effect.** `/compagnon:update` reports what else the
   revision affects; you accept, decline or defer each follow-up.
 - **Updating Compagnon.** When a newer Compagnon is available or the project
   requires another version, the skill asks **Update now** or **Later**
@@ -718,9 +718,9 @@ The agent stops and hands over at these points:
   fix it, accept the risk with a justification, or defer it to another
   change or an issue. The skill records your decision with your name; it
   never accepts a risk for you. `compagnon review` shows what is left.
-- **Archiving.** `/compagnon-apply` never archives: once you have reviewed the
+- **Archiving.** `/compagnon:apply` never archives: once you have reviewed the
   implementation, starting with its Review notes, say "archive the change"
-  (shortcut: `/compagnon-archive`, or `compagnon archive` in a terminal).
+  (shortcut: `/compagnon:archive`, or `compagnon archive` in a terminal).
 
 ## Go further
 

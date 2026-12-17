@@ -9,7 +9,7 @@ once the change is created.
 ### Requirement: `compagnon schemas` lists the usable schemas
 
 `compagnon schemas` SHALL list the project schemas — each folder
-`_compagnon/schemas/<name>/` holding a `schema.yaml`, named after the folder, in
+`.compagnon/schemas/<name>/` holding a `schema.yaml`, named after the folder, in
 alphabetical order, with origin `project` — then the built-in `spec-driven`
 with origin `built-in`, unless a project schema named `spec-driven` already
 replaces it. Each schema SHALL come with its flow: its artifact ids in
@@ -26,7 +26,7 @@ line `<name> (<origin>)` followed by its flow joined with `→`. With
 
 #### Scenario: Only the built-in schema
 
-- **GIVEN** a project without `_compagnon/schemas/<name>/schema.yaml`
+- **GIVEN** a project without `.compagnon/schemas/<name>/schema.yaml`
 - **WHEN** the user runs `compagnon schemas --json`
 - **THEN** `schemas` is one entry `spec-driven`, origin `built-in`, flow
   `["proposal", "specs", "design", "tasks"]`
@@ -50,14 +50,14 @@ line `<name> (<origin>)` followed by its flow joined with `→`. With
 
 #### Scenario: A project schema replaces the built-in one
 
-- **GIVEN** a project schema folder `_compagnon/schemas/spec-driven/`
+- **GIVEN** a project schema folder `.compagnon/schemas/spec-driven/`
 - **WHEN** the user runs `compagnon schemas --json`
 - **THEN** `spec-driven` appears once, with origin `project`
 
 ### Requirement: A schema is resolved from the project before the built-in one
 
 Wherever a schema is needed by name, compagnon SHALL use
-`_compagnon/schemas/<name>/schema.yaml` when it exists, and the built-in schema
+`.compagnon/schemas/<name>/schema.yaml` when it exists, and the built-in schema
 only when the name is `spec-driven` and the project does not define it. A
 project schema's templates SHALL be read from its `templates/` folder. A
 name found nowhere SHALL fail with `schema_not_found`, whose message points
@@ -120,7 +120,7 @@ its code; `compagnon schemas` reports it as `schema_unusable`.
 ### Requirement: The schema of a change is chosen once, at creation
 
 `compagnon new change` SHALL choose the schema from `--schema` when given,
-otherwise from the `schema:` key of `_compagnon/config.yaml`, otherwise
+otherwise from the `schema:` key of `.compagnon/config.yaml`, otherwise
 `spec-driven`. The chosen schema MUST be resolved and valid before anything
 is written: otherwise the command fails with the schema's error and creates
 no folder. The schema is recorded in the change's `change.yaml`, and every
@@ -145,7 +145,7 @@ configuration does not affect existing changes. A change folder without
 
 - **WHEN** the user runs `compagnon new change add-auth --schema imaginary`
 - **THEN** the command fails with `schema_not_found`
-- **AND** `_compagnon/changes/add-auth/` does not exist
+- **AND** `.compagnon/changes/add-auth/` does not exist
 
 #### Scenario: Changing the default leaves existing changes alone
 

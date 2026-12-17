@@ -96,7 +96,7 @@ rejected: the failure is still an invalid file; the hint is in the message.
 ### Decision: A `config` item in `compagnon validate`, present only when needed
 
 `validate_all` appends an `ItemReport` of the new kind `ItemKind::Config`
-(`"config"` in human and JSON output), path `_compagnon/config.yaml`, with one
+(`"config"` in human and JSON output), path `.compagnon/config.yaml`, with one
 `Warning` finding per unknown key, only when there is at least one. The
 scoped runs (`--changes`, `--specs`, a named item) do not include it: they
 are about one kind of item.
@@ -120,7 +120,7 @@ A new check `config.keys` in the Configuration group, right after
 key, otherwise a `warning` with the code `unknown_config_key`, a message
 naming the keys, and a fix that depends on the version check: `compagnon
 self-update` when the running compagnon does not satisfy `compagnon_version`,
-otherwise "correct or remove the key in `_compagnon/config.yaml`, or run
+otherwise "correct or remove the key in `.compagnon/config.yaml`, or run
 `compagnon self-update` if a newer compagnon added it". A warning, because the
 command works and doctor's `--strict` fails only on what is missing.
 

@@ -20,7 +20,7 @@ location: "docs/en/src/faq.md:178-182"
 evidence: |
   To find out whether you are affected, look at the diff of the archive of each
   change that both modified a spec's last requirement and added requirements to
-  that spec (`git log -p -- _compagnon/specs/`). `compagnon validate` does not detect
+  that spec (`git log -p -- .compagnon/specs/`). `compagnon validate` does not detect
   it — the cut text is still valid Markdown — and syncing the change again does
   not repair it: its requirements are already in the spec.
 recommendation: >-

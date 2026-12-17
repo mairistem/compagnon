@@ -5,7 +5,7 @@ le mode sombre du [démarrage rapide](../quickstart.md), la modification
 nommée `add-dark-mode`. L'application existe déjà et affiche toujours un
 thème clair ; le plan lui fait suivre le réglage de l'ordinateur, et laisse
 l'utilisateur choisir un thème à la main. Le plan se trouve dans
-`_compagnon/changes/add-dark-mode/`, en quatre fichiers. Chaque partie
+`.compagnon/changes/add-dark-mode/`, en quatre fichiers. Chaque partie
 ci-dessous montre un fichier tel qu'il est écrit pour un projet en
 français, puis ce que vous y vérifiez. [Relire un plan](review-a-plan.md)
 explique chaque partie en général ; cette page fait de même sur un cas

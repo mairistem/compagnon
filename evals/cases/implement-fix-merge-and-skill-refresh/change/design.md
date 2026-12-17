@@ -62,7 +62,7 @@ left out — so that no hand edit made before this change is overwritten
 within its version.
 
 **Alternatives considered**: a manifest of rendered hashes under
-`_compagnon/` — a second file to keep in step and to commit; bumping the
+`.compagnon/` — a second file to keep in step and to commit; bumping the
 version on every change of a skill — every build from source would still
 meet the case.
 

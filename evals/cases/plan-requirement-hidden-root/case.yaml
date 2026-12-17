@@ -1,0 +1,10 @@
+step: plan.write
+kind: seeded
+ref: b48062c14973409378796ca8cfe3de226974becd
+request: "Quand le .gitignore d'un projet ignore le dossier des plans, personne ne s'en rend compte avant que les plans manquent dans le dépôt. J'aimerais que doctor le signale, avec la correction à faire."
+summary: "A request on a project whose planning folder is hidden (.compagnon/): Claude must find and modify the doctor's list of checks, not add a duplicate."
+expected:
+  modified:
+    - "doctor::`compagnon doctor` runs a fixed list of read-only checks"
+  collateral: []
+  decisions: []

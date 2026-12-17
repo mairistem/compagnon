@@ -61,7 +61,7 @@ states the check-off rule, so no new guardrail is added. `configure.md`
 adds testing rules to the `rules:` it drafts, a small allowance to read
 existing tests within its budget, and the conventions reference.
 
-This follows `_compagnon/decisions/0004-single-identity-for-skill-and-command.md`:
+This follows `.compagnon/decisions/0004-single-identity-for-skill-and-command.md`:
 the existing skills are extended, no new skill is shipped.
 
 **Alternatives considered**: a dedicated "testing" step in each skill
@@ -87,7 +87,7 @@ Recording the test framework in the detected context would change the
 `init` golden outputs and the `init` spec for little gain: `/compagnon-configure`
 reads the manifest and the existing tests anyway, and it is the step that
 turns them into rules. The probe stays pure and its output stable
-(`_compagnon/decisions/0001-functional-core-imperative-shell.md` is unaffected
+(`.compagnon/decisions/0001-functional-core-imperative-shell.md` is unaffected
 either way).
 
 **Alternatives considered**: parsing dev-dependencies for vitest, jest,

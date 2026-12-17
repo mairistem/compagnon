@@ -22,7 +22,7 @@ installed: its folder is not on your `PATH`. See
 error: no compagnon project found from /home/you — run `compagnon init` at the project root
 ```
 
-Compagnon looks for a `_compagnon/` folder in the current folder, then in
+Compagnon looks for a `.compagnon/` folder in the current folder, then in
 each folder above it. It found none. Run the command from inside your
 project, or set the project up with `compagnon init`. With `--json`, the
 code is `no_compagnon_root`.
@@ -106,7 +106,7 @@ decision: `compagnon decision supersede <ID> "<new title>"`, write the new
 decision, then accept it. See [Decisions](../guides/decisions.md#superseded).
 
 To keep formatting tools away from decisions, exclude
-`_compagnon/decisions/` in their settings.
+`.compagnon/decisions/` in their settings.
 
 ### `decision_unsealed`
 
@@ -130,7 +130,7 @@ not `accepted`, with the same code.
 
 ### `decision_missing_frontmatter`
 
-Compagnon reads every `.md` file in `_compagnon/decisions/` as a decision.
+Compagnon reads every `.md` file in `.compagnon/decisions/` as a decision.
 Move other Markdown files, such as a README, out of that folder.
 
 ## Skills and review
@@ -139,7 +139,7 @@ Move other Markdown files, such as a README, out of that folder.
 
 Claude Code looks for skills only when a session starts. After
 `compagnon init` or `compagnon update`, restart Claude Code or open a new
-session. Also check that the files `.claude/skills/compagnon-*/SKILL.md`
+session. Also check that the files `.claude/commands/compagnon/*.md`
 exist at the root of the project you opened.
 
 ### A skill is left in place by an update
@@ -165,6 +165,20 @@ before checksums existed is kept the same way, until one
 
 </details>
 
+### `former_skills_kept`
+
+`compagnon update` replaced a former skill (`.claude/skills/compagnon-*/`)
+with its command (`/compagnon:<workflow>`), but left the former folder in
+place: you edited its `SKILL.md` by hand, or the folder holds another file.
+Until you remove it, Claude Code still offers the former skill, next to the
+command.
+
+- Carry your edits over to `.claude/commands/compagnon/<workflow>.md`, then
+  delete the former folder by hand.
+- Or, for a workflow listed in `workflows:`, run `compagnon update --force`,
+  which removes the former `SKILL.md`. A folder holding another file, and
+  the folder of a workflow no longer listed, are only ever deleted by hand.
+
 ### `skills_review_mode`
 
 `compagnon doctor` reports that the review mode was changed (`review.mode`,
@@ -181,14 +195,14 @@ role. If every role falls back, check that Claude Code can start
 sub-agents (the `Agent` tool), and that `compagnon doctor` reports no
 `skills_review_mode`.
 
-### `/compagnon-propose` ignores my ticket
+### `/compagnon:propose` ignores my ticket
 
 There are two likely causes.
 
 1. The Jira tool was not set when the skills were generated. In
-   `.claude/skills/compagnon-propose/SKILL.md`, you then read
+   `.claude/commands/compagnon/propose.md`, you then read
    "(Jira MCP not configured)" where the tool name should be. Add the
-   `mcp.jira_tool` key to `_compagnon/config.yaml`, then run
+   `mcp.jira_tool` key to `.compagnon/config.yaml`, then run
    `compagnon update --force`.
 2. The tool is set, but it is not available in the current Claude Code
    session: wrong name, server not connected, or expired login. The skill
@@ -209,7 +223,7 @@ it to a precise version. The cause is one of these:
 - the branch or tag (`ref`) does not exist. The default is `main`: a
   repository whose default branch is `master` needs `…/repo.git@master`.
 
-Fix the cause, or the `ref:` in `_compagnon/config.yaml`, then run
+Fix the cause, or the `ref:` in `.compagnon/config.yaml`, then run
 `compagnon sources update`.
 
 ### `managed_section_malformed`
@@ -236,7 +250,7 @@ computer. This is typical on a new machine. Run `compagnon sources update`.
 
 A file Compagnon refuses to read. The most common case: a teammate's
 Compagnon fails on your configuration, because it is older than your
-`_compagnon/config.yaml` and the file holds a setting their version does
+`.compagnon/config.yaml` and the file holds a setting their version does
 not know.
 
 - **Compagnon 0.5 and earlier** reject any unknown key: every command fails
@@ -258,7 +272,7 @@ you add a key that only recent versions know. See
 
 ### `unknown_config_key`
 
-`_compagnon/config.yaml` holds a key this Compagnon does not know. That key
+`.compagnon/config.yaml` holds a key this Compagnon does not know. That key
 is ignored; the rest of the configuration applies. There are two possible
 reasons:
 
@@ -289,7 +303,7 @@ Until then, `compagnon validate --strict` fails.
 ### `schema_unknown_key`
 
 A [schema](../glossary.md#schema) of your project,
-`_compagnon/schemas/<name>/schema.yaml`, holds a key this Compagnon does not
+`.compagnon/schemas/<name>/schema.yaml`, holds a key this Compagnon does not
 know. The warning names the key and its line. The key is ignored, and the
 schema still works.
 

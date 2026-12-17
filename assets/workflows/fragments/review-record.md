@@ -1,5 +1,5 @@
 **The review record.** Every finding of this step goes to
-`_compagnon/changes/<name>/review.md`, the change's review record, before it
+`.compagnon/changes/<name>/review.md`, the change's review record, before it
 is fixed or reported.
 
 Read Compagnon's output as it prints it: each command gives what the step

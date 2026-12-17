@@ -2,7 +2,7 @@
 
 When the skeptic and the experts challenge a plan, or the newcomer and the
 experts review the code, what they find is not left in the conversation.
-It goes to the change's review record, `_compagnon/changes/<name>/review.md`:
+It goes to the change's review record, `.compagnon/changes/<name>/review.md`:
 each finding with its severity, the evidence it rests on, and every answer
 it received — who fixed it, who disputed it and why, who accepted the risk.
 Compagnon checks what can be checked, and `compagnon archive` will not close a
@@ -237,7 +237,7 @@ at the record.
 ## Changes started before the record
 
 A change planned with an earlier Compagnon has no record, so archiving it is
-refused. Either run the review steps again — `/compagnon-apply` reviews the
+refused. Either run the review steps again — `/compagnon:apply` reviews the
 code and writes the record — or say explicitly that the change was not
 reviewed by turning its review roles off in its `change.yaml`:
 
@@ -248,7 +248,7 @@ roles:
 ```
 
 A team that does not use the skills at all sets the same in
-`_compagnon/config.yaml`. To keep everyone on a Compagnon that enforces the gate,
+`.compagnon/config.yaml`. To keep everyone on a Compagnon that enforces the gate,
 raise [`compagnon_version`](../reference/configuration.md) to the release that
 ships it: an older Compagnon ignores `review.md` and archives anyway.
 

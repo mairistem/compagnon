@@ -462,9 +462,9 @@ mod tests {
 
     fn project() -> MemoryFileSystem {
         MemoryFileSystem::new()
-            .with_file("/p/_compagnon/config.yaml", "")
+            .with_file("/p/.compagnon/config.yaml", "")
             .with_file(
-                "/p/_compagnon/specs/decisions/spec.md",
+                "/p/.compagnon/specs/decisions/spec.md",
                 spec(&[
                     (
                         "Creating a decision through the CLI",
@@ -477,7 +477,7 @@ mod tests {
                 ]),
             )
             .with_file(
-                "/p/_compagnon/specs/review-record/spec.md",
+                "/p/.compagnon/specs/review-record/spec.md",
                 spec(&[(
                     "Findings carry a severity",
                     "Each finding of a review SHALL carry a severity.",
@@ -538,11 +538,11 @@ mod tests {
     fn search_finds_an_inherited_decision_with_its_origin() {
         let fs = project()
             .with_file(
-                "/p/_compagnon/config.yaml",
+                "/p/.compagnon/config.yaml",
                 "inherits:\n  - path: /shared\n",
             )
             .with_file(
-                "/shared/_compagnon/decisions/0100-errors.md",
+                "/shared/.compagnon/decisions/0100-errors.md",
                 adr(
                     "0100",
                     "Errors are typed",
@@ -582,8 +582,8 @@ mod tests {
             .map(|(n, t)| (n.as_str(), t.as_str()))
             .collect();
         let fs = MemoryFileSystem::new()
-            .with_file("/p/_compagnon/config.yaml", "")
-            .with_file("/p/_compagnon/specs/big/spec.md", spec(&refs));
+            .with_file("/p/.compagnon/config.yaml", "")
+            .with_file("/p/.compagnon/specs/big/spec.md", spec(&refs));
         assert_eq!(
             run(&fs, "config", DEFAULT_LIMIT, false)
                 .unwrap()
@@ -604,15 +604,15 @@ mod tests {
 
     fn with_archive(fs: MemoryFileSystem, design: &str) -> MemoryFileSystem {
         fs.with_file(
-            "/p/_compagnon/changes/archive/2026-09-01-add-seals/proposal.md",
+            "/p/.compagnon/changes/archive/2026-09-01-add-seals/proposal.md",
             "# Proposal: Seals\n\n## Why\n\nDecisions need a seal so that edits are seen.\n\n## What Changes\n\n- a decision seal\n",
         )
         .with_file(
-            "/p/_compagnon/changes/archive/2026-09-01-add-seals/design.md",
+            "/p/.compagnon/changes/archive/2026-09-01-add-seals/design.md",
             design,
         )
         .with_file(
-            "/p/_compagnon/changes/archive/2026-09-02-other/proposal.md",
+            "/p/.compagnon/changes/archive/2026-09-02-other/proposal.md",
             "# Proposal: Other\n\n## Why\n\nSomething unrelated.\n",
         )
     }
@@ -649,7 +649,7 @@ mod tests {
         assert!(
             !fs.reads()
                 .iter()
-                .any(|p| p.starts_with("/p/_compagnon/changes/archive")),
+                .any(|p| p.starts_with("/p/.compagnon/changes/archive")),
             "{:?}",
             fs.reads()
         );
@@ -664,8 +664,8 @@ mod tests {
 ### Requirement: Lister\n\nLe système SHALL lister les fichiers.\n\n\
 #### Scenario: Lister\n\n- **WHEN** on demande\n- **THEN** il liste\n";
         let fs = MemoryFileSystem::new()
-            .with_file("/p/_compagnon/config.yaml", "language: fr\n")
-            .with_file("/p/_compagnon/specs/decisions/spec.md", source);
+            .with_file("/p/.compagnon/config.yaml", "language: fr\n")
+            .with_file("/p/.compagnon/specs/decisions/spec.md", source);
         let result = run(&fs, "decisions acceptees", 10, false).unwrap();
         assert_eq!(result.language, "fr");
         assert_eq!(
@@ -678,7 +678,7 @@ mod tests {
     fn a_superseded_decision_is_not_presented_as_in_effect() {
         let fs = project()
             .with_file(
-                "/p/_compagnon/decisions/0003-root.md",
+                "/p/.compagnon/decisions/0003-root.md",
                 adr(
                     "0003",
                     "The planning folder is hidden",
@@ -688,7 +688,7 @@ mod tests {
                 ),
             )
             .with_file(
-                "/p/_compagnon/decisions/0009-visible.md",
+                "/p/.compagnon/decisions/0009-visible.md",
                 adr(
                     "0009",
                     "The planning folder is visible",

@@ -56,7 +56,7 @@ severity: low
 confidence: high
 location: "specs/roles/spec.md#Requirement: A role may carry the model its sub-agent runs on"
 evidence: |
-  A role's mapping under `roles:` in `_compagnon/config.yaml` MAY set `model:`
+  A role's mapping under `roles:` in `.compagnon/config.yaml` MAY set `model:`
 recommendation: "Report a model on a role that serves no review step, or say it is ignored, with a scenario and a test."
 history:
   - status: open

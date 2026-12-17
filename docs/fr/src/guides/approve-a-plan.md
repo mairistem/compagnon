@@ -60,7 +60,7 @@ GitHub). Vous recevez en général une
 notification ou un courriel avec son lien.
 
 Le plan se trouve parmi les fichiers modifiés de la
-demande, dans un dossier : `_compagnon/changes/<nom>/`, où `<nom>` est le
+demande, dans un dossier : `.compagnon/changes/<nom>/`, où `<nom>` est le
 nom court de la modification, par exemple `add-dark-mode`. Le dossier
 contient les quatre parties du plan :
 
@@ -86,7 +86,7 @@ GitHub affiche ses boutons en anglais.
 
 1. **Ouvrir les fichiers modifiés.** Dans la demande de fusion, cliquez
    sur l'onglet des fichiers modifiés (onglet « Files changed »).
-   Cherchez les fichiers sous `_compagnon/changes/<nom>/`.
+   Cherchez les fichiers sous `.compagnon/changes/<nom>/`.
 2. **Commenter une ligne.** Passez la souris sur la ligne, puis cliquez
    sur le « + » bleu qui apparaît à côté. Écrivez votre commentaire, puis
    commencez une relecture pour regrouper plusieurs commentaires et les
@@ -123,7 +123,7 @@ et demande à Claude de tenir compte de vos commentaires, par exemple :
 > Tiens compte dans le plan des commentaires de la demande de fusion
 ⏺ Bash(gh pr view 42 --comments)
   ⎿ 2 review comments on specs/ui/theme/spec.md and tasks.md
-⏺ Update(_compagnon/changes/add-dark-mode/specs/ui/theme/spec.md)
+⏺ Update(.compagnon/changes/add-dark-mode/specs/ui/theme/spec.md)
   ⎿ Updated with 3 additions and 1 removal
 ⏺ Les deux commentaires ont leur réponse dans le plan. Envoyez-le dans la
   même demande de fusion et demandez une nouvelle relecture.

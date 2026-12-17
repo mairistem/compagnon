@@ -44,7 +44,7 @@ fn fill(template: &str, filler: &str) -> String {
 }
 
 fn project() -> MemoryFileSystem {
-    let change = "/p/_compagnon/changes/connexion";
+    let change = "/p/.compagnon/changes/connexion";
     let proposal = fill(PROPOSAL, "Connexion")
         .replace(
             "### Nouvelles capacités\n",
@@ -64,7 +64,7 @@ fn project() -> MemoryFileSystem {
     let tasks = fill(TASKS, "Écrire la connexion").replace("- [ ]", "- [x]");
     MemoryFileSystem::new()
         .with_file(
-            "/p/_compagnon/config.yaml",
+            "/p/.compagnon/config.yaml",
             "schema: spec-driven\nlanguage: fr\nroles:\n  skeptic: never\n  newcomer: never\n",
         )
         .with_file(
@@ -102,7 +102,7 @@ fn a_french_plan_from_the_templates_validates_and_archives_into_a_french_spec() 
     let plan = compagnon_engine::archive::plan_archive(&fs, &layout, &config, &clock, &id).unwrap();
     compagnon_engine::apply::execute(&plan.plan, &fs).unwrap();
     let spec = fs
-        .read_to_string(Path::new("/p/_compagnon/specs/auth/spec.md"))
+        .read_to_string(Path::new("/p/.compagnon/specs/auth/spec.md"))
         .unwrap();
     assert!(spec.contains("## Exigences"), "{spec}");
     assert!(spec.contains("### Exigence : la connexion"), "{spec}");

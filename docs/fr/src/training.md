@@ -8,6 +8,9 @@ l'approuver, puis le réaliser et le classer. Elle dure environ 17 minutes en
 tout, en douze chapitres d'une à deux minutes ; chacun se regarde seul, dans
 l'ordre qui vous convient. Les vidéos sont en français, sous-titrées. Sous
 chaque vidéo, un résumé dit ce qu'elle montre, si vous préférez lire.
+Les vidéos ont été tournées avant que les commandes prennent leur forme
+`/compagnon:` : là où une vidéo tape une commande avec un tiret après
+`compagnon`, tapez-la avec deux-points, comme `/compagnon:propose`.
 
 Chaque page de la documentation qu'un chapitre illustre y renvoie par une
 carte « En vidéo » : vous retrouvez la bonne vidéo au moment où vous en avez
@@ -123,7 +126,7 @@ de 4 à 8 en montre une à l'écran.
 <figcaption><span class="video-title" id="video-c7">La réalisation</span> · vidéo, 1 min 15</figcaption>
 <p>Claude réalise les tâches une à une, et s'arrête au moindre doute.</p>
 <video controls preload="none" width="1920" height="1080" aria-labelledby="video-c7" poster="https://mairistem.github.io/compagnon/videos/compagnon-c7.jpg" src="https://mairistem.github.io/compagnon/videos/compagnon-c7.mp4"><a href="https://mairistem.github.io/compagnon/videos/compagnon-c7.mp4">Télécharger la vidéo « La réalisation »</a></video>
-<p class="video-summary">Après votre accord, Claude prend les tâches dans l'ordre et lance le test de chacune ; une case n'est cochée que si son test réussit. La commande <code>/compagnon-apply</code> existe comme raccourci. Vous suivez l'avancement dans le fichier des tâches. Au moindre doute, Claude s'arrête et vous pose une question, avec ses options, plutôt que de deviner. À la fin, il relit son code, lance tous les tests, cinq tâches sur cinq, et ne classe jamais la modification de lui-même.</p>
+<p class="video-summary">Après votre accord, Claude prend les tâches dans l'ordre et lance le test de chacune ; une case n'est cochée que si son test réussit. La commande <code>/compagnon:apply</code> existe comme raccourci. Vous suivez l'avancement dans le fichier des tâches. Au moindre doute, Claude s'arrête et vous pose une question, avec ses options, plutôt que de deviner. À la fin, il relit son code, lance tous les tests, cinq tâches sur cinq, et ne classe jamais la modification de lui-même.</p>
 </figure>
 
 ### 8. Relire, tester, classer
@@ -152,7 +155,7 @@ de 4 à 8 en montre une à l'écran.
 <figcaption><span class="video-title" id="video-c10">Les autres commandes</span> · vidéo, 1 min 09</figcaption>
 <p>Quatre compétences de plus, à demander aussi avec vos mots.</p>
 <video controls preload="none" width="1920" height="1080" aria-labelledby="video-c10" poster="https://mairistem.github.io/compagnon/videos/compagnon-c10.jpg" src="https://mairistem.github.io/compagnon/videos/compagnon-c10.mp4"><a href="https://mairistem.github.io/compagnon/videos/compagnon-c10.mp4">Télécharger la vidéo « Les autres commandes »</a></video>
-<p class="video-summary"><code>/compagnon-onboard</code>, « Montre-moi Compagnon », fait découvrir un projet sans rien modifier. <code>/compagnon-explore</code>, « Explorons… », compare deux pistes sans rien écrire. <code>/compagnon-configure</code>, « Configure Compagnon pour ce projet », propose le contenu de <code>config.yaml</code> et attend votre accord. <code>/compagnon-sync</code>, « Synchronise les spécifications », met à jour les spécifications du projet. La commande est facultative : parlez normalement, et si Claude se trompe de méthode, nommez la commande.</p>
+<p class="video-summary"><code>/compagnon:onboard</code>, « Montre-moi Compagnon », fait découvrir un projet sans rien modifier. <code>/compagnon:explore</code>, « Explorons… », compare deux pistes sans rien écrire. <code>/compagnon:configure</code>, « Configure Compagnon pour ce projet », propose le contenu de <code>config.yaml</code> et attend votre accord. <code>/compagnon:sync</code>, « Synchronise les spécifications », met à jour les spécifications du projet. La commande est facultative : parlez normalement, et si Claude se trompe de méthode, nommez la commande.</p>
 </figure>
 
 ### 11. Les pièges et l'aide-mémoire

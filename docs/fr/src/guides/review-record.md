@@ -3,7 +3,7 @@
 Quand le contradicteur et les experts mettent un plan à l'épreuve, ou que le nouvel
 arrivant et les experts relisent le code, ce qu'ils trouvent ne reste pas
 dans la conversation. Tout va dans le compte rendu de relecture de la modification,
-`_compagnon/changes/<name>/review.md` : chaque constat avec sa gravité, la
+`.compagnon/changes/<name>/review.md` : chaque constat avec sa gravité, la
 preuve sur laquelle il repose, et chaque réponse qu'il a reçue — qui l'a
 corrigé, qui l'a contesté et pourquoi, qui en a accepté le risque. Compagnon
 vérifie ce qui peut l'être, et `compagnon archive` ne clôt pas une modification
@@ -247,7 +247,7 @@ regarde pas le compte rendu.
 
 Une modification planifiée avec un Compagnon antérieur n'a pas de compte rendu : son
 archivage est donc refusé. Relancez les étapes de relecture —
-`/compagnon-apply` relit le code et écrit le compte rendu — ou dites
+`/compagnon:apply` relit le code et écrit le compte rendu — ou dites
 explicitement que la modification n'a pas été relue en désactivant ses rôles de
 relecture dans son `change.yaml` :
 
@@ -258,7 +258,7 @@ roles:
 ```
 
 Une équipe qui n'utilise pas du tout les compétences fait de même dans
-`_compagnon/config.yaml`. Pour que tout le monde utilise un Compagnon qui applique
+`.compagnon/config.yaml`. Pour que tout le monde utilise un Compagnon qui applique
 le verrou, relevez [`compagnon_version`](../reference/configuration.md) à la
 version qui l'apporte : un Compagnon plus ancien ignore `review.md` et archive
 quand même.

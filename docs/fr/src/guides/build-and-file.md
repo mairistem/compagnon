@@ -64,7 +64,7 @@ et vous donne un résumé court.
 ⏺ 7 tâches sur 7 faites · 2 remarques de relecture, rien à trancher.
 > Le changement est terminé, archive-le
 ⏺ Bash(compagnon archive --change add-dark-mode)
-  ⎿ ✓ Archived · moved to _compagnon/changes/archive/2026-11-27-add-dark-mode
+  ⎿ ✓ Archived · moved to .compagnon/changes/archive/2026-11-27-add-dark-mode
 ```
 
 Deux phrases : Claude réalise et relit, puis range le plan.
@@ -74,9 +74,9 @@ Deux phrases : Claude réalise et relit, puis range le plan.
 <details>
 <summary>Sous le capot : comment Claude réalise, étape par étape</summary>
 
-La commande raccourcie est `/compagnon-apply <name>`.
+La commande raccourcie est `/compagnon:apply <name>`.
 
-`/compagnon-apply <name>` construit ce que décrit le plan :
+`/compagnon:apply <name>` construit ce que décrit le plan :
 
 1. La compétence vérifie que le plan est complet.
 2. Elle prend dans l'ordre chaque tâche non cochée de `tasks.md`
@@ -172,7 +172,7 @@ reporté. `compagnon validate` vérifie que chaque citation se trouve encore
 dans son fichier, près des lignes indiquées : une citation disparue est
 l'erreur `review_evidence_not_found`, une citation déplacée l'avertissement
 `review_evidence_moved`, sur lequel `--strict` échoue aussi. Au second
-passage, `/compagnon-apply` ne trouve plus de tâche et passe à sa
+passage, `/compagnon:apply` ne trouve plus de tâche et passe à sa
 relecture : il relit les différences de la modification, et corrige les
 emplacements et les citations du compte rendu, jamais ce que dit un
 constat.
@@ -209,13 +209,13 @@ ou demandez-le à Claude.
 <details>
 <summary>Sous le capot : ce que fait l'archivage</summary>
 
-La commande raccourcie est `/compagnon-archive <name>`.
+La commande raccourcie est `/compagnon:archive <name>`.
 
 ```bash
 compagnon archive --change <name>
 ```
 
-`/compagnon-archive` clôt une modification terminée, en quatre temps :
+`/compagnon:archive` clôt une modification terminée, en quatre temps :
 
 1. Elle valide la modification, et **refuse** de continuer sur une erreur.
 2. Elle vérifie le [compte rendu de relecture](review-record.md),
@@ -226,7 +226,7 @@ compagnon archive --change <name>
 3. Elle recopie les deltas dans les spécifications du projet, comme la
    synchronisation.
 4. Elle déplace le dossier de la modification dans
-   `_compagnon/changes/archive/<YYYY-MM-DD>-<name>/`.
+   `.compagnon/changes/archive/<YYYY-MM-DD>-<name>/`.
 
 Rien ne change sur le disque tant que toute la mise à jour n'a pas été
 vérifiée. Ensuite, les spécifications du projet décrivent ce que vous
@@ -261,8 +261,8 @@ et ses [conventions](../reference/cli.md#conventions).
 compagnon sync --change <name>
 ```
 
-`/compagnon-sync` recopie les deltas de la modification dans les
-spécifications du projet, sous `_compagnon/specs/`, **sans** déplacer la
+`/compagnon:sync` recopie les deltas de la modification dans les
+spécifications du projet, sous `.compagnon/specs/`, **sans** déplacer la
 modification. Elle sert quand une autre modification en cours a besoin de
 voir une nouvelle capacité, ou pour vérifier le résultat avant
 l'archivage. Elle vous dit quelles spécifications ont été créées, mises à

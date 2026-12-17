@@ -3,10 +3,10 @@
 //! from the working tree.
 //!
 //! Git is reached through the [`ProcessRunner`] port only
-//! (`_compagnon/decisions/0002-crate-graph-as-dependency-rule.md`), and only for
+//! (`.compagnon/decisions/0002-crate-graph-as-dependency-rule.md`), and only for
 //! local, read-only queries: `rev-parse`, `tag --list`, `ls-tree -d`. Deciding
 //! the default range, the content and the order is pure, in
-//! `compagnon_core::changelog` (`_compagnon/decisions/0001-functional-core-imperative-shell.md`).
+//! `compagnon_core::changelog` (`.compagnon/decisions/0001-functional-core-imperative-shell.md`).
 
 use std::path::Path;
 
@@ -112,7 +112,7 @@ pub fn gather(
     Ok(gathered)
 }
 
-/// `_compagnon/changes/archive/`, relative to the project root, `/`-separated:
+/// `.compagnon/changes/archive/`, relative to the project root, `/`-separated:
 /// git takes it relative to the working directory, on every platform.
 fn archive_relative(layout: &Layout) -> String {
     let archive = layout.archive_dir();
@@ -150,7 +150,7 @@ fn tags(runner: &dyn ProcessRunner, root: &Path) -> Vec<String> {
 }
 
 /// The archived change names at `git_ref`. A ref taken before the project
-/// was migrated holds its archive under the former planning root: read it
+/// was migrated holds its archive under a former planning root: read it
 /// there, so that a change archived before the migration is never listed
 /// again. This is history read from git, not a layout anyone works in.
 fn names_at(
@@ -163,12 +163,16 @@ fn names_at(
     if !names.is_empty() {
         return Ok(names);
     }
-    let former = archive_rel.replacen(
-        compagnon_core::layout::PLANNING_DIR,
-        compagnon_core::legacy::PLANNING_DIR,
-        1,
-    );
-    ls_tree(runner, root, git_ref, &former)
+    // The former roots, newest first: the visible `_compagnon/`, then the
+    // product's former name.
+    for former in compagnon_core::layout::FORMER_PLANNING_DIRS {
+        let former_rel = archive_rel.replacen(compagnon_core::layout::PLANNING_DIR, former, 1);
+        let names = ls_tree(runner, root, git_ref, &former_rel)?;
+        if !names.is_empty() {
+            return Ok(names);
+        }
+    }
+    Ok(Vec::new())
 }
 
 /// The archive folder names present at `git_ref`. `-d` keeps folders only:
@@ -265,17 +269,17 @@ mod tests {
     fn listing(names: &[&str]) -> String {
         names
             .iter()
-            .map(|n| format!("_compagnon/changes/archive/{n}\n"))
+            .map(|n| format!(".compagnon/changes/archive/{n}\n"))
             .collect()
     }
 
     /// Three archived changes: `a` before v0.9.0, `b` between v0.9.0 and
     /// v0.10.0, `c` after v0.10.0, only in the working tree.
     fn project() -> MemoryFileSystem {
-        let mut fs = MemoryFileSystem::new().with_file("/p/_compagnon/config.yaml", "");
+        let mut fs = MemoryFileSystem::new().with_file("/p/.compagnon/config.yaml", "");
         for name in ["2026-01-01-a", "2026-02-01-b", "2026-03-01-c"] {
             fs = fs.with_file(
-                format!("/p/_compagnon/changes/archive/{name}/proposal.md"),
+                format!("/p/.compagnon/changes/archive/{name}/proposal.md"),
                 format!("# Proposal: {name}\n\n## Release note\n\n- Added: {name}.\n"),
             );
         }
@@ -324,10 +328,42 @@ mod tests {
                 ok(&format!("{former_archive}2026-01-01-a\n")),
             )
             .with_response("git", &["ls-tree", "-d", "--name-only", "v0.6.1"], ok(""));
-        let mut fs = MemoryFileSystem::new().with_file("/p/_compagnon/config.yaml", "");
+        let mut fs = MemoryFileSystem::new().with_file("/p/.compagnon/config.yaml", "");
         for name in ["2026-01-01-a", "2026-02-01-b"] {
             fs = fs.with_file(
-                format!("/p/_compagnon/changes/archive/{name}/proposal.md"),
+                format!("/p/.compagnon/changes/archive/{name}/proposal.md"),
+                format!("# Proposal: {name}\n\n## Release note\n\n- Added: {name}.\n"),
+            );
+        }
+        let gathered = gather(&fs, &runner, &Layout::new("/p"), None, None).unwrap();
+        assert_eq!(names(&gathered), ["2026-02-01-b"]);
+    }
+
+    #[test]
+    fn a_range_that_spans_the_move_to_the_hidden_folder() {
+        // `a` was archived while the planning root was `_compagnon/`, and
+        // tagged v0.7.0; the project moved to `.compagnon/`, then `b` was
+        // archived.
+        let runner = MockProcessRunner::new()
+            .with_response("git", &["rev-parse"], ok("true\n"))
+            .with_response("git", &["tag"], ok("v0.7.0\n"))
+            .with_response(
+                "git",
+                &[
+                    "ls-tree",
+                    "-d",
+                    "--name-only",
+                    "v0.7.0",
+                    "--",
+                    "_compagnon/changes/archive/",
+                ],
+                ok("_compagnon/changes/archive/2026-01-01-a\n"),
+            )
+            .with_response("git", &["ls-tree", "-d", "--name-only", "v0.7.0"], ok(""));
+        let mut fs = MemoryFileSystem::new().with_file("/p/.compagnon/config.yaml", "");
+        for name in ["2026-01-01-a", "2026-02-01-b"] {
+            fs = fs.with_file(
+                format!("/p/.compagnon/changes/archive/{name}/proposal.md"),
                 format!("# Proposal: {name}\n\n## Release note\n\n- Added: {name}.\n"),
             );
         }
@@ -348,7 +384,7 @@ mod tests {
         assert!(gathered.warnings.is_empty());
         assert_eq!(
             gathered.changes[0].archive_path,
-            "_compagnon/changes/archive/2026-03-01-c"
+            ".compagnon/changes/archive/2026-03-01-c"
         );
         // Only local, read-only git commands.
         for (program, args) in runner.calls() {
@@ -368,7 +404,7 @@ mod tests {
         // Content shaped like a release note, to show the changelog never
         // reads this file.
         let with_corrections = project().with_file(
-            "/p/_compagnon/changes/archive/2026-03-01-c/corrections.md",
+            "/p/.compagnon/changes/archive/2026-03-01-c/corrections.md",
             "<!-- compagnon-corrections: 1 -->\n\n## Release note\n\n- Removed: everything.\n",
         );
         let plain = gather(&project(), &runner, &Layout::new("/p"), None, None).unwrap();
@@ -383,7 +419,7 @@ mod tests {
             .with_response("git", &["rev-parse"], ok("true\n"))
             .with_response("git", &["tag"], ok(""));
         let with_record = project().with_file(
-            "/p/_compagnon/changes/archive/2026-03-01-c/review.md",
+            "/p/.compagnon/changes/archive/2026-03-01-c/review.md",
             "## Release note\n\n- Removed: everything.\n",
         );
         let plain = gather(&project(), &runner, &Layout::new("/p"), None, None).unwrap();
@@ -492,7 +528,7 @@ mod tests {
     #[test]
     fn gather_flags_removed_requirements() {
         let fs = project().with_file(
-            "/p/_compagnon/changes/archive/2026-03-01-c/specs/x/spec.md",
+            "/p/.compagnon/changes/archive/2026-03-01-c/specs/x/spec.md",
             "## REMOVED Requirements\n\n### Requirement: Old\n**Reason**: gone\n**Migration**: none\n",
         );
         let gathered = gather(&fs, &git(), &Layout::new("/p"), None, None).unwrap();

@@ -3,7 +3,7 @@
 Ce chapitre s'adresse aux contributeurs : comment le code est organisé, et
 pourquoi. Les décisions qui le sous-tendent, avec leur contexte et les
 alternatives envisagées, sont consignées sous forme de décisions d'architecture (ADR) dans
-[`_compagnon/decisions/`](https://github.com/mairistem/compagnon/tree/main/_compagnon/decisions)
+[`.compagnon/decisions/`](https://github.com/mairistem/compagnon/tree/main/.compagnon/decisions)
 — Compagnon est développé avec Compagnon. Ce chapitre les résume et les relie entre
 elles.
 
@@ -133,7 +133,7 @@ génériques servent le reste, et les énumérations (enums) modélisent les ens
 | `crates/compagnon-agents/src/workflows.rs` | Le catalogue des déroulés : descriptions, `allowed-tools`, valeurs par défaut |
 | `crates/compagnon-cli/src/contract.rs` | Le contrat JSON, version 1 |
 | `crates/compagnon-cli/build.rs` | Embarque les chapitres de documentation listés dans `docs/<lang>/src/SUMMARY.md` |
-| `_compagnon/` | Les spécifications, décisions et modifications de Compagnon lui-même |
+| `.compagnon/` | Les spécifications, décisions et modifications de Compagnon lui-même |
 
 ## Décisions d'architecture
 
@@ -141,7 +141,7 @@ génériques servent le reste, et les énumérations (enums) modélisent les ens
 |---|---|
 | 0001 | Cœur fonctionnel, coquille impérative : le cœur renvoie des plans, la coquille les exécute |
 | 0002 | Le graphe des modules fait respecter la règle de dépendance ; quatre ports pour les effets |
-| 0003 | La racine de planification est `_compagnon/`, un dossier visible |
+| 0003 | La racine de planification est `.compagnon/`, un dossier visible |
 | 0004 | Une identité unique pour une compétence et sa commande `/…` ; pas de fichiers de commande séparés |
 | 0005 | Les sources héritées sont en lecture seule et épinglées par enregistrement (commit), et non des dépôts partagés accessibles en écriture |
 | 0006 | `serde_norway` pour le YAML, la copie dérivée (fork) maintenue de `serde_yaml` |

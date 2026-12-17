@@ -1,6 +1,6 @@
 # Configuration
 
-Un projet Compagnon se configure dans `_compagnon/config.yaml`. Toutes les clés sont
+Un projet Compagnon se configure dans `.compagnon/config.yaml`. Toutes les clés sont
 facultatives : un projet peut même fonctionner sans ce fichier. Une clé que
 Compagnon ne connaît pas est signalée, par un avertissement au premier niveau,
 dans `mcp`, dans `review` et dans la table d'un rôle, par une erreur dans une
@@ -37,7 +37,7 @@ rules:
   specs:
     - Describe observable behavior, never implementation.
   design:
-    - Cite the decisions in _compagnon/decisions/ that constrain the approach.
+    - Cite the decisions in .compagnon/decisions/ that constrain the approach.
   tasks:
     - "Each task states how to verify it: a named test, a command, or an observable behavior."
 
@@ -74,7 +74,7 @@ review:
 
 Le schéma de déroulé utilisé par les nouvelles modifications. Valeur par défaut :
 `spec-driven`, le schéma embarqué dans Compagnon. Le nom d'un schéma défini sous
-`_compagnon/schemas/` est également accepté. Une modification enregistre son schéma dans
+`.compagnon/schemas/` est également accepté. Une modification enregistre son schéma dans
 son propre `change.yaml` : modifier cette clé n'affecte donc pas les modifications
 en cours. Voir [Schémas personnalisés](../guides/custom-schemas.md).
 
@@ -102,7 +102,7 @@ Voir [Les compétences installées](#les-compétences-installées).
 Texte libre transmis à l'agent avec les instructions de **chaque** artefact :
 votre pile technique, vos conventions, vos contraintes — tout ce qui ne peut pas se
 déduire du code. C'est une contrainte imposée à l'agent, jamais un contenu à
-recopier dans les fichiers. `/compagnon-configure` peut le rédiger pour vous.
+recopier dans les fichiers. `/compagnon:configure` peut le rédiger pour vous.
 
 ## rules
 
@@ -115,7 +115,7 @@ Dans un scalaire simple, YAML interprète `key: value` comme une table :
 mettez donc entre guillemets toute règle contenant un deux-points suivi d'une
 espace, comme la règle `tasks` ci-dessus.
 
-`/compagnon-propose` applique les règles une seconde fois lorsqu'elle relit le plan
+`/compagnon:propose` applique les règles une seconde fois lorsqu'elle relit le plan
 terminé : `rules` est donc aussi le moyen d'ajouter un angle de relecture
 propre à votre projet :
 
@@ -125,9 +125,9 @@ rules:
     - "Évaluer l'impact sur l'accessibilité (RGAA) de toute modification de l'interface utilisateur."
 ```
 
-Les règles de test se placent sous `tasks` : `/compagnon-propose` rédige le plan
-en les respectant, et `/compagnon-apply` les suit lorsqu'elle écrit les tests.
-Décrivez ce que font vos tests existants — `/compagnon-configure` en rédige la
+Les règles de test se placent sous `tasks` : `/compagnon:propose` rédige le plan
+en les respectant, et `/compagnon:apply` les suit lorsqu'elle écrit les tests.
+Décrivez ce que font vos tests existants — `/compagnon:configure` en rédige la
 règle à partir d'eux :
 
 ```yaml
@@ -147,7 +147,7 @@ rules:
 ```
 
 Tant que `rules` est vide, `compagnon init` et `compagnon status` suggèrent de lancer
-`/compagnon-configure`.
+`/compagnon:configure`.
 
 ## inherits
 
@@ -164,7 +164,7 @@ soit un dossier local, soit un dépôt git :
 
 Une entrée déclare exactement une clé parmi `path` et `git` ; `ref` et
 `subpath` sont rejetées sur une entrée `path`. Les sources git sont épinglées
-dans `_compagnon/compagnon.lock` par `compagnon sources update`. Voir
+dans `.compagnon/compagnon.lock` par `compagnon sources update`. Voir
 [Sources héritées](../guides/inherited-sources.md).
 
 `compagnon init --inherit <SOURCE>` écrit cette clé pour vous lorsqu'il crée la
@@ -190,7 +190,7 @@ chaque installation de Claude Code et ne sont donc jamais hérités.
 
 | Clé | Signification |
 |---|---|
-| `jira_tool` | Outil qui récupère un ticket Jira, utilisé par `/compagnon-propose` lorsqu'un identifiant de ticket est mentionné |
+| `jira_tool` | Outil qui récupère un ticket Jira, utilisé par `/compagnon:propose` lorsqu'un identifiant de ticket est mentionné |
 
 Voir [Partir d'un ticket Jira](../guides/mcp.md).
 
@@ -302,7 +302,7 @@ signalée et bloquante de la même façon. Un `model` sur un rôle qui ne sert
 aucune étape de relecture (`plan.trace`, `plan.challenge`, `code.review`)
 et qui n'est pas le `developer` ne s'applique jamais : c'est un
 avertissement `role_model_unused`. Le modèle du `developer` implémente les
-tâches de `/compagnon-apply` dans un sous-agent, quel que soit le mode de
+tâches de `/compagnon:apply` dans un sous-agent, quel que soit le mode de
 relecture (décision 0012).
 
 **`model` et les versions plus anciennes de Compagnon.** Un Compagnon antérieur à
@@ -383,7 +383,7 @@ une clé inconnue sous `review` est un avertissement `unknown_config_key`
 (`review.<clé>`).
 
 **Changer de mode.** Définissez la clé, puis lancez `compagnon update` : en
-mode isolé, les compétences `/compagnon-propose` et `/compagnon-apply` demandent
+mode isolé, les compétences `/compagnon:propose` et `/compagnon:apply` demandent
 l'outil `Agent` de Claude Code, en mode en ligne elles ne le demandent
 pas, et `compagnon doctor` signale `skills_review_mode` tant qu'elles n'ont
 pas été régénérées. Une compétence que vous avez modifiée à la main est
@@ -447,7 +447,7 @@ avec son propre code, pour que vous sachiez quel fichier ouvrir :
 Une *valeur* que Compagnon ne connaît pas — un `review.mode`, une activation de
 rôle, un `status` d'ADR — reste une erreur : on ne peut pas l'ignorer sans
 deviner ce que vous vouliez dire. Les fichiers que Compagnon écrit lui-même
-portent leur format : un `_compagnon/decisions/seal.yaml` d'une `version` plus
+portent leur format : un `.compagnon/decisions/seal.yaml` d'une `version` plus
 récente est refusé avec `seal_version_unsupported`, qui renvoie à
 `compagnon self-update`. Cette politique est la décision 0013 du dépôt de Compagnon.
 
@@ -462,8 +462,9 @@ version installer.
 
 ## Les compétences installées
 
-`compagnon init` et `compagnon update` installent chaque compétence dans son
-propre dossier, `.claude/skills/compagnon-<workflow>/SKILL.md`. Comment les
+`compagnon init` et `compagnon update` installent chaque compétence comme un
+fichier de commande, `.claude/commands/compagnon/<workflow>.md`, qui se lance
+par `/compagnon:<workflow>`. Comment les
 solliciter : [Parler à Claude](../skills.md) ; ce que fait chacune, étape par
 étape : [Comment ça marche](../workflow.md).
 
@@ -487,7 +488,7 @@ workflows:
 Lancez ensuite `compagnon update`. Un nom que Compagnon ne connaît pas
 produit un avertissement et est ignoré. `compagnon update` ne supprime pas
 les compétences que vous ne listez plus : supprimez vous-même leurs
-dossiers dans `.claude/skills/`.
+fichiers dans `.claude/commands/compagnon/`.
 
 ### Permissions des outils
 
@@ -497,35 +498,35 @@ pour le faire. Cela fait partie de ce que chaque compétence vous promet.
 
 - Toutes les compétences peuvent lancer des commandes `compagnon` et lire
   des fichiers.
-- Seule `/compagnon-apply` peut lancer n'importe quelle commande, parce
+- Seule `/compagnon:apply` peut lancer n'importe quelle commande, parce
   qu'elle doit lancer vos tests et compiler votre projet.
-- `/compagnon-sync` et `/compagnon-archive` ne peuvent écrire aucun
+- `/compagnon:sync` et `/compagnon:archive` ne peuvent écrire aucun
   fichier : toutes leurs modifications passent par Compagnon lui-même.
-- `/compagnon-explore` et `/compagnon-onboard` n'écrivent rien.
+- `/compagnon:explore` et `/compagnon:onboard` n'écrivent rien.
 
 Chaque compétence déclare les outils qu'elle peut utiliser dans le champ
 `allowed-tools` de son frontmatter :
 
 | Compétence | `allowed-tools` |
 |---|---|
-| `compagnon-propose` | `Bash(compagnon:*), Read, Write, Edit, Glob, Grep`, plus l'outil MCP Jira s'il est configuré, plus `Agent` en mode de relecture isolé |
-| `compagnon-explore` | `Bash(compagnon:*), Read, Glob, Grep` |
-| `compagnon-onboard` | `Bash(compagnon:*), Read, Glob` |
-| `compagnon-configure` | `Bash(compagnon:*), Read, Write, Edit, Glob, Grep` |
-| `compagnon-apply` | `Bash(compagnon:*), Read, Write, Edit, Glob, Grep, Bash`, plus `Agent` en mode de relecture isolé ou quand le `developer` a un modèle |
-| `compagnon-update` | `Bash(compagnon:*), Read, Write, Edit, Glob, Grep` |
-| `compagnon-sync` | `Bash(compagnon:*), Read` |
-| `compagnon-archive` | `Bash(compagnon:*), Read` |
+| `/compagnon:propose` | `Bash(compagnon:*), Read, Write, Edit, Glob, Grep`, plus l'outil MCP Jira s'il est configuré, plus `Agent` en mode de relecture isolé |
+| `/compagnon:explore` | `Bash(compagnon:*), Read, Glob, Grep` |
+| `/compagnon:onboard` | `Bash(compagnon:*), Read, Glob` |
+| `/compagnon:configure` | `Bash(compagnon:*), Read, Write, Edit, Glob, Grep` |
+| `/compagnon:apply` | `Bash(compagnon:*), Read, Write, Edit, Glob, Grep, Bash`, plus `Agent` en mode de relecture isolé ou quand le `developer` a un modèle |
+| `/compagnon:update` | `Bash(compagnon:*), Read, Write, Edit, Glob, Grep` |
+| `/compagnon:sync` | `Bash(compagnon:*), Read` |
+| `/compagnon:archive` | `Bash(compagnon:*), Read` |
 
 `Bash(compagnon:*)` permet à une compétence de lancer des commandes `compagnon`, et rien
-d'autre. Seule `compagnon-apply` obtient un accès général à `Bash`, parce qu'elle
+d'autre. Seule `/compagnon:apply` obtient un accès général à `Bash`, parce qu'elle
 doit lancer vos tests et vos commandes de compilation.
 
-`Agent` est l'outil de sous-agent de Claude Code. `compagnon-propose` et
-`compagnon-apply` le demandent lorsque ce fichier définit
+`Agent` est l'outil de sous-agent de Claude Code. `/compagnon:propose` et
+`/compagnon:apply` le demandent lorsque ce fichier définit
 `review: { mode: isolated }`
 ([Relecture en ligne ou isolée](../roles.md#relecture-en-ligne-ou-isolée)) : chaque
-rôle relecteur travaille alors comme sous-agent. `compagnon-apply` le demande
+rôle relecteur travaille alors comme sous-agent. `/compagnon:apply` le demande
 aussi quand le `developer` a un modèle : il lui confie alors les tâches
 dans un sous-agent ([Le modèle du développeur](../roles.md#le-modèle-du-développeur)).
 Aucune autre compétence ne le demande jamais. Après avoir changé de mode, lancez `compagnon update` ;
@@ -537,7 +538,7 @@ et s'il ne peut pas en lancer, les rôles relisent en ligne.
 
 ### Modifier une compétence générée
 
-Vous pouvez modifier à la main le `SKILL.md` d'une compétence.
+Vous pouvez modifier à la main le fichier de commande d'une compétence.
 `compagnon update` s'en aperçoit, et laisse votre fichier modifié en place
 au lieu de l'écraser. `compagnon update --force` le remplace par la version
 générée : vérifiez d'abord vos modifications (`git diff`), car il les
@@ -546,14 +547,14 @@ générée : vérifiez d'abord vos modifications (`git diff`), car il les
 <details>
 <summary>Sous le capot : comment Compagnon repère une modification à la main</summary>
 
-Chaque `SKILL.md` généré enregistre la version de Compagnon qui l'a produit et
+Chaque fichier de commande généré enregistre la version de Compagnon qui l'a produit et
 une empreinte (`checksum`) de son propre contenu. Si vous modifiez une compétence
 à la main, son contenu ne correspond plus à son empreinte : `compagnon update`
 détecte la modification et laisse le fichier en place :
 
 ```text
   Left in place because edited by hand — rerun with --force to overwrite:
-    /home/you/acme-app/.claude/skills/compagnon-apply/SKILL.md
+    /home/you/acme-app/.claude/commands/compagnon/apply.md
 ```
 
 `compagnon update --force` l'écrase avec la version générée. Les compétences issues

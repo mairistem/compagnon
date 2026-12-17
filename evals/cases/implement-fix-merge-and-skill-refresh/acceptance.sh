@@ -7,8 +7,8 @@ check() { if "$@" >/dev/null 2>&1; then echo "ok $NAME"; else echo "not ok $NAME
 git init -q . && git config user.email e@x && git config user.name e
 "$COMPAGNON" init --yes --no-detect >/dev/null 2>&1
 
-mkdir -p _compagnon/specs/auth
-cat > _compagnon/specs/auth/spec.md <<'S'
+mkdir -p .compagnon/specs/auth
+cat > .compagnon/specs/auth/spec.md <<'S'
 # Auth Specification
 
 ## Purpose
@@ -36,7 +36,7 @@ The system SHALL sign a user in.
 - **THEN** they are signed in
 S
 "$COMPAGNON" new change login-export >/dev/null 2>&1
-C=_compagnon/changes/login-export
+C=.compagnon/changes/login-export
 cat > $C/proposal.md <<'S'
 # Proposal: Login and export
 
@@ -103,7 +103,7 @@ The system SHALL export a user's data on request.
 S
 printf '# Tasks\n\n## 1. Do\n\n- [x] 1.1 Done, verified by a test\n' > $C/tasks.md
 "$COMPAGNON" sync --change login-export >/dev/null 2>&1
-SPEC=_compagnon/specs/auth/spec.md
+SPEC=.compagnon/specs/auth/spec.md
 NAME=last-requirement-modified-kept-whole
 if grep -q "an inactive account with a message that names the reason." "$SPEC" \
   && grep -q -- "- \*\*THEN\*\* they are refused, with the reason" "$SPEC" \

@@ -70,6 +70,9 @@ pub fn migrate(outcome: &crate::commands::MigrateOutcome) -> String {
             "This project declares git sources: run `compagnon sources update` to pin commits laid out for Compagnon."
         );
     }
+    for notice in &outcome.notices {
+        let _ = writeln!(out, "{}: {}", notice.level, notice.message);
+    }
     out
 }
 
@@ -85,15 +88,16 @@ pub fn setup(outcome: &SetupOutcome, initialized: bool) -> String {
 
     let _ = writeln!(
         out,
-        "  Structure   _compagnon/ — specs, decisions, changes, schemas"
+        "  Structure   .compagnon/ — specs, decisions, changes, schemas"
     );
     if outcome.skills.is_empty() {
-        let _ = writeln!(out, "  Skills      none (no workflow selected)");
+        let _ = writeln!(out, "  Commands    none (no workflow selected)");
     } else {
+        let commands: Vec<String> = outcome.skills.iter().map(|s| format!("/{s}")).collect();
         let _ = writeln!(
             out,
-            "  Skills      {} → .claude/skills/",
-            outcome.skills.join(", ")
+            "  Commands    {} → .claude/commands/compagnon/",
+            commands.join(", ")
         );
     }
     for pin in &outcome.pins {
@@ -115,9 +119,10 @@ pub fn setup(outcome: &SetupOutcome, initialized: bool) -> String {
     if outcome.changed_anything() {
         let _ = writeln!(
             out,
-            "  {} file(s) created, {} updated",
+            "  {} file(s) created, {} updated, {} former skill(s) retired",
             outcome.created.len(),
-            outcome.updated.len()
+            outcome.updated.len(),
+            outcome.retired.len()
         );
     } else {
         let _ = writeln!(out, "  Nothing to do, everything is already in place.");
@@ -134,6 +139,29 @@ pub fn setup(outcome: &SetupOutcome, initialized: bool) -> String {
         }
     }
 
+    let (configured, unconfigured): (Vec<_>, Vec<_>) =
+        outcome.former_kept.iter().partition(|kept| kept.configured);
+    if !configured.is_empty() {
+        let _ = writeln!(out);
+        let _ = writeln!(
+            out,
+            "  Former skills left in place, edited by hand or holding another file — delete them by hand once their edits are carried over, or rerun with --force:"
+        );
+        for kept in configured {
+            let _ = writeln!(out, "    {}", kept.dir.display());
+        }
+    }
+    if !unconfigured.is_empty() {
+        let _ = writeln!(out);
+        let _ = writeln!(
+            out,
+            "  Former skills of workflows that are not configured — delete them by hand; --force does not touch them:"
+        );
+        for kept in unconfigured {
+            let _ = writeln!(out, "    {}", kept.dir.display());
+        }
+    }
+
     if initialized && !outcome.skills.is_empty() {
         let has_configure = outcome.skills.iter().any(|s| s.ends_with("configure"));
         let _ = writeln!(out);
@@ -145,11 +173,11 @@ pub fn setup(outcome: &SetupOutcome, initialized: bool) -> String {
             let _ = writeln!(out, "→ Recommended next step: in Claude Code, ask");
             let _ = writeln!(
                 out,
-                "  \"configure Compagnon for this project\" (shortcut: /compagnon-configure)."
+                "  \"configure Compagnon for this project\" (shortcut: /compagnon:configure)."
             );
             let _ = writeln!(
                 out,
-                "  Claude will analyze the project and enrich _compagnon/config.yaml"
+                "  Claude will analyze the project and enrich .compagnon/config.yaml"
             );
             let _ = writeln!(out, "  (context, per-artifact rules) — ~30 seconds.");
             let _ = writeln!(out);
@@ -159,19 +187,19 @@ pub fn setup(outcome: &SetupOutcome, initialized: bool) -> String {
             );
             let _ = writeln!(
                 out,
-                "\"plan <an-idea>\" (shortcut: /compagnon-propose <an-idea>)."
+                "\"plan <an-idea>\" (shortcut: /compagnon:propose <an-idea>)."
             );
         } else if outcome.skills.iter().any(|s| s.ends_with("propose")) {
             let _ = writeln!(
                 out,
-                "Restart Claude Code so it discovers the skills, then ask it to plan"
+                "Restart Claude Code so it discovers the commands, then ask it to plan"
             );
-            let _ = writeln!(out, "your first change (shortcut: /compagnon-propose).");
+            let _ = writeln!(out, "your first change (shortcut: /compagnon:propose).");
         } else if let Some(first) = outcome.skills.first() {
             // Without propose, name a skill that is installed.
             let _ = writeln!(
                 out,
-                "Restart Claude Code so it discovers the skills, then ask it to use"
+                "Restart Claude Code so it discovers the commands, then ask it to use"
             );
             let _ = writeln!(out, "them (shortcut: /{first}).");
         }
@@ -187,7 +215,7 @@ pub fn setup(outcome: &SetupOutcome, initialized: bool) -> String {
 }
 
 /// One line per integration step: what happened to which file, and why
-/// when it was skipped. The GitLab job follows its line, ready to paste.
+/// when it was skipped.
 fn integration_line(out: &mut String, step: &compagnon_engine::integration::IntegrationStep) {
     use compagnon_engine::integration::{Step, StepAction};
     let label = match (&step.path, step.step) {
@@ -214,13 +242,6 @@ fn integration_line(out: &mut String, step: &compagnon_engine::integration::Inte
         None => {
             let _ = writeln!(out, "    {mark} {label:<34} {verb}");
         }
-    }
-    if let Some(snippet) = &step.snippet {
-        let _ = writeln!(out);
-        for line in snippet.lines() {
-            let _ = writeln!(out, "        {line}");
-        }
-        let _ = writeln!(out);
     }
 }
 
@@ -1028,7 +1049,7 @@ pub fn decision_superseded(outcome: &DecisionSupersededOutcome) -> String {
 /// Human rendering of `compagnon sources list`.
 pub fn sources_list(outcome: &SourcesListOutcome) -> String {
     if outcome.sources.is_empty() {
-        return "No inherited source declared in _compagnon/config.yaml.\n".to_string();
+        return "No inherited source declared in .compagnon/config.yaml.\n".to_string();
     }
     let mut out = String::from("Inherited sources:\n");
     for s in &outcome.sources {
@@ -1510,7 +1531,7 @@ apply:
             schema_name: "spec-driven".into(),
             artifact_id: "design".into(),
             description: None,
-            resolved_output_path: PathBuf::from("/p/_compagnon/changes/add-auth/design.md"),
+            resolved_output_path: PathBuf::from("/p/.compagnon/changes/add-auth/design.md"),
             instruction: None,
             template: None,
             language: "en".into(),
@@ -1525,7 +1546,7 @@ apply:
                 title: "Foundation".into(),
                 status: "accepted".into(),
                 tags: vec![],
-                path: PathBuf::from("_compagnon/decisions/0001-foundation.md"),
+                path: PathBuf::from(".compagnon/decisions/0001-foundation.md"),
                 origin: "project".into(),
             }],
             related: Vec::new(),
@@ -1547,7 +1568,7 @@ apply:
             schema_name: "spec-driven".into(),
             artifact_id: "design".into(),
             description: None,
-            resolved_output_path: PathBuf::from("/p/_compagnon/changes/add-auth/design.md"),
+            resolved_output_path: PathBuf::from("/p/.compagnon/changes/add-auth/design.md"),
             instruction: None,
             template: None,
             language: "en".into(),
@@ -1623,6 +1644,8 @@ apply:
             updated: Vec::new(),
             untouched: Vec::new(),
             preserved: Vec::new(),
+            retired: Vec::new(),
+            former_kept: Vec::new(),
             skills: skills.iter().map(|s| s.to_string()).collect(),
             warnings: Vec::new(),
             config_thin,
@@ -1636,24 +1659,24 @@ apply:
     fn setup_thin_config_with_configure_points_to_configure() {
         let outcome = setup_outcome(
             &[
-                "compagnon-propose",
-                "compagnon-configure",
-                "compagnon-apply",
+                "compagnon:propose",
+                "compagnon:configure",
+                "compagnon:apply",
             ],
             true,
         );
         let rendered = setup(&outcome, true);
         assert!(
-            rendered.contains("/compagnon-configure"),
-            "thin output must cite /compagnon-configure: {rendered}"
+            rendered.contains("(shortcut: /compagnon:configure)"),
+            "thin output must cite /compagnon:configure: {rendered}"
         );
         assert!(
             rendered.contains("~30 seconds"),
             "thin output must cite the estimated time: {rendered}"
         );
         assert!(
-            rendered.contains("/compagnon-propose"),
-            "output must keep /compagnon-propose as an alternative: {rendered}"
+            rendered.contains("/compagnon:propose"),
+            "output must keep /compagnon:propose as an alternative: {rendered}"
         );
         let before = |request: &str, command: &str| {
             let (r, c) = (rendered.find(request), rendered.find(command));
@@ -1662,23 +1685,23 @@ apply:
         assert!(
             before(
                 "\"configure Compagnon for this project\"",
-                "/compagnon-configure"
+                "(shortcut: /compagnon:configure)"
             ),
             "the plain request comes first: {rendered}"
         );
         assert!(
-            before("\"plan <an-idea>\"", "/compagnon-propose <an-idea>"),
+            before("\"plan <an-idea>\"", "/compagnon:propose <an-idea>"),
             "{rendered}"
         );
     }
 
     #[test]
     fn setup_non_thin_config_does_not_cite_configure() {
-        let outcome = setup_outcome(&["compagnon-propose", "compagnon-configure"], false);
+        let outcome = setup_outcome(&["compagnon:propose", "compagnon:configure"], false);
         let rendered = setup(&outcome, true);
         assert!(
-            !rendered.contains("/compagnon-configure"),
-            "non-thin output must NOT cite /compagnon-configure: {rendered}"
+            !rendered.contains("(shortcut: /compagnon:configure)"),
+            "non-thin output must NOT cite /compagnon:configure: {rendered}"
         );
         assert!(
             rendered.contains("Restart Claude Code"),
@@ -1686,30 +1709,32 @@ apply:
         );
         let (request, command) = (
             rendered.find("ask it to plan").expect("a plain request"),
-            rendered.find("/compagnon-propose").expect("the shortcut"),
+            rendered
+                .find("(shortcut: /compagnon:propose)")
+                .expect("the shortcut"),
         );
         assert!(request < command, "{rendered}");
     }
 
     #[test]
     fn setup_without_propose_names_an_installed_skill() {
-        let outcome = setup_outcome(&["compagnon-explore", "compagnon-onboard"], true);
+        let outcome = setup_outcome(&["compagnon:explore", "compagnon:onboard"], true);
         let rendered = setup(&outcome, true);
         assert!(
-            rendered.contains("(shortcut: /compagnon-explore)"),
+            rendered.contains("(shortcut: /compagnon:explore)"),
             "{rendered}"
         );
-        assert!(!rendered.contains("/compagnon-propose"), "{rendered}");
-        assert!(!rendered.contains("/compagnon-configure"), "{rendered}");
+        assert!(!rendered.contains("/compagnon:propose"), "{rendered}");
+        assert!(!rendered.contains("/compagnon:configure"), "{rendered}");
     }
 
     #[test]
     fn setup_thin_without_configure_installed_falls_back_to_the_short_message() {
         // A project that explicitly removed `configure` from its workflows
         // must not see the hint — it would be broken (missing skill).
-        let outcome = setup_outcome(&["compagnon-propose", "compagnon-explore"], true);
+        let outcome = setup_outcome(&["compagnon:propose", "compagnon:explore"], true);
         let rendered = setup(&outcome, true);
-        assert!(!rendered.contains("/compagnon-configure"), "{rendered}");
+        assert!(!rendered.contains("/compagnon:configure"), "{rendered}");
         assert!(rendered.contains("Restart Claude Code"), "{rendered}");
     }
 
@@ -1725,7 +1750,7 @@ apply:
             tags: Vec::new(),
             supersedes: Vec::new(),
             deviates_from: Vec::new(),
-            path: std::path::PathBuf::from(format!("_compagnon/decisions/{id}-x.md")),
+            path: std::path::PathBuf::from(format!(".compagnon/decisions/{id}-x.md")),
             origin: "project".into(),
             in_effect: false,
             superseded_by: None,
@@ -1738,10 +1763,10 @@ apply:
         let out = decision_superseded(&crate::commands::DecisionSupersededOutcome {
             root: "/p".into(),
             new_decision: proposed_summary("0007", "New choice"),
-            new_path: "/p/_compagnon/decisions/0007-new-choice.md".into(),
+            new_path: "/p/.compagnon/decisions/0007-new-choice.md".into(),
             old_id: "0003".into(),
             old_qualified_id: "project/0003".into(),
-            old_path: "/p/_compagnon/decisions/0003-old.md".into(),
+            old_path: "/p/.compagnon/decisions/0003-old.md".into(),
         });
         assert!(out.contains("(proposed)"), "{out}");
         assert!(out.contains("still in effect"), "{out}");
@@ -1753,7 +1778,7 @@ apply:
         let out = decision_deviated(&crate::commands::DecisionDeviatedOutcome {
             root: "/p".into(),
             decision: proposed_summary("0001", "Our alternative"),
-            path: "/p/_compagnon/decisions/0001-our-alternative.md".into(),
+            path: "/p/.compagnon/decisions/0001-our-alternative.md".into(),
             target_qualified_id: "path:~/shared/0100".into(),
         });
         assert!(out.contains("(proposed)"), "{out}");
@@ -1766,9 +1791,9 @@ apply:
         let out = decision_promoted(&crate::commands::DecisionPromotedOutcome {
             root: "/p".into(),
             decision: proposed_summary("0001", "Use JWT"),
-            path: "/p/_compagnon/decisions/0001-use-jwt.md".into(),
+            path: "/p/.compagnon/decisions/0001-use-jwt.md".into(),
             source_change: "add-auth".into(),
-            design_path: "/p/_compagnon/changes/add-auth/design.md".into(),
+            design_path: "/p/.compagnon/changes/add-auth/design.md".into(),
         });
         assert!(out.contains("proposed ADR 0001"), "{out}");
         assert!(!out.contains("Hash"), "nothing is sealed: {out}");
@@ -1779,39 +1804,36 @@ apply:
     #[test]
     fn setup_lists_integration_steps_and_reasons() {
         use compagnon_engine::integration::{IntegrationStep, Step, StepAction};
-        let mut outcome = setup_outcome(&["compagnon-propose"], false);
+        let mut outcome = setup_outcome(&["compagnon:propose"], false);
         outcome.integration = vec![
             IntegrationStep {
                 step: Step::ClaudeMd,
                 action: StepAction::Created,
                 path: Some("CLAUDE.md".into()),
                 reason: None,
-                snippet: None,
             },
-            IntegrationStep {
-                snippet: Some("compagnon:\n  script:\n    - compagnon validate --strict\n".into()),
-                ..IntegrationStep::skipped(
-                    Step::Ci,
-                    Some(".gitlab-ci.yml".into()),
-                    "compagnon never edits .gitlab-ci.yml",
-                )
-            },
+            IntegrationStep::skipped(
+                Step::Ci,
+                None,
+                "no GitHub repository detected — add `compagnon validate --strict` to your CI",
+            ),
             IntegrationStep::skipped(Step::PrTemplate, None, "not a GitHub repository"),
         ];
         let rendered = setup(&outcome, true);
         assert!(rendered.contains("Repository integration"));
         assert!(rendered.contains("+ CLAUDE.md"));
         assert!(rendered.contains("created"));
-        assert!(rendered.contains("- .gitlab-ci.yml"));
-        assert!(rendered.contains("skipped: compagnon never edits .gitlab-ci.yml"));
-        assert!(rendered.contains("        compagnon:\n"));
+        assert!(rendered.contains("- CI"));
+        assert!(rendered.contains(
+            "skipped: no GitHub repository detected — add `compagnon validate --strict` to your CI"
+        ));
         assert!(rendered.contains("- pull request template"));
         assert!(rendered.contains("skipped: not a GitHub repository"));
     }
 
     #[test]
     fn setup_ends_with_the_doctor_hint_when_something_is_missing() {
-        let mut outcome = setup_outcome(&["compagnon-propose"], false);
+        let mut outcome = setup_outcome(&["compagnon:propose"], false);
         outcome.doctor_missing = Some(2);
         let rendered = setup(&outcome, true);
         assert!(
@@ -1845,16 +1867,17 @@ apply:
         let repository = rendered.find("\nRepository\n").unwrap();
         assert!(configuration < planning && planning < repository);
         assert!(rendered.contains("  ✗ config.rules"));
-        assert!(rendered.contains("      fix: /compagnon-configure"));
+        assert!(rendered.contains("      fix: /compagnon:configure"));
         assert!(rendered.contains("  ✓ config.language"));
         assert!(rendered.contains("  ✓ config.keys"));
+        assert!(rendered.contains("  ✓ planning_root"));
         assert!(rendered.contains("  ! decisions"));
         assert!(rendered.contains("  ! changelog"));
         assert!(rendered.contains("      fix: compagnon changelog --write"));
         assert!(
             rendered
                 .trim_end()
-                .ends_with("13 check(s), 3 to fix, 2 warning(s)"),
+                .ends_with("14 check(s), 3 to fix, 2 warning(s)"),
             "{rendered}"
         );
     }
@@ -1866,7 +1889,7 @@ apply:
             artifact_id: "proposal".into(),
             description: None,
             resolved_output_path: std::path::PathBuf::from(
-                "/p/_compagnon/changes/add-auth/proposal.md",
+                "/p/.compagnon/changes/add-auth/proposal.md",
             ),
             instruction: Some("Write the proposal.".into()),
             template: Some("# Proposal".into()),
@@ -1890,7 +1913,7 @@ apply:
         instr.artifact_id = "design".into();
         instr.dependencies = vec![compagnon_engine::instructions::Dependency {
             id: "proposal".into(),
-            path: std::path::PathBuf::from("/p/_compagnon/changes/add-auth/proposal.md"),
+            path: std::path::PathBuf::from("/p/.compagnon/changes/add-auth/proposal.md"),
             done: true,
         }];
         instr.related = vec![compagnon_engine::search::RelatedRequirement {
@@ -1981,7 +2004,7 @@ apply:
         let outcome = crate::commands::ReviewOutcome {
             change: compagnon_core::ChangeId::parse("add-auth").unwrap(),
             check: compagnon_engine::review::ReviewCheck {
-                path: "_compagnon/changes/add-auth/review.md".into(),
+                path: ".compagnon/changes/add-auth/review.md".into(),
                 record: Some(record),
                 findings: Vec::new(),
                 steps: vec![compagnon_core::review::StepRoles {
@@ -2022,7 +2045,7 @@ apply:
         let outcome = crate::commands::ReviewOutcome {
             change: compagnon_core::ChangeId::parse("add-auth").unwrap(),
             check: compagnon_engine::review::ReviewCheck {
-                path: "_compagnon/changes/add-auth/review.md".into(),
+                path: ".compagnon/changes/add-auth/review.md".into(),
                 record: Some(record),
                 findings: Vec::new(),
                 steps: Vec::new(),

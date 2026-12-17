@@ -149,7 +149,7 @@ each command's behavior is specified is explained in the proposal.
   skills are written", "A second run changes nothing", "`--force` rewrites a
   hand-edited skill", "An unknown workflow is ignored with a warning", "A
   workflow removed from the configuration keeps its skill", "A deleted
-  `_compagnon/` folder is recreated", "Outside a project"), verified by the
+  `.compagnon/` folder is recreated", "Outside a project"), verified by the
   existing `update_requires_an_existing_project` (compagnon-cli commands) and
   the new tests `update_creates_missing_and_rewrites_outdated_skills`,
   `a_second_update_has_nothing_to_do`,

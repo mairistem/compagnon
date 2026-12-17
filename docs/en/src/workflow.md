@@ -82,7 +82,7 @@ This page says what the main four do: propose, apply, sync and archive.
 
 ## The plan's files
 
-A change lives in its own folder, `_compagnon/changes/<name>/`. Each file
+A change lives in its own folder, `.compagnon/changes/<name>/`. Each file
 in it is an [artifact](glossary.md#artifact), and each has one author:
 
 | File | What it says | Who writes it |
@@ -90,7 +90,7 @@ in it is an [artifact](glossary.md#artifact), and each has one author:
 | `proposal.md` | Why the change is needed, what changes, which [capabilities](glossary.md#capability) (areas of the product) it touches, and a release note for users | Claude as product owner |
 | `specs/<capability>/spec.md` | The [deltas](glossary.md#delta): the behavior added, modified, removed or renamed, each with its scenarios | Claude as QA analyst |
 | `design.md` | How it will be built: decisions, alternatives, risks | Claude as architect |
-| `tasks.md` | The checklist of work, each task with its check | Claude as tech lead; `/compagnon-apply` ticks the boxes |
+| `tasks.md` | The checklist of work, each task with its check | Claude as tech lead; `/compagnon:apply` ticks the boxes |
 | `review.md` | The [review record](guides/review-record.md): each finding, the author's answer, the reviewer's check | Claude's reviewing roles, while planning and building |
 | `corrections.md` | What you corrected Claude on, for the next change | Claude, when you correct it ([The author's corrections](skills.md#the-authors-corrections)) |
 | `change.yaml` | The change's settings, such as `skip_specs` | Compagnon creates it; you edit it |
@@ -111,7 +111,7 @@ from which files exist — Compagnon keeps no state file.
 
 ## Propose
 
-`/compagnon-propose` turns your request into a complete plan, and nothing
+`/compagnon:propose` turns your request into a complete plan, and nothing
 else: even if you say "build" or "fix", it stops once the plan is written
 and waits for you.
 
@@ -232,13 +232,13 @@ raised it, and the finding's id and status. With none, the summary says
 
 ## The other skills
 
-- `/compagnon-explore` thinks an idea through with you and writes nothing.
-- `/compagnon-update` revises one file of a plan, tells you the effects on
+- `/compagnon:explore` thinks an idea through with you and writes nothing.
+- `/compagnon:update` revises one file of a plan, tells you the effects on
   the others, and ends with `compagnon validate`. It touches no code.
-- `/compagnon-onboard` gives a tour, lists up to five missing setup items
+- `/compagnon:onboard` gives a tour, lists up to five missing setup items
   from `compagnon doctor`, and suggests one next step. It changes nothing.
-- `/compagnon-configure` reads your project and drafts the `context:` and
-  `rules:` of `_compagnon/config.yaml`, testing rules included, and writes
+- `/compagnon:configure` reads your project and drafts the `context:` and
+  `rules:` of `.compagnon/config.yaml`, testing rules included, and writes
   only after you confirm. `compagnon init` and `compagnon status` suggest
   it while there are no `rules:`.
 

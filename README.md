@@ -51,7 +51,7 @@ builds exactly that — and the plan stays in your repository.
    follows the system setting" — or with the shortcut:
 
    ```text
-   /compagnon-propose add a dark mode that follows the system setting
+   /compagnon:propose add a dark mode that follows the system setting
    ```
 
    Claude writes the plan and waits for your approval. [Your first
@@ -82,7 +82,7 @@ Every change follows the same cycle, with one Claude Code skill per step:
 └───────────┘    └───────────┘    └───────────┘
 ```
 
-The plan lives in `_compagnon/changes/`: why, what, how, the tasks, and a
+The plan lives in `.compagnon/changes/`: why, what, how, the tasks, and a
 **spec delta** stating the behavior it adds:
 
 ```markdown
@@ -98,7 +98,7 @@ The application SHALL restore the theme the user last picked, on every device th
 ```
 
 On archiving, Compagnon merges the delta into the living specs of
-`_compagnon/specs/`, which always describe what the system does today.
+`.compagnon/specs/`, which always describe what the system does today.
 Architecture decisions, once accepted, are sealed: Claude follows them
 instead of re-debating them. Compagnon never calls a model itself: Claude
 Code writes, and Compagnon tells it what to write, where, and under which
@@ -107,10 +107,10 @@ constraints.
 ## Built with Compagnon
 
 Every change to this repository was planned, reviewed and archived with
-Compagnon itself. Browse [the living specs](_compagnon/specs/),
-[the archived changes](_compagnon/changes/archive/),
-[a review record](_compagnon/changes/archive/2026-10-13-review-record/review.md)
-and [the sealed decisions](_compagnon/decisions/).
+Compagnon itself. Browse [the living specs](.compagnon/specs/),
+[the archived changes](.compagnon/changes/archive/),
+[a review record](.compagnon/changes/archive/2026-10-13-review-record/review.md)
+and [the sealed decisions](.compagnon/decisions/).
 
 ## Comparison
 

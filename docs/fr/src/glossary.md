@@ -15,7 +15,7 @@ travailler côte à côte, chacun sur sa part du travail.
 
 La dernière étape d'une modification. Une fois le travail fini et vérifié,
 l'archivage reporte ses spécifications dans celles du projet et range son
-dossier, daté, dans `_compagnon/changes/archive/`. Rien n'est perdu : le
+dossier, daté, dans `.compagnon/changes/archive/`. Rien n'est perdu : le
 plan reste lisible, comme trace.
 
 ## Artefact
@@ -28,7 +28,7 @@ pouvez simplement y voir les quatre parties du plan.
 
 Un domaine de ce que fait le produit, comme « connexion » ou « factures ».
 Les spécifications du projet sont rangées par capacité, chacune dans son
-dossier sous `_compagnon/specs/`.
+dossier sous `.compagnon/specs/`.
 
 ## Claude Code
 
@@ -53,7 +53,7 @@ choix techniques, les solutions écartées, les risques. Rédigée dans
 
 Un choix fait une fois par l'équipe, pour toutes les modifications, comme
 « les prix sont toujours affichés TTC ». Les décisions sont rangées dans
-`_compagnon/decisions/` ; Claude les suit au lieu de les remettre en cause.
+`.compagnon/decisions/` ; Claude les suit au lieu de les remettre en cause.
 
 ## Delta
 
@@ -72,7 +72,7 @@ souvent ensemble.
 
 Le dossier qui contient les fichiers d'un projet et tout leur historique,
 le plus souvent partagé sur GitHub. Compagnon y range ses
-plans, dans le dossier `_compagnon/`.
+plans, dans le dossier `.compagnon/`.
 
 ## Déroulé
 
@@ -136,7 +136,7 @@ vous citez quand il rédige un plan.
 
 Un travail, de la demande jusqu'à son archivage : une fonctionnalité, une
 correction, une refonte (en anglais : change). Chaque modification a son
-propre dossier sous `_compagnon/changes/`, qui contient son plan.
+propre dossier sous `.compagnon/changes/`, qui contient son plan.
 
 ## Plan
 
@@ -191,7 +191,7 @@ ou du code sans connaître les intentions de son auteur.
 
 Une description de ce que fait le produit, sous forme d'exigences et de
 scénarios (en anglais : spec). Les spécifications du projet, dans
-`_compagnon/specs/`, décrivent le comportement actuel et font référence.
+`.compagnon/specs/`, décrivent le comportement actuel et font référence.
 
 ## Tâches
 

@@ -447,19 +447,29 @@ fn install_binary(
 
 /// Runs the new binary's `compagnon update` in the current project, if any:
 /// the running process is still the old version and would stamp the
-/// skills with it.
+/// skills with it. The refresh's own warnings — a former skill it left in
+/// place, say — become self-update's, so that the person who chose to
+/// update learns what the refresh could not do.
 fn refresh_project(ports: &Ports, path: &Path, outcome: &mut Outcome) {
     let Ok(layout) = root::discover_from_cwd(ports.fs, ports.env) else {
         return;
     };
     let project = layout.project_root().to_path_buf();
     let program = path.to_string_lossy().into_owned();
-    let failure = match ports.runner.run(&program, &["update"], Some(&project)) {
+    let failure = match ports
+        .runner
+        .run(&program, &["update", "--json"], Some(&project))
+    {
         Ok(output) if output.is_ok() => {
+            outcome.warnings.extend(refresh_warnings(&output.stdout));
             outcome.project_updated = Some(project);
             return;
         }
-        Ok(output) => output.stderr_str().trim().to_string(),
+        // In JSON mode the error is the stdout document's; stderr is only a
+        // fallback, for an output that is not that document.
+        Ok(output) => {
+            refresh_error(&output.stdout).unwrap_or_else(|| output.stderr_str().trim().to_string())
+        }
         Err(e) => e.to_string(),
     };
     outcome.warnings.push(Warning::new(
@@ -469,6 +479,44 @@ fn refresh_project(ports: &Ports, path: &Path, outcome: &mut Outcome) {
             project.display()
         ),
     ));
+}
+
+/// The error a failed project refresh reported in its JSON document: the
+/// message of its first `error` entry, or `None` when the output is not
+/// that document.
+fn refresh_error(stdout: &[u8]) -> Option<String> {
+    let report = serde_json::from_slice::<serde_json::Value>(stdout).ok()?;
+    report
+        .get("status")?
+        .as_array()?
+        .iter()
+        .find(|entry| entry.get("level").and_then(|l| l.as_str()) == Some("error"))?
+        .get("message")?
+        .as_str()
+        .map(str::to_string)
+}
+
+/// The warnings a project refresh reported that self-update passes on:
+/// those whose code it knows, since a warning's code is part of the JSON
+/// contract. Output that is not the expected JSON passes nothing on.
+fn refresh_warnings(stdout: &[u8]) -> Vec<Warning> {
+    const PASSED_ON: [&str; 1] = ["former_skills_kept"];
+    let Ok(report) = serde_json::from_slice::<serde_json::Value>(stdout) else {
+        return Vec::new();
+    };
+    let Some(status) = report.get("status").and_then(|s| s.as_array()) else {
+        return Vec::new();
+    };
+    status
+        .iter()
+        .filter(|entry| entry.get("level").and_then(|l| l.as_str()) == Some("warning"))
+        .filter_map(|entry| {
+            let code = entry.get("code")?.as_str()?;
+            let code = PASSED_ON.into_iter().find(|known| *known == code)?;
+            let message = entry.get("message")?.as_str()?;
+            Some(Warning::new(code, message))
+        })
+        .collect()
 }
 
 #[cfg(test)]
@@ -555,7 +603,7 @@ mod tests {
         fn new(http: MemoryHttp, exe: MemoryExecutable) -> Self {
             Self {
                 fs: MemoryFileSystem::new()
-                    .with_file("/p/_compagnon/config.yaml", "schema: spec-driven\n"),
+                    .with_file("/p/.compagnon/config.yaml", "schema: spec-driven\n"),
                 env: env_at("/p"),
                 clock: FixedClock("2026-10-12".into()),
                 http,
@@ -699,7 +747,13 @@ mod tests {
         let calls = world.runner.calls();
         assert_eq!(calls[0].0, "tar");
         assert_eq!(calls[0].1[0], "-xzf");
-        assert_eq!(calls[1], (EXE.to_string(), vec!["update".to_string()]));
+        assert_eq!(
+            calls[1],
+            (
+                EXE.to_string(),
+                vec!["update".to_string(), "--json".to_string()]
+            )
+        );
         // The temporary folder and the staged file are gone.
         assert!(
             world
@@ -777,6 +831,67 @@ mod tests {
         assert!(outcome.project_updated.is_none());
         assert_eq!(outcome.warnings[0].code, "update_project_refresh_failed");
         assert!(outcome.warnings[0].message.contains("compagnon update"));
+    }
+
+    #[test]
+    fn self_update_passes_on_the_former_skills_the_refresh_kept() {
+        let mut world = latest_world("old", "0.6.0");
+        let report = r#"{"status": [
+            {"level": "warning", "code": "former_skills_kept", "message": ".claude/skills/compagnon-apply/ is a former skill"},
+            {"level": "warning", "code": "some_other_code", "message": "not passed on"},
+            {"level": "info", "code": "former_skills_kept", "message": "not a warning"}
+        ]}"#;
+        world.runner = MockProcessRunner::new()
+            .with_response("tar", &[], ok_output())
+            .with_response(
+                EXE,
+                &["update"],
+                ProcessOutput {
+                    stdout: report.as_bytes().to_vec(),
+                    stderr: Vec::new(),
+                    exit_code: 0,
+                },
+            );
+        let outcome = world.run(&request("0.5.0")).unwrap();
+        assert_eq!(outcome.project_updated.as_deref(), Some(Path::new("/p")));
+        assert_eq!(outcome.warnings.len(), 1, "{:?}", outcome.warnings);
+        assert_eq!(outcome.warnings[0].code, "former_skills_kept");
+        assert!(outcome.warnings[0].message.contains("compagnon-apply"));
+    }
+
+    #[test]
+    fn a_refresh_whose_output_is_not_json_passes_nothing_on() {
+        assert!(refresh_warnings(b"Updated 8 commands").is_empty());
+        assert!(refresh_warnings(br#"{"status": "none"}"#).is_empty());
+    }
+
+    #[test]
+    fn self_update_names_the_error_a_json_refresh_reports_on_stdout() {
+        let mut world = latest_world("old", "0.6.0");
+        let report = r#"{"root": null, "status": [
+            {"level": "error", "code": "invalid", "message": "/p/.compagnon/config.yaml is invalid"}
+        ]}"#;
+        world.runner = MockProcessRunner::new()
+            .with_response("tar", &[], ok_output())
+            .with_response(
+                EXE,
+                &["update"],
+                ProcessOutput {
+                    stdout: report.as_bytes().to_vec(),
+                    stderr: Vec::new(),
+                    exit_code: 1,
+                },
+            );
+        let outcome = world.run(&request("0.5.0")).unwrap();
+        assert!(outcome.project_updated.is_none());
+        assert_eq!(outcome.warnings[0].code, "update_project_refresh_failed");
+        assert!(
+            outcome.warnings[0]
+                .message
+                .contains("/p/.compagnon/config.yaml is invalid"),
+            "{}",
+            outcome.warnings[0].message
+        );
     }
 
     #[test]

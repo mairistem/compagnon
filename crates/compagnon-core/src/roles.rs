@@ -37,7 +37,7 @@ pub const ARTIFACT_STEP: &str = "plan.write";
 /// The origin of a criterion that comes from the built-in catalog.
 pub const BUILTIN_ORIGIN: &str = "built-in";
 
-/// The origin of a criterion, or an activation, set in `_compagnon/config.yaml`.
+/// The origin of a criterion, or an activation, set in `.compagnon/config.yaml`.
 pub const PROJECT_ORIGIN: &str = "project";
 
 pub const UNKNOWN_ROLE: &str = "unknown_role";
@@ -459,7 +459,7 @@ impl WhenOrigin {
 pub enum ActivatedBy {
     /// The role's default activation, `always`.
     Always,
-    /// `always`, set in `_compagnon/config.yaml`.
+    /// `always`, set in `.compagnon/config.yaml`.
     Project,
     /// `always`, set in the change's `change.yaml`.
     Change,
@@ -973,7 +973,7 @@ apply:
             demo_catalog(),
             Settings {
                 project,
-                project_file: "_compagnon/config.yaml",
+                project_file: ".compagnon/config.yaml",
                 change,
                 change_file: "change.yaml",
                 domains,
@@ -1205,7 +1205,7 @@ apply:
         let found = check_settings(
             &demo_catalog(),
             &settings("skeptic: on_domain\nsecurity: on_domain\n"),
-            "_compagnon/config.yaml",
+            ".compagnon/config.yaml",
         );
         assert_eq!(found.len(), 1, "{found:?}");
         assert_eq!(found[0].code, "invalid_role_activation");
@@ -1261,7 +1261,7 @@ apply:
         assert_eq!(err.code, "unknown_role");
         assert_eq!(err.role, "reviewer");
         assert!(
-            err.message.contains("_compagnon/config.yaml"),
+            err.message.contains(".compagnon/config.yaml"),
             "{}",
             err.message
         );
@@ -1274,7 +1274,7 @@ apply:
             "skeptic: false\n",
             "skeptic: { when: off }\n",
         ] {
-            let found = check_settings(&demo_catalog(), &settings(yaml), "_compagnon/config.yaml");
+            let found = check_settings(&demo_catalog(), &settings(yaml), ".compagnon/config.yaml");
             assert_eq!(found.len(), 1, "{yaml}");
             assert_eq!(found[0].code, "invalid_role_activation");
             assert!(
@@ -1380,7 +1380,7 @@ apply:
     #[test]
     fn an_unknown_model_is_invalid() {
         for yaml in ["skeptic: { model: gpt }\n", "skeptic: { model: Sonnet }\n"] {
-            let found = check_settings(&demo_catalog(), &settings(yaml), "_compagnon/config.yaml");
+            let found = check_settings(&demo_catalog(), &settings(yaml), ".compagnon/config.yaml");
             assert_eq!(found.len(), 1, "{yaml}");
             assert_eq!(found[0].code, "invalid_role_model");
             assert_eq!(found[0].role, "skeptic");
@@ -1391,7 +1391,7 @@ apply:
                 "{}",
                 found[0].message
             );
-            assert!(found[0].message.contains("_compagnon/config.yaml"));
+            assert!(found[0].message.contains(".compagnon/config.yaml"));
         }
         let err =
             resolve_with(&settings("skeptic: { model: gpt }\n"), &BTreeMap::new()).unwrap_err();
@@ -1403,7 +1403,7 @@ apply:
         let project = settings(
             "developer: { model: sonnet }\nproduct: { model: opus }\nprivacy: { model: sonnet }\nanalyst: { model: gpt }\n",
         );
-        let found = unused_models(&demo_catalog(), &project, "_compagnon/config.yaml");
+        let found = unused_models(&demo_catalog(), &project, ".compagnon/config.yaml");
         let roles: Vec<(&str, &str)> = found.iter().map(|f| (f.code, f.role.as_str())).collect();
         assert_eq!(
             roles,
@@ -1413,7 +1413,7 @@ apply:
         assert!(found[0].message.contains("product"), "{}", found[0].message);
         // A warning never keeps the roles from resolving.
         let valid = settings("developer: { model: sonnet }\n");
-        assert!(check_settings(&demo_catalog(), &valid, "_compagnon/config.yaml").is_empty());
+        assert!(check_settings(&demo_catalog(), &valid, ".compagnon/config.yaml").is_empty());
         assert!(resolve_with(&valid, &BTreeMap::new()).is_ok());
     }
 
@@ -1899,7 +1899,7 @@ apply:
     #[test]
     fn a_model_on_the_developer_is_used() {
         let project = settings("developer: { model: sonnet }\n");
-        assert!(unused_models(&demo_catalog(), &project, "_compagnon/config.yaml").is_empty());
+        assert!(unused_models(&demo_catalog(), &project, ".compagnon/config.yaml").is_empty());
     }
 
     #[test]
@@ -1915,7 +1915,7 @@ apply:
         pair.id = "pair-programmer".into();
         catalog.push(pair);
         let project = settings("pair-programmer: { model: sonnet }\n");
-        let found = unused_models(&catalog, &project, "_compagnon/config.yaml");
+        let found = unused_models(&catalog, &project, ".compagnon/config.yaml");
         assert_eq!(found.len(), 1);
         assert_eq!(found[0].role, "pair-programmer");
     }

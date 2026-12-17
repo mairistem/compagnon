@@ -45,7 +45,7 @@ Compagnon conserve trois types d'enregistrements dans le
 Voici où se trouve chacun d'eux :
 
 ```text
-_compagnon/
+.compagnon/
 ├── config.yaml     # configuration du projet
 ├── specs/          # contrats de comportement — CE QUE fait le système
 ├── decisions/      # décisions d'architecture — POURQUOI il est construit ainsi
@@ -57,7 +57,7 @@ _compagnon/
 ```
 
 Vous pouvez lancer chaque commande Compagnon depuis n'importe quel dossier du
-projet. Compagnon remonte de dossier en dossier jusqu'à trouver `_compagnon/`.
+projet. Compagnon remonte de dossier en dossier jusqu'à trouver `.compagnon/`.
 
 ## Spécification
 
@@ -70,7 +70,7 @@ capacités selon l'organisation de votre métier, et non selon celle de votre
 code.
 
 Chaque capacité a une spécification, dans
-`_compagnon/specs/<capability>/spec.md`. C'est la référence de ce que fait
+`.compagnon/specs/<capability>/spec.md`. C'est la référence de ce que fait
 cette capacité aujourd'hui. Elle comporte deux sections : `## Purpose`, une
 ou deux phrases sur sa raison d'être, et `## Requirements`, les règles
 qu'elle suit.
@@ -112,7 +112,7 @@ l'explique.
 ## Modification
 
 Une modification est un travail sur le système, rangé dans son propre
-dossier `_compagnon/changes/<name>/`. Elle contient le plan : une
+dossier `.compagnon/changes/<name>/`. Elle contient le plan : une
 proposition (pourquoi et quoi), ses deltas (les retouches des
 spécifications), une conception (comment) et une liste de tâches, plus un
 fichier `change.yaml` qui contient ses informations. Ces parties sont les
@@ -124,14 +124,14 @@ modification ; un projet peut définir le sien, voir
 [Schémas personnalisés](guides/custom-schemas.md).
 
 Une modification est **active** tant que son dossier se trouve dans
-`_compagnon/changes/<name>/`. L'archivage la déplace dans
-`_compagnon/changes/archive/<YYYY-MM-DD>-<name>/`, où elle reste comme la
+`.compagnon/changes/<name>/`. L'archivage la déplace dans
+`.compagnon/changes/archive/<YYYY-MM-DD>-<name>/`, où elle reste comme la
 trace du pourquoi et du comment de l'évolution des spécifications.
 
 ## Delta
 
 Un delta est la partie d'une modification qui retouche une spécification. Il
-se trouve dans `_compagnon/changes/<name>/specs/<capability>/spec.md`, sous
+se trouve dans `.compagnon/changes/<name>/specs/<capability>/spec.md`, sous
 le même nom de capacité que la spécification qu'il retouche. Il contient au
 plus quatre sortes de retouches, chacune dans sa propre section :
 
@@ -185,7 +185,7 @@ La syntaxe exacte figure dans [Formats de fichiers](reference/file-formats.md).
 Une décision, ou ADR (*architecture decision record*), consigne un choix
 sur la façon dont le système est construit : ce qui y a mené, le choix
 lui-même, ses conséquences et les autres options envisagées. Chacune est un
-fichier rangé dans `_compagnon/decisions/`, nommé d'un numéro et d'un titre
+fichier rangé dans `.compagnon/decisions/`, nommé d'un numéro et d'un titre
 court (`NNNN-<nom-court>.md`).
 
 Claude reçoit les décisions en vigueur chaque fois qu'il rédige un

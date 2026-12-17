@@ -20,7 +20,7 @@ Exactly three sentences, displayed as markdown:
 
 > **Compagnon** is a versioned planning tool for software projects: every
 > change goes through a **propose → apply → archive** cycle documented
-> in `_compagnon/`. You move through the steps by asking Claude in your
+> in `.compagnon/`. You move through the steps by asking Claude in your
 > own words — the `/compagnon-<step>` commands are only shortcuts — and the
 > `compagnon` CLI does the atomic work underneath. Your planning lives in
 > the repository, alongside the code.
@@ -36,7 +36,7 @@ compagnon list
 This command lists the active changes. Three cases:
 
 - **Success** → the repository is initialized. Continue.
-- **Failure with code `no_compagnon_root`** → no `_compagnon/` under the
+- **Failure with code `no_compagnon_root`** → no `.compagnon/` under the
   current folder. Go straight to step 3, "`compagnon init`" branch.
 - **Other failure** → relay the message as is and stop.
 
@@ -45,11 +45,11 @@ If the repository is initialized, complete the picture:
 ```bash
 compagnon list --specs           # capabilities already specified
 compagnon decision list          # local and inherited decisions
-ls _compagnon/changes/archive/   # number of archived changes (optional)
+ls .compagnon/changes/archive/   # number of archived changes (optional)
 ```
 
 Count the entries of the form `<date>-<name>/` in
-`_compagnon/changes/archive/` (ignore `.gitkeep` and hidden files).
+`.compagnon/changes/archive/` (ignore `.gitkeep` and hidden files).
 
 Display a compact summary — **count, do not list exhaustively**:
 
@@ -79,8 +79,8 @@ Each entry of `checks` has an `id`, a `status` (`ok`, `missing`,
   check's `id` and its `fix` verbatim:
 
   > - Setup to complete:
-  >   - your project's rules are not written yet (`config.rules`) — fix: `/compagnon-configure`
-  >   - no behavior is specified yet (`specs`) — fix: `/compagnon-propose <a change>`
+  >   - your project's rules are not written yet (`config.rules`) — fix: `/compagnon:configure`
+  >   - no behavior is specified yet (`specs`) — fix: `/compagnon:propose <a change>`
 
 - or, when none is `missing`, one line: "Compagnon setup complete".
 
@@ -97,14 +97,14 @@ Ordered resolution, from the most constraining to the most general.
 
 | State | Recommendation |
 |---|---|
-| `_compagnon/` missing | Say in plain words that Compagnon is not set up in this project yet and that one command sets it up, then give it, on the last line, as a command to type in a terminal, in the project folder: `compagnon init` — you never run it yourself |
-| No active change AND thin config (no entry under `rules:`) | **Configure first** — Claude will enrich the config from the project: say “configure Compagnon for this project” (shortcut: `/compagnon-configure`), on the last line; name before it the first change that comes next, say “plan a change” (shortcut: `/compagnon-propose`) |
-| No active change, non-thin config | **Read `README.md`** to get a feel for the project, then say “I want to plan a change” (shortcut: `/compagnon-propose`), on the last line — Claude then asks for the idea; name before it the alternative, say “let's explore an idea” (shortcut: `/compagnon-explore`) |
-| A single active change, planning incomplete | Say “finish the plan of <that-name>” (shortcut: `/compagnon-propose <that-name>`) |
-| A single active change, planning complete | Say “implement <that-name>” (shortcut: `/compagnon-apply <that-name>`) |
+| `.compagnon/` missing | Say in plain words that Compagnon is not set up in this project yet and that one command sets it up, then give it, on the last line, as a command to type in a terminal, in the project folder: `compagnon init` — you never run it yourself |
+| No active change AND thin config (no entry under `rules:`) | **Configure first** — Claude will enrich the config from the project: say “configure Compagnon for this project” (shortcut: `/compagnon:configure`), on the last line; name before it the first change that comes next, say “plan a change” (shortcut: `/compagnon:propose`) |
+| No active change, non-thin config | **Read `README.md`** to get a feel for the project, then say “I want to plan a change” (shortcut: `/compagnon:propose`), on the last line — Claude then asks for the idea; name before it the alternative, say “let's explore an idea” (shortcut: `/compagnon:explore`) |
+| A single active change, planning incomplete | Say “finish the plan of <that-name>” (shortcut: `/compagnon:propose <that-name>`) |
+| A single active change, planning complete | Say “implement <that-name>” (shortcut: `/compagnon:apply <that-name>`) |
 | Several active changes | List them, each with its request and shortcut as in the two rows above; the last line asks which one to continue, in plain words, without a shortcut |
 
-To assess whether the config is "thin", read `_compagnon/config.yaml` and
+To assess whether the config is "thin", read `.compagnon/config.yaml` and
 look at the `rules:` key:
 
 - **`rules:` missing or empty** → thin. Configuring really has
@@ -134,16 +134,16 @@ step it names comes before. A useful example on a new project whose
 config is thin:
 
 > **What's next**: your config is sparse. Claude can read the project
-> (README, docs, a sample of the code) and enrich `_compagnon/config.yaml`.
-> Once that is done, you will plan your first change — say “plan a change” (shortcut: `/compagnon-propose`).
-> For now, say “configure Compagnon for this project” (shortcut: `/compagnon-configure`).
+> (README, docs, a sample of the code) and enrich `.compagnon/config.yaml`.
+> Once that is done, you will plan your first change — say “plan a change” (shortcut: `/compagnon:propose`).
+> For now, say “configure Compagnon for this project” (shortcut: `/compagnon:configure`).
 
 On a project whose config is already well filled in:
 
 > **What's next**: start by reading `README.md` to get a feel for the
 > project. If you have a question but no idea for an action yet, say
-> “let's explore an idea” (shortcut: `/compagnon-explore`).
-> When an idea comes up, say “I want to plan a change” (shortcut: `/compagnon-propose`).
+> “let's explore an idea” (shortcut: `/compagnon:explore`).
+> When an idea comes up, say “I want to plan a change” (shortcut: `/compagnon:propose`).
 
 On a project without Compagnon:
 
@@ -154,13 +154,13 @@ On a project without Compagnon:
 With an active change whose plan is not finished:
 
 > **What's next**: the plan of `add-user-auth` is not finished.
-> Say “finish the plan of add-user-auth” (shortcut: `/compagnon-propose add-user-auth`).
+> Say “finish the plan of add-user-auth” (shortcut: `/compagnon:propose add-user-auth`).
 
 With several active changes, each is listed with its request and
 shortcut, and the last line asks which one, without a shortcut:
 > **What's next**: two changes are in progress.
-> - `add-user-auth`, plan not finished: say “finish the plan of add-user-auth” (shortcut: `/compagnon-propose add-user-auth`)
-> - `export-csv`, plan complete: say “implement export-csv” (shortcut: `/compagnon-apply export-csv`)
+> - `add-user-auth`, plan not finished: say “finish the plan of add-user-auth” (shortcut: `/compagnon:propose add-user-auth`)
+> - `export-csv`, plan complete: say “implement export-csv” (shortcut: `/compagnon:apply export-csv`)
 >
 > Which one do you want to continue?
 
@@ -175,7 +175,7 @@ by a blank line. No introduction ("Here is…"), no conclusion ("I hope
 that…"). The reader wants the map of the terrain, not a guided tour.
 The last line is the one recommended request with its shortcut — or,
 with several active changes, the question of which one; or, without
-`_compagnon/`, the `compagnon init` command for the user to type, after
+`.compagnon/`, the `compagnon init` command for the user to type, after
 plain words saying what it does: you never run it, so it is not a request
 to you.
 
@@ -190,7 +190,7 @@ to you.
 - **Never run `compagnon init`** — if the repository is not initialized,
   display the command and let the user type it.
 - **No excess detail** — numbers, not exhaustive lists. A user who
-  wants the details can say “let's explore an idea” (shortcut: `/compagnon-explore`),
+  wants the details can say “let's explore an idea” (shortcut: `/compagnon:explore`),
   or run the commands `compagnon decision list` / `compagnon list --specs`.
 - **Never suggest a missing skill** — only recommend a step, and its
   shortcut, if its workflow exists in the installed catalog. In
@@ -198,5 +198,5 @@ to you.
   catalog; the opt-in ones (`apply`, `sync`, `archive`, `update`) may
   not be installed. If you recommend implementing a change when the
   `apply` skill is not installed, the user will find neither the skill
-  nor its shortcut — check first by listing the skills in
-  `.claude/skills/`.
+  nor its shortcut — check first by listing the commands in
+  `.claude/commands/compagnon/`.

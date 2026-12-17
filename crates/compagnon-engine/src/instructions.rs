@@ -313,7 +313,7 @@ mod tests {
 
     fn project(files: &[(&str, &str)]) -> MemoryFileSystem {
         let mut fs = MemoryFileSystem::new().with_file(
-            "/p/_compagnon/config.yaml",
+            "/p/.compagnon/config.yaml",
             "context: |\n  Stack: Rust\nrules:\n  specs:\n    - Only observable behavior\n  design:\n    - Cite the decisions\n",
         );
         for (path, contents) in files {
@@ -340,10 +340,10 @@ mod tests {
     fn without_a_named_artifact_returns_the_next_to_write() {
         let fs = project(&[
             (
-                "/p/_compagnon/changes/add-auth/change.yaml",
+                "/p/.compagnon/changes/add-auth/change.yaml",
                 "schema: spec-driven",
             ),
-            ("/p/_compagnon/changes/add-auth/proposal.md", "# Proposal"),
+            ("/p/.compagnon/changes/add-auth/proposal.md", "# Proposal"),
         ]);
         let instr = instructions(&fs, None).unwrap();
         assert_eq!(instr.artifact_id, "specs");
@@ -352,7 +352,7 @@ mod tests {
     #[test]
     fn carries_the_schema_template_and_instruction() {
         let fs = project(&[(
-            "/p/_compagnon/changes/add-auth/change.yaml",
+            "/p/.compagnon/changes/add-auth/change.yaml",
             "schema: spec-driven",
         )]);
         let instr = instructions(&fs, Some("proposal")).unwrap();
@@ -367,13 +367,13 @@ mod tests {
         );
         assert_eq!(
             instr.resolved_output_path,
-            PathBuf::from("/p/_compagnon/changes/add-auth/proposal.md")
+            PathBuf::from("/p/.compagnon/changes/add-auth/proposal.md")
         );
     }
 
     fn spec_driven() -> MemoryFileSystem {
         project(&[(
-            "/p/_compagnon/changes/add-auth/change.yaml",
+            "/p/.compagnon/changes/add-auth/change.yaml",
             "schema: spec-driven",
         )])
     }
@@ -467,11 +467,11 @@ mod tests {
     fn instructions_carry_the_artifact_role_with_project_criteria() {
         let fs = MemoryFileSystem::new()
             .with_file(
-                "/p/_compagnon/config.yaml",
+                "/p/.compagnon/config.yaml",
                 "roles:\n  qa:\n    done_when: [Every error code is named]\n",
             )
             .with_file(
-                "/p/_compagnon/changes/add-auth/change.yaml",
+                "/p/.compagnon/changes/add-auth/change.yaml",
                 "schema: spec-driven",
             );
         let role = instructions(&fs, Some("specs")).unwrap().role.unwrap();
@@ -485,9 +485,9 @@ mod tests {
     #[test]
     fn an_invalid_role_setting_fails_the_instructions() {
         let fs = MemoryFileSystem::new()
-            .with_file("/p/_compagnon/config.yaml", "roles:\n  qa: never\n")
+            .with_file("/p/.compagnon/config.yaml", "roles:\n  qa: never\n")
             .with_file(
-                "/p/_compagnon/changes/add-auth/change.yaml",
+                "/p/.compagnon/changes/add-auth/change.yaml",
                 "schema: spec-driven",
             );
         let err = instructions(&fs, Some("specs")).unwrap_err();
@@ -497,7 +497,7 @@ mod tests {
     #[test]
     fn proposal_impact_names_the_affected_documentation() {
         let fs = project(&[(
-            "/p/_compagnon/changes/add-auth/change.yaml",
+            "/p/.compagnon/changes/add-auth/change.yaml",
             "schema: spec-driven",
         )]);
         let instruction = instructions(&fs, Some("proposal"))
@@ -516,7 +516,7 @@ mod tests {
     #[test]
     fn proposal_template_and_instruction_carry_the_release_note() {
         let fs = project(&[(
-            "/p/_compagnon/changes/add-auth/change.yaml",
+            "/p/.compagnon/changes/add-auth/change.yaml",
             "schema: spec-driven",
         )]);
         let instr = instructions(&fs, Some("proposal")).unwrap();
@@ -542,7 +542,7 @@ mod tests {
     #[test]
     fn proposal_template_and_instruction_carry_the_domains() {
         let fs = project(&[(
-            "/p/_compagnon/changes/add-auth/change.yaml",
+            "/p/.compagnon/changes/add-auth/change.yaml",
             "schema: spec-driven",
         )]);
         let instr = instructions(&fs, Some("proposal")).unwrap();
@@ -576,10 +576,10 @@ mod tests {
         // Roles belong to the schema: compagnon adds none to a custom one.
         let fs = project(&[
             (
-                "/p/_compagnon/schemas/lite/schema.yaml",
+                "/p/.compagnon/schemas/lite/schema.yaml",
                 "name: lite\nartifacts:\n  - id: brief\n    generates: brief.md\n    instruction: Write the brief.\napply:\n  requires: [brief]\n  tracks: brief.md\n",
             ),
-            ("/p/_compagnon/changes/add-auth/change.yaml", "schema: lite"),
+            ("/p/.compagnon/changes/add-auth/change.yaml", "schema: lite"),
         ]);
         let instr = instructions(&fs, Some("brief")).unwrap();
         assert_eq!(instr.instruction.as_deref(), Some("Write the brief."));
@@ -589,7 +589,7 @@ mod tests {
     #[test]
     fn injects_only_the_requested_artifacts_rules() {
         let fs = project(&[(
-            "/p/_compagnon/changes/add-auth/change.yaml",
+            "/p/.compagnon/changes/add-auth/change.yaml",
             "schema: spec-driven",
         )]);
 
@@ -609,10 +609,10 @@ mod tests {
     fn tells_what_the_artifact_unlocks_and_what_to_reread() {
         let fs = project(&[
             (
-                "/p/_compagnon/changes/add-auth/change.yaml",
+                "/p/.compagnon/changes/add-auth/change.yaml",
                 "schema: spec-driven",
             ),
-            ("/p/_compagnon/changes/add-auth/proposal.md", "# Proposal"),
+            ("/p/.compagnon/changes/add-auth/proposal.md", "# Proposal"),
         ]);
         let instr = instructions(&fs, Some("specs")).unwrap();
 
@@ -622,7 +622,7 @@ mod tests {
         assert!(instr.dependencies[0].done);
         assert_eq!(
             instr.dependencies[0].path,
-            PathBuf::from("/p/_compagnon/changes/add-auth/proposal.md")
+            PathBuf::from("/p/.compagnon/changes/add-auth/proposal.md")
         );
     }
 
@@ -632,7 +632,7 @@ mod tests {
         // Always present: the consumer tests `decisions.length` without a
         // branch.
         let fs = project(&[(
-            "/p/_compagnon/changes/add-auth/change.yaml",
+            "/p/.compagnon/changes/add-auth/change.yaml",
             "schema: spec-driven",
         )]);
         let instr = instructions(&fs, Some("design")).unwrap();
@@ -643,12 +643,12 @@ mod tests {
     fn design_receives_the_decisions_in_effect() {
         let fs = project(&[
             (
-                "/p/_compagnon/changes/add-auth/change.yaml",
+                "/p/.compagnon/changes/add-auth/change.yaml",
                 "schema: spec-driven",
             ),
-            ("/p/_compagnon/changes/add-auth/proposal.md", "# Proposal"),
+            ("/p/.compagnon/changes/add-auth/proposal.md", "# Proposal"),
             (
-                "/p/_compagnon/decisions/0001-foundation.md",
+                "/p/.compagnon/decisions/0001-foundation.md",
                 "---\nid: 0001\ntitle: Foundation\nstatus: accepted\ndate: 2026-09-08\n---\n\n## Context\n\nx\n",
             ),
         ]);
@@ -661,7 +661,7 @@ mod tests {
         // Path relative to the project, not absolute.
         assert_eq!(
             instr.decisions[0].path,
-            PathBuf::from("_compagnon/decisions/0001-foundation.md")
+            PathBuf::from(".compagnon/decisions/0001-foundation.md")
         );
     }
 
@@ -673,11 +673,11 @@ mod tests {
         // moved, not just deleted, to keep the boundary explicit.
         let fs = project(&[
             (
-                "/p/_compagnon/changes/add-auth/change.yaml",
+                "/p/.compagnon/changes/add-auth/change.yaml",
                 "schema: spec-driven",
             ),
             (
-                "/p/_compagnon/decisions/0001.md",
+                "/p/.compagnon/decisions/0001.md",
                 "---\nid: 0001\ntitle: X\nstatus: accepted\ndate: 2026-09-08\n---\n",
             ),
         ]);
@@ -691,7 +691,7 @@ mod tests {
     #[test]
     fn a_disabled_artifact_is_reported_and_not_to_be_created() {
         let fs = project(&[(
-            "/p/_compagnon/changes/add-auth/change.yaml",
+            "/p/.compagnon/changes/add-auth/change.yaml",
             "schema: spec-driven\nskip_specs: true\n",
         )]);
         let instr = instructions(&fs, Some("specs")).unwrap();
@@ -702,7 +702,7 @@ mod tests {
     #[test]
     fn rejects_an_artifact_missing_from_the_schema() {
         let fs = project(&[(
-            "/p/_compagnon/changes/add-auth/change.yaml",
+            "/p/.compagnon/changes/add-auth/change.yaml",
             "schema: spec-driven",
         )]);
         let err = instructions(&fs, Some("sketch")).unwrap_err();
@@ -713,16 +713,16 @@ mod tests {
     fn when_everything_is_written_nothing_is_ready() {
         let fs = project(&[
             (
-                "/p/_compagnon/changes/add-auth/change.yaml",
+                "/p/.compagnon/changes/add-auth/change.yaml",
                 "schema: spec-driven",
             ),
-            ("/p/_compagnon/changes/add-auth/proposal.md", "x"),
+            ("/p/.compagnon/changes/add-auth/proposal.md", "x"),
             (
-                "/p/_compagnon/changes/add-auth/specs/user-auth/spec.md",
+                "/p/.compagnon/changes/add-auth/specs/user-auth/spec.md",
                 "x",
             ),
-            ("/p/_compagnon/changes/add-auth/design.md", "x"),
-            ("/p/_compagnon/changes/add-auth/tasks.md", "x"),
+            ("/p/.compagnon/changes/add-auth/design.md", "x"),
+            ("/p/.compagnon/changes/add-auth/tasks.md", "x"),
         ]);
         let err = instructions(&fs, None).unwrap_err();
         assert_eq!(err.code(), "no_artifact_ready");
@@ -737,24 +737,24 @@ mod tests {
         let inherited_adr = "---\nid: \"0100\"\ntitle: Source choice\nstatus: accepted\ndate: 2026-09-08\n---\n\n## Context\n\ny\n";
         let fs = project(&[
             (
-                "/p/_compagnon/config.yaml",
+                "/p/.compagnon/config.yaml",
                 "inherits:\n  - path: ~/shared\n",
             ),
-            ("/p/_compagnon/decisions/0007-alternative.md", local_adr),
+            ("/p/.compagnon/decisions/0007-alternative.md", local_adr),
             (
-                "/home/shared/_compagnon/decisions/0100-choice.md",
+                "/home/shared/.compagnon/decisions/0100-choice.md",
                 inherited_adr,
             ),
             (
-                "/p/_compagnon/changes/add-auth/change.yaml",
+                "/p/.compagnon/changes/add-auth/change.yaml",
                 "schema: spec-driven",
             ),
             (
-                "/p/_compagnon/changes/add-auth/proposal.md",
+                "/p/.compagnon/changes/add-auth/proposal.md",
                 "# Proposal\n\n## Why\n\nT\n\n## What Changes\n\n- x\n",
             ),
             (
-                "/p/_compagnon/changes/add-auth/specs/x/spec.md",
+                "/p/.compagnon/changes/add-auth/specs/x/spec.md",
                 "## ADDED Requirements\n\n### Requirement: X\nThe system SHALL x.\n\n#### Scenario: S\n- **WHEN** a\n- **THEN** b\n",
             ),
         ]);
@@ -778,11 +778,11 @@ mod tests {
     #[test]
     fn configuration_warnings_carry_through_to_instructions() {
         let mut fs = MemoryFileSystem::new().with_file(
-            "/p/_compagnon/config.yaml",
+            "/p/.compagnon/config.yaml",
             "inherits:\n  - path: /nowhere\n",
         );
         fs = fs.with_file(
-            "/p/_compagnon/changes/add-auth/change.yaml",
+            "/p/.compagnon/changes/add-auth/change.yaml",
             "schema: spec-driven",
         );
         let instr = instructions(&fs, Some("proposal")).unwrap();
@@ -797,7 +797,7 @@ mod tests {
     #[test]
     fn dependencies_not_written_yet_are_not_done() {
         let fs = project(&[(
-            "/p/_compagnon/changes/add-auth/change.yaml",
+            "/p/.compagnon/changes/add-auth/change.yaml",
             "schema: spec-driven",
         )]);
         let instr = instructions(&fs, Some("tasks")).unwrap();
@@ -812,7 +812,7 @@ mod tests {
     #[test]
     fn instructions_carry_the_configured_language() {
         let change = (
-            "/p/_compagnon/changes/add-auth/change.yaml",
+            "/p/.compagnon/changes/add-auth/change.yaml",
             "schema: spec-driven",
         );
         let default = project(&[change]);
@@ -820,7 +820,7 @@ mod tests {
             instructions(&default, Some("proposal")).unwrap().language,
             "en"
         );
-        let french = project(&[change, ("/p/_compagnon/config.yaml", "language: fr\n")]);
+        let french = project(&[change, ("/p/.compagnon/config.yaml", "language: fr\n")]);
         assert_eq!(
             instructions(&french, Some("proposal")).unwrap().language,
             "fr"
@@ -831,10 +831,10 @@ mod tests {
     fn a_project_schema_without_instruction_nor_template_gives_null() {
         let fs = project(&[
             (
-                "/p/_compagnon/schemas/lite/schema.yaml",
+                "/p/.compagnon/schemas/lite/schema.yaml",
                 "name: lite\nartifacts:\n  - id: brief\n    generates: brief.md\napply:\n  requires: [brief]\n  tracks: brief.md\n",
             ),
-            ("/p/_compagnon/changes/add-auth/change.yaml", "schema: lite"),
+            ("/p/.compagnon/changes/add-auth/change.yaml", "schema: lite"),
         ]);
         let instr = instructions(&fs, Some("brief")).unwrap();
         assert_eq!(instr.instruction, None);
@@ -845,10 +845,10 @@ mod tests {
     fn a_missing_project_template_fails_with_template_not_found() {
         let fs = project(&[
             (
-                "/p/_compagnon/schemas/lite/schema.yaml",
+                "/p/.compagnon/schemas/lite/schema.yaml",
                 "name: lite\nartifacts:\n  - id: brief\n    generates: brief.md\n    template: brief.md\napply:\n  requires: [brief]\n  tracks: brief.md\n",
             ),
-            ("/p/_compagnon/changes/add-auth/change.yaml", "schema: lite"),
+            ("/p/.compagnon/changes/add-auth/change.yaml", "schema: lite"),
         ]);
         let err = instructions(&fs, Some("brief")).unwrap_err();
         assert_eq!(err.code(), "template_not_found");
@@ -858,15 +858,15 @@ mod tests {
     fn inherited_blocks_come_before_the_project_ones() {
         let fs = project(&[
             (
-                "/home/shared/_compagnon/config.yaml",
+                "/home/shared/.compagnon/config.yaml",
                 "context: |\n  Shared context\nrules:\n  specs:\n    - Shared rule\n",
             ),
             (
-                "/p/_compagnon/config.yaml",
+                "/p/.compagnon/config.yaml",
                 "inherits:\n  - path: ~/shared\ncontext: |\n  Project context\nrules:\n  specs:\n    - Project rule\n",
             ),
             (
-                "/p/_compagnon/changes/add-auth/change.yaml",
+                "/p/.compagnon/changes/add-auth/change.yaml",
                 "schema: spec-driven",
             ),
         ]);
@@ -905,13 +905,13 @@ from the command line.\n\n## What Changes\n\n- `compagnon decision new` creates 
     fn drafting(proposal: Option<&str>) -> MemoryFileSystem {
         let mut files = vec![
             (
-                "/p/_compagnon/changes/add-auth/change.yaml",
+                "/p/.compagnon/changes/add-auth/change.yaml",
                 "schema: spec-driven",
             ),
-            ("/p/_compagnon/specs/decisions/spec.md", DECISIONS_SPEC),
+            ("/p/.compagnon/specs/decisions/spec.md", DECISIONS_SPEC),
         ];
         if let Some(text) = proposal {
-            files.push(("/p/_compagnon/changes/add-auth/proposal.md", text));
+            files.push(("/p/.compagnon/changes/add-auth/proposal.md", text));
         }
         project(&files)
     }
@@ -945,7 +945,7 @@ from the command line.\n\n## What Changes\n\n- `compagnon decision new` creates 
         assert!(
             !fs.reads()
                 .iter()
-                .any(|p| p.starts_with("/p/_compagnon/specs")),
+                .any(|p| p.starts_with("/p/.compagnon/specs")),
             "{:?}",
             fs.reads()
         );
@@ -969,10 +969,10 @@ from the command line.\n\n## What Changes\n\n- `compagnon decision new` creates 
     fn no_related_requirements_without_specs() {
         let fs = project(&[
             (
-                "/p/_compagnon/changes/add-auth/change.yaml",
+                "/p/.compagnon/changes/add-auth/change.yaml",
                 "schema: spec-driven",
             ),
-            ("/p/_compagnon/changes/add-auth/proposal.md", DRAFT_PROPOSAL),
+            ("/p/.compagnon/changes/add-auth/proposal.md", DRAFT_PROPOSAL),
         ]);
         assert!(instructions(&fs, Some("specs")).unwrap().related.is_empty());
     }
@@ -1029,10 +1029,10 @@ from the command line.\n\n## What Changes\n\n- `compagnon decision new` creates 
     #[test]
     fn an_unreadable_spec_is_left_out_with_a_warning() {
         let mem =
-            drafting(Some(DRAFT_PROPOSAL)).with_file("/p/_compagnon/specs/billing/spec.md", "x");
+            drafting(Some(DRAFT_PROPOSAL)).with_file("/p/.compagnon/specs/billing/spec.md", "x");
         let fs = Unreadable {
             inner: &mem,
-            path: "/p/_compagnon/specs/billing/spec.md",
+            path: "/p/.compagnon/specs/billing/spec.md",
         };
         let layout = Layout::new("/p");
         let e = env();
@@ -1054,10 +1054,10 @@ from the command line.\n\n## What Changes\n\n- `compagnon decision new` creates 
     #[test]
     fn french_proposal_template_holds_french_keywords() {
         let change = (
-            "/p/_compagnon/changes/add-auth/change.yaml",
+            "/p/.compagnon/changes/add-auth/change.yaml",
             "schema: spec-driven",
         );
-        let french = project(&[change, ("/p/_compagnon/config.yaml", "language: fr\n")]);
+        let french = project(&[change, ("/p/.compagnon/config.yaml", "language: fr\n")]);
         let got = instructions(&french, Some("proposal")).unwrap();
         assert_eq!(got.keyword_language.code(), "fr");
         let template = got.template.unwrap();
@@ -1068,16 +1068,16 @@ from the command line.\n\n## What Changes\n\n- `compagnon decision new` creates 
     #[test]
     fn french_spec_template_holds_french_keywords() {
         let change = (
-            "/p/_compagnon/changes/add-auth/change.yaml",
+            "/p/.compagnon/changes/add-auth/change.yaml",
             "schema: spec-driven",
         );
         let french = project(&[
             change,
             (
-                "/p/_compagnon/changes/add-auth/proposal.md",
+                "/p/.compagnon/changes/add-auth/proposal.md",
                 "# Proposition : X\n",
             ),
-            ("/p/_compagnon/config.yaml", "language: fr-CA\n"),
+            ("/p/.compagnon/config.yaml", "language: fr-CA\n"),
         ]);
         let template = instructions(&french, Some("specs"))
             .unwrap()
@@ -1092,10 +1092,10 @@ from the command line.\n\n## What Changes\n\n- `compagnon decision new` creates 
         let schema = "name: lite\nartifacts:\n  - id: brief\n    generates: brief.md\n    template: brief.md\napply:\n  requires: [brief]\n  tracks: brief.md\n";
         let files = |template: &'static str| {
             project(&[
-                ("/p/_compagnon/schemas/lite/schema.yaml", schema),
-                ("/p/_compagnon/schemas/lite/templates/brief.md", template),
-                ("/p/_compagnon/changes/add-auth/change.yaml", "schema: lite"),
-                ("/p/_compagnon/config.yaml", "language: fr\n"),
+                ("/p/.compagnon/schemas/lite/schema.yaml", schema),
+                ("/p/.compagnon/schemas/lite/templates/brief.md", template),
+                ("/p/.compagnon/changes/add-auth/change.yaml", "schema: lite"),
+                ("/p/.compagnon/config.yaml", "language: fr\n"),
             ])
         };
         let english = instructions(&files("# Brief\n\n## What Changes\n"), Some("brief")).unwrap();
@@ -1108,10 +1108,10 @@ from the command line.\n\n## What Changes\n\n- `compagnon decision new` creates 
     #[test]
     fn a_language_without_catalog_gets_the_english_template() {
         let change = (
-            "/p/_compagnon/changes/add-auth/change.yaml",
+            "/p/.compagnon/changes/add-auth/change.yaml",
             "schema: spec-driven",
         );
-        let brazil = project(&[change, ("/p/_compagnon/config.yaml", "language: pt-BR\n")]);
+        let brazil = project(&[change, ("/p/.compagnon/config.yaml", "language: pt-BR\n")]);
         let got = instructions(&brazil, Some("proposal")).unwrap();
         assert_eq!(got.language, "pt-BR");
         assert_eq!(got.keyword_language.code(), "en");

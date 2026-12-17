@@ -1095,7 +1095,7 @@ fn planning_section(out: &mut String, p: &PlanningFigures, lang: Lang) {
         match lang {
             Lang::En => format!(
                 "{} planning cases replay a request against the repository as it was before an \
-                 archived change, and score the plan `/compagnon-propose` writes against what that \
+                 archived change, and score the plan `/compagnon:propose` writes against what that \
                  change really did: the **primary recall** is the share of the requirements the \
                  request is about that the plan modifies, the **collateral recall** the share of \
                  those the real change modified in passing; a **probable duplicate** is a \
@@ -1105,7 +1105,7 @@ fn planning_section(out: &mut String, p: &PlanningFigures, lang: Lang) {
             ),
             Lang::Fr => format!(
                 "{} cas de planification rejouent une demande sur le dépôt tel qu'il était avant une \
-                 modification archivée, et notent le plan qu'écrit `/compagnon-propose` face à ce que \
+                 modification archivée, et notent le plan qu'écrit `/compagnon:propose` face à ce que \
                  cette modification a vraiment fait{c}le **rappel principal** est la part des \
                  exigences visées par la demande que le plan modifie, le **rappel collatéral** la \
                  part de celles que la vraie modification a touchées au passage{NBSP}; un **doublon probable** est une exigence ajoutée \
@@ -1169,7 +1169,7 @@ fn implement_section(out: &mut String, i: &ImplementFigures, lang: Lang) {
         match lang {
             Lang::En => format!(
                 "{} implementation cases lay the plan of an archived change on the repository as \
-                 it was before it, and ask `/compagnon-apply` to implement it, its review included. \
+                 it was before it, and ask `/compagnon:apply` to implement it, its review included. \
                  After each run the evaluation itself formats, lints, tests and builds the code, \
                  then runs a hidden script that drives the built `compagnon` as a user would, written \
                  from the change's scenarios and proven on the real change. A run **passes** when \
@@ -1181,7 +1181,7 @@ fn implement_section(out: &mut String, i: &ImplementFigures, lang: Lang) {
             ),
             Lang::Fr => format!(
                 "{} cas d'implémentation posent le plan d'une modification archivée sur le dépôt tel qu'il \
-                 était avant elle, et demandent à `/compagnon-apply` de l'implémenter, relecture comprise. \
+                 était avant elle, et demandent à `/compagnon:apply` de l'implémenter, relecture comprise. \
                  Après chaque exécution, l'évaluation formate, analyse, teste et construit \
                  elle-même le code, puis lance un script caché qui pilote le `compagnon` construit \
                  comme le ferait un utilisateur, écrit d'après les scénarios de la modification et éprouvé \
@@ -1251,7 +1251,7 @@ fn update_section(out: &mut String, u: &CheckStepFigures, lang: Lang) {
         match lang {
             Lang::En => format!(
                 "{} revision cases lay an archived change on the repository as it was before it, \
-                 and ask `/compagnon-update` to revise one of its artifacts as its author would. Each \
+                 and ask `/compagnon:update` to revise one of its artifacts as its author would. Each \
                  run is checked without a model: the artifact asked for is revised, the other \
                  files are left as they were, a consequence on another artifact is named rather \
                  than applied, the change still validates, and a request for an artifact the \
@@ -1261,7 +1261,7 @@ fn update_section(out: &mut String, u: &CheckStepFigures, lang: Lang) {
             ),
             Lang::Fr => format!(
                 "{} cas de révision posent une modification archivée sur le dépôt tel qu'il était avant \
-                 elle, et demandent à `/compagnon-update` de réviser l'un de ses artefacts comme le \
+                 elle, et demandent à `/compagnon:update` de réviser l'un de ses artefacts comme le \
                  ferait son auteur. Chaque exécution est vérifiée sans modèle{c}l'artefact demandé \
                  est révisé, les autres fichiers restent tels quels, une conséquence sur un autre \
                  artefact est signalée plutôt qu'appliquée, la modification passe toujours la \
@@ -1328,8 +1328,8 @@ fn checked_section(out: &mut String, step: Step, f: &CheckStepFigures, lang: Lan
     let text = match (step, lang) {
         (Step::ChangeSync | Step::ChangeArchive, Lang::En) => format!(
             "{n} cases (`{step}`) lay a change of this repository's archive on the repository as \
-             it was before it, and run `/compagnon-{skill}` on it. Each run is checked without a model\
-             : the files under `_compagnon/` are as `compagnon {skill}` itself leaves them on a copy — or \
+             it was before it, and run `/compagnon:{skill}` on it. Each run is checked without a model\
+             : the files under `.compagnon/` are as `compagnon {skill}` itself leaves them on a copy — or \
              as they were, when the skill must stop —, no file outside the step is modified, and \
              the reply says what the case expects. When the skill asks whether to update compagnon, \
              the run answers **Later**.",
@@ -1337,15 +1337,15 @@ fn checked_section(out: &mut String, step: Step, f: &CheckStepFigures, lang: Lan
         ),
         (Step::ChangeSync | Step::ChangeArchive, Lang::Fr) => format!(
             "{n} cas (`{step}`) posent une modification de l'archive de ce dépôt sur le dépôt tel qu'il \
-             était avant elle, et lancent `/compagnon-{skill}` dessus. Chaque exécution est vérifiée \
-             sans modèle{c}les fichiers sous `_compagnon/` sont ceux que `compagnon {skill}` laisse \
+             était avant elle, et lancent `/compagnon:{skill}` dessus. Chaque exécution est vérifiée \
+             sans modèle{c}les fichiers sous `.compagnon/` sont ceux que `compagnon {skill}` laisse \
              lui-même sur une copie — ou tels qu'ils étaient, quand la compétence doit s'arrêter —, \
              aucun fichier hors de l'étape n'est modifié, et la réponse dit ce que le cas attend. \
              Quand la compétence demande s'il faut mettre compagnon à jour, l'exécution répond **Plus tard**.",
             step = step.as_str(),
         ),
         (Step::IdeaExplore, Lang::En) => format!(
-            "{n} cases (`idea.explore`) run `/compagnon-explore` on a request about a small \
+            "{n} cases (`idea.explore`) run `/compagnon:explore` on a request about a small \
              project, each expecting one of the three ways the skill ends — the idea \
              crystallizes into a change to propose, information is missing, or it is not worth \
              pursuing. Each run is checked without a model{c}no file is modified, created or \
@@ -1354,7 +1354,7 @@ fn checked_section(out: &mut String, step: Step, f: &CheckStepFigures, lang: Lan
              ask, the run ends as the skill says."
         ),
         (Step::IdeaExplore, Lang::Fr) => format!(
-            "{n} cas (`idea.explore`) lancent `/compagnon-explore` sur une demande portant sur un \
+            "{n} cas (`idea.explore`) lancent `/compagnon:explore` sur une demande portant sur un \
              petit projet, chacun attendant l'une des trois issues que nomme la compétence — \
              l'idée se cristallise en une modification à proposer, une information manque, ou \
              elle ne vaut pas d'être poursuivie. Chaque exécution est vérifiée sans modèle{c}aucun \
@@ -1364,16 +1364,16 @@ fn checked_section(out: &mut String, step: Step, f: &CheckStepFigures, lang: Lan
              l'exécution s'arrête comme la compétence le dit."
         ),
         (Step::ProjectOnboard, Lang::En) => format!(
-            "{n} cases (`project.onboard`) run `/compagnon-onboard` on a small project, one per \
-             row of the skill's recommendation table — no `_compagnon/`, a thin configuration, a \
+            "{n} cases (`project.onboard`) run `/compagnon:onboard` on a small project, one per \
+             row of the skill's recommendation table — no `.compagnon/`, a thin configuration, a \
              configured project, an active change whose plan is incomplete, one ready to \
              implement, several active changes. Each run is checked without a model{c}no file is \
              modified, created or removed, no change is created, and the agent's final message \
              recommends the next action of the project's state and none of the other states'."
         ),
         (Step::ProjectOnboard, Lang::Fr) => format!(
-            "{n} cas (`project.onboard`) lancent `/compagnon-onboard` sur un petit projet, un par \
-             ligne du tableau de recommandations de la compétence — pas de `_compagnon/`, une \
+            "{n} cas (`project.onboard`) lancent `/compagnon:onboard` sur un petit projet, un par \
+             ligne du tableau de recommandations de la compétence — pas de `.compagnon/`, une \
              configuration sommaire, un projet configuré, une modification active dont le plan \
              est incomplet, une modification prête à être implémentée, plusieurs modifications \
              actives. Chaque exécution est vérifiée sans modèle{c}aucun fichier n'est modifié, \
@@ -1382,7 +1382,7 @@ fn checked_section(out: &mut String, step: Step, f: &CheckStepFigures, lang: Lan
              états."
         ),
         (_, Lang::En) => format!(
-            "{n} cases (`configure.enrich`) run `/compagnon-configure` on a small project, the \
+            "{n} cases (`configure.enrich`) run `/compagnon:configure` on a small project, the \
              author's answer to its confirmation set by the case. Each run is checked without a \
              model{c}the configuration's other fields and comments are kept, `context:` and \
              `rules:` have the expected shape and name what the project's tests do, compagnon still \
@@ -1390,7 +1390,7 @@ fn checked_section(out: &mut String, step: Step, f: &CheckStepFigures, lang: Lan
              configuration."
         ),
         (_, Lang::Fr) => format!(
-            "{n} cas (`configure.enrich`) lancent `/compagnon-configure` sur un petit projet, la \
+            "{n} cas (`configure.enrich`) lancent `/compagnon:configure` sur un petit projet, la \
              réponse de l'auteur à la demande de confirmation étant fixée par le cas. Chaque exécution est vérifiée \
              sans modèle{c}les autres champs et les commentaires de la configuration sont \
              conservés, `context:` et `rules:` ont la forme attendue et nomment ce que font les \

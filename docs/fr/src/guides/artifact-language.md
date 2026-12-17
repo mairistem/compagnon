@@ -8,7 +8,7 @@ comme la structure.
 
 ## Définir la langue
 
-La clé `language:` de `_compagnon/config.yaml` définit la langue des artefacts,
+La clé `language:` de `.compagnon/config.yaml` définit la langue des artefacts,
 sous la forme d'un code ISO 639 :
 
 ```yaml
@@ -47,7 +47,7 @@ donne `fr` —, sauf lorsque la région change la langue écrite : `pt_BR` donn
 `zh-Hans`. Passez `--language` pour enregistrer toute autre région. `--no-detect` désactive la détection de la locale
 en même temps que le reste de l'analyse de l'environnement.
 
-Sur un projet qui possède déjà un `_compagnon/config.yaml`, `compagnon init` ne touche
+Sur un projet qui possède déjà un `.compagnon/config.yaml`, `compagnon init` ne touche
 pas au fichier. Pour changer de langue par la suite, modifiez la clé.
 
 ## Ce qui est traduit, et ce qui ne l'est pas
@@ -136,7 +136,7 @@ prose française ; ses prochains artefacts sont écrits en français. Deux
 mélanges en découlent, tous deux valides, puisque Compagnon lit les deux langues
 dans un même document :
 
-- Une modification planifiée avant la mise à jour reste tel quel : `/compagnon-update`
+- Une modification planifiée avant la mise à jour reste tel quel : `/compagnon:update`
   garde la langue des mots-clés de l'artefact qu'il révise, et seul un
   nouvel artefact prend celle du projet.
 - Une spécification principale garde sa propre langue. Une fusion écrit ses
@@ -149,7 +149,7 @@ dans un même document :
 > **Attention**
 > Une version de Compagnon antérieure à ce catalogue refuse les mots-clés
 > français. Avant que votre équipe ne les écrive, relevez `compagnon_version`
-> dans `_compagnon/config.yaml` jusqu'à la première version dont le changelog
+> dans `.compagnon/config.yaml` jusqu'à la première version dont le changelog
 > les annonce : chaque contributeur utilisera ainsi un Compagnon qui les lit. Un
 > titre dans une langue que Compagnon ne connaît pas, comme `### Requisito:`, est
 > signalé dans une section de delta (`delta_unexpected_heading`), et la
@@ -160,8 +160,8 @@ dans un même document :
 `compagnon instructions --json` expose la langue dans son champ `language`, la
 langue des mots-clés dans `keywordLanguage`, et le texte de chaque mot-clé
 dans `keywords` ; sa sortie lisible donne les deux sur sa ligne `Language:`.
-`/compagnon-propose` et `/compagnon-update` rédigent les artefacts dans cette langue,
-prose et mots-clés, et `/compagnon-configure` y rédige également le `context:` et les
+`/compagnon:propose` et `/compagnon:update` rédigent les artefacts dans cette langue,
+prose et mots-clés, et `/compagnon:configure` y rédige également le `context:` et les
 `rules:` qu'il propose. Un schéma de projet peut contenir ses modèles par langue, sous
 `templates/<langue>/` ; sans eux, `templates/<fichier>` sert toutes les
 langues, et les mots-clés suivent la langue dans laquelle ce modèle est

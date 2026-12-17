@@ -69,8 +69,8 @@ Chapter 4 of 11 of the Compagnon training. Like each chapter, it ends with an ex
 > Prepare a plan for PROJ-123
 ⏺ atlassian - getJiraIssue (MCP)(issueIdOrKey: "PROJ-123")
   ⎿ Dark mode for the dashboard · Story · In Progress
-⏺ Write(_compagnon/changes/add-dark-mode/proposal.md)
-  ⎿ Wrote 41 lines to _compagnon/changes/add-dark-mode/proposal.md
+⏺ Write(.compagnon/changes/add-dark-mode/proposal.md)
+  ⎿ Wrote 41 lines to .compagnon/changes/add-dark-mode/proposal.md
 ⏺ The plan is ready and cites PROJ-123 on its first line. Nothing
   changed in Jira.
 ```
@@ -87,7 +87,7 @@ The top of the [proposal](../glossary.md#proposal) then reads:
 
 </div>
 
-Any request to `/compagnon-propose` works, as long as it names a ticket:
+Any request to `/compagnon:propose` works, as long as it names a ticket:
 "Plan PROJ-123, and keep the old theme as an option" adds your own words
 to the ticket's.
 
@@ -107,7 +107,7 @@ Jira: Claude calls the tool during your session. Compagnon only needs the
 name of its ticket-reading tool, in the project configuration:
 
 ```yaml
-# _compagnon/config.yaml
+# .compagnon/config.yaml
 mcp:
   jira_tool: mcp__atlassian__getJiraIssue
 ```
@@ -129,7 +129,7 @@ replaced by underscores — for example, a connector named
 the exact name in the tool list of a Claude Code session and set it by hand.
 
 At install time, Compagnon adds the tool to the `allowed-tools` of
-`compagnon-propose`, so the skill may call it and nothing else from that
+`/compagnon:propose`, so the skill may call it and nothing else from that
 server. After changing `mcp:`, regenerate the skills:
 
 ```bash
@@ -149,7 +149,7 @@ the skill behaves exactly as in a project without any MCP integration.
 ## What Claude may do with Jira
 
 A ticket is anything matching `[A-Z]{2,}-\d+`, such as `PROJ-123`. When
-your request names one and the tool is configured, `/compagnon-propose`
+your request names one and the tool is configured, `/compagnon:propose`
 keeps to these rules:
 
 - **One call**, to the one configured tool, for the first ticket named.
@@ -183,7 +183,7 @@ Each integration is a configuration key and a placeholder in a
    `assets/workflows/`, with a clean fallback when the key is absent.
 
 The existing skill is extended rather than duplicated: there is one
-`/compagnon-propose`, whatever the source of the request.
+`/compagnon:propose`, whatever the source of the request.
 
 </details>
 

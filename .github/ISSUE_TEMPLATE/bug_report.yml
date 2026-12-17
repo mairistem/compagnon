@@ -61,4 +61,4 @@ body:
     id: context
     attributes:
       label: Additional context
-      description: Relevant `_compagnon/config.yaml` excerpt, Claude Code version, logs.
+      description: Relevant `.compagnon/config.yaml` excerpt, Claude Code version, logs.

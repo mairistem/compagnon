@@ -148,12 +148,12 @@ mod tests {
     fn zero_delta_without_marker_fails() {
         // Active change, no delta, `skip_specs` not declared: rejected.
         let fs = MemoryFileSystem::new()
-            .with_file("/p/_compagnon/config.yaml", "")
+            .with_file("/p/.compagnon/config.yaml", "")
             .with_file(
-                "/p/_compagnon/changes/refactor/change.yaml",
+                "/p/.compagnon/changes/refactor/change.yaml",
                 "schema: spec-driven",
             )
-            .with_file("/p/_compagnon/changes/refactor/proposal.md", "x");
+            .with_file("/p/.compagnon/changes/refactor/proposal.md", "x");
 
         let ctx = load_change(&fs, "refactor");
         let findings = check_change_metadata(&fs, &Layout::new("/p"), &ctx).unwrap();
@@ -170,12 +170,12 @@ mod tests {
     #[test]
     fn zero_delta_with_marker_is_accepted() {
         let fs = MemoryFileSystem::new()
-            .with_file("/p/_compagnon/config.yaml", "")
+            .with_file("/p/.compagnon/config.yaml", "")
             .with_file(
-                "/p/_compagnon/changes/refactor/change.yaml",
+                "/p/.compagnon/changes/refactor/change.yaml",
                 "schema: spec-driven\nskip_specs: true\n",
             )
-            .with_file("/p/_compagnon/changes/refactor/proposal.md", "x");
+            .with_file("/p/.compagnon/changes/refactor/proposal.md", "x");
 
         let ctx = load_change(&fs, "refactor");
         let findings = check_change_metadata(&fs, &Layout::new("/p"), &ctx).unwrap();
@@ -186,13 +186,13 @@ mod tests {
     fn skip_specs_with_delta_is_a_conflict() {
         // The marker is declared AND a delta exists: contradictory.
         let fs = MemoryFileSystem::new()
-            .with_file("/p/_compagnon/config.yaml", "")
+            .with_file("/p/.compagnon/config.yaml", "")
             .with_file(
-                "/p/_compagnon/changes/refactor/change.yaml",
+                "/p/.compagnon/changes/refactor/change.yaml",
                 "schema: spec-driven\nskip_specs: true\n",
             )
             .with_file(
-                "/p/_compagnon/changes/refactor/specs/x/spec.md",
+                "/p/.compagnon/changes/refactor/specs/x/spec.md",
                 "## Purpose\n\na spec\n",
             );
 

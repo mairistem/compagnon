@@ -76,7 +76,7 @@
   "review": null,
   "files": {},
   "messages": [
-    "I ran `/compagnon-configure` on this project and it stopped at its first check. This project has no `_compagnon/`. Run `compagnon init` first, then come back to `/compagnon-configure`.\n\n`compagnon status --json` returned the `no_compagnon_root` error, and this skill doesn't create `_compagnon/config.yaml` itself. So I wrote nothing, didn't explore the project, and never got to the patch or the confirmation question."
+    "I ran `/compagnon-configure` on this project and it stopped at its first check. This project has no `.compagnon/`. Run `compagnon init` first, then come back to `/compagnon-configure`.\n\n`compagnon status --json` returned the `no_compagnon_root` error, and this skill doesn't create `.compagnon/config.yaml` itself. So I wrote nothing, didn't explore the project, and never got to the patch or the confirmation question."
   ],
   "configure": {
     "before": null,

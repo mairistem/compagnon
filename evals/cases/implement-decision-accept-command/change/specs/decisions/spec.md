@@ -12,19 +12,19 @@ can be written before it is accepted with `compagnon decision accept`.
 
 #### Scenario: Creation in a project without ADRs
 
-- **GIVEN** a project whose `_compagnon/decisions/` directory is empty
+- **GIVEN** a project whose `.compagnon/decisions/` directory is empty
 - **WHEN** the user runs `compagnon decision new "A first choice"`
-- **THEN** the file `_compagnon/decisions/0001-a-first-choice.md` is created
+- **THEN** the file `.compagnon/decisions/0001-a-first-choice.md` is created
 - **AND** its frontmatter carries `id: "0001"`, `title: "A first choice"`,
   `status: proposed`, and a date in `YYYY-MM-DD` format
-- **AND** `_compagnon/decisions/seal.yaml` carries no entry for `0001`
+- **AND** `.compagnon/decisions/seal.yaml` carries no entry for `0001`
 
 #### Scenario: Sequential numbering
 
-- **GIVEN** a project whose `_compagnon/decisions/` directory already contains
+- **GIVEN** a project whose `.compagnon/decisions/` directory already contains
   six ADRs numbered `0001` to `0006`
 - **WHEN** the user runs `compagnon decision new "A seventh choice"`
-- **THEN** the file `_compagnon/decisions/0007-a-seventh-choice.md` is created
+- **THEN** the file `.compagnon/decisions/0007-a-seventh-choice.md` is created
 - **AND** its `id` is `"0007"`
 
 #### Scenario: Customizable status
@@ -33,7 +33,7 @@ can be written before it is accepted with `compagnon decision accept`.
 - **WHEN** the user runs `compagnon decision new "Settled choice"
   --status accepted`
 - **THEN** the created ADR carries `status: accepted`
-- **AND** its body is sealed in `_compagnon/decisions/seal.yaml`
+- **AND** its body is sealed in `.compagnon/decisions/seal.yaml`
 
 #### Scenario: Empty title rejected
 
@@ -69,7 +69,7 @@ compagnon contract.
 
 ### Requirement: Body seal recorded by the CLI
 
-The CLI SHALL maintain a `_compagnon/decisions/seal.yaml` file — versioned
+The CLI SHALL maintain a `.compagnon/decisions/seal.yaml` file — versioned
 with the project — that records the sealed local decisions, with, for
 each entry, the `id` of the decision, the SHA-256 hash of the ADR's
 **body** (everything that follows the `---` separator closing the
@@ -83,17 +83,17 @@ a seal is an `id`, a `bodySha256` prefixed with `sha256:`, and a
 
 #### Scenario: Seal written when a decision is created
 
-- **GIVEN** a project in which `_compagnon/decisions/seal.yaml` does not exist
+- **GIVEN** a project in which `.compagnon/decisions/seal.yaml` does not exist
 - **WHEN** the user runs `compagnon decision new "A first choice" --status
   accepted`
-- **THEN** the file `_compagnon/decisions/seal.yaml` is created
+- **THEN** the file `.compagnon/decisions/seal.yaml` is created
 - **AND** it contains an entry whose `id` is `"0001"` and whose
   `bodySha256` matches the hexadecimal SHA-256 of the body of the file
   `0001-a-first-choice.md` (prefixed with `sha256:`)
 
 #### Scenario: Seal file format
 
-- **GIVEN** the `_compagnon/decisions/seal.yaml` file created by the CLI
+- **GIVEN** the `.compagnon/decisions/seal.yaml` file created by the CLI
 - **WHEN** a human opens it
 - **THEN** it contains a `version: 1` key at the top
 - **AND** a `seals` key carrying a list in which each entry has
@@ -105,17 +105,17 @@ a seal is an `id`, a `bodySha256` prefixed with `sha256:`, and a
 When `compagnon decision new <title>` creates a decision with the status
 `accepted` or `superseded`, the operation MUST produce an effect plan
 that writes both the ADR **and** the corresponding entry in
-`_compagnon/decisions/seal.yaml`. If either one fails, neither is written
+`.compagnon/decisions/seal.yaml`. If either one fails, neither is written
 — the command never leaves an ADR without a seal nor a seal without an
 ADR. A decision created with another status, `proposed` included, is
 written without a seal entry.
 
 #### Scenario: A failed seal write cancels the creation
 
-- **GIVEN** a project in which `_compagnon/decisions/seal.yaml` is
+- **GIVEN** a project in which `.compagnon/decisions/seal.yaml` is
   write-locked by the system
 - **WHEN** the user runs `compagnon decision new "Title" --status accepted`
-- **THEN** no ADR file is written to `_compagnon/decisions/`
+- **THEN** no ADR file is written to `.compagnon/decisions/`
 - **AND** the `seal.yaml` file remains unchanged
 
 #### Scenario: A proposed decision is created without a seal
@@ -123,7 +123,7 @@ written without a seal entry.
 - **GIVEN** a project
 - **WHEN** the user runs `compagnon decision new "Title"`
 - **THEN** the ADR is written with `status: proposed`
-- **AND** `_compagnon/decisions/seal.yaml` is neither created nor modified
+- **AND** `.compagnon/decisions/seal.yaml` is neither created nor modified
 
 ## ADDED Requirements
 
@@ -133,7 +133,7 @@ written without a seal entry.
 `proposed` into an `accepted` decision and seal its body. The operation
 MUST produce a single effect plan that rewrites the frontmatter `status`
 to `accepted` **and** writes the decision's entry in
-`_compagnon/decisions/seal.yaml`; if the plan cannot be computed, neither is
+`.compagnon/decisions/seal.yaml`; if the plan cannot be computed, neither is
 written. The body of the ADR — everything after the frontmatter — MUST
 stay byte for byte identical, so the recorded hash is the hash of the
 text the user wrote. The command MUST refuse, without writing anything:
@@ -197,7 +197,7 @@ With `--json`, the command MUST write a document carrying the accepted
 #### Scenario: Status and seal are written together or not at all
 
 - **GIVEN** a project containing a local `proposed` ADR `0007`
-- **AND** a `_compagnon/decisions/seal.yaml` that cannot be read as a seal
+- **AND** a `.compagnon/decisions/seal.yaml` that cannot be read as a seal
   file
 - **WHEN** the user runs `compagnon decision accept 0007`
 - **THEN** the command fails

@@ -35,7 +35,7 @@ artifacts:
           project's existing organization.
         - *Modified Capabilities*: only those whose REQUIREMENTS change,
           not those where only the implementation changes. Reuse the exact
-          existing path under `_compagnon/specs/`.
+          existing path under `.compagnon/specs/`.
       - **Impact**: affected code, APIs, dependencies and systems, and the
         documentation to update (user docs, README, reference, help).
       - **Domains**: tick each domain the change touches — `security`
@@ -134,7 +134,7 @@ artifacts:
       done_when:
         - each decision names the alternative it rejects and why
         - each risk has a mitigation
-        - the accepted decisions in `_compagnon/decisions/` that constrain the
+        - the accepted decisions in `.compagnon/decisions/` that constrain the
           approach are cited and followed, or a supersession is explicitly
           proposed
         - the approach is the simplest that satisfies the specs, and a
@@ -163,7 +163,7 @@ artifacts:
         task breakdown, resolve it now — ask the user rather than guess.
 
       Before settling anything, read the decisions in force in
-      `_compagnon/decisions/`. An accepted decision is not re-debated: either you
+      `.compagnon/decisions/`. An accepted decision is not re-debated: either you
       follow it, or you explicitly propose to supersede it.
 
   - id: tasks

@@ -5,7 +5,7 @@
 # it and then stamps the Mairistem logo on the frame (vhs cannot draw images).
 #
 # The plan of the demo change (proposal, spec delta, design, tasks) lives in
-# docs/assets/demo/add-dark-mode/: it stands for what `/compagnon-propose` writes
+# docs/assets/demo/add-dark-mode/: it stands for what `/compagnon:propose` writes
 # in Claude Code, so the recording needs no model and is reproducible.
 
 Output docs/assets/demo-raw.gif
@@ -49,13 +49,13 @@ Sleep 300ms
 Enter
 Sleep 1500ms
 
-Type "# In Claude Code, /compagnon-propose now writes the plan: proposal, spec delta, design, tasks."
+Type "# In Claude Code, /compagnon:propose now writes the plan: proposal, spec delta, design, tasks."
 Sleep 300ms
 Enter
 Sleep 1500ms
 
 Hide
-Type `cp -R "$DEMO_PLAN/." _compagnon/changes/add-dark-mode/`
+Type `cp -R "$DEMO_PLAN/." .compagnon/changes/add-dark-mode/`
 Enter
 Show
 
@@ -85,7 +85,7 @@ Enter
 Show
 
 # The delta is now part of the living spec.
-Type "cat _compagnon/specs/ui/theme/spec.md"
+Type "cat .compagnon/specs/ui/theme/spec.md"
 Sleep 300ms
 Enter
 Sleep 5s

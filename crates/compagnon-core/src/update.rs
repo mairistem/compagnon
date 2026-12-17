@@ -6,7 +6,7 @@
 //! these functions decide: whether to check, what to announce, what to
 //! snooze, which asset to download, whether its checksum holds, whether the
 //! binary may be replaced, and with which version. See
-//! `_compagnon/decisions/0001-functional-core-imperative-shell.md`.
+//! `.compagnon/decisions/0001-functional-core-imperative-shell.md`.
 
 use std::path::{Path, PathBuf};
 

@@ -136,7 +136,7 @@ pub const CATALOG: &[Workflow] = &[
                       configured for the project, if available. Use for requests like \"plan a dark mode\", \"write a proposal for PDF export\", « prépare un plan pour un mode sombre », « rédige une proposition ».",
         // `{{JIRA_MCP_TOOL}}` at the end of the list: a placeholder substituted
         // at rendering time with the name of the Jira MCP tool declared in
-        // `_compagnon/config.yaml.mcp.jira_tool`. Without config, the placeholder
+        // `.compagnon/config.yaml.mcp.jira_tool`. Without config, the placeholder
         // (and the comma preceding it) are removed cleanly — see
         // `compagnon-agents::claude::substitute_jira_mcp`. The skill stays
         // read-only on Jira: a single declared tool, never a write.
@@ -217,11 +217,11 @@ pub const CATALOG: &[Workflow] = &[
     },
     Workflow {
         id: "configure",
-        description: "Enrich a project's `_compagnon/config.yaml` by analyzing its code: read \
+        description: "Enrich a project's `.compagnon/config.yaml` by analyzing its code: read \
                       README, CONTRIBUTING, docs and a sample of sources, then propose a \
                       detailed `context:` and per-artifact `rules:`. Shows a diff, writes only \
                       on confirmation. Never touches the workflows, the MCPs or the schema. Use for requests like \"configure Compagnon for this project\", \"suggest rules for the plans\", « configure Compagnon pour ce projet », « propose des règles pour les plans ».",
-        // Targeted editing of a single file (_compagnon/config.yaml) via Edit,
+        // Targeted editing of a single file (.compagnon/config.yaml) via Edit,
         // with Read/Glob/Grep to explore the project. No general Bash: the
         // skill runs no tests, no git, no external tool — the rule "only
         // `apply` has general Bash" still holds.
@@ -235,9 +235,9 @@ pub const CATALOG: &[Workflow] = &[
 /// The default catalog covers the **entire** compagnon cycle: a user who
 /// installs the tool gets everything needed to propose, implement, validate
 /// and archive in one go — plus `configure`, the recommended entry point
-/// after `compagnon init` to enrich `_compagnon/config.yaml`. A project that wants
+/// after `compagnon init` to enrich `.compagnon/config.yaml`. A project that wants
 /// to restrict the list declares `workflows:` explicitly in its
-/// `_compagnon/config.yaml` (opt-out path).
+/// `.compagnon/config.yaml` (opt-out path).
 pub const DEFAULT_WORKFLOWS: &[&str] = &[
     "propose",
     "explore",
@@ -549,7 +549,7 @@ mod tests {
         // propose, implement, validate and archive in one go, plus
         // `configure` to enrich the config. A project that wants to restrict
         // the list goes through an explicit `workflows:` in
-        // `_compagnon/config.yaml` — opt-out path.
+        // `.compagnon/config.yaml` — opt-out path.
         let (workflows, warnings) = select(None);
         let ids: Vec<_> = workflows.iter().map(|w| w.id).collect();
         assert_eq!(
@@ -607,11 +607,11 @@ mod tests {
         assert!(!onboard.allowed_tools.contains("Write"));
         assert!(!onboard.allowed_tools.contains("Edit"));
         assert!(!onboard.allowed_tools.ends_with(", Bash"));
-        // The body must mention the "thin config → /compagnon-configure" branch
+        // The body must mention the "thin config → /compagnon:configure" branch
         // — a tracer that it is not removed by accident in a rework.
         assert!(
-            onboard.body.contains("/compagnon-configure"),
-            "the onboard body must cite /compagnon-configure as the recommendation on a thin config"
+            onboard.body.contains("/compagnon:configure"),
+            "the onboard body must cite /compagnon:configure as the recommendation on a thin config"
         );
         assert!(
             onboard.body.contains("thin"),
@@ -1184,7 +1184,7 @@ mod tests {
     fn propose_and_apply_describe_the_record_and_the_loop() {
         let record = flat(&review_record());
         for keyword in [
-            "_compagnon/changes/<name>/review.md",
+            ".compagnon/changes/<name>/review.md",
             "compagnon review --change \"<name>\"",
             "No finding.",
             "Disabled by configuration.",
@@ -1566,18 +1566,18 @@ mod plain_words {
 
     /// A line that names a slash command without being a suggestion: the
     /// marker `configure` writes above what it adds.
-    const CONFIGURE_MARKER: &str = "# written by /compagnon-configure";
+    const CONFIGURE_MARKER: &str = "# written by /compagnon:configure";
 
     /// The form in which `onboard` quotes a `fix` of `compagnon doctor`'s
     /// output: the CLI's text relayed verbatim, after plain words of the
     /// skill's own, not a suggestion the skill words.
     const RELAYED_DOCTOR_FIX: &str = "— fix:";
 
-    /// The lines of `body` naming a `/compagnon-…` command without giving
+    /// The lines of `body` naming a `/compagnon:…` command without giving
     /// it as a shortcut.
     fn commands_not_given_as_shortcuts(body: &str) -> Vec<&str> {
         body.lines()
-            .filter(|l| l.contains("/compagnon-"))
+            .filter(|l| l.contains("/compagnon:"))
             .filter(|l| {
                 !l.contains("shortcut")
                     && !l.contains(CONFIGURE_MARKER)
@@ -1662,28 +1662,28 @@ mod plain_words {
 
     #[test]
     fn a_slash_command_not_given_as_a_shortcut_is_caught() {
-        let body = "Say “archive it” (shortcut: `/compagnon-archive`).\n\
-                    Run `/compagnon-propose` first.\n";
+        let body = "Say “archive it” (shortcut: `/compagnon:archive`).\n\
+                    Run `/compagnon:propose` first.\n";
         assert_eq!(
             commands_not_given_as_shortcuts(body),
-            ["Run `/compagnon-propose` first."]
+            ["Run `/compagnon:propose` first."]
         );
     }
 
     #[test]
     fn the_configure_marker_is_not_a_suggestion() {
-        let body = "Write `# written by /compagnon-configure` above `context:`.\n";
+        let body = "Write `# written by /compagnon:configure` above `context:`.\n";
         assert!(commands_not_given_as_shortcuts(body).is_empty());
     }
 
     #[test]
     fn a_relayed_doctor_fix_is_not_a_suggestion() {
         let body = "  >   - your project's rules are not written yet (`config.rules`) \
-                    — fix: `/compagnon-configure`\n\
-                    Then type `/compagnon-propose`.\n";
+                    — fix: `/compagnon:configure`\n\
+                    Then type `/compagnon:propose`.\n";
         assert_eq!(
             commands_not_given_as_shortcuts(body),
-            ["Then type `/compagnon-propose`."]
+            ["Then type `/compagnon:propose`."]
         );
     }
 
@@ -1740,7 +1740,7 @@ mod plain_words {
         assert!(plain_request_before(
             &body("propose"),
             &["When you are ready", "last line"],
-            "/compagnon-apply"
+            "/compagnon:apply"
         ));
     }
 
@@ -1776,7 +1776,7 @@ mod plain_words {
         assert!(plain_request_before(
             &body("apply"),
             &["ready to be archived"],
-            "/compagnon-archive"
+            "/compagnon:archive"
         ));
     }
 
@@ -1785,7 +1785,7 @@ mod plain_words {
         assert!(plain_request_before(
             &body("apply"),
             &["isPlanningComplete"],
-            "/compagnon-propose"
+            "/compagnon:propose"
         ));
     }
 
@@ -1808,7 +1808,7 @@ mod plain_words {
         assert!(plain_request_before(
             &body("explore"),
             &["It crystallizes"],
-            "/compagnon-propose"
+            "/compagnon:propose"
         ));
     }
 
@@ -1817,7 +1817,7 @@ mod plain_words {
         assert!(plain_request_before(
             &body("onboard"),
             &["What's next", "config is sparse"],
-            "/compagnon-configure"
+            "/compagnon:configure"
         ));
     }
 
@@ -1846,7 +1846,7 @@ mod plain_words {
             .unwrap_or_default();
         assert!(last.to_lowercase().contains("which one"), "{last}");
         assert!(
-            !last.contains("shortcut") && !last.contains("/compagnon-"),
+            !last.contains("shortcut") && !last.contains("/compagnon:"),
             "{last}"
         );
     }
@@ -1919,46 +1919,46 @@ mod plain_words {
             (
                 "apply",
                 &[
-                    "/compagnon-archive",
-                    "/compagnon-propose",
+                    "/compagnon:archive",
+                    "/compagnon:propose",
                     "compagnon archive",
                 ],
             ),
             (
                 "update",
                 &[
-                    "/compagnon-apply",
-                    "/compagnon-archive",
-                    "/compagnon-propose",
-                    "/compagnon-update",
+                    "/compagnon:apply",
+                    "/compagnon:archive",
+                    "/compagnon:propose",
+                    "/compagnon:update",
                 ],
             ),
             (
                 "sync",
                 &[
-                    "/compagnon-archive",
-                    "/compagnon-propose",
+                    "/compagnon:archive",
+                    "/compagnon:propose",
                     "compagnon validate <name>",
                 ],
             ),
             (
                 "archive",
                 &[
-                    "/compagnon-propose",
+                    "/compagnon:propose",
                     "compagnon archive",
                     "compagnon review --change <name>",
                     "compagnon validate <name>",
                 ],
             ),
-            ("configure", &["/compagnon-configure", "No changes made"]),
-            ("explore", &["/compagnon-propose"]),
+            ("configure", &["/compagnon:configure", "No changes made"]),
+            ("explore", &["/compagnon:propose"]),
             (
                 "onboard",
                 &[
-                    "/compagnon-propose",
-                    "/compagnon-configure",
-                    "/compagnon-apply",
-                    "/compagnon-explore",
+                    "/compagnon:propose",
+                    "/compagnon:configure",
+                    "/compagnon:apply",
+                    "/compagnon:explore",
                     "compagnon init",
                     "compagnon doctor",
                     "compagnon decision list",

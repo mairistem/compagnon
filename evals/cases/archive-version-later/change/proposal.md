@@ -13,7 +13,7 @@ more than the reference for `migration` and `skeptic` — below decision
 ## What Changes
 
 - Each role may carry a model, set by the project under `roles:` in
-  `_compagnon/config.yaml` (`model: opus | sonnet | haiku | inherit`); no
+  `.compagnon/config.yaml` (`model: opus | sonnet | haiku | inherit`); no
   built-in role sets one, so nothing changes until a project does. An
   unknown value is reported with `invalid_role_model`; a model on a role
   that never reviews, with the warning `role_model_unused`.
@@ -56,4 +56,4 @@ more than the reference for `migration` and `skeptic` — below decision
 
 ## Release note
 
-- Added: `roles: { <role>: { model: opus | sonnet | haiku | inherit } }` in `_compagnon/config.yaml` sets the model a role's review runs on in the isolated review mode; no role sets one by default. A project that sets it should first raise `compagnon_version` to this release, since an older compagnon refuses the key — and a source shared through `inherits:` should not set it until every project inheriting from it runs this release.
+- Added: `roles: { <role>: { model: opus | sonnet | haiku | inherit } }` in `.compagnon/config.yaml` sets the model a role's review runs on in the isolated review mode; no role sets one by default. A project that sets it should first raise `compagnon_version` to this release, since an older compagnon refuses the key — and a source shared through `inherits:` should not set it until every project inheriting from it runs this release.

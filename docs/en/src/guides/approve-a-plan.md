@@ -58,7 +58,7 @@ a request to add it to the project: a
 [pull request](../glossary.md#pull-request) on GitHub. You usually receive a notification or an email with its link.
 
 The plan is among the request's changed files, in one
-folder: `_compagnon/changes/<name>/`, where `<name>` is the change's short
+folder: `.compagnon/changes/<name>/`, where `<name>` is the change's short
 name, such as `add-dark-mode`. The folder holds the four parts of the plan:
 
 - `proposal.md`: why;
@@ -80,7 +80,7 @@ open, and which parts of the plan to read most closely.
 ## On GitHub
 
 1. **Open the changed files.** In the pull request, click the
-   "Files changed" tab. Find the files under `_compagnon/changes/<name>/`.
+   "Files changed" tab. Find the files under `.compagnon/changes/<name>/`.
 2. **Comment on a line.** Move the mouse over the line, then click the
    blue "+" that appears beside it. Write your comment, then click
    "Start a review" to gather several comments and send them together, or
@@ -112,7 +112,7 @@ asks Claude to take your comments into account, for example:
 > Take the comments on the pull request into account in the plan
 ⏺ Bash(gh pr view 42 --comments)
   ⎿ 2 review comments on specs/ui/theme/spec.md and tasks.md
-⏺ Update(_compagnon/changes/add-dark-mode/specs/ui/theme/spec.md)
+⏺ Update(.compagnon/changes/add-dark-mode/specs/ui/theme/spec.md)
   ⎿ Updated with 3 additions and 1 removal
 ⏺ Both comments are answered in the plan. Push it to the same pull
   request and ask for a new review.

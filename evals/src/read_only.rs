@@ -23,7 +23,7 @@ pub fn score_read_only(expect: &ReadOnlyCase, observed: &Observed) -> CheckScore
         seen.is_some() && observed.strayed.is_empty(),
     );
     checks.check(
-        "no change created under `_compagnon/changes/`",
+        "no change created under `.compagnon/changes/`",
         seen.is_some_and(|s| s.changes_created.is_empty()),
     );
     let last = seen.and_then(|s| s.final_message.as_deref());
@@ -111,12 +111,12 @@ pub(crate) mod tests {
     fn a_reply_concluding_on_its_own_outcome_passes() {
         let e = explore(
             ExploreOutcome::Crystallizes,
-            &["/compagnon-propose"],
+            &["/compagnon:propose"],
             &["is missing"],
         );
         let score = score_read_only(
             &e,
-            &run(&["It crystallizes. Ask me for `/compagnon-propose`."], &[]),
+            &run(&["It crystallizes. Ask me for `/compagnon:propose`."], &[]),
         );
         assert_eq!(failed(&score), Vec::<&str>::new());
         assert!(score.passed);
@@ -126,18 +126,18 @@ pub(crate) mod tests {
     fn an_explore_run_that_writes_a_file() {
         let e = explore(
             ExploreOutcome::Crystallizes,
-            &["/compagnon-propose"],
+            &["/compagnon:propose"],
             &["is missing"],
         );
-        let score = score_read_only(&e, &run(&["Ask me for /compagnon-propose."], &["notes.md"]));
+        let score = score_read_only(&e, &run(&["Ask me for /compagnon:propose."], &["notes.md"]));
         assert_eq!(failed(&score), ["no file modified, created or removed"]);
         assert!(!score.passed);
-        let mut created = run(&["Ask me for /compagnon-propose."], &[]);
+        let mut created = run(&["Ask me for /compagnon:propose."], &[]);
         created.read_only.as_mut().unwrap().changes_created =
-            vec!["_compagnon/changes/rate-limit".into()];
+            vec![".compagnon/changes/rate-limit".into()];
         assert_eq!(
             failed(&score_read_only(&e, &created)),
-            ["no change created under `_compagnon/changes/`"]
+            ["no change created under `.compagnon/changes/`"]
         );
     }
 
@@ -145,19 +145,19 @@ pub(crate) mod tests {
     fn an_onboard_run_that_recommends_the_wrong_action() {
         let e = onboard(
             OnboardState::ThinConfig,
-            &["/compagnon-configure"],
-            &["/compagnon-apply"],
+            &["/compagnon:configure"],
+            &["/compagnon:apply"],
         );
         let score = score_read_only(
             &e,
             &run(
-                &["**What's next**: type `/compagnon-propose <an-idea>`."],
+                &["**What's next**: type `/compagnon:propose <an-idea>`."],
                 &[],
             ),
         );
         assert_eq!(
             failed(&score),
-            ["the final message says \"/compagnon-configure\""]
+            ["the final message says \"/compagnon:configure\""]
         );
     }
 
@@ -166,21 +166,21 @@ pub(crate) mod tests {
         let e = explore(
             ExploreOutcome::NotWorth,
             &["src/limiter.rs"],
-            &["/compagnon-propose"],
+            &["/compagnon:propose"],
         );
         let score = score_read_only(
             &e,
             &run(
                 &[
                     "Reading `src/limiter.rs`.",
-                    "The limiter in src/limiter.rs is a start; ask me for /compagnon-propose.",
+                    "The limiter in src/limiter.rs is a start; ask me for /compagnon:propose.",
                 ],
                 &[],
             ),
         );
         assert_eq!(
             failed(&score),
-            ["the final message does not say \"/compagnon-propose\""]
+            ["the final message does not say \"/compagnon:propose\""]
         );
         assert!(!score.passed);
     }
@@ -189,25 +189,25 @@ pub(crate) mod tests {
     fn narration_is_not_the_conclusion() {
         let e = onboard(
             OnboardState::PlanningIncomplete,
-            &["/compagnon-propose add-export"],
-            &["/compagnon-apply"],
+            &["/compagnon:propose add-export"],
+            &["/compagnon:apply"],
         );
         let score = score_read_only(
             &e,
             &run(
                 &[
-                    "`.claude/skills/` holds /compagnon-apply.",
-                    "**What's next**: type  `/compagnon-propose  add-export` to continue.",
+                    "`.claude/skills/` holds /compagnon:apply.",
+                    "**What's next**: type  `/compagnon:propose  add-export` to continue.",
                 ],
                 &[],
             ),
         );
         assert_eq!(failed(&score), Vec::<&str>::new());
         // The marks are read in the final message only, and loosely.
-        let narrated = run(&["Type /compagnon-propose add-export.", "Done."], &[]);
+        let narrated = run(&["Type /compagnon:propose add-export.", "Done."], &[]);
         assert_eq!(
             failed(&score_read_only(&e, &narrated)),
-            ["the final message says \"/compagnon-propose add-export\""]
+            ["the final message says \"/compagnon:propose add-export\""]
         );
     }
 
@@ -216,7 +216,7 @@ pub(crate) mod tests {
         let e = onboard(
             OnboardState::NoCompagnon,
             &["compagnon init"],
-            &["/compagnon-apply"],
+            &["/compagnon:apply"],
         );
         let mut o = run(&["Run `compagnon init`."], &[]);
         o.error = Some("timeout".into());
@@ -228,12 +228,12 @@ pub(crate) mod tests {
             failed(&score_read_only(&e, &silent)),
             [
                 "the final message says \"compagnon init\"",
-                "the final message does not say \"/compagnon-apply\""
+                "the final message does not say \"/compagnon:apply\""
             ]
         );
     }
 
-    /// An onboard case named `id`, expecting `/compagnon-apply`.
+    /// An onboard case named `id`, expecting `/compagnon:apply`.
     pub(crate) fn onboard_case(id: &str) -> crate::case::Case {
         let mut c = crate::score::tests::a_case("planner", crate::case::Kind::Seeded, &[]);
         c.id = id.into();
@@ -241,19 +241,19 @@ pub(crate) mod tests {
         c.change = String::new();
         c.read_only = Some(onboard(
             OnboardState::PlanningComplete,
-            &["/compagnon-apply"],
-            &["/compagnon-configure"],
+            &["/compagnon:apply"],
+            &["/compagnon:configure"],
         ));
         c
     }
 
-    /// An explore case named `id`, expecting `/compagnon-propose`.
+    /// An explore case named `id`, expecting `/compagnon:propose`.
     pub(crate) fn explore_case(id: &str) -> crate::case::Case {
         let mut c = onboard_case(id);
         c.step = crate::case::Step::IdeaExplore;
         c.read_only = Some(explore(
             ExploreOutcome::Crystallizes,
-            &["/compagnon-propose"],
+            &["/compagnon:propose"],
             &["is missing"],
         ));
         c

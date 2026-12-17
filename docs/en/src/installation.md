@@ -128,8 +128,13 @@ It may ask which [skills](glossary.md#skill) to give Claude: the proposed
 choice is fine. It then asks for a few words about your project: always
 type one sentence about it, because an empty answer opens an awkward text
 editor (if that happens, call the person helping you). It adds a
-`_compagnon/` folder, where your plans will be kept. You can close the
+`.compagnon/` folder, where your plans will be kept. You can close the
 terminal now: from here on, you talk to Claude.
+
+The `.compagnon/` folder is hidden, like `.github/`: its name starts with a
+dot. To see it, press Cmd + Shift + . in the Finder on macOS; in the File
+Explorer on Windows, choose View, then Hidden items; in a terminal, type
+`ls -a`.
 
 <details>
 <summary>Under the hood: opening Claude Code from the terminal</summary>
@@ -141,7 +146,7 @@ claude
 ```
 
 Start it after `compagnon init`, or restart it, so that it sees the skills.
-What `compagnon init` writes besides `_compagnon/` is described in
+What `compagnon init` writes besides `.compagnon/` is described in
 [Deploying Compagnon for a team](guides/team-rollout.md).
 
 </details>
@@ -156,8 +161,8 @@ compagnon init --yes --language en
 ```text
 compagnon initialized in /home/you/acme-app
 
-  Structure   _compagnon/ — specs, decisions, changes, schemas
-  Skills      compagnon-propose, compagnon-explore, compagnon-onboard, compagnon-apply, compagnon-sync, compagnon-archive, compagnon-update, compagnon-configure → .claude/skills/
+  Structure   .compagnon/ — specs, decisions, changes, schemas
+  Commands    /compagnon:propose, /compagnon:explore, /compagnon:onboard, /compagnon:apply, /compagnon:sync, /compagnon:archive, /compagnon:update, /compagnon:configure → .claude/commands/compagnon/
 
   Repository integration
     + CLAUDE.md                          created
@@ -167,7 +172,7 @@ compagnon initialized in /home/you/acme-app
   17 file(s) created, 0 updated
 
 → Recommended next step: in Claude Code, ask
-  "configure Compagnon for this project" (shortcut: /compagnon-configure).
+  "configure Compagnon for this project" (shortcut: /compagnon:configure).
 ```
 
 The probe, the questions and every file written are described in
@@ -188,7 +193,7 @@ want, and ask for a plan first:
 
 ```text
 > Prepare a plan for a sign-up form for an event
-⏺ I will write the plan in _compagnon/changes/event-signup/: why, what
+⏺ I will write the plan in .compagnon/changes/event-signup/: why, what
   changes, how, and the tasks.
 ⏺ The plan is ready. Read proposal.md first; nothing is built before
   you approve it.

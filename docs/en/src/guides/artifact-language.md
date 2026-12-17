@@ -7,7 +7,7 @@ prose and structure alike.
 
 ## Setting the language
 
-The `language:` key of `_compagnon/config.yaml` sets the language of the
+The `language:` key of `.compagnon/config.yaml` sets the language of the
 artifacts, as an ISO 639 code:
 
 ```yaml
@@ -45,7 +45,7 @@ Detection keeps only the language part of the locale — `fr_FR.UTF-8` gives
 `zh-Hans`. Pass `--language` to record any other region. `--no-detect` disables locale detection along with the rest
 of the environment probe.
 
-On a project that already has a `_compagnon/config.yaml`, `compagnon init` does not
+On a project that already has a `.compagnon/config.yaml`, `compagnon init` does not
 touch the file. To change the language later, edit the key.
 
 ## What is translated, and what is not
@@ -129,7 +129,7 @@ A project with `language: fr` got English headings under French prose until
 this release; its next artifacts are written in French. Two kinds of mixing
 follow, both valid, since Compagnon reads both languages in one document:
 
-- A change planned before the upgrade stays as it is: `/compagnon-update` keeps
+- A change planned before the upgrade stays as it is: `/compagnon:update` keeps
   the keyword language of the artifact it revises, and only a new artifact
   takes the project's.
 - A main spec keeps its own language. A merge writes its headings in that
@@ -140,7 +140,7 @@ follow, both valid, since Compagnon reads both languages in one document:
 
 > **Warning**
 > A Compagnon release older than this catalog rejects French keywords. Before
-> your team writes them, raise `compagnon_version` in `_compagnon/config.yaml` to
+> your team writes them, raise `compagnon_version` in `.compagnon/config.yaml` to
 > the first release whose changelog announces them, so that every
 > contributor runs a Compagnon that reads them. A heading in a language Compagnon
 > does not know, such as `### Requisito:`, is reported in a delta section
@@ -152,8 +152,8 @@ follow, both valid, since Compagnon reads both languages in one document:
 `compagnon instructions --json` exposes the language in its `language` field, the
 keyword language in `keywordLanguage`, and the text of each keyword in
 `keywords`; its human output says both on its `Language:` line.
-`/compagnon-propose` and `/compagnon-update` write artifacts in that language, prose
-and keywords, and `/compagnon-configure` writes the `context:` and `rules:` it
+`/compagnon:propose` and `/compagnon:update` write artifacts in that language, prose
+and keywords, and `/compagnon:configure` writes the `context:` and `rules:` it
 proposes in it too. A project schema may hold its templates per language,
 under `templates/<language>/`; without, `templates/<file>` serves every
 language, and the keywords follow the language that template is written

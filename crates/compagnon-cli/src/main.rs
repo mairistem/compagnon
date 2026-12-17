@@ -42,7 +42,7 @@ const TARGET: &str = env!("COMPAGNON_TARGET");
     long_about = "compagnon adds a thin layer of specs to a repository so that you and your agent \
                   agree on what must be built before a single line of code is written.\n\n\
                   The commands below run in your terminal. The workflows are invoked in the \
-                  Claude Code chat: /compagnon-propose, /compagnon-explore."
+                  Claude Code chat: /compagnon:propose, /compagnon:explore."
 )]
 struct Cli {
     #[command(subcommand)]
@@ -137,7 +137,7 @@ enum Command {
         /// (repeatable). A git URL (`git@…`, `https://…`, `ssh://…`,
         /// `file://…`, or ending in `.git`), optionally suffixed with
         /// `@<ref>` (default `main`), or a local folder. Git sources are
-        /// pinned in `_compagnon/compagnon.lock` right away
+        /// pinned in `.compagnon/compagnon.lock` right away
         #[arg(long, value_name = "SOURCE")]
         inherit: Vec<String>,
         /// Do not write compagnon's section in `CLAUDE.md`
@@ -167,15 +167,15 @@ enum Command {
         json: bool,
     },
 
-    /// Convert a project set up before the rename to Compagnon
+    /// Move a project from a former planning folder to `.compagnon/`
     ///
-    /// Moves the former planning root to `_compagnon/`, renames its lock
-    /// file and version key, rewrites the review and correction markers and
-    /// the managed sections' markers, replaces the generated skills and CI
-    /// workflow, then refreshes everything as `compagnon update` does. Keeps
-    /// what was edited by hand, and never rewrites the prose of specs,
-    /// decisions or changes. Run it again to complete an interrupted
-    /// migration.
+    /// Moves `_compagnon/` (or an older layout) to `.compagnon/`, then
+    /// refreshes the skills, the managed sections of `CLAUDE.md` and of the
+    /// pull request template, and the generated CI workflow, as `compagnon
+    /// update` does. Refuses while git would ignore `.compagnon/`. Lists the
+    /// CI configurations it does not rewrite. Keeps what was edited by hand,
+    /// and never rewrites the prose of specs, decisions or changes. Run it
+    /// again to complete an interrupted migration.
     Migrate {
         /// Print the operations without performing them
         #[arg(long)]
@@ -347,7 +347,7 @@ enum Command {
 
     /// Show a change's review record and what is left to decide
     ///
-    /// Reads `_compagnon/changes/<name>/review.md`: per step and per role, the
+    /// Reads `.compagnon/changes/<name>/review.md`: per step and per role, the
     /// findings with their severity, status and location, and who must act
     /// next (author, reviewer or human). Lists the record's defects, as
     /// `compagnon validate` does, and whether the review lets the change be
@@ -437,7 +437,7 @@ enum Command {
     /// - fish: `compagnon completions fish > ~/.config/fish/completions/compagnon.fish`
     /// - powershell: `compagnon completions powershell | Out-String | Invoke-Expression`
     ///
-    /// The command touches no file; it does not read `_compagnon/` either and
+    /// The command touches no file; it does not read `.compagnon/` either and
     /// works in any directory.
     Completions {
         /// Target shell: bash, zsh, fish, powershell, elvish
@@ -473,7 +473,7 @@ enum SourcesCommand {
         #[arg(long)]
         json: bool,
     },
-    /// Resolve refs, download, and update `_compagnon/compagnon.lock`
+    /// Resolve refs, download, and update `.compagnon/compagnon.lock`
     Update {
         #[arg(long)]
         json: bool,
@@ -913,10 +913,10 @@ fn run(cli: Cli) -> i32 {
             Err(err) => {
                 let exit = fail(json, status_shape(), &err);
                 // Conditional hint: on `no_active_change` in human output,
-                // if the config is thin, suggest `/compagnon-configure`. The JSON
+                // if the config is thin, suggest `/compagnon:configure`. The JSON
                 // stays strictly unchanged.
                 if !json && err.code == "no_active_change" && config_is_thin(&ctx) {
-                    eprintln!("hint: the config is sparse — /compagnon-configure can enrich it");
+                    eprintln!("hint: the config is sparse — /compagnon:configure can enrich it");
                 }
                 if !json && err.code == "no_active_change" {
                     update_line(commands::update_notice(&ctx).as_ref());
@@ -1392,6 +1392,7 @@ fn setup_v1(outcome: &commands::SetupOutcome) -> SetupV1 {
         updated: contract::json_paths(&outcome.updated),
         untouched: contract::json_paths(&outcome.untouched),
         preserved: contract::json_paths(&outcome.preserved),
+        retired: contract::json_paths(&outcome.retired),
         skills: outcome.skills.clone(),
         integration: outcome
             .integration
@@ -1409,6 +1410,7 @@ fn setup_shape() -> serde_json::Value {
         "updated": [],
         "untouched": [],
         "preserved": [],
+        "retired": [],
         "skills": [],
         "integration": [],
     })
@@ -1606,7 +1608,7 @@ fn emit<T: Serialize>(json: bool, payload: T, human: impl FnOnce() -> String) {
     }
 }
 
-/// Silently looks at the current project's `_compagnon/config.yaml` and tells
+/// Silently looks at the current project's `.compagnon/config.yaml` and tells
 /// whether it is thin (no `rules:` entry). Returns `false` if the project is
 /// not initialized or if the config is unreadable — the hint is only shown
 /// when we are sure to be facing a real, under-configured compagnon project.
@@ -1822,14 +1824,16 @@ mod doctor_tests {
         let path = |p: &str| std::path::PathBuf::from(p);
         let outcome = crate::commands::SetupOutcome {
             root: path("C:\\work\\acme"),
-            created: vec![path("C:\\work\\acme\\_compagnon\\config.yaml")],
+            created: vec![path("C:\\work\\acme\\.compagnon\\config.yaml")],
             updated: vec![path(
-                "C:\\work\\acme\\.claude\\skills\\compagnon-apply\\SKILL.md",
+                "C:\\work\\acme\\.claude\\commands\\compagnon\\apply.md",
             )],
-            untouched: vec![path("C:\\work\\acme\\_compagnon\\specs")],
+            untouched: vec![path("C:\\work\\acme\\.compagnon\\specs")],
             preserved: vec![path(
-                "C:\\work\\acme\\.claude\\skills\\compagnon-sync\\SKILL.md",
+                "C:\\work\\acme\\.claude\\commands\\compagnon\\sync.md",
             )],
+            retired: vec![path("C:\\work\\acme\\.claude\\skills\\compagnon-propose")],
+            former_kept: Vec::new(),
             skills: Vec::new(),
             warnings: Vec::new(),
             config_thin: false,
@@ -1839,15 +1843,19 @@ mod doctor_tests {
         };
         let json = serde_json::to_value(super::setup_v1(&outcome)).unwrap();
         assert_eq!(json["root"], "C:/work/acme");
-        assert_eq!(json["created"][0], "C:/work/acme/_compagnon/config.yaml");
+        assert_eq!(json["created"][0], "C:/work/acme/.compagnon/config.yaml");
         assert_eq!(
             json["updated"][0],
-            "C:/work/acme/.claude/skills/compagnon-apply/SKILL.md"
+            "C:/work/acme/.claude/commands/compagnon/apply.md"
         );
-        assert_eq!(json["untouched"][0], "C:/work/acme/_compagnon/specs");
+        assert_eq!(json["untouched"][0], "C:/work/acme/.compagnon/specs");
         assert_eq!(
             json["preserved"][0],
-            "C:/work/acme/.claude/skills/compagnon-sync/SKILL.md"
+            "C:/work/acme/.claude/commands/compagnon/sync.md"
+        );
+        assert_eq!(
+            json["retired"][0],
+            "C:/work/acme/.claude/skills/compagnon-propose"
         );
     }
 
@@ -2018,7 +2026,7 @@ mod completions_tests {
         let help = Cli::command().render_long_help().to_string();
         assert!(help.contains("migrate"), "{help}");
         assert!(
-            help.contains("Convert a project set up before the rename"),
+            help.contains("Move a project from a former planning folder to `.compagnon/`"),
             "{help}"
         );
     }

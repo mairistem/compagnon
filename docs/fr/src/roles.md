@@ -72,10 +72,10 @@ décidez après les relectures :
 
 <figure class="diagram">
 <div class="scroll">
-<svg viewBox="0 0 760 406" role="img" aria-label="Qui relit quand. Les étapes d'une modification, de gauche à droite : comprendre (plan.understand), enquêter (plan.investigate), rédiger (plan.write), confronter (plan.trace) et contester (plan.challenge) dans /compagnon-propose, puis implémenter (code.implement) et relire (code.review) dans /compagnon-apply. Les rôles, de haut en bas : l'analyste travaille à l'étape comprendre ; l'enquêteur à l'étape enquêter ; les quatre rôles d'artefact rédigent ; le contrôleur de traçabilité relit à l'étape confronter ; le contradicteur relit à l'étape contester ; les six experts relisent aux étapes contester et relire quand la modification coche leur domaine ; le développeur travaille à l'étape implémenter ; le nouvel arrivant relit à l'étape relire ; vous approuvez le plan après l'étape contester et tranchez ce qui reste après l'étape relire.">
-<text x="365" y="20" text-anchor="middle" class="mono" font-size="13" style="fill:var(--dg-muted)">/compagnon-propose</text>
+<svg viewBox="0 0 760 406" role="img" aria-label="Qui relit quand. Les étapes d'une modification, de gauche à droite : comprendre (plan.understand), enquêter (plan.investigate), rédiger (plan.write), confronter (plan.trace) et contester (plan.challenge) dans /compagnon:propose, puis implémenter (code.implement) et relire (code.review) dans /compagnon:apply. Les rôles, de haut en bas : l'analyste travaille à l'étape comprendre ; l'enquêteur à l'étape enquêter ; les quatre rôles d'artefact rédigent ; le contrôleur de traçabilité relit à l'étape confronter ; le contradicteur relit à l'étape contester ; les six experts relisent aux étapes contester et relire quand la modification coche leur domaine ; le développeur travaille à l'étape implémenter ; le nouvel arrivant relit à l'étape relire ; vous approuvez le plan après l'étape contester et tranchez ce qui reste après l'étape relire.">
+<text x="365" y="20" text-anchor="middle" class="mono" font-size="13" style="fill:var(--dg-muted)">/compagnon:propose</text>
 <line x1="154" y1="30" x2="576" y2="30" style="stroke:var(--dg-line)" stroke-width="2"/>
-<text x="666" y="20" text-anchor="middle" class="mono" font-size="13" style="fill:var(--dg-muted)">/compagnon-apply</text>
+<text x="666" y="20" text-anchor="middle" class="mono" font-size="13" style="fill:var(--dg-muted)">/compagnon:apply</text>
 <line x1="584" y1="30" x2="748" y2="30" style="stroke:var(--dg-line)" stroke-width="2"/>
 <text x="193" y="62" text-anchor="middle" font-size="13" style="fill:var(--dg-ink)">comprendre</text>
 <text x="279" y="62" text-anchor="middle" font-size="13" style="fill:var(--dg-ink)">enquêter</text>
@@ -128,13 +128,13 @@ décidez après les relectures :
 
 | Étape | Compétence | Ce qui s'y passe |
 |---|---|---|
-| `plan.understand` | `/compagnon-propose` | La demande est comprise avant que la modification soit créée ; un ticket comme `PROJ-123` est lu via le MCP Jira lorsqu'il est configuré |
-| `plan.investigate` | `/compagnon-propose` | Le code, les tests, la configuration et la documentation sont étudiés avant la rédaction de chaque artefact |
-| `plan.write` | `/compagnon-propose` | Chaque artefact est rédigé, puis vérifié à l'aide de son rôle, que `compagnon instructions` renvoie dans `role` |
-| `plan.trace` | `/compagnon-propose` | Les artefacts sont confrontés entre eux ; les manques sont corrigés dans les artefacts |
-| `plan.challenge` | `/compagnon-propose` | Le contradicteur et les experts actifs relisent le plan ; leurs constats vont dans le [compte rendu de relecture](#gravité-confiance-et-compte-rendu-de-relecture) ; au plus cinq **points à discuter**, chacun marqué de son rôle, puis ce qu'il vous revient de décider terminent le résumé |
-| `code.implement` | `/compagnon-apply` | Chaque tâche est implémentée, vérifiée, puis cochée |
-| `code.review` | `/compagnon-apply` | Le nouvel arrivant et les experts actifs relisent le code de la modification ; ce qui ne fait pas de doute est simplifié ; au plus cinq **notes de relecture**, chacune marquée de son rôle, puis ce qu'il vous revient de décider terminent le résumé — un constat de sécurité ou de données personnelles de gravité haute n'est jamais écarté |
+| `plan.understand` | `/compagnon:propose` | La demande est comprise avant que la modification soit créée ; un ticket comme `PROJ-123` est lu via le MCP Jira lorsqu'il est configuré |
+| `plan.investigate` | `/compagnon:propose` | Le code, les tests, la configuration et la documentation sont étudiés avant la rédaction de chaque artefact |
+| `plan.write` | `/compagnon:propose` | Chaque artefact est rédigé, puis vérifié à l'aide de son rôle, que `compagnon instructions` renvoie dans `role` |
+| `plan.trace` | `/compagnon:propose` | Les artefacts sont confrontés entre eux ; les manques sont corrigés dans les artefacts |
+| `plan.challenge` | `/compagnon:propose` | Le contradicteur et les experts actifs relisent le plan ; leurs constats vont dans le [compte rendu de relecture](#gravité-confiance-et-compte-rendu-de-relecture) ; au plus cinq **points à discuter**, chacun marqué de son rôle, puis ce qu'il vous revient de décider terminent le résumé |
+| `code.implement` | `/compagnon:apply` | Chaque tâche est implémentée, vérifiée, puis cochée |
+| `code.review` | `/compagnon:apply` | Le nouvel arrivant et les experts actifs relisent le code de la modification ; ce qui ne fait pas de doute est simplifié ; au plus cinq **notes de relecture**, chacune marquée de son rôle, puis ce qu'il vous revient de décider terminent le résumé — un constat de sécurité ou de données personnelles de gravité haute n'est jamais écarté |
 
 La procédure de chaque étape — ce qu'il faut écrire, les plafonds, les
 garde-fous — reste dans la compétence et se lit dans
@@ -249,7 +249,7 @@ Les motifs intégrés privilégient la précision : `access_token` plutôt que
 `token` (un analyseur lexical a des jetons), `street_address` plutôt
 qu'`address` (une connexion réseau — socket — en a une). Ce qu'ils manquent pour votre projet,
 ajoutez-le avec [`triggers:`](reference/configuration.md#triggers) dans
-`_compagnon/config.yaml`.
+`.compagnon/config.yaml`.
 
 **Les différences.** Compagnon demande à git, localement, ce que la branche a changé
 depuis qu'elle a quitté la branche par défaut — `origin/HEAD`, sinon
@@ -266,7 +266,7 @@ superficiel d'intégration continue sans la base commune ; utilisez-y `fetch-de
 n'y a pas de différences.
 
 Certains fichiers échappent à tout déclencheur : le dossier de
-planification `_compagnon/` et les compétences Compagnon (`planning`), les dépendances
+planification `.compagnon/` et les compétences Compagnon (`planning`), les dépendances
 embarquées — `node_modules`, `vendor`, `third_party` (`vendored`) —, les
 fichiers de verrouillage comme `Cargo.lock` ou `package-lock.json`
 (`lockfile`), et les fichiers générés comme `*.min.js` ou `*.pb.go`
@@ -300,10 +300,10 @@ archive` et `compagnon doctor` ne lisent pas les différences. Ce sont celles de
 l'arbre de travail : deux modifications actives sur une même branche les
 partagent. Un rôle réglé sur `never` n'apporte aucune suggestion.
 
-`/compagnon-propose` lit les suggestions avant d'écrire `## Domains`, et le
+`/compagnon:propose` lit les suggestions avant d'écrire `## Domains`, et le
 contradicteur (`skeptic`) consigne un constat pour chacune restée `unticked`. Avant que le
 code existe, les différences sont en général vides : c'est la relecture qui tranche.
-`/compagnon-apply` liste chaque suggestion encore `unticked` sous **À
+`/compagnon:apply` liste chaque suggestion encore `unticked` sous **À
 décider** — cochez-la, et son expert relit le code, ou justifiez-la.
 
 **Filtre par pile technique.** Compagnon détecte les langages de votre projet à partir
@@ -318,7 +318,7 @@ tout est conservé. `compagnon roles --all-stacks` sert tous les langages.
 Ce que trouvent les rôles de relecture — le contradicteur et les experts à
 `plan.challenge`, le nouvel arrivant et les experts à `code.review` — est
 écrit dans le **compte rendu de relecture** de la modification,
-`_compagnon/changes/<name>/review.md`, avant d'être corrigé ou signalé. Chaque
+`.compagnon/changes/<name>/review.md`, avant d'être corrigé ou signalé. Chaque
 constat cite sa preuve mot pour mot, à un emplacement que Compagnon peut
 vérifier, et porte une gravité et une confiance sur une échelle commune :
 
@@ -446,13 +446,13 @@ plus que le mode en ligne sur les mêmes cas, avec le même rappel.
 
 Le `developer` implémente les tâches à `code.implement`. Quand votre
 projet lui donne un modèle — `roles: { developer: { model: sonnet } }` —,
-`/compagnon-apply` confie les tâches à un sous-agent sur ce modèle, quel que
+`/compagnon:apply` confie les tâches à un sous-agent sur ce modèle, quel que
 soit le mode de relecture. La session garde la relecture et la synthèse sur son
 propre modèle. Si le sous-agent s'arrête sur une ambiguïté ou un
 blocage, la session vous pose la question, puis lance un nouveau
 sous-agent sur le même modèle avec votre réponse. Si le sous-agent ne
 peut pas tourner, la compétence réessaie une fois, puis implémente dans la
-session et le signale. Sans modèle, `/compagnon-apply` implémente dans la
+session et le signale. Sans modèle, `/compagnon:apply` implémente dans la
 session.
 
 Nous recommandons `developer: sonnet` ([décision 0012](reference/configuration.md#roles)).
@@ -467,7 +467,7 @@ planification reste sur le modèle le plus fort.
 
 ## Configurer les rôles
 
-Tous les rôles sont actifs par défaut. Dans `_compagnon/config.yaml`, `roles:`
+Tous les rôles sont actifs par défaut. Dans `.compagnon/config.yaml`, `roles:`
 associe un identifiant de rôle à son réglage :
 
 ```yaml
@@ -525,7 +525,7 @@ n'est pas le `developer` ne s'applique jamais : `compagnon validate` le signale
 `role_model_unused`. `compagnon doctor` liste les rôles actifs, les rôles actifs selon le
 domaine avec leurs domaines, et les rôles désactivés.
 
-## Implémenter une modification (`/compagnon-apply`)
+## Implémenter une modification (`/compagnon:apply`)
 
 Le développeur implémente les tâches dans l'ordre, et ne coche une tâche
 qu'une fois sa vérification réussie. Puis le nouvel arrivant et les
@@ -537,7 +537,7 @@ rôles sont ci-dessous.
 <details>
 <summary>Sous le capot : les critères du développeur et des relecteurs</summary>
 
-### Développeur (`/compagnon-apply`)
+### Développeur (`/compagnon:apply`)
 
 Implémente les tâches d'une modification planifiée, dans l'ordre du fichier.
 « Done when », pour chaque tâche :
@@ -554,12 +554,12 @@ Implémente les tâches d'une modification planifiée, dans l'ordre du fichier.
 
 Elle s'arrête sur une ambiguïté importante ou un blocage technique sans
 cocher la tâche, et décrit les options. Une fois toutes les cases cochées,
-et après la [relecture](#nouvel-arrivant-et-experts-compagnon-apply),
+et après la [relecture](#nouvel-arrivant-et-experts-compagnonapply),
 elle lance une fois la suite de tests complète du projet ; un échec est
 signalé à la place du résumé. Elle ne contourne jamais un test en échec, ne
 touche jamais une autre modification, ne synchronise jamais et n'archive jamais.
 
-### Nouvel arrivant et experts (`/compagnon-apply`)
+### Nouvel arrivant et experts (`/compagnon:apply`)
 
 Une fois toutes les tâches cochées, et avant la suite de tests complète,
 relit uniquement le code que la modification a ajouté ou modifié : le nouvel
@@ -593,16 +593,16 @@ ne se configurent pas. Ce que fait chaque compétence est dans
 
 | Compétence | Posture | Sa question | Ce qu'elle écrit |
 |---|---|---|---|
-| `/compagnon-explore` | [Partenaire de réflexion](#partenaire-de-réflexion-compagnon-explore) | Cela vaut-il la peine d'être construit, et comment ? | Rien |
-| `/compagnon-sync`, `/compagnon-archive` | [Mainteneur des spécifications vivantes](#mainteneur-des-spécifications-vivantes-compagnon-sync-compagnon-archive) | Les spécifications principales décrivent-elles ce qui a été planifié et livré ? | Uniquement via la ligne de commande |
-| `/compagnon-update` | [Éditeur](#éditeur-compagnon-update) | L'artefact révisé reste-t-il cohérent avec les autres ? | `_compagnon/changes/<name>/` uniquement |
-| `/compagnon-onboard` | [Guide](#guide-compagnon-onboard) | Où en est ce projet, et que faire ensuite ? | Rien |
-| `/compagnon-configure` | [Analyste de configuration](#analyste-de-configuration-compagnon-configure) | Que doit savoir un agent sur ce projet avant d'écrire ? | `_compagnon/config.yaml`, après confirmation |
+| `/compagnon:explore` | [Partenaire de réflexion](#partenaire-de-réflexion-compagnonexplore) | Cela vaut-il la peine d'être construit, et comment ? | Rien |
+| `/compagnon:sync`, `/compagnon:archive` | [Mainteneur des spécifications vivantes](#mainteneur-des-spécifications-vivantes-compagnonsync-compagnonarchive) | Les spécifications principales décrivent-elles ce qui a été planifié et livré ? | Uniquement via la ligne de commande |
+| `/compagnon:update` | [Éditeur](#éditeur-compagnonupdate) | L'artefact révisé reste-t-il cohérent avec les autres ? | `.compagnon/changes/<name>/` uniquement |
+| `/compagnon:onboard` | [Guide](#guide-compagnononboard) | Où en est ce projet, et que faire ensuite ? | Rien |
+| `/compagnon:configure` | [Analyste de configuration](#analyste-de-configuration-compagnonconfigure) | Que doit savoir un agent sur ce projet avant d'écrire ? | `.compagnon/config.yaml`, après confirmation |
 
 <details>
 <summary>Sous le capot : les critères de chaque posture</summary>
 
-### Partenaire de réflexion (`/compagnon-explore`)
+### Partenaire de réflexion (`/compagnon:explore`)
 
 Explore une idée, un problème ou un besoin, sans engager quoi que ce soit.
 « Done when » :
@@ -618,17 +618,17 @@ Explore une idée, un problème ou un besoin, sans engager quoi que ce soit.
 - les hypothèses sont présentées comme des hypothèses ;
 - l'exploration se termine de l'une de trois façons, nommée : elle se
   cristallise (problème, approche, périmètre, et la proposition de lancer
-  `/compagnon-propose`), une information manque (laquelle, et qui peut la
+  `/compagnon:propose`), une information manque (laquelle, et qui peut la
   fournir), ou la piste ne valait pas la peine.
 
 Elle n'écrit aucun fichier, ne crée aucune modification et n'implémente pas, même
 si on le lui demande.
 
-### Mainteneur des spécifications vivantes (`/compagnon-sync`, `/compagnon-archive`)
+### Mainteneur des spécifications vivantes (`/compagnon:sync`, `/compagnon:archive`)
 
-Veille à ce que `_compagnon/specs/` décrive le système. `/compagnon-sync` fusionne
-les deltas d'une modification sans la déplacer ; `/compagnon-archive` les fusionne et
-déplace la modification dans `_compagnon/changes/archive/<date>-<name>/`. « Done when » :
+Veille à ce que `.compagnon/specs/` décrive le système. `/compagnon:sync` fusionne
+les deltas d'une modification sans la déplacer ; `/compagnon:archive` les fusionne et
+déplace la modification dans `.compagnon/changes/archive/<date>-<name>/`. « Done when » :
 
 - la planification est complète — sinon rien n'est lancé ;
 - la fusion passe par `compagnon sync` ou `compagnon archive`, jamais par un fichier
@@ -641,7 +641,7 @@ modification comporte des erreurs et renvoient vers `compagnon validate <name>`,
 réessayer ni corriger la modification elles-mêmes. Toute autre erreur est relayée
 telle que la ligne de commande l'a écrite.
 
-### Éditeur (`/compagnon-update`)
+### Éditeur (`/compagnon:update`)
 
 Révise un artefact de planification qui existe déjà dans une modification active.
 « Done when » :
@@ -660,7 +660,7 @@ Révise un artefact de planification qui existe déjà dans une modification act
 Elle refuse de créer un artefact manquant, de toucher à une modification archivée
 ou de modifier le code.
 
-### Guide (`/compagnon-onboard`)
+### Guide (`/compagnon:onboard`)
 
 Présente Compagnon à qui le découvre. Elle a terminé (« Done when ») quand elle a affiché trois blocs : ce
 qu'est Compagnon, l'état du projet (nombre de spécifications, de décisions et de modifications,
@@ -669,9 +669,9 @@ et jusqu'à cinq éléments d'installation manquants signalés par
 citée sous la forme de la commande à taper. Elle est strictement en lecture
 seule : elle ne lance aucune correction, pas même `compagnon init`.
 
-### Analyste de configuration (`/compagnon-configure`)
+### Analyste de configuration (`/compagnon:configure`)
 
-Propose le `context:` et les `rules:` par artefact de `_compagnon/config.yaml` à
+Propose le `context:` et les `rules:` par artefact de `.compagnon/config.yaml` à
 partir du projet lui-même. « Done when » :
 
 - la lecture reste dans son budget — README et CONTRIBUTING en entier, au
@@ -686,7 +686,7 @@ partir du projet lui-même. « Done when » :
 
 Elle n'écrit qu'après votre oui, ne modifie que `context:` et `rules:`,
 préserve tous les autres champs et commentaires, et refuse d'agir si
-`_compagnon/config.yaml` n'existe pas.
+`.compagnon/config.yaml` n'existe pas.
 
 </details>
 
@@ -720,23 +720,23 @@ dans l'écart couvert par les exécutions de la ligne de base.
 
 L'agent s'arrête et vous passe la main à ces moments :
 
-- **Questions de clarification.** `/compagnon-propose` vous interroge avant de
+- **Questions de clarification.** `/compagnon:propose` vous interroge avant de
   créer une modification lorsqu'une ambiguïté changerait sensiblement le résultat,
   et de nouveau lorsqu'un artefact demande une décision ou qu'une question
-  ouverte (`Open Question`) change ce qu'il faut construire. `/compagnon-explore` pose les
-  questions auxquelles le code ne peut pas répondre. `/compagnon-apply` s'arrête
+  ouverte (`Open Question`) change ce qu'il faut construire. `/compagnon:explore` pose les
+  questions auxquelles le code ne peut pas répondre. `/compagnon:apply` s'arrête
   sur une ambiguïté ou un blocage et vous laisse décider.
-- **Approuver le plan.** `/compagnon-propose` s'arrête une fois les artefacts
+- **Approuver le plan.** `/compagnon:propose` s'arrête une fois les artefacts
   rédigés. Commencez votre relecture par les points à discuter, ce qui
   reste à décider et les questions ouvertes (`Open Questions`) de la conception ; quand le plan vous convient, demandez
-  `/compagnon-apply`. Pour modifier d'abord un artefact, utilisez
-  `/compagnon-update`.
+  `/compagnon:apply`. Pour modifier d'abord un artefact, utilisez
+  `/compagnon:update`.
 - **Accepter les décisions.** Une conception suit les décisions en vigueur ou
   propose explicitement d'en remplacer une. Une décision ne prend effet que
   lorsque vous lancez [`compagnon decision accept`](concepts.md#décision).
-- **Confirmer la configuration.** `/compagnon-configure` n'écrit qu'après votre
+- **Confirmer la configuration.** `/compagnon:configure` n'écrit qu'après votre
   oui aux différences qu'elle affiche.
-- **Appliquer une répercussion.** `/compagnon-update` signale ce que la révision
+- **Appliquer une répercussion.** `/compagnon:update` signale ce que la révision
   affecte par ailleurs ; vous acceptez, refusez ou reportez chaque suite.
 - **Mettre à jour Compagnon.** Lorsqu'un Compagnon plus récent est disponible ou que
   le projet exige une autre version, la compétence propose de mettre à jour
@@ -751,9 +751,9 @@ L'agent s'arrête et vous passe la main à ces moments :
   justification, ou le reporter vers une autre modification ou un ticket. La compétence
   consigne votre décision avec votre nom ; elle n'accepte jamais un risque à
   votre place. `compagnon review` montre ce qui reste.
-- **Archiver.** `/compagnon-apply` n'archive jamais : une fois l'implémentation
+- **Archiver.** `/compagnon:apply` n'archive jamais : une fois l'implémentation
   relue, en commençant par ses notes de relecture, dites « archive la modification »
-  (raccourci : `/compagnon-archive`, ou `compagnon archive` dans un terminal).
+  (raccourci : `/compagnon:archive`, ou `compagnon archive` dans un terminal).
 
 ## Pour aller plus loin
 

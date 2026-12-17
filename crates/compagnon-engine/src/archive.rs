@@ -147,17 +147,17 @@ mod tests {
 
     fn well_formed_project() -> MemoryFileSystem {
         MemoryFileSystem::new()
-            .with_file("/p/_compagnon/config.yaml", "")
+            .with_file("/p/.compagnon/config.yaml", "")
             .with_file(
-                "/p/_compagnon/changes/add-auth/change.yaml",
+                "/p/.compagnon/changes/add-auth/change.yaml",
                 "schema: spec-driven",
             )
             .with_file(
-                "/p/_compagnon/changes/add-auth/specs/user-auth/spec.md",
+                "/p/.compagnon/changes/add-auth/specs/user-auth/spec.md",
                 "## Purpose\n\nHandles authentication.\n\n## ADDED Requirements\n\n### Requirement: Login\nThe system SHALL emit a token.\n\n#### Scenario: OK\n- **WHEN** login\n- **THEN** token\n",
             )
             .with_file(
-                "/p/_compagnon/changes/add-auth/review.md",
+                "/p/.compagnon/changes/add-auth/review.md",
                 record(NEWCOMER_NO_FINDING),
             )
     }
@@ -175,7 +175,7 @@ mod tests {
     }
 
     fn still_active(fs: &MemoryFileSystem) -> bool {
-        fs.read("/p/_compagnon/changes/add-auth/change.yaml")
+        fs.read("/p/.compagnon/changes/add-auth/change.yaml")
             .is_some()
     }
 
@@ -184,7 +184,7 @@ mod tests {
         let fs = well_formed_project()
             .with_file("/p/src/auth.rs", "let token = random();\n")
             .with_file(
-                "/p/_compagnon/changes/add-auth/review.md",
+                "/p/.compagnon/changes/add-auth/review.md",
                 record(&finding(
                     "newcomer",
                     "high",
@@ -202,7 +202,7 @@ mod tests {
             "{message}"
         );
         assert!(still_active(&fs));
-        assert!(fs.read("/p/_compagnon/specs/user-auth/spec.md").is_none());
+        assert!(fs.read("/p/.compagnon/specs/user-auth/spec.md").is_none());
     }
 
     #[test]
@@ -210,7 +210,7 @@ mod tests {
         let fs = well_formed_project()
             .with_file("/p/src/auth.rs", "let token = random();\n")
             .with_file(
-                "/p/_compagnon/changes/add-auth/review.md",
+                "/p/.compagnon/changes/add-auth/review.md",
                 record(&finding(
                     "newcomer",
                     "high",
@@ -231,7 +231,7 @@ mod tests {
     #[test]
     fn the_archive_keeps_the_corrections() {
         let fs = well_formed_project()
-            .with_file("/p/_compagnon/changes/add-auth/corrections.md", CORRECTIONS);
+            .with_file("/p/.compagnon/changes/add-auth/corrections.md", CORRECTIONS);
         let outcome = archive(&fs).unwrap();
         assert!(
             fs.read(outcome.moved_to.join("corrections.md"))
@@ -243,7 +243,7 @@ mod tests {
     fn an_invalid_corrections_file_blocks_the_archive() {
         let missing_asked = CORRECTIONS.replace("asked: Use thiserror.\n", "");
         let fs = well_formed_project().with_file(
-            "/p/_compagnon/changes/add-auth/corrections.md",
+            "/p/.compagnon/changes/add-auth/corrections.md",
             missing_asked,
         );
         let err = archive(&fs).unwrap_err();
@@ -259,7 +259,7 @@ mod tests {
     fn archive_refuses_without_a_record() {
         let fs = well_formed_project();
         fs.remove_file(std::path::Path::new(
-            "/p/_compagnon/changes/add-auth/review.md",
+            "/p/.compagnon/changes/add-auth/review.md",
         ))
         .unwrap();
         let err = archive(&fs).unwrap_err();
@@ -273,7 +273,7 @@ mod tests {
             .unwrap()
             .to_string();
         let fs =
-            well_formed_project().with_file("/p/_compagnon/changes/add-auth/review.md", plan_only);
+            well_formed_project().with_file("/p/.compagnon/changes/add-auth/review.md", plan_only);
         let err = archive(&fs).unwrap_err();
         assert!(err.to_string().contains("review_step_missing"), "{err}");
     }
@@ -281,11 +281,11 @@ mod tests {
     #[test]
     fn archive_without_active_review_roles_needs_no_record() {
         let fs = well_formed_project().with_file(
-            "/p/_compagnon/changes/add-auth/change.yaml",
+            "/p/.compagnon/changes/add-auth/change.yaml",
             "schema: spec-driven\nroles:\n  skeptic: never\n  newcomer: never\n",
         );
         fs.remove_file(std::path::Path::new(
-            "/p/_compagnon/changes/add-auth/review.md",
+            "/p/.compagnon/changes/add-auth/review.md",
         ))
         .unwrap();
         archive(&fs).unwrap();
@@ -295,7 +295,7 @@ mod tests {
     #[test]
     fn archive_refuses_a_newer_format() {
         let fs = well_formed_project().with_file(
-            "/p/_compagnon/changes/add-auth/review.md",
+            "/p/.compagnon/changes/add-auth/review.md",
             "<!-- compagnon-review: 2 -->\n",
         );
         let err = archive(&fs).unwrap_err();
@@ -323,10 +323,10 @@ mod tests {
         // The move is planned to `archive/<date>-<name>/`.
         assert_eq!(
             plan.archive_dir,
-            PathBuf::from("/p/_compagnon/changes/archive/2026-09-08-add-auth")
+            PathBuf::from("/p/.compagnon/changes/archive/2026-09-08-add-auth")
         );
         assert!(plan.plan.moves.iter().any(|m| m.from
-            == std::path::Path::new("/p/_compagnon/changes/add-auth")
+            == std::path::Path::new("/p/.compagnon/changes/add-auth")
             && m.to == plan.archive_dir));
     }
 
@@ -347,22 +347,22 @@ mod tests {
 
         assert_eq!(
             outcome.moved_to,
-            PathBuf::from("/p/_compagnon/changes/archive/2026-09-08-add-auth")
+            PathBuf::from("/p/.compagnon/changes/archive/2026-09-08-add-auth")
         );
         // Main spec created from the delta.
         assert!(
-            fs.read("/p/_compagnon/specs/user-auth/spec.md")
+            fs.read("/p/.compagnon/specs/user-auth/spec.md")
                 .is_some_and(|s| s.contains("### Requirement: Login"))
         );
         // The change's original directory no longer exists.
-        assert!(!fs.exists(std::path::Path::new("/p/_compagnon/changes/add-auth")));
+        assert!(!fs.exists(std::path::Path::new("/p/.compagnon/changes/add-auth")));
         // Its files are under the archive.
         assert!(
-            fs.read("/p/_compagnon/changes/archive/2026-09-08-add-auth/change.yaml")
+            fs.read("/p/.compagnon/changes/archive/2026-09-08-add-auth/change.yaml")
                 .is_some()
         );
         assert!(
-            fs.read("/p/_compagnon/changes/archive/2026-09-08-add-auth/specs/user-auth/spec.md")
+            fs.read("/p/.compagnon/changes/archive/2026-09-08-add-auth/specs/user-auth/spec.md")
                 .is_some()
         );
     }
@@ -372,13 +372,13 @@ mod tests {
         // A change whose delta contains a duplicate (validation finding)
         // must neither write nor move.
         let fs = MemoryFileSystem::new()
-            .with_file("/p/_compagnon/config.yaml", "")
+            .with_file("/p/.compagnon/config.yaml", "")
             .with_file(
-                "/p/_compagnon/changes/buggy/change.yaml",
+                "/p/.compagnon/changes/buggy/change.yaml",
                 "schema: spec-driven",
             )
             .with_file(
-                "/p/_compagnon/changes/buggy/specs/x/spec.md",
+                "/p/.compagnon/changes/buggy/specs/x/spec.md",
                 "## Purpose\n\nCap.\n\n## ADDED Requirements\n\n### Requirement: X\nThe system SHALL x.\n\n#### Scenario: S\n- **WHEN** a\n- **THEN** b\n\n### Requirement: X\nThe system SHALL x.\n\n#### Scenario: T\n- **WHEN** c\n- **THEN** d\n",
             );
         let layout = Layout::new("/p");
@@ -398,10 +398,10 @@ mod tests {
             "{err}"
         );
         // No main spec created.
-        assert!(fs.read("/p/_compagnon/specs/x/spec.md").is_none());
+        assert!(fs.read("/p/.compagnon/specs/x/spec.md").is_none());
         // Change left intact.
         assert!(
-            fs.read("/p/_compagnon/changes/buggy/specs/x/spec.md")
+            fs.read("/p/.compagnon/changes/buggy/specs/x/spec.md")
                 .is_some()
         );
     }

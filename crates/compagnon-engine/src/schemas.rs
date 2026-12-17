@@ -63,7 +63,7 @@ const BUILTIN_TEMPLATES: &[(&str, &str, &str)] = &[
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum SchemaOrigin {
-    /// Defined by the project, in `_compagnon/schemas/<name>/`.
+    /// Defined by the project, in `.compagnon/schemas/<name>/`.
     Project(PathBuf),
     /// Embedded in the binary.
     Builtin,
@@ -297,7 +297,7 @@ mod tests {
     #[test]
     fn the_project_takes_precedence_over_the_embedded_schema() {
         let fs = MemoryFileSystem::new().with_file(
-            "/p/_compagnon/schemas/spec-driven/schema.yaml",
+            "/p/.compagnon/schemas/spec-driven/schema.yaml",
             "name: spec-driven\nartifacts:\n  - id: proposal\n    generates: proposal.md\napply:\n  requires: [proposal]\n  tracks: proposal.md\n",
         );
         let resolved = resolve(&fs, &Layout::new("/p"), "spec-driven").unwrap();
@@ -310,7 +310,7 @@ mod tests {
         // The folder is what resolution goes by; the `name:` inside the file
         // must not leak into `change.yaml` or `schemaName`.
         let fs = MemoryFileSystem::new().with_file(
-            "/p/_compagnon/schemas/lite/schema.yaml",
+            "/p/.compagnon/schemas/lite/schema.yaml",
             "name: quick-flow\nartifacts:\n  - id: brief\n    generates: brief.md\napply:\n  requires: [brief]\n  tracks: brief.md\n",
         );
         let resolved = resolve(&fs, &Layout::new("/p"), "lite").unwrap();
@@ -329,7 +329,7 @@ mod tests {
     #[test]
     fn lists_the_project_then_the_embedded_schema() {
         let fs = MemoryFileSystem::new().with_file(
-            "/p/_compagnon/schemas/custom/schema.yaml",
+            "/p/.compagnon/schemas/custom/schema.yaml",
             "name: custom\nartifacts:\n  - id: a\n    generates: a.md\napply:\n  requires: [a]\n  tracks: a.md\n",
         );
         let names: Vec<String> = list(&fs, &Layout::new("/p"))
@@ -342,7 +342,7 @@ mod tests {
     #[test]
     fn a_project_spec_driven_is_listed_once_as_project() {
         let fs = MemoryFileSystem::new().with_file(
-            "/p/_compagnon/schemas/spec-driven/schema.yaml",
+            "/p/.compagnon/schemas/spec-driven/schema.yaml",
             "name: spec-driven\nartifacts:\n  - id: proposal\n    generates: proposal.md\napply:\n  requires: [proposal]\n  tracks: proposal.md\n",
         );
         let listed = list(&fs, &Layout::new("/p"));
@@ -408,11 +408,11 @@ mod tests {
     fn english_templates_are_unchanged() {
         use sha2::{Digest, Sha256};
         // The files before they moved to `templates/en/`; proposal.md and
-        // design.md since name the planning root `_compagnon/`.
+        // design.md since name the planning root `.compagnon/`.
         let before = [
             (
                 "proposal.md",
-                "b2b7d7728cd37b26cb6bec00fb02dca159ebba272778a2523a2271301bc10ea9",
+                "d26474f46e34f8543b65631d04509f051aa7fe357db9384d78d3c6ca1fac0812",
             ),
             (
                 "spec.md",
@@ -420,7 +420,7 @@ mod tests {
             ),
             (
                 "design.md",
-                "ee888156f8b65bab7182e7ad91aed029aef6b0a8254560f93674586bba6dac9d",
+                "f6bc5cd5843166380ade32536097c383774824eb64735cab624197854c9a4222",
             ),
             (
                 "tasks.md",
@@ -469,13 +469,13 @@ mod tests {
     #[test]
     fn project_schema_template_per_language() {
         let fs = MemoryFileSystem::new()
-            .with_file("/p/_compagnon/schemas/lite/schema.yaml", PROJECT_SCHEMA)
+            .with_file("/p/.compagnon/schemas/lite/schema.yaml", PROJECT_SCHEMA)
             .with_file(
-                "/p/_compagnon/schemas/lite/templates/fr/proposal.md",
+                "/p/.compagnon/schemas/lite/templates/fr/proposal.md",
                 "# Proposition\n",
             )
             .with_file(
-                "/p/_compagnon/schemas/lite/templates/proposal.md",
+                "/p/.compagnon/schemas/lite/templates/proposal.md",
                 "# Proposal\n",
             );
         let resolved = resolve(&fs, &Layout::new("/p"), "lite").unwrap();
@@ -496,9 +496,9 @@ mod tests {
     #[test]
     fn project_schema_single_template_is_served_in_every_language() {
         let fs = MemoryFileSystem::new()
-            .with_file("/p/_compagnon/schemas/lite/schema.yaml", PROJECT_SCHEMA)
+            .with_file("/p/.compagnon/schemas/lite/schema.yaml", PROJECT_SCHEMA)
             .with_file(
-                "/p/_compagnon/schemas/lite/templates/proposal.md",
+                "/p/.compagnon/schemas/lite/templates/proposal.md",
                 "# Proposal\n",
             );
         let resolved = resolve(&fs, &Layout::new("/p"), "lite").unwrap();
@@ -514,7 +514,7 @@ mod tests {
     #[test]
     fn project_schema_without_any_template_fails() {
         let fs = MemoryFileSystem::new()
-            .with_file("/p/_compagnon/schemas/lite/schema.yaml", PROJECT_SCHEMA);
+            .with_file("/p/.compagnon/schemas/lite/schema.yaml", PROJECT_SCHEMA);
         let resolved = resolve(&fs, &Layout::new("/p"), "lite").unwrap();
         let proposal = proposal_artifact(&resolved);
         let err = resolved.template(&fs, &proposal, fr()).unwrap_err();

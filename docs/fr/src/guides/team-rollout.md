@@ -19,7 +19,7 @@ voir [Approuver un plan sur GitHub](approve-a-plan.md).
 
 ## Une seule version pour tous
 
-Indiquez les versions que l'équipe accepte dans `_compagnon/config.yaml` :
+Indiquez les versions que l'équipe accepte dans `.compagnon/config.yaml` :
 
 ```yaml
 compagnon_version: ">=0.6, <0.8"
@@ -49,8 +49,8 @@ qu'il a écrit :
 
 | Chemin | Pourquoi |
 |---|---|
-| `_compagnon/` | les spécifications, les décisions, les modifications et la configuration, y compris `_compagnon/decisions/seal.yaml` et `_compagnon/compagnon.lock` |
-| `.claude/skills/` | chacun reçoit les mêmes compétences sans lancer `compagnon init` |
+| `.compagnon/` | les spécifications, les décisions, les modifications et la configuration, y compris `.compagnon/decisions/seal.yaml` et `.compagnon/compagnon.lock` |
+| `.claude/commands/compagnon/` | chacun reçoit les mêmes compétences sans lancer `compagnon init` |
 | `CLAUDE.md` | demande à Claude Code, à chaque session, de planifier avant de changer un comportement |
 | `.github/workflows/compagnon.yml` | la vérification à chaque envoi et à chaque demande de fusion (GitHub) |
 | le modèle de demande de fusion (`.github/PULL_REQUEST_TEMPLATE.md` ou le vôtre) | la ligne où le développeur nomme la modification (GitHub) |
@@ -58,8 +58,40 @@ qu'il a écrit :
 Après une mise à jour de Compagnon, `compagnon update` rafraîchit les
 compétences, les sections gérées et la version fixée dans l'intégration
 continue : enregistrez aussi le résultat. Voir
-[Faut-il enregistrer `_compagnon/` et `.claude/skills/` dans
-git ?](../faq.md#faut-il-enregistrer-_compagnon-et-claudeskills-dans-git-) dans la FAQ.
+[Faut-il enregistrer `.compagnon/` et `.claude/commands/compagnon/` dans
+git ?](../faq.md#faut-il-enregistrer-compagnon-et-claudecommandscompagnon-dans-git-) dans la FAQ.
+
+### Passer aux commandes `/compagnon:`
+
+Depuis Compagnon 0.8, les compétences sont des commandes qui se tapent
+`/compagnon:propose`, `/compagnon:apply`… — avec deux-points, là où elles
+prenaient un tiret — écrites dans `.claude/commands/compagnon/` au lieu de
+`.claude/skills/compagnon-*/`.
+
+1. Faites d'abord mettre à jour tout le monde (`compagnon self-update`) :
+   un Compagnon antérieur à 0.8 qui lance `compagnon update` réécrit les
+   anciennes compétences, à côté des commandes. Lancé dans le projet,
+   `compagnon self-update` y lance déjà le nouveau `compagnon update` :
+   il fait l'étape 2, et nomme les anciennes compétences qu'il a gardées
+   (`former_skills_kept`).
+2. Lancez une fois `compagnon update`. Il écrit les commandes et supprime
+   les anciens dossiers de compétences qu'il avait générés. Une ancienne
+   compétence modifiée à la main, ou un dossier qui contient un autre
+   fichier, reste en place et est signalé (`former_skills_kept`) :
+   reportez vos modifications, puis supprimez-le, ou lancez
+   `compagnon update --force`.
+3. Enregistrez le résultat en une seule fois, pour qu'un `update` plus
+   ancien se voie comme une modification.
+
+Une fois la version publiée, vous pouvez relever `compagnon_version` à
+`">=0.8"` : un Compagnon plus ancien refuse alors `validate`, `sync` et
+`archive`, ce qui pousse à mettre à jour. Cela n'empêche pas un
+`compagnon update` plus ancien.
+
+Pour revenir en arrière : redescendez `compagnon_version`, réinstallez la
+version précédente, lancez `compagnon update --force` (il réécrit les
+anciennes compétences et l'ancienne section de `CLAUDE.md`), puis
+supprimez à la main `.claude/commands/compagnon/`.
 
 ## La vérification qui bloque une demande de fusion
 
@@ -98,8 +130,8 @@ dans votre équipe, doit être cette personne. Une règle qui fonctionne :
 
 C'est une suggestion, pas une règle que Compagnon impose : ce sont les
 règles de votre site — approbations obligatoires, un fichier `CODEOWNERS`
-qui désigne qui doit approuver `_compagnon/changes/` ou
-`_compagnon/decisions/` — qui la rendent contraignante. La page
+qui désigne qui doit approuver `.compagnon/changes/` ou
+`.compagnon/decisions/` — qui la rendent contraignante. La page
 [Rôles](../roles.md#là-où-vous-décidez) liste chaque moment où Compagnon
 passe la main.
 
@@ -107,7 +139,7 @@ Si votre équipe utilise Claude Ship, deux règles laissent ces approbations
 aux personnes :
 
 - **Claude Approvals n'approuve jamais une modification de
-  `_compagnon/changes/` ou de `_compagnon/decisions/`** : une personne
+  `.compagnon/changes/` ou de `.compagnon/decisions/`** : une personne
   approuve le plan et les décisions. Cela ne tient que si la protection de
   la branche exige l'approbation d'un propriétaire du code, annule les
   approbations quand du nouveau code est poussé, et que l'application
@@ -116,7 +148,7 @@ aux personnes :
   plan ou les spécifications.** Rien sur GitHub ne l'impose : `CODEOWNERS`
   désigne qui doit approuver une demande de fusion, pas qui peut y pousser
   du code. Une personne vérifie donc chaque envoi de PR Steward qui touche
-  `_compagnon/`. L'ordre à suivre est dans
+  `.compagnon/`. L'ordre à suivre est dans
   [Réaliser et classer](build-and-file.md#enchaîner-avec-claude-ship).
 
 ## Les rôles de relecture
@@ -125,7 +157,7 @@ Avant qu'une personne lise le plan ou le code, les rôles de relecture de
 Compagnon l'ont mis à l'épreuve, et leurs constats sont dans le fichier
 `review.md` de la modification. Quels rôles s'exécutent, avec quels
 critères et dans quel mode, se règle pour toute l'équipe dans
-`_compagnon/config.yaml` — voir [Rôles](../roles.md).
+`.compagnon/config.yaml` — voir [Rôles](../roles.md).
 
 ## Ce qu'écrit compagnon init
 
@@ -141,18 +173,18 @@ sans modification Compagnon :
 
 This repository follows spec-driven development with compagnon.
 
-- `_compagnon/specs/` describes the current behavior and is authoritative.
-- `_compagnon/decisions/` holds accepted architecture decisions: follow them, do not re-debate them.
-- For any change of behavior, start with `/compagnon-propose`, then implement it with `/compagnon-apply`. Do not modify behavior without a compagnon change.
+- `.compagnon/specs/` describes the current behavior and is authoritative.
+- `.compagnon/decisions/` holds accepted architecture decisions: follow them, do not re-debate them.
+- For any change of behavior, start with `/compagnon:propose`, then implement it with `/compagnon:apply`. Do not modify behavior without a compagnon change.
 - Trivial fixes (typos, documentation wording) are exempt.
 - Run `compagnon validate` before committing.
 
-Installed skills: `/compagnon-propose`, `/compagnon-explore`, `/compagnon-onboard`, `/compagnon-apply`, `/compagnon-sync`, `/compagnon-archive`, `/compagnon-update`, `/compagnon-configure`.
+Installed skills: `/compagnon:propose`, `/compagnon:explore`, `/compagnon:onboard`, `/compagnon:apply`, `/compagnon:sync`, `/compagnon:archive`, `/compagnon:update`, `/compagnon:configure`.
 <!-- compagnon:end -->
 ```
 
 La section est en anglais quelle que soit la `language:` du projet : elle
-s'adresse à l'agent. Lorsque `/compagnon-apply` n'est pas installée, elle demande
+s'adresse à l'agent. Lorsque `/compagnon:apply` n'est pas installée, elle demande
 de mettre en œuvre en suivant le `tasks.md` de la modification.
 
 ### Tâche d'intégration continue
@@ -207,7 +239,7 @@ projet ou dans `docs/`, quelle que soit la casse — ou crée
 <!-- compagnon:begin — managed by compagnon; `compagnon update` rewrites this block, edit outside it -->
 ## compagnon
 
-- compagnon change: <!-- folder under `_compagnon/changes/`, or "trivial fix, no change" -->
+- compagnon change: <!-- folder under `.compagnon/changes/`, or "trivial fix, no change" -->
 - [ ] `compagnon validate --strict` passes.
 <!-- compagnon:end -->
 ```
@@ -269,18 +301,18 @@ compagnon doctor
 compagnon doctor — /home/you/acme-app
 
 Configuration
-  ✗ config.rules     no rules: in _compagnon/config.yaml
-      fix: /compagnon-configure
+  ✗ config.rules     no rules: in .compagnon/config.yaml
+      fix: /compagnon:configure
   ✓ config.language  language: is set
-  ✓ config.keys      no unknown key in _compagnon/config.yaml
+  ✓ config.keys      no unknown key in .compagnon/config.yaml
   ✓ config.roles     active roles: analyst, investigator, product, qa, architect, lead, tracer, skeptic, developer, newcomer; on domain: security (security), privacy (personal-data), accessibility (user-interface), performance (performance), ops (operations), migration (migration); disabled: none
   ✓ skills           8 skill(s) installed and current
   ✓ sources          no inherited git source
   ✓ compagnon_version    no newer compagnon release known
 
 Planning
-  ✗ specs            no main spec in _compagnon/specs/
-      fix: /compagnon-propose <a change> — documenting existing behavior is planned work too
+  ✗ specs            no main spec in .compagnon/specs/
+      fix: /compagnon:propose <a change> — documenting existing behavior is planned work too
   ! decisions        no accepted decision (not every project needs one)
       fix: compagnon decision new "<title>"
   ✓ validate         compagnon validate reports no issue
@@ -306,13 +338,13 @@ devient un avertissement lorsque le cache de vérification connaît une version 
 plus récente ; la correction est `compagnon self-update`, ou
 `compagnon self-update --version <X.Y.Z>` lorsque le Compagnon en cours est plus récent
 que ce que l'exigence autorise. La vérification `config.keys` signale les clés
-de `_compagnon/config.yaml` que ce Compagnon ne connaît pas — voir
+de `.compagnon/config.yaml` que ce Compagnon ne connaît pas — voir
 [Clés inconnues](../reference/configuration.md#clés-inconnues). La liste complète des
 vérifications se trouve dans la
 [référence de la CLI](../reference/cli.md#compagnon-doctor).
 
 `compagnon init` et `compagnon status` se terminent par une ligne d'indication
-lorsqu'il manque quelque chose, et `/compagnon-onboard` liste les éléments
+lorsqu'il manque quelque chose, et `/compagnon:onboard` liste les éléments
 manquants avec leur correction.
 
 En CI, `compagnon doctor --strict` sort avec le code `1` lorsqu'une vérification

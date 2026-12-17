@@ -46,7 +46,7 @@ In scope:
 - The installers `install.sh` and `install.ps1` (download chain, SHA-256
   verification).
 - The release pipeline (`.github/workflows/release.yml`).
-- The skills generated into `.claude/skills/`, in particular the tool
+- The skills generated into `.claude/commands/compagnon/`, in particular the tool
   permissions they grant to Claude Code.
 
 Out of scope:

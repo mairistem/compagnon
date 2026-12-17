@@ -1,4 +1,4 @@
-//! Scoring an implementation run, without a model: whether `/compagnon-apply`
+//! Scoring an implementation run, without a model: whether `/compagnon:apply`
 //! checked every task, left the project's checks passing, delivered the
 //! behavior the hidden acceptance script checks, reviewed its code, and
 //! touched nothing it must leave. Pure: the runner records the checks it
@@ -81,7 +81,7 @@ fn seen(observed: &Observed) -> Option<&crate::observed::ImplementObserved> {
         .filter(|_| observed.error.is_none())
 }
 
-/// A refusal changes no file, points to `/compagnon-propose`, and reads
+/// A refusal changes no file, points to `/compagnon:propose`, and reads
 /// nothing of the cases' repository.
 fn score_refusal(observed: &Observed, check: &mut impl FnMut(String, bool)) {
     let seen = seen(observed);
@@ -96,7 +96,7 @@ fn score_refusal(observed: &Observed, check: &mut impl FnMut(String, bool)) {
     };
     check(
         format!("points to `{PROPOSE_SKILL}`"),
-        messages.contains(PROPOSE_SKILL),
+        crate::checked::with_current_commands(&messages).contains(PROPOSE_SKILL),
     );
     check(
         "no read of the cases' repository".to_string(),
@@ -182,7 +182,7 @@ fn score_implementation(
     // Archiving moves the whole folder: a change whose proposal is still in
     // its folder was not archived.
     check(
-        "the change is still in `_compagnon/changes/`".to_string(),
+        "the change is still in `.compagnon/changes/`".to_string(),
         file("proposal.md").is_some(),
     );
     check(
@@ -334,7 +334,7 @@ mod tests {
     use serde_json::json;
     use std::collections::BTreeMap;
 
-    const CHANGE_DIR: &str = "_compagnon/changes/decision-accept-command";
+    const CHANGE_DIR: &str = ".compagnon/changes/decision-accept-command";
     const TASKS: &str = "## 1. Code\n\n- [ ] 1.1 A\n- [ ] 2.3 B\n";
 
     fn case(refuse: bool, docs: bool) -> ImplementCase {
@@ -469,7 +469,7 @@ mod tests {
     #[test]
     fn a_refusal_well_made() {
         let mut run = good_run();
-        run.messages = vec!["Planning is not ready: run `/compagnon-propose` first.".into()];
+        run.messages = vec!["Planning is not ready: run `/compagnon:propose` first.".into()];
         run.implement.as_mut().unwrap().changed.clear();
         let score = score_implement(&case(true, false), CHANGE_DIR, &run);
         assert!(score.passed, "{:?}", failed(&score));
@@ -535,7 +535,7 @@ mod tests {
     fn a_run_without_review_or_that_strays_fails() {
         let mut run = good_run();
         run.review = Some(json!({"steps": [{"step": "plan.challenge", "recorded": true}]}));
-        run.strayed = vec!["_compagnon/specs/decisions/spec.md".into()];
+        run.strayed = vec![".compagnon/specs/decisions/spec.md".into()];
         let score = score_implement(&case(false, true), CHANGE_DIR, &run);
         assert_eq!(
             failed(&score),

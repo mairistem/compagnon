@@ -126,15 +126,23 @@ pub struct SetupOutcome {
     pub updated: Vec<PathBuf>,
     pub untouched: Vec<PathBuf>,
     pub preserved: Vec<PathBuf>,
+    /// The former skill folders (`.claude/skills/compagnon-<workflow>/`) this
+    /// run removed, replaced by command files.
+    pub retired: Vec<PathBuf>,
+    /// The former skill folders left in place, for the human hint; each is
+    /// also a `former_skills_kept` warning.
+    pub former_kept: Vec<compagnon_agents::target::FormerKept>,
+    /// The configured commands, as typed without the slash:
+    /// `compagnon:propose`.
     pub skills: Vec<String>,
     pub warnings: Vec<Warning>,
-    /// True if the resolved `_compagnon/config.yaml` is thin (no rules). Used to
+    /// True if the resolved `.compagnon/config.yaml` is thin (no rules). Used to
     /// decide on the hint in human output; does not appear in the JSON
     /// contract.
     pub config_thin: bool,
     /// What each repository integration step did.
     pub integration: Vec<IntegrationStep>,
-    /// The pins `compagnon init --inherit` added to `_compagnon/compagnon.lock`.
+    /// The pins `compagnon init --inherit` added to `.compagnon/compagnon.lock`.
     pub pins: Vec<engine_sources::PinChange>,
     /// Number of `compagnon doctor` checks still missing, for the human hint.
     /// `None` when doctor could not run — the hint is then left out.
@@ -149,7 +157,7 @@ pub struct SetupOutcome {
 ///    no writing.
 /// 2. **Prompts** (unless `--yes` or non-TTY stdin): two questions, plus an
 ///    optional MCP confirmation.
-/// 3. **Scaffolding + generation**: if `_compagnon/config.yaml` is missing, it is
+/// 3. **Scaffolding + generation**: if `.compagnon/config.yaml` is missing, it is
 ///    written prefilled with provenance comments; otherwise it is left
 ///    untouched (idempotent behavior). Then the resolved configuration is
 ///    **read back** to install the skills.
@@ -166,16 +174,18 @@ pub fn init(
     let layout = Layout::new(&root_path);
     // A project set up before the rename is converted, never initialized
     // a second time beside its former root: that would leave an empty
-    // `_compagnon/` that every command reads instead of the user's specs.
+    // `.compagnon/` that every command reads instead of the user's specs.
     if !ctx.fs.exists(&layout.planning_dir())
-        && compagnon_engine::root::holds_former_root(ctx.fs, layout.project_root())
+        && let Some(former) =
+            compagnon_engine::root::holds_former_root(ctx.fs, layout.project_root())
     {
         return Err(EngineError::LegacyRoot {
             dir: layout.project_root().to_path_buf(),
+            former,
         }
         .into());
     }
-    let config_path = layout.project_root().join("_compagnon").join("config.yaml");
+    let config_path = layout.project_root().join(".compagnon").join("config.yaml");
 
     // Inherited sources are checked before the first write: a typo in a
     // path must not leave a half-initialized project behind.
@@ -417,6 +427,19 @@ pub struct MigrateOutcome {
     pub refresh: Option<SetupOutcome>,
     /// The project declares git sources: re-pin them.
     pub sources_update: bool,
+    /// What the user must still do by hand after a move: CI configurations
+    /// it did not rewrite (`ci_pin_outdated`), and updating every
+    /// teammate (`update_everyone`).
+    pub notices: Vec<MigrateNotice>,
+}
+
+/// A notice of `compagnon migrate`: `warning` or `info`, with its stable
+/// code.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct MigrateNotice {
+    pub level: &'static str,
+    pub code: &'static str,
+    pub message: String,
 }
 
 /// Converts a project set up under the product's former name: the core
@@ -435,13 +458,25 @@ pub fn migrate(ctx: &Ctx, dry_run: bool) -> Result<MigrateOutcome> {
     };
     let layout = Layout::new(&root);
     let skills_need_refresh = skills_need_refresh(ctx, &layout);
-    let facts = engine_migrate::gather(
+    let mut facts = engine_migrate::gather(
         ctx.fs,
         &root,
         ctx.version,
         &compagnon_agents::claude::is_generated_rendering,
         skills_need_refresh,
     );
+    let moves = !facts.former_roots.is_empty();
+    // Asked here, not in `gather`: asking git needs the process runner. An
+    // unanswered git does not block the move, but is said.
+    let mut unchecked = None;
+    if moves {
+        use compagnon_engine::planning_root::{GitKeeps, git_keeps};
+        match git_keeps(ctx.runner, &root) {
+            GitKeeps::Ignored(pattern) => facts.ignored_by = Some(pattern),
+            GitKeeps::Unchecked(reason) => unchecked = Some(reason),
+            GitKeeps::Kept | GitKeeps::NotARepository => {}
+        }
+    }
     let mut outcome = MigrateOutcome {
         root: root.clone(),
         dry_run,
@@ -450,10 +485,21 @@ pub fn migrate(ctx: &Ctx, dry_run: bool) -> Result<MigrateOutcome> {
         kept: Vec::new(),
         refresh: None,
         sources_update: false,
+        notices: Vec::new(),
     };
     let (ops, sources_update) = match plan(&facts) {
         Outcome::NoRoot => return Err(EngineError::NoRoot { from: cwd }.into()),
-        Outcome::Conflict => return Err(EngineError::MigrationConflict { dir: root }.into()),
+        Outcome::Conflict { roots } => {
+            let roots = roots
+                .iter()
+                .map(|r| format!("{r}/"))
+                .collect::<Vec<_>>()
+                .join(" and ");
+            return Err(EngineError::MigrationConflict { dir: root, roots }.into());
+        }
+        Outcome::Ignored { pattern } => {
+            return Err(EngineError::PlanningRootIgnored { pattern }.into());
+        }
         Outcome::VersionUnsatisfied { requirement } => {
             return Err(EngineError::MigrationVersionUnsatisfied {
                 requirement,
@@ -471,6 +517,40 @@ pub fn migrate(ctx: &Ctx, dry_run: bool) -> Result<MigrateOutcome> {
         } => (ops, sources_update),
     };
     outcome.sources_update = sources_update;
+    if let Some(reason) = unchecked {
+        outcome.notices.push(MigrateNotice {
+            level: "warning",
+            code: "planning_root_unchecked",
+            message: format!(
+                "could not ask git whether it keeps {root}/ ({reason}): check that `.gitignore` \
+                 does not ignore it before you commit",
+                root = compagnon_core::layout::PLANNING_DIR
+            ),
+        });
+    }
+    if moves {
+        for path in engine_migrate::unowned_ci(ctx.fs, &root) {
+            outcome.notices.push(MigrateNotice {
+                level: "warning",
+                code: "ci_pin_outdated",
+                message: format!(
+                    "{path} runs Compagnon and is not rewritten: raise the version it installs \
+                     to {} or later, which knows {}/",
+                    ctx.version,
+                    compagnon_core::layout::PLANNING_DIR
+                ),
+            });
+        }
+        outcome.notices.push(MigrateNotice {
+            level: "info",
+            code: "update_everyone",
+            message: format!(
+                "everyone working on this project must update Compagnon (`compagnon self-update`) \
+                 before pulling this move: an older version does not find {}/",
+                compagnon_core::layout::PLANNING_DIR
+            ),
+        });
+    }
     for op in &ops {
         let line = engine_migrate::describe(&root, op);
         match op {
@@ -498,13 +578,23 @@ pub fn migrate(ctx: &Ctx, dry_run: bool) -> Result<MigrateOutcome> {
         ),
         fix: failure.fix,
     })?;
+    // The former skill folders the refresh left in place — edited by hand,
+    // or holding another file — are kept, like a former file the move
+    // itself keeps. Those of an unconfigured workflow are not listed here:
+    // their `former_skills_kept` warning already names them.
+    for kept in refresh.former_kept.iter().filter(|k| k.configured) {
+        outcome.kept.push(format!(
+            "kept {}/ (edited by hand or holds another file)",
+            slashed(kept.dir.strip_prefix(&root).unwrap_or(&kept.dir))
+        ));
+    }
     outcome.refresh = Some(refresh);
     Ok(outcome)
 }
 
 /// Whether the skills and managed sections still need the refresh that
 /// follows a migration: a configured skill missing or out of date. Before
-/// the move (no `_compagnon/` yet) they always do; and a configuration that
+/// the move (no `.compagnon/` yet) they always do; and a configuration that
 /// cannot be resolved counts as pending too, so that a refresh that failed
 /// is attempted again rather than reported as done.
 fn skills_need_refresh(ctx: &Ctx, layout: &Layout) -> bool {
@@ -581,9 +671,29 @@ fn install_skills(ctx: &Ctx, layout: &Layout, force: bool) -> Result<SetupOutcom
     let planned = target.plan_skills(ctx.fs, layout.project_root(), &selected, ctx.version, force);
     let applied = apply::execute(&planned.plan, ctx.fs)?;
 
+    // What was planned for removal is reported only once removed: a folder
+    // someone filled in the meantime stays, and is reported as kept.
+    let mut former_kept = planned.former_kept;
+    let mut retired = Vec::new();
+    for dir in planned.retired {
+        if applied.removed_dirs.contains(&dir) {
+            retired.push(dir);
+        } else {
+            former_kept.push(compagnon_agents::target::FormerKept {
+                dir,
+                configured: true,
+            });
+        }
+    }
+    warnings.extend(
+        former_kept
+            .iter()
+            .map(|kept| former_kept_warning(layout, kept)),
+    );
+
     // Hint indicator — evaluated on the resolved config. Used to decide
     // whether the human output of `compagnon init` should point to
-    // `/compagnon-configure`. The decision rests solely on the absence of
+    // `/compagnon:configure`. The decision rests solely on the absence of
     // `rules:`: `context:` is often auto-filled by the probe and is not a
     // reliable signal of user intent.
     let config_thin = compagnon_core::config::is_config_thin(config.rules.is_empty());
@@ -594,9 +704,11 @@ fn install_skills(ctx: &Ctx, layout: &Layout, force: bool) -> Result<SetupOutcom
         updated: Vec::new(),
         untouched: Vec::new(),
         preserved: planned.preserved,
+        retired,
+        former_kept,
         skills: selected
             .iter()
-            .map(|w| ClaudeCode::skill_name(w.id))
+            .map(|w| ClaudeCode::command_name(w.id))
             .collect(),
         warnings,
         config_thin,
@@ -608,6 +720,31 @@ fn install_skills(ctx: &Ctx, layout: &Layout, force: bool) -> Result<SetupOutcom
     Ok(outcome)
 }
 
+/// The `former_skills_kept` warning of a former skill folder left in place,
+/// with the way out: for a configured workflow, delete it by hand once its
+/// edits are carried over, or rerun with `--force`; for a workflow that is
+/// not configured, only by hand, since `--force` does not touch it.
+fn former_kept_warning(layout: &Layout, kept: &compagnon_agents::target::FormerKept) -> Warning {
+    let dir = slashed(
+        kept.dir
+            .strip_prefix(layout.project_root())
+            .unwrap_or(&kept.dir),
+    );
+    let message = if kept.configured {
+        format!(
+            "{dir}/ is a former skill, replaced by a command but left in place because \
+             it was edited by hand or holds another file: delete it by hand once its \
+             edits are carried over, or rerun with --force"
+        )
+    } else {
+        format!(
+            "{dir}/ is a former skill of a workflow that is not configured, left in place: \
+             delete it by hand; --force does not touch it"
+        )
+    };
+    Warning::new("former_skills_kept", message)
+}
+
 impl SetupOutcome {
     fn absorb(&mut self, applied: Applied) {
         self.created.extend(applied.created);
@@ -616,7 +753,7 @@ impl SetupOutcome {
     }
 
     pub fn changed_anything(&self) -> bool {
-        !self.created.is_empty() || !self.updated.is_empty()
+        !self.created.is_empty() || !self.updated.is_empty() || !self.retired.is_empty()
     }
 
     fn apply_integration(&mut self, ctx: &Ctx, planned: IntegrationPlan) -> Result<()> {
@@ -1634,7 +1771,7 @@ pub fn decision_promote(
             "design_missing",
             format!(
                 "change `{change_name}` has no `design.md` — nothing to \
-                 promote; create it first with `compagnon-propose` or by hand"
+                 promote; create it first with `/compagnon:propose` or by hand"
             ),
         ));
     }
@@ -1687,7 +1824,7 @@ pub fn decision_promote(
 }
 
 /// Looks for a `<date>-<change_name>` folder under
-/// `_compagnon/changes/archive/`. Used to tell "missing change" apart from
+/// `.compagnon/changes/archive/`. Used to tell "missing change" apart from
 /// "archived change".
 fn is_change_in_archive(
     fs: &dyn compagnon_engine::FileSystem,
@@ -2206,7 +2343,25 @@ fn doctor_at(ctx: &Ctx, layout: &Layout) -> Result<DoctorOutcome> {
         .count();
 
     let cached = engine_update::cached_notice(ctx.fs, ctx.env, ctx.clock, ctx.version);
+    let planning_root = {
+        use compagnon_engine::planning_root::{GitKeeps, git_keeps};
+        let mut facts = compagnon_core::doctor::PlanningRootFacts {
+            leftovers: compagnon_core::layout::FORMER_PLANNING_DIRS
+                .into_iter()
+                .filter(|former| ctx.fs.exists(&root.join(former)))
+                .collect(),
+            ..Default::default()
+        };
+        match git_keeps(ctx.runner, root) {
+            GitKeeps::Ignored(pattern) => facts.ignored_by = Some(pattern),
+            GitKeeps::Unchecked(reason) => facts.unchecked = Some(reason),
+            GitKeeps::NotARepository => facts.outside_git = true,
+            GitKeeps::Kept => {}
+        }
+        facts
+    };
     let facts = DoctorFacts {
+        planning_root,
         rules_present: resolved.rules.values().any(|blocks| !blocks.is_empty()),
         language_set: project.language.is_some(),
         unknown_config_keys: resolved
@@ -2230,7 +2385,6 @@ fn doctor_at(ctx: &Ctx, layout: &Layout) -> Result<DoctorOutcome> {
         claude_md_section,
         ci_validating_files: repo.ci_files_running_validate(),
         is_github: repo.is_github,
-        is_gitlab: repo.is_gitlab,
         pr_template_section: repo
             .pr_template
             .as_ref()
@@ -2405,7 +2559,17 @@ mod tests {
                 fs: MemoryFileSystem::new(),
                 env,
                 clock: FixedClock("2026-09-08".into()),
-                runner: MockProcessRunner::new(),
+                // Outside a git repository by default, as `git rev-parse`
+                // answers there; a test that needs git seeds its own.
+                runner: MockProcessRunner::new().with_response(
+                    "git",
+                    &["rev-parse"],
+                    compagnon_engine::ports::ProcessOutput {
+                        stdout: Vec::new(),
+                        stderr: b"fatal: not a git repository".to_vec(),
+                        exit_code: 128,
+                    },
+                ),
                 // Offline by default: every test that does not seed a
                 // response proves the commands survive without network.
                 http: MemoryHttp::new(),
@@ -2456,20 +2620,20 @@ mod tests {
         assert_eq!(
             outcome.skills,
             [
-                "compagnon-propose",
-                "compagnon-explore",
-                "compagnon-onboard",
-                "compagnon-apply",
-                "compagnon-sync",
-                "compagnon-archive",
-                "compagnon-update",
-                "compagnon-configure"
+                "compagnon:propose",
+                "compagnon:explore",
+                "compagnon:onboard",
+                "compagnon:apply",
+                "compagnon:sync",
+                "compagnon:archive",
+                "compagnon:update",
+                "compagnon:configure"
             ]
         );
-        assert!(h.fs.read("/p/_compagnon/config.yaml").is_some());
+        assert!(h.fs.read("/p/.compagnon/config.yaml").is_some());
         assert!(
-            h.fs.read("/p/.claude/skills/compagnon-propose/SKILL.md")
-                .is_some_and(|c| c.contains("name: compagnon-propose"))
+            h.fs.read("/p/.claude/commands/compagnon/propose.md")
+                .is_some_and(|c| c.starts_with("---\ndescription: ") && !c.contains("\nname:"))
         );
         assert!(outcome.changed_anything());
     }
@@ -2479,7 +2643,7 @@ mod tests {
         let h = Harness::new();
         let outcome = init(&h.ctx(), ".", false, &test_init_opts()).unwrap();
 
-        let config = PathBuf::from("/p/_compagnon/config.yaml");
+        let config = PathBuf::from("/p/.compagnon/config.yaml");
         assert_eq!(
             outcome.created.iter().filter(|p| **p == config).count(),
             1,
@@ -2506,11 +2670,11 @@ mod tests {
 
     #[test]
     fn init_respects_already_configured_workflows() {
-        let h = Harness::new().with("/p/_compagnon/config.yaml", "workflows:\n  - explore\n");
+        let h = Harness::new().with("/p/.compagnon/config.yaml", "workflows:\n  - explore\n");
         let outcome = init(&h.ctx(), ".", false, &test_init_opts()).unwrap();
-        assert_eq!(outcome.skills, ["compagnon-explore"]);
+        assert_eq!(outcome.skills, ["compagnon:explore"]);
         assert!(
-            h.fs.read("/p/.claude/skills/compagnon-propose/SKILL.md")
+            h.fs.read("/p/.claude/commands/compagnon/propose.md")
                 .is_none()
         );
     }
@@ -2519,7 +2683,7 @@ mod tests {
     fn init_yes_with_probe_generates_config_with_provenance() {
         // Realistic scenario: Rust workspace project + Atlassian .mcp.json.
         // `compagnon init --yes` (without --no-detect) must produce a
-        // _compagnon/config.yaml that reflects the detection, with provenance
+        // .compagnon/config.yaml that reflects the detection, with provenance
         // comments.
         const CARGO_WS: &str = r#"
 [workspace]
@@ -2548,13 +2712,13 @@ edition = "2024"
 
         // 8 skills installed (full default — 7 cycle workflows + configure).
         assert_eq!(outcome.skills.len(), 8);
-        assert!(outcome.skills.iter().any(|s| s == "compagnon-apply"));
-        assert!(outcome.skills.iter().any(|s| s == "compagnon-configure"));
+        assert!(outcome.skills.iter().any(|s| s == "compagnon:apply"));
+        assert!(outcome.skills.iter().any(|s| s == "compagnon:configure"));
 
         // The config.yaml exists and carries the MCP tool + the detected
         // context.
         let cfg =
-            h.fs.read("/p/_compagnon/config.yaml")
+            h.fs.read("/p/.compagnon/config.yaml")
                 .expect("config.yaml written");
         assert!(
             cfg.contains("mcp__claude_ai_Atlassian_Rovo__getJiraIssue"),
@@ -2588,7 +2752,7 @@ edition = "2024"
         init(&h.ctx(), ".", false, &opts).unwrap();
 
         let cfg =
-            h.fs.read("/p/_compagnon/config.yaml")
+            h.fs.read("/p/.compagnon/config.yaml")
                 .expect("config.yaml written");
         assert!(
             cfg.contains("# detected from LANG=fr_FR.UTF-8\nlanguage: fr\n"),
@@ -2610,7 +2774,7 @@ edition = "2024"
         init(&h.ctx(), ".", false, &opts).unwrap();
 
         let cfg =
-            h.fs.read("/p/_compagnon/config.yaml")
+            h.fs.read("/p/.compagnon/config.yaml")
                 .expect("config.yaml written");
         assert!(cfg.contains("language: de\n"), "{cfg}");
         assert!(!cfg.contains("language: fr"), "{cfg}");
@@ -2623,7 +2787,7 @@ edition = "2024"
         let h = Harness::new();
         let outcome = init(&h.ctx(), ".", false, &test_init_opts()).unwrap();
         assert_eq!(outcome.skills.len(), 8);
-        let cfg = h.fs.read("/p/_compagnon/config.yaml").unwrap();
+        let cfg = h.fs.read("/p/.compagnon/config.yaml").unwrap();
         assert!(cfg.contains("schema: spec-driven"));
         assert!(cfg.contains("- propose"));
         assert!(!cfg.contains("mcp:"), "no mcp: without detection: {cfg}");
@@ -2647,7 +2811,7 @@ edition = "2024"
         let created = new_change(&h.ctx(), "add-auth", None, Some("Add auth".into())).unwrap();
         assert_eq!(created.schema_name, "spec-driven");
         assert!(
-            h.fs.read("/p/_compagnon/changes/add-auth/change.yaml")
+            h.fs.read("/p/.compagnon/changes/add-auth/change.yaml")
                 .is_some_and(|c| c.contains("created: 2026-09-08"))
         );
 
@@ -2676,7 +2840,7 @@ edition = "2024"
     #[test]
     fn new_change_refuses_the_reserved_name_archive() {
         let h = Harness::new().with(
-            "/p/_compagnon/changes/archive/2026-09-01-old/proposal.md",
+            "/p/.compagnon/changes/archive/2026-09-01-old/proposal.md",
             "# Proposal",
         );
         init(&h.ctx(), ".", false, &test_init_opts()).unwrap();
@@ -2688,11 +2852,11 @@ edition = "2024"
     }
 
     /// A project with a `spec-driven` change `add-auth` and `config` as
-    /// its `_compagnon/config.yaml`.
+    /// its `.compagnon/config.yaml`.
     fn roles_project(config: &str, change_yaml: &str) -> Harness {
         Harness::new()
-            .with("/p/_compagnon/config.yaml", config)
-            .with("/p/_compagnon/changes/add-auth/change.yaml", change_yaml)
+            .with("/p/.compagnon/config.yaml", config)
+            .with("/p/.compagnon/changes/add-auth/change.yaml", change_yaml)
     }
 
     fn roles_json(h: &Harness, at: Option<&str>, change: Option<&str>) -> serde_json::Value {
@@ -2703,7 +2867,7 @@ edition = "2024"
     #[test]
     fn roles_list_the_roles_disabled_at_the_step() {
         let h = roles_project("roles:\n  newcomer: never\n", "schema: spec-driven\n").with(
-            "/p/_compagnon/changes/add-auth/proposal.md",
+            "/p/.compagnon/changes/add-auth/proposal.md",
             "# Proposal: Auth\n\n## Why\n\nx\n\n## Domains\n\n- [x] security\n",
         );
         let json = roles_json(&h, Some("code.review"), Some("add-auth"));
@@ -2856,7 +3020,7 @@ edition = "2024"
     /// `roles_project` with a proposal for `add-auth` holding `domains`.
     fn roles_project_with_domains(config: &str, change_yaml: &str, domains: &str) -> Harness {
         roles_project(config, change_yaml).with(
-            "/p/_compagnon/changes/add-auth/proposal.md",
+            "/p/.compagnon/changes/add-auth/proposal.md",
             &format!("# Proposal: Auth\n\n## Domains\n\n{domains}\n"),
         )
     }
@@ -3210,7 +3374,7 @@ edition = "2024"
         }
         let json = roles_change_json(&h, Some("plan.challenge"), false);
         let files = json["review"]["material"]["files"].as_array().unwrap();
-        assert_eq!(files[0]["path"], "_compagnon/changes/add-auth/proposal.md");
+        assert_eq!(files[0]["path"], ".compagnon/changes/add-auth/proposal.md");
         assert_eq!(files.len(), 1, "change.yaml is not material: {files:?}");
     }
 
@@ -3362,7 +3526,7 @@ edition = "2024"
         let found = suggested_findings(&report);
         assert_eq!(found.len(), 1, "{found:?}");
         let (path, line, message) = &found[0];
-        assert_eq!(path, "_compagnon/changes/add-auth/proposal.md");
+        assert_eq!(path, ".compagnon/changes/add-auth/proposal.md");
         assert_eq!(*line, 5, "the line of `- [ ] security`");
         for needle in ["`security`", "**/auth/**", "src/auth/session.rs"] {
             assert!(message.contains(needle), "{needle}: {message}");
@@ -3447,7 +3611,7 @@ edition = "2024"
     #[test]
     fn status_refuses_the_archive_folder_as_a_change() {
         let h = Harness::new().with(
-            "/p/_compagnon/changes/archive/2026-09-01-old/proposal.md",
+            "/p/.compagnon/changes/archive/2026-09-01-old/proposal.md",
             "# Proposal",
         );
         init(&h.ctx(), ".", false, &test_init_opts()).unwrap();
@@ -3459,7 +3623,7 @@ edition = "2024"
     #[test]
     fn status_infers_the_single_change_despite_the_archive() {
         let h = Harness::new().with(
-            "/p/_compagnon/changes/archive/2026-09-01-old/proposal.md",
+            "/p/.compagnon/changes/archive/2026-09-01-old/proposal.md",
             "# Proposal",
         );
         project_with_change(&h);
@@ -3471,7 +3635,7 @@ edition = "2024"
     fn configured_language_reads_the_project_configuration() {
         let h = Harness::new();
         init(&h.ctx(), ".", false, &test_init_opts()).unwrap();
-        write_helper(&h, "/p/_compagnon/config.yaml", "language: fr\n");
+        write_helper(&h, "/p/.compagnon/config.yaml", "language: fr\n");
         assert_eq!(configured_language(&h.ctx()), "fr");
     }
 
@@ -3486,7 +3650,7 @@ edition = "2024"
         let h = Harness::new();
         init(&h.ctx(), ".", false, &test_init_opts()).unwrap();
         new_change(&h.ctx(), "add-auth", None, Some("First goal".into())).unwrap();
-        let metadata = "/p/_compagnon/changes/add-auth/change.yaml";
+        let metadata = "/p/.compagnon/changes/add-auth/change.yaml";
         let before = h.fs.read(metadata);
         let err = new_change(&h.ctx(), "add-auth", None, Some("Other".into())).unwrap_err();
         assert_eq!(err.code, "change_exists");
@@ -3500,7 +3664,7 @@ edition = "2024"
         let err = new_change(&h.ctx(), "add-auth", Some("imaginary"), None).unwrap_err();
         assert_eq!(err.code, "schema_not_found");
         assert!(
-            h.fs.read("/p/_compagnon/changes/add-auth/change.yaml")
+            h.fs.read("/p/.compagnon/changes/add-auth/change.yaml")
                 .is_none(),
             "no folder may be left behind after a failure"
         );
@@ -3529,7 +3693,7 @@ edition = "2024"
 
     #[test]
     fn lists_the_changes_and_the_specs() {
-        let h = Harness::new().with("/p/_compagnon/specs/user-auth/spec.md", "# spec");
+        let h = Harness::new().with("/p/.compagnon/specs/user-auth/spec.md", "# spec");
         init(&h.ctx(), ".", false, &test_init_opts()).unwrap();
         new_change(&h.ctx(), "add-auth", None, None).unwrap();
 
@@ -3570,7 +3734,7 @@ edition = "2024"
         new_change(&h.ctx(), "add-auth", None, None).unwrap();
         write_helper(
             &h,
-            "/p/_compagnon/changes/add-auth/specs/user-auth/spec.md",
+            "/p/.compagnon/changes/add-auth/specs/user-auth/spec.md",
             "## Purpose\n\nAuth.\n\n## ADDED Requirements\n\n### Requirement: Login\nThe system SHALL emit a token.\n\n#### Scenario: OK\n- **WHEN** login\n- **THEN** token\n",
         );
         let outcome = sync(&h.ctx(), None).unwrap();
@@ -3585,7 +3749,7 @@ edition = "2024"
         new_change(&h.ctx(), "buggy", None, None).unwrap();
         write_helper(
             &h,
-            "/p/_compagnon/changes/buggy/specs/x/spec.md",
+            "/p/.compagnon/changes/buggy/specs/x/spec.md",
             // Duplicate → validate reports it.
             "## Purpose\n\nx.\n\n## ADDED Requirements\n\n### Requirement: A\nThe system SHALL a.\n\n#### Scenario: S\n- **WHEN** a\n- **THEN** b\n\n### Requirement: A\nThe system SHALL a.\n\n#### Scenario: T\n- **WHEN** c\n- **THEN** d\n",
         );
@@ -3598,7 +3762,7 @@ edition = "2024"
         );
         // The change has not moved.
         assert!(
-            h.fs.read("/p/_compagnon/changes/buggy/change.yaml")
+            h.fs.read("/p/.compagnon/changes/buggy/change.yaml")
                 .is_some()
         );
     }
@@ -3615,7 +3779,7 @@ edition = "2024"
         new_change(&h.ctx(), "add-auth", None, None).unwrap();
         write_helper(
             &h,
-            "/p/_compagnon/changes/add-auth/specs/user-auth/spec.md",
+            "/p/.compagnon/changes/add-auth/specs/user-auth/spec.md",
             DELTA,
         );
         write_helper(
@@ -3624,7 +3788,7 @@ edition = "2024"
             "fn login() {\n    let token = random();\n}\n",
         );
         if !review.is_empty() {
-            write_helper(&h, "/p/_compagnon/changes/add-auth/review.md", review);
+            write_helper(&h, "/p/.compagnon/changes/add-auth/review.md", review);
         }
         h
     }
@@ -3645,7 +3809,7 @@ edition = "2024"
         assert_eq!(outcome.exit_code(), 0);
         let json = serde_json::to_value(crate::contract::ReviewV1::from(&outcome)).unwrap();
         assert_eq!(json["changeName"], "add-auth");
-        assert_eq!(json["path"], "_compagnon/changes/add-auth/review.md");
+        assert_eq!(json["path"], ".compagnon/changes/add-auth/review.md");
         assert_eq!(json["exists"], true);
         let finding = &json["findings"][0];
         assert_eq!(finding["id"], "R-newcomer-1");
@@ -3753,7 +3917,7 @@ edition = "2024"
         let h = reviewed_change(review);
         write_helper(
             &h,
-            "/p/_compagnon/changes/add-auth/corrections.md",
+            "/p/.compagnon/changes/add-auth/corrections.md",
             corrections,
         );
         h
@@ -3816,7 +3980,7 @@ edition = "2024"
         assert_eq!(json["issues"], serde_json::json!([]));
         let issue = &json["correctionsIssues"][0];
         assert_eq!(issue["code"], "corrections_invalid");
-        assert_eq!(issue["path"], "_compagnon/changes/add-auth/corrections.md");
+        assert_eq!(issue["path"], ".compagnon/changes/add-auth/corrections.md");
         assert_eq!(issue["line"], 5);
         let text = crate::render::review(&outcome);
         assert!(!text.contains("Issues in the record"), "{text}");
@@ -3854,7 +4018,7 @@ edition = "2024"
         assert_eq!(err.code, "review_blocked");
         assert!(err.message.contains("R-newcomer-1"), "{}", err.message);
         assert!(
-            h.fs.read("/p/_compagnon/changes/add-auth/change.yaml")
+            h.fs.read("/p/.compagnon/changes/add-auth/change.yaml")
                 .is_some()
         );
         // Fixed, then verified: the change goes.
@@ -3877,7 +4041,7 @@ edition = "2024"
         // A well-formed delta under the change.
         write_helper(
             &h,
-            "/p/_compagnon/changes/add-auth/specs/user-auth/spec.md",
+            "/p/.compagnon/changes/add-auth/specs/user-auth/spec.md",
             "## Purpose\n\nUser authentication.\n\n## ADDED Requirements\n\n### Requirement: Login\nThe system SHALL emit a token.\n\n#### Scenario: OK\n- **WHEN** login\n- **THEN** token\n",
         );
 
@@ -3900,7 +4064,7 @@ edition = "2024"
         // malformed (parser rule): both findings must surface.
         write_helper(
             &h,
-            "/p/_compagnon/changes/buggy/specs/x/spec.md",
+            "/p/.compagnon/changes/buggy/specs/x/spec.md",
             "## Purpose\n\nCapability for testing the rules.\n\n## ADDED Requirements\n\n### Requirement: X\nThe system does x.\n\n### Scenario: Malformed\n- **WHEN** a\n- **THEN** b\n",
         );
 
@@ -3967,8 +4131,8 @@ edition = "2024"
     /// name ends with `spec.md`.
     fn project_with_a_stray_spec_file() -> Harness {
         let h = Harness::new()
-            .with("/p/_compagnon/specs/user-auth/spec.md", VALID_MAIN_SPEC)
-            .with("/p/_compagnon/specs/notes/myspec.md", "# Notes\n");
+            .with("/p/.compagnon/specs/user-auth/spec.md", VALID_MAIN_SPEC)
+            .with("/p/.compagnon/specs/notes/myspec.md", "# Notes\n");
         init(&h.ctx(), ".", false, &test_init_opts()).unwrap();
         h
     }
@@ -4018,7 +4182,7 @@ edition = "2024"
     #[test]
     fn a_broken_custom_schema_is_reported_without_hiding_the_others() {
         let h = Harness::new().with(
-            "/p/_compagnon/schemas/broken/schema.yaml",
+            "/p/.compagnon/schemas/broken/schema.yaml",
             "name: broken\nartifacts:\n  - id: a\n    generates: a.md\n    requires: [ghost]\napply:\n  requires: [a]\n  tracks: a.md\n",
         );
         init(&h.ctx(), ".", false, &test_init_opts()).unwrap();
@@ -4050,7 +4214,7 @@ edition = "2024"
         // The seal file exists and references 0001.
         use compagnon_engine::FileSystem;
         let seal_content =
-            h.fs.read_to_string(std::path::Path::new("/p/_compagnon/decisions/seal.yaml"))
+            h.fs.read_to_string(std::path::Path::new("/p/.compagnon/decisions/seal.yaml"))
                 .unwrap();
         assert!(seal_content.contains("0001"));
     }
@@ -4067,7 +4231,7 @@ edition = "2024"
         use compagnon_engine::FileSystem;
         assert!(
             !h.fs
-                .exists(std::path::Path::new("/p/_compagnon/decisions/seal.yaml"))
+                .exists(std::path::Path::new("/p/.compagnon/decisions/seal.yaml"))
         );
     }
 
@@ -4091,7 +4255,7 @@ edition = "2024"
 
         // Corrupt the ADR's body after sealing.
         use compagnon_engine::FileSystem;
-        let adr_path = std::path::Path::new("/p/_compagnon/decisions/0001-a-first-choice.md");
+        let adr_path = std::path::Path::new("/p/.compagnon/decisions/0001-a-first-choice.md");
         let source = h.fs.read_to_string(adr_path).unwrap();
         let modified = source.replace("## Context", "## Context MODIFIED IN PLACE");
         assert_ne!(modified, source, "the substitution must change the body");
@@ -4108,7 +4272,7 @@ edition = "2024"
         decision_new(&h.ctx(), "A first choice", "accepted").unwrap();
 
         use compagnon_engine::FileSystem;
-        let adr_path = std::path::Path::new("/p/_compagnon/decisions/0001-a-first-choice.md");
+        let adr_path = std::path::Path::new("/p/.compagnon/decisions/0001-a-first-choice.md");
         let source = h.fs.read_to_string(adr_path).unwrap();
         let modified = source.replace("## Context", "## Context MODIFIED IN PLACE");
         assert_ne!(modified, source, "the substitution must change the body");
@@ -4123,7 +4287,7 @@ edition = "2024"
 
     fn seal_yaml(h: &Harness) -> Option<String> {
         use compagnon_engine::FileSystem;
-        h.fs.read_to_string(std::path::Path::new("/p/_compagnon/decisions/seal.yaml"))
+        h.fs.read_to_string(std::path::Path::new("/p/.compagnon/decisions/seal.yaml"))
             .ok()
     }
 
@@ -4132,7 +4296,7 @@ edition = "2024"
     fn written_proposed_decision(h: &Harness) -> std::path::PathBuf {
         use compagnon_engine::FileSystem;
         let created = decision_new(&h.ctx(), "A first choice", "proposed").unwrap();
-        let path = std::path::PathBuf::from("/p/_compagnon/decisions/0001-a-first-choice.md");
+        let path = std::path::PathBuf::from("/p/.compagnon/decisions/0001-a-first-choice.md");
         assert_eq!(created.path, path);
         let source = h.fs.read_to_string(&path).unwrap();
         let written = source.replace("## Context", "## Context\n\nThe real context.");
@@ -4205,9 +4369,9 @@ edition = "2024"
     #[test]
     fn decision_accept_refuses_an_inherited_decision() {
         let h = Harness::new()
-            .with("/p/_compagnon/config.yaml", "inherits:\n  - path: ~/shared\n")
+            .with("/p/.compagnon/config.yaml", "inherits:\n  - path: ~/shared\n")
             .with(
-                "/home/shared/_compagnon/decisions/0100.md",
+                "/home/shared/.compagnon/decisions/0100.md",
                 "---\nid: \"0100\"\ntitle: Shared\nstatus: proposed\ndate: 2026-09-08\n---\n\n## Context\n\nx\n",
             );
         init(&h.ctx(), ".", false, &test_init_opts()).unwrap();
@@ -4253,10 +4417,10 @@ edition = "2024"
     #[test]
     fn inherited_adr_unknown_field_is_not_reported() {
         let h = Harness::new()
-            .with("/p/_compagnon/config.yaml", "inherits:\n  - path: ~/shared\n")
-            .with("/home/shared/_compagnon/config.yaml", "context: shared\n")
+            .with("/p/.compagnon/config.yaml", "inherits:\n  - path: ~/shared\n")
+            .with("/home/shared/.compagnon/config.yaml", "context: shared\n")
             .with(
-                "/home/shared/_compagnon/decisions/0100.md",
+                "/home/shared/.compagnon/decisions/0100.md",
                 "---\nid: \"0100\"\ntitle: Shared\nstatus: accepted\ndate: 2026-09-08\nreview_by: 2027-01-01\n---\n\n## Context\n\nx\n",
             );
         init(&h.ctx(), ".", false, &test_init_opts()).unwrap();
@@ -4327,7 +4491,7 @@ edition = "2024"
     fn validate_refuses_a_newer_seal_file() {
         let h = Harness::new();
         init(&h.ctx(), ".", false, &test_init_opts()).unwrap();
-        write_helper(&h, "/p/_compagnon/decisions/seal.yaml", NEWER_SEAL);
+        write_helper(&h, "/p/.compagnon/decisions/seal.yaml", NEWER_SEAL);
         let err = validate(&h.ctx(), ValidateArgs::All).unwrap_err();
         assert_eq!(err.code, "seal_version_unsupported");
         for word in ["version 2", "version 1", "compagnon self-update"] {
@@ -4342,7 +4506,7 @@ edition = "2024"
         init(&h.ctx(), ".", false, &test_init_opts()).unwrap();
         with_config(&h, "compagnon_version: \">=0.0.1\"\n");
         let path = written_proposed_decision(&h);
-        write_helper(&h, "/p/_compagnon/decisions/seal.yaml", NEWER_SEAL);
+        write_helper(&h, "/p/.compagnon/decisions/seal.yaml", NEWER_SEAL);
         let before = h.fs.read_to_string(&path).unwrap();
         let err = decision_accept(&h.ctx(), "0001").unwrap_err();
         assert_eq!(err.code, "seal_version_unsupported");
@@ -4356,7 +4520,7 @@ edition = "2024"
         let h = Harness::new();
         init(&h.ctx(), ".", false, &test_init_opts()).unwrap();
         decision_new(&h.ctx(), "A choice", "accepted").unwrap();
-        write_helper(&h, "/p/_compagnon/decisions/seal.yaml", NEWER_SEAL);
+        write_helper(&h, "/p/.compagnon/decisions/seal.yaml", NEWER_SEAL);
         let before = h.fs.paths();
 
         let err = decision_seal(&h.ctx(), "0001", false).unwrap_err();
@@ -4377,7 +4541,7 @@ edition = "2024"
         init(&h.ctx(), ".", false, &test_init_opts()).unwrap();
         let path = written_proposed_decision(&h);
         let seal = "version: 1\nseals:\n  - id: \"0009\"\n    bodySha256: sha256:00\n    sealedAt: 2026-09-08\n    sealedBy: ci\n";
-        write_helper(&h, "/p/_compagnon/decisions/seal.yaml", seal);
+        write_helper(&h, "/p/.compagnon/decisions/seal.yaml", seal);
         let before = h.fs.read_to_string(&path).unwrap();
         let err = decision_accept(&h.ctx(), "0001").unwrap_err();
         assert_eq!(err.code, "seal_invalid", "{}", err.message);
@@ -4400,7 +4564,7 @@ edition = "2024"
         init(&h.ctx(), ".", false, &test_init_opts()).unwrap();
         let path = written_proposed_decision(&h);
         let adr_before = h.fs.read_to_string(&path).unwrap();
-        write_helper(&h, "/p/_compagnon/decisions/seal.yaml", "not: [a, seal");
+        write_helper(&h, "/p/.compagnon/decisions/seal.yaml", "not: [a, seal");
 
         let err = decision_accept(&h.ctx(), "0001").unwrap_err();
 
@@ -4433,7 +4597,7 @@ edition = "2024"
         let h = Harness::new();
         init(&h.ctx(), ".", false, &test_init_opts()).unwrap();
         decision_new(&h.ctx(), "Old choice", "accepted").unwrap();
-        let old_before = read(&h, "/p/_compagnon/decisions/0001-old-choice.md");
+        let old_before = read(&h, "/p/.compagnon/decisions/0001-old-choice.md");
         let seal_before = seal_yaml(&h);
 
         let outcome = decision_supersede(&h.ctx(), "0001", "New choice").unwrap();
@@ -4444,7 +4608,7 @@ edition = "2024"
         assert!(!outcome.new_decision.in_effect);
         assert_eq!(outcome.old_qualified_id, "project/0001");
         assert_eq!(
-            read(&h, "/p/_compagnon/decisions/0001-old-choice.md"),
+            read(&h, "/p/.compagnon/decisions/0001-old-choice.md"),
             old_before,
             "the old decision is not modified"
         );
@@ -4469,7 +4633,7 @@ edition = "2024"
         use compagnon_engine::FileSystem;
         assert!(
             !h.fs
-                .exists(std::path::Path::new("/p/_compagnon/decisions/0002-x.md"))
+                .exists(std::path::Path::new("/p/.compagnon/decisions/0002-x.md"))
         );
     }
 
@@ -4481,7 +4645,7 @@ edition = "2024"
         let h = Harness::new();
         init(&h.ctx(), ".", false, &test_init_opts()).unwrap();
         decision_new(&h.ctx(), "Old choice", "accepted").unwrap();
-        let old_path = "/p/_compagnon/decisions/0001-old-choice.md";
+        let old_path = "/p/.compagnon/decisions/0001-old-choice.md";
         let old_before = read(&h, old_path);
         let old_seal =
             compagnon_engine::decisions_actions::read_seal_file(&h.fs, &Layout::new("/p"), None)
@@ -4494,7 +4658,7 @@ edition = "2024"
         assert!(decision_seal_findings(&h).is_empty());
 
         // The user writes the new decision's body — no seal to trip over.
-        let new_path = std::path::Path::new("/p/_compagnon/decisions/0002-new-choice.md");
+        let new_path = std::path::Path::new("/p/.compagnon/decisions/0002-new-choice.md");
         let source = h.fs.read_to_string(new_path).unwrap();
         h.fs.write(
             new_path,
@@ -4546,7 +4710,7 @@ edition = "2024"
         decision_supersede(&h.ctx(), "0001", "First successor").unwrap();
         decision_supersede(&h.ctx(), "0001", "Second successor").unwrap();
         decision_accept(&h.ctx(), "0002").unwrap();
-        let second = "/p/_compagnon/decisions/0003-second-successor.md";
+        let second = "/p/.compagnon/decisions/0003-second-successor.md";
         let second_before = read(&h, second);
         let seal_before = seal_yaml(&h);
 
@@ -4582,7 +4746,7 @@ The rationale for the choice.
         // A design.md with a decision block.
         use compagnon_engine::FileSystem;
         h.fs.write(
-            std::path::Path::new("/p/_compagnon/changes/add-auth/design.md"),
+            std::path::Path::new("/p/.compagnon/changes/add-auth/design.md"),
             DESIGN_WITH_BLOCK,
         )
         .unwrap();
@@ -4596,12 +4760,12 @@ The rationale for the choice.
 
         // The ADR exists.
         assert!(h.fs.exists(std::path::Path::new(
-            "/p/_compagnon/decisions/0001-use-jwt.md"
+            "/p/.compagnon/decisions/0001-use-jwt.md"
         )));
         // The design was rewritten with the reference.
         let design =
             h.fs.read_to_string(std::path::Path::new(
-                "/p/_compagnon/changes/add-auth/design.md",
+                "/p/.compagnon/changes/add-auth/design.md",
             ))
             .unwrap();
         assert!(design.contains("### Decision: Use JWT\n\n> Promoted to ADR **0001**"));
@@ -4617,13 +4781,13 @@ The rationale for the choice.
         init(&h.ctx(), ".", false, &test_init_opts()).unwrap();
         new_change(&h.ctx(), "add-auth", None, None).unwrap();
         h.fs.write(
-            std::path::Path::new("/p/_compagnon/changes/add-auth/design.md"),
+            std::path::Path::new("/p/.compagnon/changes/add-auth/design.md"),
             DESIGN_WITH_BLOCK,
         )
         .unwrap();
         decision_promote(&h.ctx(), "add-auth", "Use JWT").unwrap();
 
-        let adr = std::path::Path::new("/p/_compagnon/decisions/0001-use-jwt.md");
+        let adr = std::path::Path::new("/p/.compagnon/decisions/0001-use-jwt.md");
         let source = h.fs.read_to_string(adr).unwrap();
         let reworked = source.replace(
             "## Consequences\n",
@@ -4668,7 +4832,7 @@ The rationale for the choice.
         new_change(&h.ctx(), "add-auth", None, None).unwrap();
         use compagnon_engine::FileSystem;
         h.fs.write(
-            std::path::Path::new("/p/_compagnon/changes/add-auth/design.md"),
+            std::path::Path::new("/p/.compagnon/changes/add-auth/design.md"),
             DESIGN_WITH_BLOCK,
         )
         .unwrap();
@@ -4681,7 +4845,7 @@ The rationale for the choice.
         // Simulate an archived change by creating the folder directly under
         // `archive/<date>-<name>/`.
         let h = Harness::new().with(
-            "/p/_compagnon/changes/archive/2026-09-01-old/design.md",
+            "/p/.compagnon/changes/archive/2026-09-01-old/design.md",
             DESIGN_WITH_BLOCK,
         );
         init(&h.ctx(), ".", false, &test_init_opts()).unwrap();
@@ -4701,11 +4865,11 @@ The rationale for the choice.
     fn decision_deviate_creates_a_proposed_adr_without_seal() {
         let h = Harness::new()
             .with(
-                "/p/_compagnon/config.yaml",
+                "/p/.compagnon/config.yaml",
                 "inherits:\n  - path: ~/shared\n",
             )
             .with(
-                "/home/shared/_compagnon/decisions/0100.md",
+                "/home/shared/.compagnon/decisions/0100.md",
                 &inherited_adr("0100"),
             );
         init(&h.ctx(), ".", false, &test_init_opts()).unwrap();
@@ -4725,11 +4889,11 @@ The rationale for the choice.
     fn decision_deviate_has_no_effect_until_accepted() {
         let h = Harness::new()
             .with(
-                "/p/_compagnon/config.yaml",
+                "/p/.compagnon/config.yaml",
                 "inherits:\n  - path: ~/shared\n",
             )
             .with(
-                "/home/shared/_compagnon/decisions/0100.md",
+                "/home/shared/.compagnon/decisions/0100.md",
                 &inherited_adr("0100"),
             );
         init(&h.ctx(), ".", false, &test_init_opts()).unwrap();
@@ -4782,11 +4946,11 @@ The rationale for the choice.
     fn decision_list_exposes_deviated_by_on_the_inherited_one() {
         let h = Harness::new()
             .with(
-                "/p/_compagnon/config.yaml",
+                "/p/.compagnon/config.yaml",
                 "inherits:\n  - path: ~/shared\n",
             )
             .with(
-                "/home/shared/_compagnon/decisions/0100.md",
+                "/home/shared/.compagnon/decisions/0100.md",
                 &inherited_adr("0100"),
             );
         init(&h.ctx(), ".", false, &test_init_opts()).unwrap();
@@ -4824,13 +4988,13 @@ The rationale for the choice.
         // (simple proposal).
         use compagnon_engine::FileSystem;
         h.fs.write(
-            std::path::Path::new("/p/_compagnon/changes/add-auth/proposal.md"),
+            std::path::Path::new("/p/.compagnon/changes/add-auth/proposal.md"),
             "# Proposal\n\n## Why\n\nT\n\n## What Changes\n\n- x\n\n## Domains\n\nNone\n\n## Release note\n\nNone\n",
         )
         .unwrap();
         h.fs
             .write(
-                std::path::Path::new("/p/_compagnon/changes/add-auth/specs/x/spec.md"),
+                std::path::Path::new("/p/.compagnon/changes/add-auth/specs/x/spec.md"),
                 "## Purpose\n\nx.\n\n## ADDED Requirements\n\n### Requirement: X\nThe system SHALL x.\n\n#### Scenario: S\n- **WHEN** a\n- **THEN** b\n",
             )
             .unwrap();
@@ -4845,7 +5009,7 @@ The rationale for the choice.
         // warning. It is the typical case where `--strict` flips the CLI's
         // exit code.
         let h = Harness::new().with(
-            "/p/_compagnon/decisions/0001.md",
+            "/p/.compagnon/decisions/0001.md",
             "---\nid: \"0001\"\ntitle: T\nstatus: accepted\ndate: 2026-09-08\n---\n\n## Context\n\nx\n",
         );
         init(&h.ctx(), ".", false, &test_init_opts()).unwrap();
@@ -4862,7 +5026,7 @@ The rationale for the choice.
         decision_new(&h.ctx(), "A first choice", "accepted").unwrap();
         // Corrupt the ADR's body after sealing.
         use compagnon_engine::FileSystem;
-        let adr_path = std::path::Path::new("/p/_compagnon/decisions/0001-a-first-choice.md");
+        let adr_path = std::path::Path::new("/p/.compagnon/decisions/0001-a-first-choice.md");
         let source = h.fs.read_to_string(adr_path).unwrap();
         let modified = source.replace("## Context", "## Context ALTERED");
         h.fs.write(adr_path, &modified).unwrap();
@@ -4907,7 +5071,7 @@ The rationale for the choice.
     fn init_writes_inherits_and_pins_git_sources() {
         let h = Harness::new()
             .with(
-                "/home/shared/_compagnon/config.yaml",
+                "/home/shared/.compagnon/config.yaml",
                 "context: |\n  Shared\n",
             )
             .with_runner(reachable_git());
@@ -4923,14 +5087,14 @@ The rationale for the choice.
         )
         .unwrap();
 
-        let config = h.fs.read("/p/_compagnon/config.yaml").unwrap();
+        let config = h.fs.read("/p/.compagnon/config.yaml").unwrap();
         assert!(
             config.contains(
                 "# set with compagnon init --inherit\ninherits:\n  - git: git@github.com:acme/conventions.git\n    ref: v2\n  - path: ~/shared\n  - path: /home/shared\n"
             ),
             "{config}"
         );
-        let lock = h.fs.read("/p/_compagnon/compagnon.lock").unwrap();
+        let lock = h.fs.read("/p/.compagnon/compagnon.lock").unwrap();
         assert!(lock.contains("commit = \"9f2c1ab7d00d\""), "{lock}");
         assert!(lock.contains("ref = \"v2\""), "{lock}");
         assert!(matches!(
@@ -4961,10 +5125,10 @@ The rationale for the choice.
     fn init_keeps_an_existing_config_and_warns_inherit_not_written() {
         let original = "schema: spec-driven\n";
         let h = Harness::new()
-            .with("/p/_compagnon/config.yaml", original)
-            .with("/home/shared/_compagnon/config.yaml", "");
+            .with("/p/.compagnon/config.yaml", original)
+            .with("/home/shared/.compagnon/config.yaml", "");
         let outcome = init(&h.ctx(), ".", false, &opts_with(&["/home/shared"])).unwrap();
-        assert_eq!(h.fs.read("/p/_compagnon/config.yaml").unwrap(), original);
+        assert_eq!(h.fs.read("/p/.compagnon/config.yaml").unwrap(), original);
         let warning = outcome
             .warnings
             .iter()
@@ -4995,13 +5159,13 @@ The rationale for the choice.
         )
         .unwrap();
         assert!(
-            h.fs.read("/p/_compagnon/config.yaml")
+            h.fs.read("/p/.compagnon/config.yaml")
                 .unwrap()
                 .contains("git: https://unreachable.example/acme/c.git")
         );
-        assert!(h.fs.read("/p/_compagnon/compagnon.lock").is_none());
+        assert!(h.fs.read("/p/.compagnon/compagnon.lock").is_none());
         assert!(
-            h.fs.read("/p/.claude/skills/compagnon-propose/SKILL.md")
+            h.fs.read("/p/.claude/commands/compagnon/propose.md")
                 .is_some()
         );
         assert!(
@@ -5030,7 +5194,7 @@ The rationale for the choice.
             assert_eq!(action_of(&outcome, step), StepAction::Created, "{step:?}");
         }
         let claude = h.fs.read("/p/CLAUDE.md").unwrap();
-        assert!(claude.contains("/compagnon-propose") && claude.contains("/compagnon-apply"));
+        assert!(claude.contains("/compagnon:propose") && claude.contains("/compagnon:apply"));
         let workflow = h.fs.read("/p/.github/workflows/compagnon.yml").unwrap();
         assert!(workflow.contains("COMPAGNON_VERSION=0.1.0"));
         assert!(workflow.contains("compagnon validate --strict"));
@@ -5114,7 +5278,7 @@ The rationale for the choice.
             managed::render_section("old compagnon text")
         );
         let h = Harness::new()
-            .with("/p/_compagnon/config.yaml", "schema: spec-driven\n")
+            .with("/p/.compagnon/config.yaml", "schema: spec-driven\n")
             .with("/p/CLAUDE.md", &stale)
             .with("/p/.github/dependabot.yml", "version: 2\n");
         let outcome = update(&h.ctx(), false).unwrap();
@@ -5159,6 +5323,7 @@ The rationale for the choice.
         assert_eq!(check(&outcome, "decisions").status, CheckStatus::Warning);
         assert_eq!(check(&outcome, "ci").status, CheckStatus::Missing);
         for id in [
+            "planning_root",
             "config.language",
             "config.roles",
             "skills",
@@ -5173,12 +5338,30 @@ The rationale for the choice.
     }
 
     #[test]
+    fn doctor_gives_the_generic_ci_fix_on_a_gitlab_remote() {
+        let h = Harness::new();
+        init(&h.ctx(), ".", false, &test_init_opts()).unwrap();
+        let h = h.with(
+            "/p/.git/config",
+            "[remote \"origin\"]\n\turl = https://gitlab.com/acme/app.git\n",
+        );
+        let outcome = doctor(&h.ctx()).unwrap();
+        let ci = check(&outcome, "ci");
+        assert_eq!(ci.status, CheckStatus::Missing);
+        assert_eq!(ci.code, "ci_validate_missing");
+        assert_eq!(
+            ci.fix.as_deref(),
+            Some("add `compagnon validate --strict` to your CI pipeline")
+        );
+    }
+
+    #[test]
     fn doctor_lists_an_expert_forced_by_the_project() {
         let h = Harness::new();
         init(&h.ctx(), ".", false, &test_init_opts()).unwrap();
-        let config = h.fs.read("/p/_compagnon/config.yaml").unwrap();
+        let config = h.fs.read("/p/.compagnon/config.yaml").unwrap();
         let h = h.with(
-            "/p/_compagnon/config.yaml",
+            "/p/.compagnon/config.yaml",
             &format!("{config}\nroles:\n  security: always\n  ops: never\n"),
         );
         let outcome = doctor(&h.ctx()).unwrap();
@@ -5197,9 +5380,9 @@ The rationale for the choice.
     fn doctor_lists_the_roles_in_effect() {
         let h = Harness::new();
         init(&h.ctx(), ".", false, &test_init_opts()).unwrap();
-        let config = h.fs.read("/p/_compagnon/config.yaml").unwrap();
+        let config = h.fs.read("/p/.compagnon/config.yaml").unwrap();
         let h = h.with(
-            "/p/_compagnon/config.yaml",
+            "/p/.compagnon/config.yaml",
             &format!("{config}\nroles:\n  newcomer: never\n"),
         );
         let outcome = doctor(&h.ctx()).unwrap();
@@ -5226,7 +5409,7 @@ The rationale for the choice.
         );
 
         let h = h.with(
-            "/p/_compagnon/config.yaml",
+            "/p/.compagnon/config.yaml",
             "language: en\nroles:\n  reviewer: never\n",
         );
         let outcome = doctor(&h.ctx()).unwrap();
@@ -5238,11 +5421,11 @@ The rationale for the choice.
     fn doctor_reports_outdated_skills_and_unpinned_sources() {
         let h = Harness::new()
             .with(
-                "/p/_compagnon/config.yaml",
+                "/p/.compagnon/config.yaml",
                 "language: en\nworkflows: [propose]\ninherits:\n  - git: https://example.com/c.git\n    ref: main\n",
             )
             .with(
-                "/p/.claude/skills/compagnon-propose/SKILL.md",
+                "/p/.claude/commands/compagnon/propose.md",
                 "---\nname: compagnon-propose\nmetadata:\n  version: \"0.0.1\"\n---\nbody\n",
             );
         let outcome = doctor(&h.ctx()).unwrap();
@@ -5251,9 +5434,35 @@ The rationale for the choice.
     }
 
     #[test]
+    fn doctor_reports_missing_commands_on_a_former_layout() {
+        // Former skill folders rendered by this very version do not count
+        // as installed: only the command files do.
+        let former = ClaudeCode::render_former(
+            workflows::find("propose").unwrap(),
+            "0.1.0",
+            &Default::default(),
+        );
+        let h = Harness::new()
+            .with(
+                "/p/.compagnon/config.yaml",
+                "language: en\nworkflows: [propose]\n",
+            )
+            .with("/p/.claude/skills/compagnon-propose/SKILL.md", &former);
+        let outcome = doctor(&h.ctx()).unwrap();
+        let skills = check(&outcome, "skills");
+        assert_eq!(skills.code, "skills_missing");
+        assert!(
+            skills.message.contains("/compagnon:propose"),
+            "{}",
+            skills.message
+        );
+        assert_eq!(skills.fix.as_deref(), Some("compagnon update"));
+    }
+
+    #[test]
     fn doctor_recognizes_cargo_run_validate_in_ci() {
         let h = Harness::new()
-            .with("/p/_compagnon/config.yaml", "language: en\n")
+            .with("/p/.compagnon/config.yaml", "language: en\n")
             .with(
                 "/p/.github/workflows/ci.yml",
                 "jobs:\n  d:\n    steps:\n      - run: cargo run --locked --quiet --bin compagnon -- validate --strict\n",
@@ -5288,7 +5497,14 @@ The rationale for the choice.
                 })
                 .collect();
         assert_eq!(before, after);
-        assert!(h.runner.calls().is_empty());
+        // Only local, read-only git queries.
+        for (program, args) in h.runner.calls() {
+            assert_eq!(program, "git");
+            assert!(
+                ["rev-parse", "check-ignore"].contains(&args[0].as_str()),
+                "{args:?}"
+            );
+        }
     }
 
     #[test]
@@ -5311,6 +5527,17 @@ The rationale for the choice.
             panic!("doctor must fail")
         };
         assert_eq!(err.code, "legacy_root");
+        assert!(err.message.contains("compagnon migrate"), "{}", err.message);
+    }
+
+    #[test]
+    fn doctor_in_a_project_on_a_former_root_fails_with_legacy_root() {
+        let h = Harness::new().with("/p/_compagnon/config.yaml", "schema: spec-driven\n");
+        let Err(err) = doctor(&h.ctx()) else {
+            panic!("doctor must fail")
+        };
+        assert_eq!(err.code, "legacy_root");
+        assert!(err.message.contains("_compagnon/"), "{}", err.message);
         assert!(err.message.contains("compagnon migrate"), "{}", err.message);
     }
 
@@ -5386,23 +5613,23 @@ The rationale for the choice.
         let h = former_project();
         let outcome = migrate(&h.ctx(), false).unwrap();
         assert!(!outcome.already_migrated);
-        let config = h.fs.read("/p/_compagnon/config.yaml").unwrap();
+        let config = h.fs.read("/p/.compagnon/config.yaml").unwrap();
         assert!(config.contains("compagnon_version: \">=0.1\""), "{config}");
         assert!(config.starts_with("# Ours.\n"), "{config}");
         assert!(!h.fs.exists(Path::new(&former_root(""))));
-        assert!(h.fs.read("/p/_compagnon/compagnon.lock").is_some());
+        assert!(h.fs.read("/p/.compagnon/compagnon.lock").is_some());
         assert!(
             !h.fs
-                .exists(Path::new(&format!("/p/_compagnon/{}", legacy::LOCK_FILE)))
+                .exists(Path::new(&format!("/p/.compagnon/{}", legacy::LOCK_FILE)))
         );
         assert!(
-            h.fs.read("/p/.claude/skills/compagnon-propose/SKILL.md")
-                .is_some_and(|s| s.contains("name: compagnon-propose"))
+            h.fs.read("/p/.claude/commands/compagnon/propose.md")
+                .is_some_and(|s| s.starts_with("---\ndescription: ") && !s.contains("\nname:"))
         );
         assert!(!h.fs.exists(Path::new(&former_skill_dir("propose"))));
         let claude_md = h.fs.read("/p/CLAUDE.md").unwrap();
         assert!(claude_md.starts_with("# Team notes\n"), "{claude_md}");
-        assert!(claude_md.contains("/compagnon-propose"), "{claude_md}");
+        assert!(claude_md.contains("/compagnon:propose"), "{claude_md}");
         assert!(!claude_md.contains(legacy::BEGIN_PREFIX), "{claude_md}");
     }
 
@@ -5452,8 +5679,300 @@ The rationale for the choice.
             outcome.kept
         );
         assert!(
-            h.fs.read("/p/.claude/skills/compagnon-apply/SKILL.md")
+            h.fs.read("/p/.claude/commands/compagnon/apply.md")
                 .is_some()
+        );
+    }
+
+    /// A project as Compagnon 0.7 left it: initialized on GitHub, then its
+    /// planning root and every text naming it put back on `_compagnon/`.
+    fn visible_root_project() -> Harness {
+        let h = Harness::new().with("/p/.github/workflows/.keep", "");
+        init(&h.ctx(), ".", false, &test_init_opts()).unwrap();
+        h.fs.rename(Path::new("/p/.compagnon"), Path::new("/p/_compagnon"))
+            .unwrap();
+        for path in h.fs.paths() {
+            // The skills are stale by their version stamp, which the
+            // running version refreshes anyway: only the managed sections
+            // are put back on the former name.
+            if path.starts_with("/p/_compagnon") || path.starts_with("/p/.claude") {
+                continue;
+            }
+            if let Some(text) = h.fs.read(&path)
+                && text.contains(".compagnon/")
+            {
+                h.fs.write(&path, &text.replace(".compagnon/", "_compagnon/"))
+                    .unwrap();
+            }
+        }
+        h
+    }
+
+    fn texts_naming(h: &Harness, needle: &str) -> Vec<PathBuf> {
+        h.fs.paths()
+            .into_iter()
+            .filter(|p| !p.starts_with("/p/.compagnon"))
+            .filter(|p| h.fs.read(p).is_some_and(|t| t.contains(needle)))
+            .collect()
+    }
+
+    #[test]
+    fn migrating_a_project_on_the_visible_root() {
+        let h = visible_root_project();
+        assert!(!texts_naming(&h, "_compagnon/").is_empty());
+        let outcome = migrate(&h.ctx(), false).unwrap();
+        assert!(!outcome.already_migrated);
+        assert!(h.fs.read("/p/.compagnon/config.yaml").is_some());
+        assert!(!h.fs.exists(Path::new("/p/_compagnon")));
+        assert_eq!(texts_naming(&h, "_compagnon/"), Vec::<PathBuf>::new());
+        assert!(
+            h.fs.read("/p/CLAUDE.md")
+                .is_some_and(|t| t.contains(".compagnon/"))
+        );
+        assert!(
+            outcome
+                .notices
+                .iter()
+                .any(|n| n.code == "update_everyone" && n.level == "info"),
+            "{:?}",
+            outcome.notices
+        );
+        let again = migrate(&h.ctx(), false).unwrap();
+        assert!(again.already_migrated, "{:?}", again.operations);
+    }
+
+    #[test]
+    fn migrate_retires_the_former_compagnon_skills() {
+        let h = visible_root_project();
+        write_helper(
+            &h,
+            &former_skill_path("propose").display().to_string(),
+            &former_rendering("propose"),
+        );
+
+        let outcome = migrate(&h.ctx(), false).unwrap();
+
+        assert!(!h.fs.exists(&former_dir_path("propose")));
+        assert!(h.fs.exists(&command_path("propose")));
+        let refreshed = outcome.refresh.as_ref().unwrap();
+        assert_eq!(refreshed.retired, [former_dir_path("propose")]);
+        let json = serde_json::to_value(crate::contract::MigrateV1::from(&outcome)).unwrap();
+        assert_eq!(
+            json["refreshed"]["retired"][0],
+            "/p/.claude/skills/compagnon-propose"
+        );
+    }
+
+    #[test]
+    fn migrate_keeps_a_hand_edited_former_compagnon_skill() {
+        let h = visible_root_project();
+        let edited = format!("{}\nOur own step.\n", former_rendering("apply"));
+        write_helper(
+            &h,
+            &former_skill_path("apply").display().to_string(),
+            &edited,
+        );
+
+        let outcome = migrate(&h.ctx(), false).unwrap();
+
+        assert_eq!(
+            h.fs.read(former_skill_path("apply")).as_deref(),
+            Some(edited.as_str())
+        );
+        assert!(h.fs.exists(&command_path("apply")));
+        assert!(
+            outcome.kept.iter().any(|k| k
+                == "kept .claude/skills/compagnon-apply/ (edited by hand or holds another file)"),
+            "{:?}",
+            outcome.kept
+        );
+        let json = serde_json::to_value(crate::contract::MigrateV1::from(&outcome)).unwrap();
+        assert!(
+            json["status"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|s| s["code"] == "former_skills_kept"),
+            "{json}"
+        );
+    }
+
+    #[test]
+    fn migrating_a_project_whose_gitignore_holds_a_dot_pattern_is_refused() {
+        let ignored = || compagnon_engine::ports::ProcessOutput {
+            stdout: b".gitignore:1:.*\t.compagnon/config.yaml\n".to_vec(),
+            stderr: Vec::new(),
+            exit_code: 0,
+        };
+        let git = || {
+            MockProcessRunner::new()
+                .with_response(
+                    "git",
+                    &["rev-parse"],
+                    compagnon_engine::ports::ProcessOutput {
+                        stdout: b"true\n".to_vec(),
+                        stderr: Vec::new(),
+                        exit_code: 0,
+                    },
+                )
+                .with_response("git", &["check-ignore"], ignored())
+        };
+        let h = visible_root_project().with_runner(git());
+        let before = h.fs.paths();
+        for dry_run in [true, false] {
+            let err = migrate(&h.ctx(), dry_run).expect_err("an ignored root");
+            assert_eq!(err.code, "planning_root_ignored");
+            for needle in ["`.*`", ".gitignore", "!.compagnon/"] {
+                assert!(err.message.contains(needle), "{needle}: {}", err.message);
+            }
+        }
+        assert_eq!(h.fs.paths(), before);
+        assert!(h.fs.exists(Path::new("/p/_compagnon")));
+    }
+
+    fn git_answering(check_ignore: compagnon_engine::ports::ProcessOutput) -> MockProcessRunner {
+        MockProcessRunner::new()
+            .with_response(
+                "git",
+                &["rev-parse"],
+                compagnon_engine::ports::ProcessOutput {
+                    stdout: b"true\n".to_vec(),
+                    stderr: Vec::new(),
+                    exit_code: 0,
+                },
+            )
+            .with_response("git", &["check-ignore"], check_ignore)
+    }
+
+    #[test]
+    fn a_negation_in_the_gitignore_unblocks_the_move() {
+        let kept = compagnon_engine::ports::ProcessOutput {
+            stdout: b".gitignore:3:!.compagnon/**\t.compagnon/config.yaml\n".to_vec(),
+            stderr: Vec::new(),
+            exit_code: 0,
+        };
+        let h = visible_root_project().with_runner(git_answering(kept));
+        migrate(&h.ctx(), false).expect("the move goes ahead");
+        assert!(h.fs.exists(Path::new("/p/.compagnon")));
+    }
+
+    #[test]
+    fn an_unanswered_git_is_said_and_the_move_goes_ahead() {
+        let broken = compagnon_engine::ports::ProcessOutput {
+            stdout: Vec::new(),
+            stderr: b"fatal: bad index".to_vec(),
+            exit_code: 128,
+        };
+        let h = visible_root_project().with_runner(git_answering(broken));
+        let outcome = migrate(&h.ctx(), false).unwrap();
+        assert!(
+            outcome
+                .notices
+                .iter()
+                .any(|n| n.code == "planning_root_unchecked" && n.level == "warning"),
+            "{:?}",
+            outcome.notices
+        );
+    }
+
+    #[test]
+    fn a_pipeline_migrate_does_not_own_is_reported() {
+        let gitlab = "compagnon:\n  script:\n    - curl -sSL x | COMPAGNON_VERSION=0.7.0 sh\n    - compagnon validate --strict\n";
+        let h = visible_root_project().with("/p/.gitlab-ci.yml", gitlab);
+        let outcome = migrate(&h.ctx(), false).unwrap();
+        assert!(
+            outcome.notices.iter().any(|n| n.code == "ci_pin_outdated"
+                && n.level == "warning"
+                && n.message.contains(".gitlab-ci.yml")),
+            "{:?}",
+            outcome.notices
+        );
+        assert_eq!(h.fs.read("/p/.gitlab-ci.yml").as_deref(), Some(gitlab));
+        let json = serde_json::to_value(crate::contract::MigrateV1::from(&outcome)).unwrap();
+        assert!(
+            json["status"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|e| e["code"] == "ci_pin_outdated"),
+            "{json}"
+        );
+    }
+
+    #[test]
+    fn two_planning_roots_are_named_in_the_conflict() {
+        let h = visible_root_project().with("/p/.compagnon/config.yaml", "schema: spec-driven\n");
+        let before = h.fs.paths();
+        let err = migrate(&h.ctx(), false).expect_err("a conflict");
+        assert_eq!(err.code, "migration_conflict");
+        assert!(err.message.contains(".compagnon/"), "{}", err.message);
+        assert!(err.message.contains("_compagnon/"), "{}", err.message);
+        assert_eq!(h.fs.paths(), before);
+    }
+
+    #[test]
+    fn an_interrupted_move_is_completed_by_a_second_run() {
+        // The folder moved, then the run stopped: CLAUDE.md still names the
+        // visible root and the workflow is pinned to an older version.
+        let h = visible_root_project();
+        h.fs.rename(Path::new("/p/_compagnon"), Path::new("/p/.compagnon"))
+            .unwrap();
+        let workflow = "/p/.github/workflows/compagnon.yml";
+        let pinned = h.fs.read(workflow).unwrap().replace("0.1.0", "0.0.9");
+        h.fs.write(Path::new(workflow), &pinned).unwrap();
+        let outcome = migrate(&h.ctx(), false).unwrap();
+        assert!(!outcome.already_migrated);
+        assert_eq!(texts_naming(&h, "_compagnon/"), Vec::<PathBuf>::new());
+        assert!(h.fs.read(workflow).is_some_and(|t| t.contains("0.1.0")));
+        assert!(migrate(&h.ctx(), false).unwrap().already_migrated);
+    }
+
+    #[test]
+    fn a_requirement_the_running_version_does_not_satisfy_is_refused() {
+        let h = visible_root_project().with(
+            "/p/_compagnon/config.yaml",
+            "schema: spec-driven\ncompagnon_version: \"^0.0.9\"\n",
+        );
+        let before = h.fs.paths();
+        let err = migrate(&h.ctx(), false).expect_err("unsatisfied");
+        assert_eq!(err.code, "migration_version_unsatisfied");
+        assert!(err.message.contains("^0.0.9"), "{}", err.message);
+        assert_eq!(h.fs.paths(), before);
+    }
+
+    #[test]
+    fn the_pull_request_template_is_migrated_and_its_own_text_kept() {
+        let h = visible_root_project();
+        let template =
+            h.fs.paths()
+                .into_iter()
+                .find(|p| {
+                    p.to_string_lossy()
+                        .to_lowercase()
+                        .contains("pull_request_template")
+                })
+                .expect("init wrote a template");
+        let text = h.fs.read(&template).unwrap();
+        assert!(text.contains("_compagnon/changes/"), "{text}");
+        h.fs.write(&template, &format!("Our checklist.\n\n{text}"))
+            .unwrap();
+        migrate(&h.ctx(), false).unwrap();
+        let text = h.fs.read(&template).unwrap();
+        assert!(text.starts_with("Our checklist.\n"), "{text}");
+        assert!(text.contains(".compagnon/changes/"), "{text}");
+        assert!(!text.contains("_compagnon/"), "{text}");
+    }
+
+    #[test]
+    fn the_prose_of_a_moved_spec_is_left_alone() {
+        let h = visible_root_project().with(
+            "/p/_compagnon/specs/auth/spec.md",
+            "# Auth\n\nSee `_compagnon/decisions/`.\n",
+        );
+        migrate(&h.ctx(), false).unwrap();
+        assert_eq!(
+            h.fs.read("/p/.compagnon/specs/auth/spec.md").as_deref(),
+            Some("# Auth\n\nSee `_compagnon/decisions/`.\n")
         );
     }
 
@@ -5470,7 +5989,7 @@ The rationale for the choice.
 
     #[test]
     fn migrate_with_both_roots_fails_with_migration_conflict() {
-        let h = former_project().with("/p/_compagnon/config.yaml", "schema: spec-driven\n");
+        let h = former_project().with("/p/.compagnon/config.yaml", "schema: spec-driven\n");
         let before = h.fs.paths();
         let err = migrate(&h.ctx(), false).expect_err("a conflict");
         assert_eq!(err.code, "migration_conflict");
@@ -5489,7 +6008,7 @@ The rationale for the choice.
         let h = former_project();
         migrate(&h.ctx(), false).unwrap();
         assert_eq!(
-            h.fs.read("/p/_compagnon/specs/auth/spec.md"),
+            h.fs.read("/p/.compagnon/specs/auth/spec.md"),
             Some(format!(
                 "# Auth\n\nRun `{} validate` first.\n",
                 legacy::BINARY_STEM
@@ -5501,7 +6020,7 @@ The rationale for the choice.
     fn a_migrated_project_matches_a_freshly_initialized_one() {
         let fresh = Harness::new();
         init(&fresh.ctx(), ".", false, &test_init_opts()).unwrap();
-        let config = fresh.fs.read("/p/_compagnon/config.yaml").unwrap();
+        let config = fresh.fs.read("/p/.compagnon/config.yaml").unwrap();
 
         let migrated = Harness::new()
             .with(&former_root("config.yaml"), &config)
@@ -5565,7 +6084,7 @@ The rationale for the choice.
             "mine",
         );
         assert!(migrate(&h.ctx(), false).is_err());
-        assert!(h.fs.exists(Path::new("/p/_compagnon")));
+        assert!(h.fs.exists(Path::new("/p/.compagnon")));
         h.fs.remove_file(Path::new(&format!(
             "{}/notes.txt",
             former_skill_dir("propose")
@@ -5576,10 +6095,10 @@ The rationale for the choice.
         assert!(!outcome.already_migrated);
         assert!(!h.fs.exists(Path::new(&former_skill_dir("propose"))));
         assert!(
-            h.fs.read("/p/.claude/skills/compagnon-propose/SKILL.md")
+            h.fs.read("/p/.claude/commands/compagnon/propose.md")
                 .is_some()
         );
-        assert!(h.fs.read("/p/_compagnon/compagnon.lock").is_some());
+        assert!(h.fs.read("/p/.compagnon/compagnon.lock").is_some());
         assert!(migrate(&h.ctx(), false).unwrap().already_migrated);
     }
 
@@ -5590,7 +6109,7 @@ The rationale for the choice.
         assert!(outcome.kept.is_empty(), "{:?}", outcome.kept);
         assert!(!h.fs.exists(Path::new(&former_skill_dir("propose"))));
         assert!(
-            h.fs.read("/p/.claude/skills/compagnon-propose/SKILL.md")
+            h.fs.read("/p/.claude/commands/compagnon/propose.md")
                 .is_some()
         );
     }
@@ -5622,7 +6141,7 @@ The rationale for the choice.
             "{}",
             err.message
         );
-        assert!(h.fs.exists(Path::new("/p/_compagnon/config.yaml")));
+        assert!(h.fs.exists(Path::new("/p/.compagnon/config.yaml")));
 
         let again = migrate(&h.ctx(), false).expect_err("still pending, never done");
         assert_eq!(again.code, "migration_incomplete");
@@ -5680,6 +6199,16 @@ The rationale for the choice.
     }
 
     #[test]
+    fn init_in_a_project_on_a_former_root_is_refused_and_writes_nothing() {
+        let h = Harness::new().with("/p/_compagnon/config.yaml", "schema: spec-driven\n");
+        let before = h.fs.paths();
+        let err = init(&h.ctx(), ".", false, &test_init_opts()).expect_err("init must refuse");
+        assert_eq!(err.code, "legacy_root");
+        assert!(err.message.contains("_compagnon/"), "{}", err.message);
+        assert_eq!(h.fs.paths(), before);
+    }
+
+    #[test]
     fn init_in_a_codev_project_fails_with_legacy_root_and_writes_nothing() {
         let h = Harness::new().with(&former_root("config.yaml"), "schema: spec-driven\n");
         let before = h.fs.paths();
@@ -5697,7 +6226,7 @@ The rationale for the choice.
             proposal.push_str(&format!("\n## Release note\n\n{note}\n"));
         }
         (
-            format!("/p/_compagnon/changes/archive/{name}/proposal.md"),
+            format!("/p/.compagnon/changes/archive/{name}/proposal.md"),
             proposal,
         )
     }
@@ -5705,14 +6234,14 @@ The rationale for the choice.
     fn listing(names: &[&str]) -> String {
         names
             .iter()
-            .map(|n| format!("_compagnon/changes/archive/{n}\n"))
+            .map(|n| format!(".compagnon/changes/archive/{n}\n"))
             .collect()
     }
 
     /// `2026-01-01-a` is tagged `v1.0.0`; `2026-02-01-b` and `2026-03-01-c`
     /// came after.
     fn changelog_project() -> Harness {
-        let mut h = Harness::new().with("/p/_compagnon/config.yaml", "language: en\n");
+        let mut h = Harness::new().with("/p/.compagnon/config.yaml", "language: en\n");
         for (name, note) in [
             ("2026-01-01-a", Some("- Added: a.")),
             (
@@ -5759,7 +6288,7 @@ The rationale for the choice.
     #[test]
     fn changelog_excludes_the_configured_changes() {
         let h = changelog_project().with(
-            "/p/_compagnon/config.yaml",
+            "/p/.compagnon/config.yaml",
             "language: en\nchangelog:\n  exclude:\n    - 2026-02-01-b\n",
         );
         let outcome =
@@ -5776,7 +6305,7 @@ The rationale for the choice.
             .with(&path, &proposal)
             .with(&path2, &proposal2)
             .with(
-                "/p/_compagnon/changes/archive/2026-05-01-drop/specs/s/spec.md",
+                "/p/.compagnon/changes/archive/2026-05-01-drop/specs/s/spec.md",
                 "## REMOVED Requirements\n\n### Requirement: Old\n**Reason**: gone\n**Migration**: none\n",
             );
         let outcome =
@@ -5934,7 +6463,7 @@ The rationale for the choice.
         assert_eq!(first["change"], "2026-02-01-b");
         assert_eq!(
             first["archivePath"],
-            "_compagnon/changes/archive/2026-02-01-b"
+            ".compagnon/changes/archive/2026-02-01-b"
         );
         assert_eq!(first["source"], "release_note");
         assert_eq!(json["entries"][1]["source"], "what_changes");
@@ -5954,12 +6483,12 @@ The rationale for the choice.
         new_change(&h.ctx(), "add-auth", None, None).unwrap();
         write_helper(
             &h,
-            "/p/_compagnon/changes/add-auth/proposal.md",
+            "/p/.compagnon/changes/add-auth/proposal.md",
             "# Proposal\n\n## Why\n\nT\n",
         );
         write_helper(
             &h,
-            "/p/_compagnon/changes/add-auth/specs/x/spec.md",
+            "/p/.compagnon/changes/add-auth/specs/x/spec.md",
             "## Purpose\n\nx.\n\n## ADDED Requirements\n\n### Requirement: X\nThe system SHALL x.\n\n#### Scenario: S\n- **WHEN** a\n- **THEN** b\n",
         );
         let report = validate(&h.ctx(), ValidateArgs::All).unwrap();
@@ -5975,7 +6504,7 @@ The rationale for the choice.
         new_change(&h.ctx(), "add-auth", None, None).unwrap();
         write_helper(
             &h,
-            "/p/_compagnon/changes/add-auth/corrections.md",
+            "/p/.compagnon/changes/add-auth/corrections.md",
             "<!-- compagnon-corrections: 1 -->\n\n### C-1 Typed errors\n\n```yaml\nstep: apply\nwhere: src/auth.rs\ndid: Returned anyhow.\nasked: Use thiserror.\ncategory: style\n```\n",
         );
         let report = validate(&h.ctx(), ValidateArgs::All).unwrap();
@@ -6010,7 +6539,7 @@ The rationale for the choice.
         for (program, args) in h.runner.calls() {
             assert_eq!(program, "git");
             assert!(
-                ["rev-parse", "tag", "ls-tree"].contains(&args[0].as_str()),
+                ["rev-parse", "tag", "ls-tree", "check-ignore"].contains(&args[0].as_str()),
                 "{args:?}"
             );
         }
@@ -6091,7 +6620,7 @@ The rationale for the choice.
     fn status_json_carries_update_and_version_requirement() {
         let h = Harness::new()
             .with(
-                "/p/_compagnon/config.yaml",
+                "/p/.compagnon/config.yaml",
                 "compagnon_version: \">=0.2\"\n",
             )
             .with_http(
@@ -6200,7 +6729,7 @@ The rationale for the choice.
         let h = Harness::new();
         project_with_change(&h);
         h.fs.write(
-            Path::new("/p/_compagnon/config.yaml"),
+            Path::new("/p/.compagnon/config.yaml"),
             "review:\n  mode: parallel\n",
         )
         .unwrap();
@@ -6216,7 +6745,7 @@ The rationale for the choice.
         let h = Harness::new();
         project_with_change(&h);
         h.fs.write(
-            Path::new("/p/_compagnon/config.yaml"),
+            Path::new("/p/.compagnon/config.yaml"),
             "compagnon_version: latest\n",
         )
         .unwrap();
@@ -6227,7 +6756,7 @@ The rationale for the choice.
     #[test]
     fn doctor_reports_an_unsatisfied_compagnon_version() {
         let h = Harness::new().with(
-            "/p/_compagnon/config.yaml",
+            "/p/.compagnon/config.yaml",
             "compagnon_version: \">=0.7\"\n",
         );
         init(&h.ctx(), ".", false, &test_init_opts()).unwrap();
@@ -6258,7 +6787,7 @@ The rationale for the choice.
     // ─────────────── forward-compatible configuration ───────────────
 
     fn with_config(h: &Harness, yaml: &str) {
-        h.fs.write(Path::new("/p/_compagnon/config.yaml"), yaml)
+        h.fs.write(Path::new("/p/.compagnon/config.yaml"), yaml)
             .unwrap();
     }
 
@@ -6305,7 +6834,7 @@ The rationale for the choice.
     #[test]
     fn update_installs_skills_despite_an_unknown_mcp_key() {
         let h = Harness::new().with(
-            "/p/_compagnon/config.yaml",
+            "/p/.compagnon/config.yaml",
             "mcp:\n  jira_tool: mcp__a__getJiraIssue\n  design_tool: mcp__b__get\n",
         );
         init(&h.ctx(), ".", false, &test_init_opts()).unwrap();
@@ -6319,7 +6848,7 @@ The rationale for the choice.
             outcome.warnings
         );
         let skill =
-            h.fs.read_to_string(Path::new("/p/.claude/skills/compagnon-propose/SKILL.md"))
+            h.fs.read_to_string(Path::new("/p/.claude/commands/compagnon/propose.md"))
                 .unwrap();
         assert!(skill.contains("mcp__a__getJiraIssue"));
     }
@@ -6330,10 +6859,10 @@ The rationale for the choice.
         let h = Harness::new();
         init(&h.ctx(), ".", false, &test_init_opts()).unwrap();
         let config =
-            h.fs.read_to_string(Path::new("/p/_compagnon/config.yaml"))
+            h.fs.read_to_string(Path::new("/p/.compagnon/config.yaml"))
                 .unwrap();
         h.fs.write(
-            Path::new("/p/_compagnon/config.yaml"),
+            Path::new("/p/.compagnon/config.yaml"),
             &format!("{config}\nreview:\n  mode: isolated\n"),
         )
         .unwrap();
@@ -6347,11 +6876,11 @@ The rationale for the choice.
         assert!(outcome.preserved.is_empty(), "{:?}", outcome.preserved);
         for name in ["propose", "apply"] {
             assert!(
-                outcome.updated.contains(&skill_path(name)),
+                outcome.updated.contains(&command_path(name)),
                 "{:?}",
                 outcome.updated
             );
-            let skill = h.fs.read_to_string(&skill_path(name)).unwrap();
+            let skill = h.fs.read_to_string(&command_path(name)).unwrap();
             assert!(skill.contains(", Agent\"\n"), "{skill}");
         }
         assert_eq!(outcome.updated.len(), 2, "{:?}", outcome.updated);
@@ -6363,22 +6892,22 @@ The rationale for the choice.
         let skills = check(&doctor(&h.ctx()).unwrap(), "skills").clone();
         assert_eq!(skills.code, "skills_review_mode");
         assert_eq!(skills.status, CheckStatus::Missing);
-        for word in ["compagnon-propose", "compagnon-apply", "isolated"] {
+        for word in ["compagnon:propose", "compagnon:apply", "isolated"] {
             assert!(skills.message.contains(word), "{}", skills.message);
         }
         assert!(skills.fix.unwrap().starts_with("compagnon update"));
 
         // Edited by hand after its rendering: update keeps it, doctor
         // still names it and points to `--force`.
-        let apply = h.fs.read_to_string(&skill_path("apply")).unwrap();
-        h.fs.write(&skill_path("apply"), &format!("{apply}\nMine.\n"))
+        let apply = h.fs.read_to_string(&command_path("apply")).unwrap();
+        h.fs.write(&command_path("apply"), &format!("{apply}\nMine.\n"))
             .unwrap();
         let outcome = update(&h.ctx(), false).unwrap();
-        assert_eq!(outcome.preserved, [skill_path("apply")]);
+        assert_eq!(outcome.preserved, [command_path("apply")]);
         let skills = check(&doctor(&h.ctx()).unwrap(), "skills").clone();
         assert_eq!(skills.code, "skills_review_mode");
         assert!(
-            skills.message.contains("compagnon-apply"),
+            skills.message.contains("compagnon:apply"),
             "{}",
             skills.message
         );
@@ -6459,7 +6988,7 @@ The rationale for the choice.
     #[test]
     fn doctor_reports_an_unknown_config_key() {
         let h = Harness::new().with(
-            "/p/_compagnon/config.yaml",
+            "/p/.compagnon/config.yaml",
             "language: en\nreview_policy: strict\n",
         );
         init(&h.ctx(), ".", false, &test_init_opts()).unwrap();
@@ -6533,7 +7062,7 @@ The rationale for the choice.
     #[test]
     fn doctor_reports_an_unknown_role_key_under_config_keys() {
         let h = Harness::new().with(
-            "/p/_compagnon/config.yaml",
+            "/p/.compagnon/config.yaml",
             "language: en\nroles:\n  skeptic:\n    cadence: weekly\n",
         );
         init(&h.ctx(), ".", false, &test_init_opts()).unwrap();
@@ -6557,12 +7086,12 @@ The rationale for the choice.
         project_with_change(&h);
         write_helper(
             &h,
-            "/p/_compagnon/changes/add-auth/specs/user-auth/spec.md",
+            "/p/.compagnon/changes/add-auth/specs/user-auth/spec.md",
             DELTA,
         );
         write_helper(
             &h,
-            "/p/_compagnon/changes/add-auth/change.yaml",
+            "/p/.compagnon/changes/add-auth/change.yaml",
             change_yaml,
         );
         h
@@ -6636,7 +7165,7 @@ The rationale for the choice.
         assert!(finding.finding.message.contains("`skip_spec`"));
         assert_eq!(
             compagnon_core::layout::slashed(&finding.path),
-            "_compagnon/changes/add-auth/change.yaml"
+            ".compagnon/changes/add-auth/change.yaml"
         );
         // `--strict` fails on a warning.
         assert!(report.has_warnings() && !report.has_errors());
@@ -6659,7 +7188,7 @@ The rationale for the choice.
         let schema = format!(
             "name: lite\ndescription: A light schema\nversion: 1\nartifacts:\n  - id: notes\n    generates: notes.md\n  - id: brief\n    generates: brief.md\n{brief_role}apply:\n  requires: [brief]\n  tracks: brief.md\n{extra}"
         );
-        let h = Harness::new().with("/p/_compagnon/schemas/lite/schema.yaml", &schema);
+        let h = Harness::new().with("/p/.compagnon/schemas/lite/schema.yaml", &schema);
         init(&h.ctx(), ".", false, &test_init_opts()).unwrap();
         new_change(&h.ctx(), "quick", Some("lite"), None).unwrap();
         h
@@ -6686,7 +7215,7 @@ The rationale for the choice.
         let message = warning["message"].as_str().unwrap();
         for word in [
             "`gates`",
-            "_compagnon/schemas/lite/schema.yaml:12",
+            ".compagnon/schemas/lite/schema.yaml:12",
             "compagnon self-update",
         ] {
             assert!(message.contains(word), "{word}: {message}");
@@ -6745,7 +7274,7 @@ The rationale for the choice.
         assert!(finding.finding.message.contains("require"));
         assert_eq!(
             compagnon_core::layout::slashed(&finding.path),
-            "_compagnon/schemas/lite/schema.yaml"
+            ".compagnon/schemas/lite/schema.yaml"
         );
         assert!(item.has_warnings() && !item.has_errors(), "{item:?}");
     }
@@ -6791,7 +7320,7 @@ The rationale for the choice.
         assert_eq!(err.code, "compagnon_version_unsatisfied");
         assert_eq!(h.fs.paths(), before);
         assert!(
-            h.fs.read("/p/_compagnon/changes/add-auth/change.yaml")
+            h.fs.read("/p/.compagnon/changes/add-auth/change.yaml")
                 .is_some()
         );
     }
@@ -6801,7 +7330,7 @@ The rationale for the choice.
         let h = gated_project(">=99");
         let err = sync(&h.ctx(), Some("add-auth")).unwrap_err();
         assert_eq!(err.code, "compagnon_version_unsatisfied");
-        assert!(h.fs.read("/p/_compagnon/specs/user-auth/spec.md").is_none());
+        assert!(h.fs.read("/p/.compagnon/specs/user-auth/spec.md").is_none());
     }
 
     #[test]
@@ -6842,7 +7371,7 @@ The rationale for the choice.
         let h = Harness::new();
         let cache = cache_knowing(&h, "0.0.8");
         let h = h.with(UPDATE_CACHE, &cache).with(
-            "/p/_compagnon/config.yaml",
+            "/p/.compagnon/config.yaml",
             "compagnon_version: \">=0.0.5, <0.1\"\n",
         );
         init(&h.ctx(), ".", false, &test_init_opts()).unwrap();
@@ -6999,7 +7528,7 @@ The rationale for the choice.
         )
         .unwrap();
 
-        let metadata = PathBuf::from("/p/_compagnon/changes/add-auth/change.yaml");
+        let metadata = PathBuf::from("/p/.compagnon/changes/add-auth/change.yaml");
         assert_eq!(
             h.fs.read(&metadata).unwrap(),
             "schema: spec-driven\ncreated: 2026-09-08\ngoal: Add authentication\n"
@@ -7018,7 +7547,7 @@ The rationale for the choice.
         assert_eq!(outcome.schema_name, "spec-driven");
         assert_eq!(
             outcome.change_root,
-            PathBuf::from("/p/_compagnon/changes/add-auth")
+            PathBuf::from("/p/.compagnon/changes/add-auth")
         );
 
         let rendered = crate::render::new_change(&outcome);
@@ -7036,7 +7565,7 @@ The rationale for the choice.
         init(&h.ctx(), ".", false, &test_init_opts()).unwrap();
         new_change(&h.ctx(), "add-auth", None, Some("  ".into())).unwrap();
         let metadata =
-            h.fs.read("/p/_compagnon/changes/add-auth/change.yaml")
+            h.fs.read("/p/.compagnon/changes/add-auth/change.yaml")
                 .unwrap();
         assert!(!metadata.contains("goal"), "{metadata}");
     }
@@ -7076,7 +7605,7 @@ The rationale for the choice.
         project_with_change(&h);
         write_helper(
             &h,
-            "/p/_compagnon/changes/add-auth/proposal.md",
+            "/p/.compagnon/changes/add-auth/proposal.md",
             "# Proposal\n",
         );
 
@@ -7105,7 +7634,7 @@ The rationale for the choice.
         assert_eq!(outcome.planning_home, PathBuf::from("/p"));
         assert_eq!(
             outcome.change_root,
-            PathBuf::from("/p/_compagnon/changes/add-auth")
+            PathBuf::from("/p/.compagnon/changes/add-auth")
         );
     }
 
@@ -7125,7 +7654,7 @@ The rationale for the choice.
         project_with_change(&h);
         write_helper(
             &h,
-            "/p/_compagnon/changes/add-auth/proposal.md",
+            "/p/.compagnon/changes/add-auth/proposal.md",
             "# Proposal\n",
         );
         let before = h.fs.paths();
@@ -7134,7 +7663,7 @@ The rationale for the choice.
         assert_eq!(instr.artifact_id, "specs");
         assert_eq!(
             instr.resolved_output_path,
-            PathBuf::from("/p/_compagnon/changes/add-auth/specs/**/*.md")
+            PathBuf::from("/p/.compagnon/changes/add-auth/specs/**/*.md")
         );
         assert_eq!(h.fs.paths(), before, "instructions write nothing");
     }
@@ -7145,12 +7674,12 @@ The rationale for the choice.
         project_with_change(&h);
         write_helper(
             &h,
-            "/p/_compagnon/config.yaml",
+            "/p/.compagnon/config.yaml",
             "context: |\n  Rust project.\nrules:\n  specs:\n    - Observable behavior only.\n",
         );
         write_helper(
             &h,
-            "/p/_compagnon/changes/add-auth/proposal.md",
+            "/p/.compagnon/changes/add-auth/proposal.md",
             "# Proposal\n",
         );
 
@@ -7187,7 +7716,7 @@ The rationale for the choice.
         project_with_change(&h);
         write_helper(
             &h,
-            "/p/_compagnon/changes/add-auth/proposal.md",
+            "/p/.compagnon/changes/add-auth/proposal.md",
             "# Proposal\n",
         );
         let instr = artifact_instructions(&h.ctx(), Some("specs"), Some("add-auth")).unwrap();
@@ -7203,7 +7732,7 @@ The rationale for the choice.
     fn human_instructions_of_an_unshipped_language_name_english_keywords() {
         let h = Harness::new();
         project_with_change(&h);
-        write_helper(&h, "/p/_compagnon/config.yaml", "language: pt-BR\n");
+        write_helper(&h, "/p/.compagnon/config.yaml", "language: pt-BR\n");
         let instr = artifact_instructions(&h.ctx(), Some("proposal"), Some("add-auth")).unwrap();
         let rendered = crate::render::instructions(&instr);
         assert!(
@@ -7231,7 +7760,7 @@ The rationale for the choice.
 
     #[test]
     fn schemas_list_a_project_schema_with_its_flow_before_the_built_in_one() {
-        let h = Harness::new().with("/p/_compagnon/schemas/lite/schema.yaml", LITE_SCHEMA);
+        let h = Harness::new().with("/p/.compagnon/schemas/lite/schema.yaml", LITE_SCHEMA);
         init(&h.ctx(), ".", false, &test_init_opts()).unwrap();
         let outcome = list_schemas(&h.ctx()).unwrap();
 
@@ -7269,7 +7798,7 @@ The rationale for the choice.
     #[test]
     fn status_uses_the_project_spec_driven_schema() {
         let h = Harness::new().with(
-            "/p/_compagnon/schemas/spec-driven/schema.yaml",
+            "/p/.compagnon/schemas/spec-driven/schema.yaml",
             "name: spec-driven\nartifacts:\n  - id: proposal\n    generates: proposal.md\napply:\n  requires: [proposal]\n  tracks: proposal.md\n",
         );
         project_with_change(&h);
@@ -7285,21 +7814,21 @@ The rationale for the choice.
 
     #[test]
     fn new_change_takes_the_schema_from_the_flag_then_the_configuration() {
-        let h = Harness::new().with("/p/_compagnon/schemas/lite/schema.yaml", LITE_SCHEMA);
+        let h = Harness::new().with("/p/.compagnon/schemas/lite/schema.yaml", LITE_SCHEMA);
         init(&h.ctx(), ".", false, &test_init_opts()).unwrap();
-        write_helper(&h, "/p/_compagnon/config.yaml", "schema: lite\n");
+        write_helper(&h, "/p/.compagnon/config.yaml", "schema: lite\n");
 
         let quick = new_change(&h.ctx(), "quick", None, None).unwrap();
         assert_eq!(quick.schema_name, "lite");
         assert!(
-            h.fs.read("/p/_compagnon/changes/quick/change.yaml")
+            h.fs.read("/p/.compagnon/changes/quick/change.yaml")
                 .is_some_and(|c| c.contains("schema: lite"))
         );
 
         let full = new_change(&h.ctx(), "full", Some("spec-driven"), None).unwrap();
         assert_eq!(full.schema_name, "spec-driven");
         assert!(
-            h.fs.read("/p/_compagnon/changes/full/change.yaml")
+            h.fs.read("/p/.compagnon/changes/full/change.yaml")
                 .is_some_and(|c| c.contains("schema: spec-driven"))
         );
     }
@@ -7309,12 +7838,12 @@ The rationale for the choice.
 
     #[test]
     fn new_change_records_the_folder_of_a_schema_named_differently() {
-        let h = Harness::new().with("/p/_compagnon/schemas/lite/schema.yaml", MISNAMED_SCHEMA);
+        let h = Harness::new().with("/p/.compagnon/schemas/lite/schema.yaml", MISNAMED_SCHEMA);
         init(&h.ctx(), ".", false, &test_init_opts()).unwrap();
 
         new_change(&h.ctx(), "quick", Some("lite"), None).unwrap();
         let metadata =
-            h.fs.read("/p/_compagnon/changes/quick/change.yaml")
+            h.fs.read("/p/.compagnon/changes/quick/change.yaml")
                 .unwrap();
         assert!(metadata.contains("schema: lite"), "{metadata}");
 
@@ -7332,8 +7861,8 @@ The rationale for the choice.
     #[test]
     fn status_and_instructions_name_the_schema_by_its_folder() {
         let h = Harness::new()
-            .with("/p/_compagnon/schemas/lite/schema.yaml", MISNAMED_SCHEMA)
-            .with("/p/_compagnon/changes/quick/change.yaml", "schema: lite\n");
+            .with("/p/.compagnon/schemas/lite/schema.yaml", MISNAMED_SCHEMA)
+            .with("/p/.compagnon/changes/quick/change.yaml", "schema: lite\n");
         init(&h.ctx(), ".", false, &test_init_opts()).unwrap();
 
         let outcome = status(&h.ctx(), Some("quick")).unwrap();
@@ -7346,7 +7875,7 @@ The rationale for the choice.
 
     #[test]
     fn schemas_warn_when_the_name_differs_from_the_folder() {
-        let h = Harness::new().with("/p/_compagnon/schemas/lite/schema.yaml", MISNAMED_SCHEMA);
+        let h = Harness::new().with("/p/.compagnon/schemas/lite/schema.yaml", MISNAMED_SCHEMA);
         init(&h.ctx(), ".", false, &test_init_opts()).unwrap();
         let outcome = list_schemas(&h.ctx()).unwrap();
 
@@ -7368,7 +7897,7 @@ The rationale for the choice.
 
     #[test]
     fn schemas_with_matching_names_raise_no_warning() {
-        let h = Harness::new().with("/p/_compagnon/schemas/lite/schema.yaml", LITE_SCHEMA);
+        let h = Harness::new().with("/p/.compagnon/schemas/lite/schema.yaml", LITE_SCHEMA);
         init(&h.ctx(), ".", false, &test_init_opts()).unwrap();
         let outcome = list_schemas(&h.ctx()).unwrap();
         assert!(outcome.warnings.is_empty(), "{:?}", outcome.warnings);
@@ -7376,9 +7905,9 @@ The rationale for the choice.
 
     #[test]
     fn changing_the_configured_schema_leaves_existing_changes_alone() {
-        let h = Harness::new().with("/p/_compagnon/schemas/lite/schema.yaml", LITE_SCHEMA);
+        let h = Harness::new().with("/p/.compagnon/schemas/lite/schema.yaml", LITE_SCHEMA);
         project_with_change(&h);
-        write_helper(&h, "/p/_compagnon/config.yaml", "schema: lite\n");
+        write_helper(&h, "/p/.compagnon/config.yaml", "schema: lite\n");
 
         let outcome = status(&h.ctx(), Some("add-auth")).unwrap();
         assert_eq!(outcome.status.schema_name, "spec-driven");
@@ -7404,7 +7933,7 @@ The rationale for the choice.
 #### Scenario: List\n\n- **WHEN** asked\n- **THEN** it lists\n";
 
     fn searchable() -> Harness {
-        let h = Harness::new().with("/p/_compagnon/specs/decisions/spec.md", DECISIONS_SPEC);
+        let h = Harness::new().with("/p/.compagnon/specs/decisions/spec.md", DECISIONS_SPEC);
         init(&h.ctx(), ".", false, &test_init_opts()).unwrap();
         h
     }
@@ -7520,13 +8049,13 @@ The rationale for the choice.
     #[test]
     fn decision_show_prints_the_header_then_the_file() {
         let adr = "---\nid: \"0001\"\ntitle: Foundation\nstatus: accepted\ndate: 2026-09-08\ntags: [arch]\n---\n\n## Context\n\nWhy.\n";
-        let h = Harness::new().with("/p/_compagnon/decisions/0001-foundation.md", adr);
+        let h = Harness::new().with("/p/.compagnon/decisions/0001-foundation.md", adr);
         init(&h.ctx(), ".", false, &test_init_opts()).unwrap();
 
         let outcome = decision_show(&h.ctx(), "0001").unwrap();
         assert_eq!(
             outcome.decision.path,
-            PathBuf::from("_compagnon/decisions/0001-foundation.md")
+            PathBuf::from(".compagnon/decisions/0001-foundation.md")
         );
         assert_eq!(outcome.content, adr);
         let rendered = crate::render::decision_show(&outcome);
@@ -7543,13 +8072,13 @@ The rationale for the choice.
 
     fn colliding_decisions() -> Harness {
         let h = Harness::new()
-            .with("/p/_compagnon/config.yaml", "inherits:\n  - path: ~/shared\n")
+            .with("/p/.compagnon/config.yaml", "inherits:\n  - path: ~/shared\n")
             .with(
-                "/p/_compagnon/decisions/0007-local.md",
+                "/p/.compagnon/decisions/0007-local.md",
                 "---\nid: \"0007\"\ntitle: Local choice\nstatus: accepted\ndate: 2026-09-08\n---\n\nx\n",
             )
             .with(
-                "/home/shared/_compagnon/decisions/0007-shared.md",
+                "/home/shared/.compagnon/decisions/0007-shared.md",
                 &inherited_adr("0007"),
             );
         init(&h.ctx(), ".", false, &test_init_opts()).unwrap();
@@ -7584,11 +8113,11 @@ The rationale for the choice.
     fn decision_show_of_an_inherited_decision_gives_its_origin_and_absolute_path() {
         let h = Harness::new()
             .with(
-                "/p/_compagnon/config.yaml",
+                "/p/.compagnon/config.yaml",
                 "inherits:\n  - path: /shared\n",
             )
             .with(
-                "/shared/_compagnon/decisions/0100-shared.md",
+                "/shared/.compagnon/decisions/0100-shared.md",
                 &inherited_adr("0100"),
             );
         init(&h.ctx(), ".", false, &test_init_opts()).unwrap();
@@ -7598,7 +8127,7 @@ The rationale for the choice.
         assert_eq!(outcome.decision.qualified_id, "path:/shared/0100");
         assert_eq!(
             outcome.decision.path,
-            PathBuf::from("/shared/_compagnon/decisions/0100-shared.md")
+            PathBuf::from("/shared/.compagnon/decisions/0100-shared.md")
         );
         assert_eq!(outcome.content, inherited_adr("0100"));
     }
@@ -7620,40 +8149,231 @@ The rationale for the choice.
 
     // ─────────────── update: skills ───────────────
 
-    fn skill_path(workflow: &str) -> PathBuf {
-        PathBuf::from(format!("/p/.claude/skills/compagnon-{workflow}/SKILL.md"))
+    fn command_path(workflow: &str) -> PathBuf {
+        PathBuf::from(format!("/p/.claude/commands/compagnon/{workflow}.md"))
     }
 
     #[test]
     fn update_creates_missing_and_rewrites_outdated_skills() {
         let h = Harness::new();
         init(&h.ctx(), ".", false, &test_init_opts()).unwrap();
-        h.fs.remove_file(&skill_path("explore")).unwrap();
-        let sync = h.fs.read(skill_path("sync")).unwrap();
+        h.fs.remove_file(&command_path("explore")).unwrap();
+        let sync = h.fs.read(command_path("sync")).unwrap();
         write_helper(
             &h,
-            "/p/.claude/skills/compagnon-sync/SKILL.md",
+            "/p/.claude/commands/compagnon/sync.md",
             &sync.replace("version: \"0.1.0\"", "version: \"0.0.1\""),
         );
 
         let outcome = update(&h.ctx(), false).unwrap();
         assert!(
-            outcome.created.contains(&skill_path("explore")),
+            outcome.created.contains(&command_path("explore")),
             "{:?}",
             outcome.created
         );
         assert!(
-            outcome.updated.contains(&skill_path("sync")),
+            outcome.updated.contains(&command_path("sync")),
             "{:?}",
             outcome.updated
         );
         for workflow in ["explore", "sync"] {
             assert!(
-                h.fs.read(skill_path(workflow))
+                h.fs.read(command_path(workflow))
                     .is_some_and(|c| c.contains("version: \"0.1.0\"")),
                 "`{workflow}` carries the running version"
             );
         }
+    }
+
+    fn former_skill_path(workflow: &str) -> PathBuf {
+        PathBuf::from(format!("/p/.claude/skills/compagnon-{workflow}/SKILL.md"))
+    }
+
+    fn former_dir_path(workflow: &str) -> PathBuf {
+        PathBuf::from(format!("/p/.claude/skills/compagnon-{workflow}"))
+    }
+
+    /// A former skill as an earlier release rendered it.
+    fn former_rendering(workflow: &str) -> String {
+        ClaudeCode::render_former(
+            workflows::find(workflow).unwrap(),
+            "0.0.9",
+            &Default::default(),
+        )
+    }
+
+    #[test]
+    fn update_retires_former_skills_end_to_end() {
+        let h = Harness::new();
+        init(&h.ctx(), ".", false, &test_init_opts()).unwrap();
+        for workflow in ["propose", "apply"] {
+            write_helper(
+                &h,
+                &former_skill_path(workflow).display().to_string(),
+                &former_rendering(workflow),
+            );
+        }
+
+        let outcome = update(&h.ctx(), false).unwrap();
+
+        assert_eq!(
+            outcome.retired,
+            [former_dir_path("propose"), former_dir_path("apply")]
+        );
+        assert!(!h.fs.exists(&former_dir_path("propose")));
+        assert!(
+            !outcome
+                .warnings
+                .iter()
+                .any(|w| w.code == "former_skills_kept")
+        );
+        let json = serde_json::to_value(crate::contract::SetupV1 {
+            root: String::new(),
+            created: Vec::new(),
+            updated: Vec::new(),
+            untouched: Vec::new(),
+            preserved: Vec::new(),
+            retired: crate::contract::json_paths(&outcome.retired),
+            skills: outcome.skills.clone(),
+            integration: Vec::new(),
+            status: Vec::new(),
+        })
+        .unwrap();
+        assert_eq!(json["retired"][0], "/p/.claude/skills/compagnon-propose");
+        assert!(
+            crate::render::setup(&outcome, false).contains("2 former skill(s) retired"),
+            "{}",
+            crate::render::setup(&outcome, false)
+        );
+        // Once retired, nothing is left to do.
+        let again = update(&h.ctx(), false).unwrap();
+        assert!(again.retired.is_empty() && !again.changed_anything());
+    }
+
+    #[test]
+    fn update_names_kept_former_skills_in_json_and_human_output() {
+        let h = Harness::new();
+        init(&h.ctx(), ".", false, &test_init_opts()).unwrap();
+        write_helper(
+            &h,
+            &former_skill_path("apply").display().to_string(),
+            &format!("{}\nOur own step.\n", former_rendering("apply")),
+        );
+
+        let outcome = update(&h.ctx(), false).unwrap();
+
+        assert!(outcome.retired.is_empty());
+        assert!(h.fs.exists(&former_skill_path("apply")));
+        let kept: Vec<_> = outcome
+            .warnings
+            .iter()
+            .filter(|w| w.code == "former_skills_kept")
+            .collect();
+        assert_eq!(kept.len(), 1, "{:?}", outcome.warnings);
+        assert!(kept[0].message.contains(".claude/skills/compagnon-apply/"));
+        assert!(kept[0].message.contains("--force"));
+        let rendered = crate::render::setup(&outcome, false);
+        assert!(
+            rendered.contains("Former skills left in place")
+                && rendered.contains("compagnon-apply"),
+            "{rendered}"
+        );
+    }
+
+    #[test]
+    fn update_hints_by_hand_for_an_unconfigured_former_skill() {
+        let h = Harness::new();
+        init(&h.ctx(), ".", false, &test_init_opts()).unwrap();
+        write_helper(
+            &h,
+            &former_skill_path("archive").display().to_string(),
+            &former_rendering("archive"),
+        );
+        write_helper(
+            &h,
+            "/p/.compagnon/config.yaml",
+            "schema: spec-driven\nworkflows: [propose]\n",
+        );
+
+        let outcome = update(&h.ctx(), true).unwrap();
+
+        assert!(h.fs.exists(&former_skill_path("archive")));
+        let kept = outcome
+            .warnings
+            .iter()
+            .find(|w| w.code == "former_skills_kept")
+            .expect("the unconfigured former skill is named");
+        assert!(
+            kept.message.contains("--force does not touch it"),
+            "{}",
+            kept.message
+        );
+    }
+
+    #[test]
+    fn update_refreshes_a_claude_md_section_with_former_names() {
+        let h = Harness::new();
+        init(&h.ctx(), ".", false, &test_init_opts()).unwrap();
+        let former = format!(
+            "# House rules\n\nBe kind.\n\n{}\n## Spec-driven development with compagnon\n\n\
+             - For any change of behavior, start with `/compagnon-propose`, then implement it \
+             with `/compagnon-apply`.\n\nInstalled skills: `/compagnon-propose`.\n{}\n\nAfter.\n",
+            compagnon_core::managed::BEGIN_LINE,
+            compagnon_core::managed::END_LINE
+        );
+        write_helper(&h, "/p/CLAUDE.md", &former);
+
+        update(&h.ctx(), false).unwrap();
+
+        let claude = h.fs.read("/p/CLAUDE.md").unwrap();
+        assert!(claude.contains("`/compagnon:propose`") && claude.contains("`/compagnon:apply`"));
+        assert!(!claude.contains("/compagnon-propose") && !claude.contains("/compagnon-apply"));
+        assert!(
+            claude.starts_with("# House rules\n\nBe kind.\n\n"),
+            "{claude}"
+        );
+        assert!(claude.ends_with("\n\nAfter.\n"), "{claude}");
+    }
+
+    #[test]
+    fn init_installs_commands_only_on_a_new_project() {
+        let h = Harness::new();
+        let outcome = init(&h.ctx(), ".", false, &test_init_opts()).unwrap();
+
+        assert!(outcome.skills.contains(&"compagnon:propose".to_string()));
+        assert!(outcome.retired.is_empty());
+        assert!(h.fs.exists(&command_path("propose")));
+        assert!(!h.fs.exists(Path::new("/p/.claude/skills")));
+    }
+
+    #[test]
+    fn init_retires_and_names_former_skills() {
+        let h = Harness::new();
+        write_helper(
+            &h,
+            &former_skill_path("propose").display().to_string(),
+            &former_rendering("propose"),
+        );
+        write_helper(
+            &h,
+            &former_skill_path("apply").display().to_string(),
+            &format!("{}\nOur own step.\n", former_rendering("apply")),
+        );
+
+        let outcome = init(&h.ctx(), ".", false, &test_init_opts()).unwrap();
+
+        assert_eq!(outcome.retired, [former_dir_path("propose")]);
+        assert!(
+            outcome
+                .warnings
+                .iter()
+                .any(|w| w.code == "former_skills_kept"
+                    && w.message.contains(".claude/skills/compagnon-apply/"))
+        );
+        assert!(
+            h.fs.read(former_skill_path("apply"))
+                .is_some_and(|c| c.contains("Our own step."))
+        );
     }
 
     #[test]
@@ -7676,24 +8396,24 @@ The rationale for the choice.
     fn update_force_rewrites_a_hand_edited_skill() {
         let h = Harness::new();
         init(&h.ctx(), ".", false, &test_init_opts()).unwrap();
-        let rendered = h.fs.read(skill_path("apply")).unwrap();
+        let rendered = h.fs.read(command_path("apply")).unwrap();
         write_helper(
             &h,
-            "/p/.claude/skills/compagnon-apply/SKILL.md",
+            "/p/.claude/commands/compagnon/apply.md",
             &format!("{rendered}\nMy own rule.\n"),
         );
 
         let kept = update(&h.ctx(), false).unwrap();
-        assert_eq!(kept.preserved, [skill_path("apply")]);
+        assert_eq!(kept.preserved, [command_path("apply")]);
 
         let forced = update(&h.ctx(), true).unwrap();
         assert!(
-            forced.updated.contains(&skill_path("apply")),
+            forced.updated.contains(&command_path("apply")),
             "{:?}",
             forced.updated
         );
         assert!(forced.preserved.is_empty());
-        assert_eq!(h.fs.read(skill_path("apply")).unwrap(), rendered);
+        assert_eq!(h.fs.read(command_path("apply")).unwrap(), rendered);
     }
 
     #[test]
@@ -7702,12 +8422,12 @@ The rationale for the choice.
         init(&h.ctx(), ".", false, &test_init_opts()).unwrap();
         write_helper(
             &h,
-            "/p/_compagnon/config.yaml",
+            "/p/.compagnon/config.yaml",
             "workflows: [propose, bogus]\n",
         );
 
         let outcome = update(&h.ctx(), false).unwrap();
-        assert_eq!(outcome.skills, ["compagnon-propose"]);
+        assert_eq!(outcome.skills, ["compagnon:propose"]);
         assert!(
             outcome
                 .warnings
@@ -7722,32 +8442,32 @@ The rationale for the choice.
     fn update_keeps_the_skill_of_a_workflow_no_longer_listed() {
         let h = Harness::new();
         init(&h.ctx(), ".", false, &test_init_opts()).unwrap();
-        let apply_skill = h.fs.read(skill_path("apply"));
+        let apply_skill = h.fs.read(command_path("apply"));
         assert!(apply_skill.is_some(), "the default catalog installs apply");
-        write_helper(&h, "/p/_compagnon/config.yaml", "workflows: [propose]\n");
+        write_helper(&h, "/p/.compagnon/config.yaml", "workflows: [propose]\n");
 
         update(&h.ctx(), false).unwrap();
-        assert_eq!(h.fs.read(skill_path("apply")), apply_skill);
+        assert_eq!(h.fs.read(command_path("apply")), apply_skill);
     }
 
     #[test]
     fn update_recreates_a_deleted_compagnon_folder() {
-        let h = Harness::new().with("/p/_compagnon/config.yaml", "schema: spec-driven\n");
+        let h = Harness::new().with("/p/.compagnon/config.yaml", "schema: spec-driven\n");
         let outcome = update(&h.ctx(), false).unwrap();
         assert!(
             outcome
                 .created
-                .contains(&PathBuf::from("/p/_compagnon/specs/.gitkeep")),
+                .contains(&PathBuf::from("/p/.compagnon/specs/.gitkeep")),
             "{:?}",
             outcome.created
         );
         assert!(
             outcome
                 .untouched
-                .contains(&PathBuf::from("/p/_compagnon/config.yaml"))
+                .contains(&PathBuf::from("/p/.compagnon/config.yaml"))
         );
         assert_eq!(
-            h.fs.read("/p/_compagnon/config.yaml").unwrap(),
+            h.fs.read("/p/.compagnon/config.yaml").unwrap(),
             "schema: spec-driven\n"
         );
     }

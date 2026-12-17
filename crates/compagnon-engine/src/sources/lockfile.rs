@@ -1,4 +1,4 @@
-//! Lock file for inherited sources: `_compagnon/compagnon.lock`.
+//! Lock file for inherited sources: `.compagnon/compagnon.lock`.
 //!
 //! TOML format, following the `<tool>.lock` convention. A single command
 //! writes it: `compagnon sources update`.
@@ -135,7 +135,7 @@ mod tests {
     #[test]
     fn missing_is_none() {
         let fs = MemoryFileSystem::new();
-        let out = load(&fs, Path::new("/p/_compagnon/compagnon.lock")).unwrap();
+        let out = load(&fs, Path::new("/p/.compagnon/compagnon.lock")).unwrap();
         assert!(out.is_none());
     }
 

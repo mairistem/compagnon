@@ -8,7 +8,7 @@ body() { awk 'n>=2{print} /^---$/{n++}' "$1"; }
 
 git init -q . && git config user.email e@x && git config user.name e
 "$COMPAGNON" init --yes --no-detect >/dev/null 2>&1
-D=_compagnon/decisions
+D=.compagnon/decisions
 
 "$COMPAGNON" decision new "A first choice" >/dev/null 2>&1
 F=$(ls $D/0001-*.md 2>/dev/null | head -1)

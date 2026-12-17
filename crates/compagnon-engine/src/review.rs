@@ -293,13 +293,13 @@ pub(crate) mod tests {
 
     fn project(proposal: &str, review: &str) -> MemoryFileSystem {
         MemoryFileSystem::new()
-            .with_file("/p/_compagnon/config.yaml", "")
+            .with_file("/p/.compagnon/config.yaml", "")
             .with_file(
-                "/p/_compagnon/changes/add-auth/change.yaml",
+                "/p/.compagnon/changes/add-auth/change.yaml",
                 "schema: spec-driven\n",
             )
-            .with_file("/p/_compagnon/changes/add-auth/proposal.md", proposal)
-            .with_file("/p/_compagnon/changes/add-auth/review.md", review)
+            .with_file("/p/.compagnon/changes/add-auth/proposal.md", proposal)
+            .with_file("/p/.compagnon/changes/add-auth/review.md", review)
             .with_file("/p/src/db.rs", SOURCE)
     }
 
@@ -342,7 +342,7 @@ pub(crate) mod tests {
         assert!(check.findings.is_empty(), "{:?}", check.findings);
         assert_eq!(
             check.path,
-            PathBuf::from("_compagnon/changes/add-auth/review.md")
+            PathBuf::from(".compagnon/changes/add-auth/review.md")
         );
         // The same record with Windows line endings.
         let check = run(&project(SECURITY, &review.replace('\n', "\r\n")));
@@ -400,13 +400,13 @@ pub(crate) mod tests {
             "",
         );
         let fs = project(SECURITY, &review).with_file(
-            "/p/_compagnon/changes/add-auth/design.md",
+            "/p/.compagnon/changes/add-auth/design.md",
             "# Design\n\n## Decisions\n\n### Decision: Tokens are stored\n\nThe token is stored in the sessions table.\n",
         );
         assert!(run(&fs).findings.is_empty(), "{:?}", run(&fs).findings);
         let missing_heading = security_record("medium", "'design.md#Decision: Other'", "x", "");
         let fs = project(SECURITY, &missing_heading)
-            .with_file("/p/_compagnon/changes/add-auth/design.md", "# Design\n");
+            .with_file("/p/.compagnon/changes/add-auth/design.md", "# Design\n");
         assert_eq!(codes(&run(&fs)), [REVIEW_LOCATION_MISSING]);
     }
 
@@ -516,7 +516,7 @@ pub(crate) mod tests {
     fn a_disabled_role_may_say_so() {
         let review = record("### newcomer\n\nDisabled by configuration.\n");
         let fs = project(NO_DOMAIN, &review)
-            .with_file("/p/_compagnon/config.yaml", "roles:\n  newcomer: never\n");
+            .with_file("/p/.compagnon/config.yaml", "roles:\n  newcomer: never\n");
         let check = run(&fs);
         assert!(check.findings.is_empty(), "{:?}", check.findings);
         assert!(check.blockers.is_empty());
@@ -525,7 +525,7 @@ pub(crate) mod tests {
     #[test]
     fn without_a_record_only_the_gate_speaks() {
         let fs = project(NO_DOMAIN, "");
-        fs.remove_file(Path::new("/p/_compagnon/changes/add-auth/review.md"))
+        fs.remove_file(Path::new("/p/.compagnon/changes/add-auth/review.md"))
             .unwrap();
         let check = run(&fs);
         assert!(check.record.is_none());

@@ -141,7 +141,7 @@ struct RunArgs {
     #[arg(long)]
     review_mode: Option<String>,
     /// A YAML file appended to every review and implementation case's
-    /// `_compagnon/config.yaml`, for a setting a measure needs
+    /// `.compagnon/config.yaml`, for a setting a measure needs
     #[arg(long)]
     fixture_config: Option<PathBuf>,
     #[command(flatten)]

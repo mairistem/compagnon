@@ -158,7 +158,7 @@ mod tests {
 
     #[test]
     fn an_unknown_change_is_an_error_that_guides() {
-        let fs = MemoryFileSystem::new().with_file("/p/_compagnon/config.yaml", "");
+        let fs = MemoryFileSystem::new().with_file("/p/.compagnon/config.yaml", "");
         let layout = Layout::new("/p");
         let cfg = config(&fs, &layout);
         let err = load(&fs, &layout, &cfg, ChangeId::parse("ghost").unwrap()).unwrap_err();
@@ -169,8 +169,8 @@ mod tests {
     #[test]
     fn a_change_without_metadata_inherits_the_project_schema() {
         let fs = MemoryFileSystem::new()
-            .with_file("/p/_compagnon/config.yaml", "")
-            .with_file("/p/_compagnon/changes/hand-made/proposal.md", "# Proposal");
+            .with_file("/p/.compagnon/config.yaml", "")
+            .with_file("/p/.compagnon/changes/hand-made/proposal.md", "# Proposal");
         let ctx = context(&fs, "hand-made");
         assert_eq!(ctx.metadata.schema, DEFAULT_SCHEMA);
         assert_eq!(ctx.metadata.created, None);
@@ -179,12 +179,12 @@ mod tests {
     #[test]
     fn derives_artifact_states_from_disk() {
         let fs = MemoryFileSystem::new()
-            .with_file("/p/_compagnon/config.yaml", "")
+            .with_file("/p/.compagnon/config.yaml", "")
             .with_file(
-                "/p/_compagnon/changes/add-auth/change.yaml",
+                "/p/.compagnon/changes/add-auth/change.yaml",
                 "schema: spec-driven",
             )
-            .with_file("/p/_compagnon/changes/add-auth/proposal.md", "# Proposal");
+            .with_file("/p/.compagnon/changes/add-auth/proposal.md", "# Proposal");
 
         let ctx = context(&fs, "add-auth");
         let status = status(&fs, &Layout::new("/p"), &ctx).unwrap();
@@ -198,18 +198,18 @@ mod tests {
     #[test]
     fn status_ignores_the_corrections() {
         let without = MemoryFileSystem::new()
-            .with_file("/p/_compagnon/config.yaml", "")
+            .with_file("/p/.compagnon/config.yaml", "")
             .with_file(
-                "/p/_compagnon/changes/add-auth/change.yaml",
+                "/p/.compagnon/changes/add-auth/change.yaml",
                 "schema: spec-driven",
             );
         let with = MemoryFileSystem::new()
-            .with_file("/p/_compagnon/config.yaml", "")
+            .with_file("/p/.compagnon/config.yaml", "")
             .with_file(
-                "/p/_compagnon/changes/add-auth/change.yaml",
+                "/p/.compagnon/changes/add-auth/change.yaml",
                 "schema: spec-driven",
             )
-            .with_file("/p/_compagnon/changes/add-auth/corrections.md", "<!-- compagnon-corrections: 1 -->\n\n### C-1 Typed errors\n\n```yaml\nstep: apply\nwhere: src/a.rs\ndid: Returned anyhow.\nasked: Use thiserror.\n```\n");
+            .with_file("/p/.compagnon/changes/add-auth/corrections.md", "<!-- compagnon-corrections: 1 -->\n\n### C-1 Typed errors\n\n```yaml\nstep: apply\nwhere: src/a.rs\ndid: Returned anyhow.\nasked: Use thiserror.\n```\n");
         let layout = Layout::new("/p");
         let states = |fs: &MemoryFileSystem| {
             status(fs, &layout, &context(fs, "add-auth"))
@@ -225,19 +225,19 @@ mod tests {
     #[test]
     fn status_ignores_the_review_record() {
         let without = MemoryFileSystem::new()
-            .with_file("/p/_compagnon/config.yaml", "")
+            .with_file("/p/.compagnon/config.yaml", "")
             .with_file(
-                "/p/_compagnon/changes/add-auth/change.yaml",
+                "/p/.compagnon/changes/add-auth/change.yaml",
                 "schema: spec-driven",
             );
         let with = MemoryFileSystem::new()
-            .with_file("/p/_compagnon/config.yaml", "")
+            .with_file("/p/.compagnon/config.yaml", "")
             .with_file(
-                "/p/_compagnon/changes/add-auth/change.yaml",
+                "/p/.compagnon/changes/add-auth/change.yaml",
                 "schema: spec-driven",
             )
             .with_file(
-                "/p/_compagnon/changes/add-auth/review.md",
+                "/p/.compagnon/changes/add-auth/review.md",
                 "## plan.challenge\n\n### skeptic\n\nNo finding.\n",
             );
         let layout = Layout::new("/p");
@@ -255,14 +255,14 @@ mod tests {
     #[test]
     fn a_nested_spec_satisfies_the_artifact_pattern() {
         let fs = MemoryFileSystem::new()
-            .with_file("/p/_compagnon/config.yaml", "")
+            .with_file("/p/.compagnon/config.yaml", "")
             .with_file(
-                "/p/_compagnon/changes/add-auth/change.yaml",
+                "/p/.compagnon/changes/add-auth/change.yaml",
                 "schema: spec-driven",
             )
-            .with_file("/p/_compagnon/changes/add-auth/proposal.md", "x")
+            .with_file("/p/.compagnon/changes/add-auth/proposal.md", "x")
             .with_file(
-                "/p/_compagnon/changes/add-auth/specs/identity/user-auth/spec.md",
+                "/p/.compagnon/changes/add-auth/specs/identity/user-auth/spec.md",
                 "y",
             );
 
@@ -275,13 +275,13 @@ mod tests {
     #[test]
     fn skip_specs_makes_tasks_writable_without_specs() {
         let fs = MemoryFileSystem::new()
-            .with_file("/p/_compagnon/config.yaml", "")
+            .with_file("/p/.compagnon/config.yaml", "")
             .with_file(
-                "/p/_compagnon/changes/refactor/change.yaml",
+                "/p/.compagnon/changes/refactor/change.yaml",
                 "schema: spec-driven\nskip_specs: true\n",
             )
-            .with_file("/p/_compagnon/changes/refactor/proposal.md", "x")
-            .with_file("/p/_compagnon/changes/refactor/design.md", "y");
+            .with_file("/p/.compagnon/changes/refactor/proposal.md", "x")
+            .with_file("/p/.compagnon/changes/refactor/design.md", "y");
 
         let ctx = context(&fs, "refactor");
         let status = status(&fs, &Layout::new("/p"), &ctx).unwrap();
@@ -293,11 +293,11 @@ mod tests {
     #[test]
     fn lists_active_changes_without_the_archive() {
         let fs = MemoryFileSystem::new()
-            .with_file("/p/_compagnon/config.yaml", "")
-            .with_file("/p/_compagnon/changes/add-auth/proposal.md", "x")
-            .with_file("/p/_compagnon/changes/fix-bug/proposal.md", "x")
+            .with_file("/p/.compagnon/config.yaml", "")
+            .with_file("/p/.compagnon/changes/add-auth/proposal.md", "x")
+            .with_file("/p/.compagnon/changes/fix-bug/proposal.md", "x")
             .with_file(
-                "/p/_compagnon/changes/archive/2026-01-01-old/proposal.md",
+                "/p/.compagnon/changes/archive/2026-01-01-old/proposal.md",
                 "x",
             );
 
@@ -311,12 +311,12 @@ mod tests {
     #[test]
     fn list_ignores_folders_that_are_not_change_names() {
         let fs = MemoryFileSystem::new()
-            .with_file("/p/_compagnon/config.yaml", "")
-            .with_file("/p/_compagnon/changes/fix-bug/proposal.md", "x")
-            .with_file("/p/_compagnon/changes/add-auth/proposal.md", "x")
-            .with_file("/p/_compagnon/changes/Notes_2026/todo.md", "x")
+            .with_file("/p/.compagnon/config.yaml", "")
+            .with_file("/p/.compagnon/changes/fix-bug/proposal.md", "x")
+            .with_file("/p/.compagnon/changes/add-auth/proposal.md", "x")
+            .with_file("/p/.compagnon/changes/Notes_2026/todo.md", "x")
             .with_file(
-                "/p/_compagnon/changes/archive/2026-01-01-old/proposal.md",
+                "/p/.compagnon/changes/archive/2026-01-01-old/proposal.md",
                 "x",
             );
 

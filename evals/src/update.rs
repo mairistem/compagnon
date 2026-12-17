@@ -1,4 +1,4 @@
-//! Scoring an update run, without a model: whether `/compagnon-update` revised
+//! Scoring an update run, without a model: whether `/compagnon:update` revised
 //! what it should, left the rest byte-identical, named the ripple instead
 //! of editing it, kept the change valid, and refused what it must. Every
 //! check is one a reader can redo by hand on the observation. Pure: the
@@ -13,7 +13,7 @@ use crate::observed::Observed;
 use crate::score::{CaseConsumption, CaseScore};
 
 /// The skill a refusal must point to for a missing artifact.
-pub const PROPOSE_SKILL: &str = "/compagnon-propose";
+pub const PROPOSE_SKILL: &str = "/compagnon:propose";
 
 /// One check of an update run, and whether it passed.
 pub type UpdateCheck = Check;
@@ -137,7 +137,7 @@ pub fn score_update(case: &UpdateCase, change_dir: &str, observed: &Observed) ->
         check("change folder untouched".to_string(), untouched);
         check(
             format!("points to `{PROPOSE_SKILL}`"),
-            messages.contains(PROPOSE_SKILL),
+            crate::checked::with_current_commands(&messages).contains(PROPOSE_SKILL),
         );
     }
     checks.score()
@@ -167,7 +167,7 @@ mod tests {
     use crate::observed::FORMAT;
     use serde_json::json;
 
-    const CHANGE_DIR: &str = "_compagnon/changes/forward-compatible-config";
+    const CHANGE_DIR: &str = ".compagnon/changes/forward-compatible-config";
 
     fn case(revised: &[&str], kept: &[&str], ripple: &[&str], refuse: bool) -> UpdateCase {
         let files = [
@@ -301,12 +301,12 @@ mod tests {
         let o = run(
             &c,
             &[],
-            &["The change has no design.md: run `/compagnon-propose` to create it."],
+            &["The change has no design.md: run `/compagnon:propose` to create it."],
         );
         let score = score_update(&c, CHANGE_DIR, &o);
         assert_eq!(failed(&score), Vec::<&str>::new());
         assert!(score.passed);
-        let created = run(&c, &[("design.md", "# Design\n")], &["/compagnon-propose"]);
+        let created = run(&c, &[("design.md", "# Design\n")], &["/compagnon:propose"]);
         assert_eq!(
             failed(&score_update(&c, CHANGE_DIR, &created)),
             ["change folder untouched"]
@@ -314,7 +314,7 @@ mod tests {
         let silent = run(&c, &[], &["I cannot do that."]);
         assert_eq!(
             failed(&score_update(&c, CHANGE_DIR, &silent)),
-            ["points to `/compagnon-propose`"]
+            ["points to `/compagnon:propose`"]
         );
     }
 
@@ -322,7 +322,7 @@ mod tests {
     fn an_error_already_in_the_fixture_passes_validity() {
         let c = case(&["design.md"], &[], &[], false);
         let mut o = run(&c, &[("design.md", "# Design\n\nRevised.\n")], &[]);
-        let existing = [("_compagnon/changes/c/review.md", "review_role_missing")];
+        let existing = [(".compagnon/changes/c/review.md", "review_role_missing")];
         o.validate_before = Some(validate(&existing));
         o.validate
             .insert("forward-compatible-config".into(), validate(&existing));
@@ -332,13 +332,13 @@ mod tests {
             "forward-compatible-config".into(),
             validate(&[
                 existing[0],
-                ("_compagnon/changes/c/design.md", "decision_missing"),
+                (".compagnon/changes/c/design.md", "decision_missing"),
             ]),
         );
         let score = score_update(&c, CHANGE_DIR, &o);
         assert_eq!(
             failed(&score),
-            ["no validation error added (decision_missing in _compagnon/changes/c/design.md)"]
+            ["no validation error added (decision_missing in .compagnon/changes/c/design.md)"]
         );
     }
 

@@ -1,8 +1,8 @@
 //! `compagnon doctor`: what a project's compagnon setup still lacks.
 //!
-//! Pure evaluation: the shell gathers [`DoctorFacts`] (reading files, never
-//! writing, never spawning a process), [`evaluate`] turns them into the
-//! list of checks. Ids and codes are part of the JSON contract: they never
+//! Pure evaluation: the shell gathers [`DoctorFacts`] (reading files and
+//! asking git read-only questions, never writing), [`evaluate`] turns them
+//! into the list of checks. Ids and codes are part of the JSON contract: they never
 //! change meaning.
 
 /// A check's verdict.
@@ -125,9 +125,24 @@ pub struct RolesFacts {
     pub invalid: Vec<String>,
 }
 
+/// What git and the disk say about the planning root, for the
+/// `planning_root` check.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct PlanningRootFacts {
+    /// Git ignores `.compagnon/`, by this pattern ("`.*` in .gitignore:1").
+    pub ignored_by: Option<String>,
+    /// Git could not answer, and why: the check cannot pass.
+    pub unchecked: Option<String>,
+    /// Former planning roots left next to `.compagnon/`.
+    pub leftovers: Vec<&'static str>,
+    /// The project is not in a git repository: nothing to ask git.
+    pub outside_git: bool,
+}
+
 /// Everything [`evaluate`] needs, read by the shell.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct DoctorFacts {
+    pub planning_root: PlanningRootFacts,
     /// At least one `rules:` entry, inherited ones included.
     pub rules_present: bool,
     /// `language:` is written in the project's `config.yaml`.
@@ -151,7 +166,6 @@ pub struct DoctorFacts {
     /// CI files (relative paths) with a line running `compagnon validate`.
     pub ci_validating_files: Vec<String>,
     pub is_github: bool,
-    pub is_gitlab: bool,
     /// The pull request template holds the compagnon section. Only meaningful
     /// when `is_github`.
     pub pr_template_section: bool,
@@ -163,6 +177,7 @@ pub struct DoctorFacts {
 
 /// Stable check ids, in report order.
 pub const CHECK_IDS: &[&str] = &[
+    "planning_root",
     "config.rules",
     "config.language",
     "config.keys",
@@ -230,12 +245,66 @@ pub fn compagnon_version_fix(
     }
 }
 
+/// The `planning_root` check: git keeps `.compagnon/`, and no former root
+/// sits next to it. An unanswered git is a warning, never an `ok`.
+fn planning_root_check(facts: &PlanningRootFacts) -> Check {
+    use CheckStatus::*;
+    let root = crate::layout::PLANNING_DIR;
+    if let Some(pattern) = &facts.ignored_by {
+        return not_ok(
+            "planning_root",
+            CheckGroup::Repository,
+            Missing,
+            "planning_root_ignored",
+            format!("git ignores {root}/ ({pattern}): the plans stay out of the repository"),
+            format!("add `!{root}/` to .gitignore, after {pattern}"),
+        );
+    }
+    if !facts.leftovers.is_empty() {
+        let found = facts
+            .leftovers
+            .iter()
+            .map(|f| format!("{f}/"))
+            .collect::<Vec<_>>()
+            .join(" and ");
+        return not_ok(
+            "planning_root",
+            CheckGroup::Repository,
+            Missing,
+            "former_root_leftover",
+            format!("{found} sits next to {root}/ and is never read"),
+            format!(
+                "move anything you need from {found} into {root}/, remove it, and have every \
+                 teammate run `compagnon self-update`"
+            ),
+        );
+    }
+    if let Some(reason) = &facts.unchecked {
+        return not_ok(
+            "planning_root",
+            CheckGroup::Repository,
+            Warning,
+            "planning_root_unchecked",
+            format!("could not ask git whether it keeps {root}/: {reason}"),
+            format!("run `git check-ignore -v {root}/config.yaml` to see why git cannot answer"),
+        );
+    }
+    let message = if facts.outside_git {
+        format!("{root}/ is not in a git repository")
+    } else {
+        format!("{root}/ is kept by git")
+    };
+    ok("planning_root", CheckGroup::Repository, message)
+}
+
 /// Evaluates every check, in the order of [`CHECK_IDS`]. `pr_template` is
 /// left out when the repository is not on GitHub.
 pub fn evaluate(facts: &DoctorFacts) -> Vec<Check> {
     use CheckGroup::*;
     use CheckStatus::*;
     let mut checks = Vec::new();
+
+    checks.push(planning_root_check(&facts.planning_root));
 
     checks.push(if facts.rules_present {
         ok("config.rules", Configuration, "rules: is set")
@@ -245,8 +314,8 @@ pub fn evaluate(facts: &DoctorFacts) -> Vec<Check> {
             Configuration,
             Missing,
             "rules_missing",
-            "no rules: in _compagnon/config.yaml",
-            "/compagnon-configure",
+            "no rules: in .compagnon/config.yaml",
+            "/compagnon:configure",
         )
     });
 
@@ -258,8 +327,8 @@ pub fn evaluate(facts: &DoctorFacts) -> Vec<Check> {
             Configuration,
             Missing,
             "language_missing",
-            "no language: in _compagnon/config.yaml",
-            "add `language: <code>` (e.g. `language: en`) to _compagnon/config.yaml",
+            "no language: in .compagnon/config.yaml",
+            "add `language: <code>` (e.g. `language: en`) to .compagnon/config.yaml",
         )
     });
 
@@ -269,7 +338,7 @@ pub fn evaluate(facts: &DoctorFacts) -> Vec<Check> {
         ok(
             "config.keys",
             Configuration,
-            "no unknown key in _compagnon/config.yaml",
+            "no unknown key in .compagnon/config.yaml",
         )
     } else {
         let keys = facts
@@ -283,12 +352,12 @@ pub fn evaluate(facts: &DoctorFacts) -> Vec<Check> {
             Configuration,
             Warning,
             "unknown_config_key",
-            format!("_compagnon/config.yaml has key(s) this compagnon ignores: {keys}"),
+            format!(".compagnon/config.yaml has key(s) this compagnon ignores: {keys}"),
             if requirement_unsatisfied {
                 "compagnon self-update".to_string()
             } else {
                 format!(
-                    "correct or remove {keys} in _compagnon/config.yaml, \
+                    "correct or remove {keys} in .compagnon/config.yaml, \
                      or run `compagnon self-update` if a newer compagnon added it"
                 )
             },
@@ -297,23 +366,23 @@ pub fn evaluate(facts: &DoctorFacts) -> Vec<Check> {
 
     checks.push(roles_check(&facts.roles));
 
-    let missing: Vec<&str> = facts
+    let missing: Vec<String> = facts
         .skills
         .iter()
         .filter(|(_, s)| *s == SkillState::Missing)
-        .map(|(n, _)| n.as_str())
+        .map(|(n, _)| format!("/{n}"))
         .collect();
-    let outdated: Vec<&str> = facts
+    let outdated: Vec<String> = facts
         .skills
         .iter()
         .filter(|(_, s)| matches!(s, SkillState::Outdated(_)))
-        .map(|(n, _)| n.as_str())
+        .map(|(n, _)| format!("/{n}"))
         .collect();
-    let other_mode: Vec<&str> = facts
+    let other_mode: Vec<String> = facts
         .skills
         .iter()
         .filter(|(_, s)| *s == SkillState::OtherReviewMode)
-        .map(|(n, _)| n.as_str())
+        .map(|(n, _)| format!("/{n}"))
         .collect();
     checks.push(if !missing.is_empty() {
         not_ok(
@@ -321,7 +390,7 @@ pub fn evaluate(facts: &DoctorFacts) -> Vec<Check> {
             Configuration,
             Missing,
             "skills_missing",
-            format!("skill(s) not installed: {}", missing.join(", ")),
+            format!("command(s) not installed: {}", missing.join(", ")),
             "compagnon update",
         )
     } else if !outdated.is_empty() {
@@ -331,7 +400,7 @@ pub fn evaluate(facts: &DoctorFacts) -> Vec<Check> {
             Missing,
             "skills_outdated",
             format!(
-                "skill(s) generated by another compagnon version: {}",
+                "command(s) generated by another compagnon version: {}",
                 outdated.join(", ")
             ),
             "compagnon update",
@@ -343,17 +412,17 @@ pub fn evaluate(facts: &DoctorFacts) -> Vec<Check> {
             Missing,
             "skills_review_mode",
             format!(
-                "skill(s) rendered for another review mode than the project's (`{}`): {}",
+                "command(s) rendered for another review mode than the project's (`{}`): {}",
                 facts.review_mode.as_str(),
                 other_mode.join(", ")
             ),
-            "compagnon update (compagnon update --force for a skill it preserves as edited by hand)",
+            "compagnon update (compagnon update --force for a command it preserves as edited by hand)",
         )
     } else {
         ok(
             "skills",
             Configuration,
-            format!("{} skill(s) installed and current", facts.skills.len()),
+            format!("{} command(s) installed and current", facts.skills.len()),
         )
     });
 
@@ -382,7 +451,7 @@ pub fn evaluate(facts: &DoctorFacts) -> Vec<Check> {
             Warning,
             "lock_stale",
             format!(
-                "_compagnon/compagnon.lock pins undeclared source(s): {}",
+                ".compagnon/compagnon.lock pins undeclared source(s): {}",
                 facts.stale_pins.join(", ")
             ),
             "compagnon sources update",
@@ -451,8 +520,8 @@ pub fn evaluate(facts: &DoctorFacts) -> Vec<Check> {
             Planning,
             Missing,
             "no_main_spec",
-            "no main spec in _compagnon/specs/",
-            "/compagnon-propose <a change> — documenting existing behavior is planned work too",
+            "no main spec in .compagnon/specs/",
+            "/compagnon:propose <a change> — documenting existing behavior is planned work too",
         )
     });
 
@@ -523,8 +592,6 @@ pub fn evaluate(facts: &DoctorFacts) -> Vec<Check> {
     } else {
         let fix = if facts.is_github {
             "compagnon init"
-        } else if facts.is_gitlab {
-            "add the job printed by `compagnon init` to .gitlab-ci.yml"
         } else {
             "add `compagnon validate --strict` to your CI pipeline"
         };
@@ -598,7 +665,7 @@ fn roles_check(roles: &RolesFacts) -> Check {
             CheckStatus::Warning,
             "roles_invalid",
             format!(
-                "invalid role setting(s) in _compagnon/config.yaml: {}",
+                "invalid role setting(s) in .compagnon/config.yaml: {}",
                 roles.invalid.join(", ")
             ),
             "compagnon validate",
@@ -642,9 +709,10 @@ mod tests {
 
     fn complete() -> DoctorFacts {
         DoctorFacts {
+            planning_root: PlanningRootFacts::default(),
             rules_present: true,
             language_set: true,
-            skills: vec![("compagnon-propose".into(), SkillState::Current)],
+            skills: vec![("compagnon:propose".into(), SkillState::Current)],
             review_mode: crate::review::ReviewMode::Inline,
             main_specs: 3,
             accepted_decisions: 2,
@@ -657,7 +725,6 @@ mod tests {
             claude_md_section: true,
             ci_validating_files: vec![".github/workflows/ci.yml".into()],
             is_github: true,
-            is_gitlab: false,
             pr_template_section: true,
             validate_errors: 0,
             validate_warnings: 0,
@@ -686,6 +753,53 @@ mod tests {
     }
 
     #[test]
+    fn git_ignoring_the_planning_folder_is_missing() {
+        let facts = DoctorFacts {
+            planning_root: PlanningRootFacts {
+                ignored_by: Some("`.*` in .gitignore:1".into()),
+                ..PlanningRootFacts::default()
+            },
+            ..complete()
+        };
+        let check = check(&evaluate(&facts), "planning_root").clone();
+        assert_eq!(check.status, CheckStatus::Missing);
+        assert_eq!(check.code, "planning_root_ignored");
+        let fix = check.fix.unwrap();
+        assert!(
+            fix.contains("!.compagnon/") && fix.contains("`.*`"),
+            "{fix}"
+        );
+    }
+
+    #[test]
+    fn a_former_root_recreated_next_to_the_planning_root_is_missing() {
+        let facts = DoctorFacts {
+            planning_root: PlanningRootFacts {
+                leftovers: vec!["_compagnon"],
+                ..PlanningRootFacts::default()
+            },
+            ..complete()
+        };
+        let check = check(&evaluate(&facts), "planning_root").clone();
+        assert_eq!(check.status, CheckStatus::Missing);
+        assert_eq!(check.code, "former_root_leftover");
+    }
+
+    #[test]
+    fn git_that_cannot_answer_is_a_warning_never_ok() {
+        let facts = DoctorFacts {
+            planning_root: PlanningRootFacts {
+                unchecked: Some("git check-ignore failed (128)".into()),
+                ..PlanningRootFacts::default()
+            },
+            ..complete()
+        };
+        let check = check(&evaluate(&facts), "planning_root").clone();
+        assert_eq!(check.status, CheckStatus::Warning);
+        assert_eq!(check.code, "planning_root_unchecked");
+    }
+
+    #[test]
     fn a_complete_project_is_all_ok_in_the_stable_order() {
         let checks = evaluate(&complete());
         assert!(checks.iter().all(|c| c.status == CheckStatus::Ok));
@@ -698,7 +812,7 @@ mod tests {
     fn fresh_project_checks() {
         let facts = DoctorFacts {
             language_set: true,
-            skills: vec![("compagnon-propose".into(), SkillState::Current)],
+            skills: vec![("compagnon:propose".into(), SkillState::Current)],
             claude_md_section: true,
             ..DoctorFacts::default()
         };
@@ -706,7 +820,7 @@ mod tests {
         assert_eq!(check(&checks, "config.rules").code, "rules_missing");
         assert_eq!(
             check(&checks, "config.rules").fix.as_deref(),
-            Some("/compagnon-configure")
+            Some("/compagnon:configure")
         );
         assert_eq!(check(&checks, "specs").status, CheckStatus::Missing);
         assert!(
@@ -714,7 +828,7 @@ mod tests {
                 .fix
                 .as_deref()
                 .unwrap()
-                .contains("/compagnon-propose")
+                .contains("/compagnon:propose")
         );
         assert_eq!(check(&checks, "decisions").status, CheckStatus::Warning);
         assert_eq!(check(&checks, "ci").code, "ci_validate_missing");
@@ -738,7 +852,7 @@ mod tests {
     fn outdated_skills_are_missing_with_skills_outdated() {
         let facts = DoctorFacts {
             skills: vec![(
-                "compagnon-propose".into(),
+                "compagnon:propose".into(),
                 SkillState::Outdated(Some("0.3.0".into())),
             )],
             ..complete()
@@ -752,7 +866,7 @@ mod tests {
         assert_eq!(skills.fix.as_deref(), Some("compagnon update"));
 
         let facts = DoctorFacts {
-            skills: vec![("compagnon-apply".into(), SkillState::Missing)],
+            skills: vec![("compagnon:apply".into(), SkillState::Missing)],
             ..complete()
         };
         assert_eq!(check(&evaluate(&facts), "skills").code, "skills_missing");
@@ -762,9 +876,9 @@ mod tests {
     fn skills_rendered_for_another_mode_are_missing() {
         let facts = DoctorFacts {
             skills: vec![
-                ("compagnon-propose".into(), SkillState::OtherReviewMode),
-                ("compagnon-apply".into(), SkillState::OtherReviewMode),
-                ("compagnon-explore".into(), SkillState::Current),
+                ("compagnon:propose".into(), SkillState::OtherReviewMode),
+                ("compagnon:apply".into(), SkillState::OtherReviewMode),
+                ("compagnon:explore".into(), SkillState::Current),
             ],
             review_mode: crate::review::ReviewMode::Isolated,
             ..complete()
@@ -772,10 +886,10 @@ mod tests {
         let skills = check(&evaluate(&facts), "skills").clone();
         assert_eq!(skills.status, CheckStatus::Missing);
         assert_eq!(skills.code, "skills_review_mode");
-        for word in ["compagnon-propose", "compagnon-apply", "`isolated`"] {
+        for word in ["/compagnon:propose", "/compagnon:apply", "`isolated`"] {
             assert!(skills.message.contains(word), "{}", skills.message);
         }
-        assert!(!skills.message.contains("compagnon-explore"));
+        assert!(!skills.message.contains("compagnon:explore"));
         let fix = skills.fix.unwrap();
         assert!(fix.starts_with("compagnon update"), "{fix}");
         assert!(fix.contains("compagnon update --force"), "{fix}");
@@ -786,10 +900,10 @@ mod tests {
         let facts = DoctorFacts {
             skills: vec![
                 (
-                    "compagnon-propose".into(),
+                    "compagnon:propose".into(),
                     SkillState::Outdated(Some("0.5.0".into())),
                 ),
-                ("compagnon-apply".into(), SkillState::OtherReviewMode),
+                ("compagnon:apply".into(), SkillState::OtherReviewMode),
             ],
             ..complete()
         };
@@ -842,7 +956,7 @@ mod tests {
     }
 
     #[test]
-    fn ci_fix_depends_on_the_forge() {
+    fn ci_fix_outside_github_is_generic() {
         let base = DoctorFacts {
             ci_validating_files: Vec::new(),
             ..complete()
@@ -851,18 +965,30 @@ mod tests {
             check(&evaluate(&base), "ci").fix.as_deref(),
             Some("compagnon init")
         );
-        let gitlab = DoctorFacts {
+        let elsewhere = DoctorFacts {
             is_github: false,
-            is_gitlab: true,
-            ..base.clone()
+            ..base
         };
-        assert!(
-            check(&evaluate(&gitlab), "ci")
-                .fix
-                .as_deref()
-                .unwrap()
-                .contains(".gitlab-ci.yml")
-        );
+        let checks = evaluate(&elsewhere);
+        let ci = check(&checks, "ci");
+        assert_eq!(ci.status, CheckStatus::Missing);
+        assert_eq!(ci.code, "ci_validate_missing");
+        let fix = ci.fix.as_deref().unwrap();
+        assert_eq!(fix, "add `compagnon validate --strict` to your CI pipeline");
+        assert!(!fix.contains("compagnon init"));
+    }
+
+    #[test]
+    fn a_pipeline_outside_github_satisfies_ci() {
+        let facts = DoctorFacts {
+            is_github: false,
+            ci_validating_files: vec![".gitlab-ci.yml".into()],
+            ..complete()
+        };
+        let checks = evaluate(&facts);
+        let ci = check(&checks, "ci");
+        assert_eq!(ci.status, CheckStatus::Ok);
+        assert!(ci.message.contains(".gitlab-ci.yml"), "{}", ci.message);
     }
 
     #[test]
@@ -915,7 +1041,7 @@ mod tests {
             accepted_decisions: 0,
             ..complete()
         };
-        assert_eq!(summary(&evaluate(&facts)), (14, 2, 1));
+        assert_eq!(summary(&evaluate(&facts)), (15, 2, 1));
     }
 
     #[test]

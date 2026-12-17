@@ -1747,7 +1747,7 @@ pub(crate) mod tests {
         o.review = None;
         if let Some(name) = modified {
             o.files.insert(
-                format!("_compagnon/changes/c/specs/{cap}/spec.md"),
+                format!(".compagnon/changes/c/specs/{cap}/spec.md"),
                 Some(format!(
                     "## MODIFIED Requirements\n\n### Requirement: {name}\n\nIt SHALL.\n\n#### Scenario: S\n\n- **WHEN** w\n- **THEN** t\n"
                 )),
@@ -2402,12 +2402,12 @@ pub(crate) mod tests {
         c.step = Step::PlanTrace;
         if kind == Kind::Seeded {
             c.fixed = vec![FixedCheck {
-                path: "_compagnon/changes/c/tasks.md".into(),
+                path: ".compagnon/changes/c/tasks.md".into(),
                 contains: "expired link".into(),
             }];
         } else {
             c.unchanged = vec![UnchangedCheck {
-                path: "_compagnon/changes/c/tasks.md".into(),
+                path: ".compagnon/changes/c/tasks.md".into(),
                 original: "- [ ] 1.1 Task\n".into(),
             }];
         }
@@ -2418,7 +2418,7 @@ pub(crate) mod tests {
         let mut o = observed("findings", &[], json!([]));
         o.review = None;
         o.files
-            .insert("_compagnon/changes/c/tasks.md".into(), Some(text.into()));
+            .insert(".compagnon/changes/c/tasks.md".into(), Some(text.into()));
         o
     }
 
@@ -2436,7 +2436,7 @@ pub(crate) mod tests {
         let c = trace_case(Kind::Control);
         assert!(case(&c, &files("- [ ] 1.1 Task\r\n")).changed.is_empty());
         let s = case(&c, &files("- [ ] 1.1 Task, verified by a test\n"));
-        assert_eq!(s.changed, ["_compagnon/changes/c/tasks.md"]);
+        assert_eq!(s.changed, [".compagnon/changes/c/tasks.md"]);
         let suite = suite(run(), vec![s], Thresholds::default());
         assert_eq!(suite.roles[0].false_positives, 1.0);
     }

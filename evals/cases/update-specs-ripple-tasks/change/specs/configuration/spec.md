@@ -2,7 +2,7 @@
 
 ### Requirement: `review` is a known configuration key
 
-`review` SHALL be a known top-level key of `_compagnon/config.yaml`: it never
+`review` SHALL be a known top-level key of `.compagnon/config.yaml`: it never
 produces an `unknown_config_key` warning. A key under `review:` other
 than `mode` SHALL be ignored with an `unknown_config_key` warning naming
 it `review.<key>`, as a key of `mcp` is, and `compagnon validate` and

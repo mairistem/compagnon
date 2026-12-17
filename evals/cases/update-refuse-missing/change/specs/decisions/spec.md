@@ -43,11 +43,11 @@ exits with code 1.
 #### Scenario: Header of a local decision
 
 - **GIVEN** a local ADR `0001` titled `Foundation`, `accepted`, tagged
-  `arch`, at `_compagnon/decisions/0001-foundation.md`
+  `arch`, at `.compagnon/decisions/0001-foundation.md`
 - **WHEN** the user runs `compagnon decision show 0001`
 - **THEN** the output starts with `ID:     0001 (project/0001)`, then the
   title, status, date and `Tags:   arch` lines
-- **AND** `File:` gives `_compagnon/decisions/0001-foundation.md`
+- **AND** `File:` gives `.compagnon/decisions/0001-foundation.md`
 - **AND** the file's content follows, unchanged
 
 #### Scenario: An inherited decision

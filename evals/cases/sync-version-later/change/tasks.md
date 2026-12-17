@@ -16,8 +16,8 @@
 
 ## 4. The evaluation
 
-- [x] 4.1 In `evals/src/runner.rs`, `--fixture-config` is appended to an implementation fixture's `_compagnon/config.yaml` before the skills are installed, and `--review-mode` still reaches only review cases; the comment of `RunInfo::fixture_config` in `evals/src/observed.rs` says so; verified by the unit test `the_fixture_config_reaches_an_implementation_case` (implementation-evaluation: "An implementation run with the developer on Sonnet"; role-evaluation: the modified option requirement)
-- [x] 4.2 A suite test: the tree at the `ref` of every implementation case holds no `roles:` key in `_compagnon/config.yaml`, so that an appended `roles:` is never a duplicate; verified by `no_implementation_case_holds_roles_at_its_ref`
+- [x] 4.1 In `evals/src/runner.rs`, `--fixture-config` is appended to an implementation fixture's `.compagnon/config.yaml` before the skills are installed, and `--review-mode` still reaches only review cases; the comment of `RunInfo::fixture_config` in `evals/src/observed.rs` says so; verified by the unit test `the_fixture_config_reaches_an_implementation_case` (implementation-evaluation: "An implementation run with the developer on Sonnet"; role-evaluation: the modified option requirement)
+- [x] 4.2 A suite test: the tree at the `ref` of every implementation case holds no `roles:` key in `.compagnon/config.yaml`, so that an appended `roles:` is never a duplicate; verified by `no_implementation_case_holds_roles_at_its_ref`
 
 ## 5. Measure and record
 
