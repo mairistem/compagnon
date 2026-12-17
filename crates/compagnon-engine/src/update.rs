@@ -465,7 +465,11 @@ fn refresh_project(ports: &Ports, path: &Path, outcome: &mut Outcome) {
             outcome.project_updated = Some(project);
             return;
         }
-        Ok(output) => output.stderr_str().trim().to_string(),
+        // In JSON mode the error is the stdout document's; stderr is only a
+        // fallback, for an output that is not that document.
+        Ok(output) => {
+            refresh_error(&output.stdout).unwrap_or_else(|| output.stderr_str().trim().to_string())
+        }
         Err(e) => e.to_string(),
     };
     outcome.warnings.push(Warning::new(
@@ -475,6 +479,21 @@ fn refresh_project(ports: &Ports, path: &Path, outcome: &mut Outcome) {
             project.display()
         ),
     ));
+}
+
+/// The error a failed project refresh reported in its JSON document: the
+/// message of its first `error` entry, or `None` when the output is not
+/// that document.
+fn refresh_error(stdout: &[u8]) -> Option<String> {
+    let report = serde_json::from_slice::<serde_json::Value>(stdout).ok()?;
+    report
+        .get("status")?
+        .as_array()?
+        .iter()
+        .find(|entry| entry.get("level").and_then(|l| l.as_str()) == Some("error"))?
+        .get("message")?
+        .as_str()
+        .map(str::to_string)
 }
 
 /// The warnings a project refresh reported that self-update passes on:
@@ -844,6 +863,35 @@ mod tests {
     fn a_refresh_whose_output_is_not_json_passes_nothing_on() {
         assert!(refresh_warnings(b"Updated 8 commands").is_empty());
         assert!(refresh_warnings(br#"{"status": "none"}"#).is_empty());
+    }
+
+    #[test]
+    fn self_update_names_the_error_a_json_refresh_reports_on_stdout() {
+        let mut world = latest_world("old", "0.6.0");
+        let report = r#"{"root": null, "status": [
+            {"level": "error", "code": "invalid", "message": "/p/.compagnon/config.yaml is invalid"}
+        ]}"#;
+        world.runner = MockProcessRunner::new()
+            .with_response("tar", &[], ok_output())
+            .with_response(
+                EXE,
+                &["update"],
+                ProcessOutput {
+                    stdout: report.as_bytes().to_vec(),
+                    stderr: Vec::new(),
+                    exit_code: 1,
+                },
+            );
+        let outcome = world.run(&request("0.5.0")).unwrap();
+        assert!(outcome.project_updated.is_none());
+        assert_eq!(outcome.warnings[0].code, "update_project_refresh_failed");
+        assert!(
+            outcome.warnings[0]
+                .message
+                .contains("/p/.compagnon/config.yaml is invalid"),
+            "{}",
+            outcome.warnings[0].message
+        );
     }
 
     #[test]
