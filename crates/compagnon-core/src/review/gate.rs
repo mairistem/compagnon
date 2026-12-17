@@ -9,7 +9,7 @@ use super::codes::{
     REVIEW_FORMAT_UNSUPPORTED, REVIEW_RECORD_MISSING, REVIEW_ROLE_MISSING, REVIEW_STEP_MISSING,
     REVIEW_UNKNOWN_SECTION, REVIEW_UNRESOLVED,
 };
-use super::{FORMAT, Record, RoleState, STEPS};
+use super::{Awaiting, FORMAT, Record, RoleState, STEPS, Severity, Status};
 
 /// The roles active at a reviewing step, for a change.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -118,6 +118,33 @@ pub fn gate(record: Option<&Record>, active: &[StepRoles]) -> Vec<Blocker> {
         }
     }));
     blockers
+}
+
+/// A finding still waiting for someone, which keeps the record from being
+/// settled.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Pending {
+    pub id: String,
+    pub awaiting: Awaiting,
+}
+
+/// The findings that keep the record from being settled, in record order:
+/// each one reported to the human — confidence `high`, not `rejected` —
+/// of severity `medium` or `high`, that still awaits someone. A `low`
+/// finding, or a low-confidence one, stays in the record without holding
+/// anything.
+pub fn pending(record: &Record) -> Vec<Pending> {
+    record
+        .findings()
+        .filter(|f| f.reported() && f.status() != Some(Status::Rejected))
+        .filter(|f| matches!(f.severity, Some(Severity::Medium | Severity::High)))
+        .filter_map(|f| {
+            f.awaiting().map(|awaiting| Pending {
+                id: f.id.clone(),
+                awaiting,
+            })
+        })
+        .collect()
 }
 
 #[cfg(test)]
@@ -231,5 +258,71 @@ mod tests {
         let blockers = gate(Some(&newer), &[]);
         assert_eq!(blockers[0].code, REVIEW_FORMAT_UNSUPPORTED);
         assert!(blockers[0].message.contains("update compagnon"));
+    }
+
+    fn with(severity: &str, confidence: &str, history: &str) -> Record {
+        parse(&format!(
+            "## code.review\n\n### security\n\n#### R-security-1 Tokens\n\n```yaml\nseverity: {severity}\nconfidence: {confidence}\nlocation: a.rs:1\nevidence: x\nrecommendation: y\nhistory:\n  - status: open\n    by: security\n{history}```\n"
+        ))
+        .value
+    }
+
+    #[test]
+    fn nothing_is_pending_once_fixes_are_verified_and_disputes_rejected() {
+        let fixed = with(
+            "high",
+            "high",
+            "  - status: fixed\n    by: developer\n    ref: abc\n  - status: fixed\n    by: security\n",
+        );
+        assert!(pending(&fixed).is_empty());
+        let rejected = with(
+            "medium",
+            "high",
+            "  - status: disputed\n    by: developer\n    note: n\n  - status: rejected\n    by: security\n",
+        );
+        assert!(pending(&rejected).is_empty());
+        let deferred = with(
+            "medium",
+            "high",
+            "  - status: deferred\n    by: developer\n    to: later\n",
+        );
+        assert!(pending(&deferred).is_empty());
+    }
+
+    #[test]
+    fn an_open_medium_finding_is_pending_for_its_author() {
+        assert_eq!(
+            pending(&with("medium", "high", "")),
+            [Pending {
+                id: "R-security-1".into(),
+                awaiting: Awaiting::Author
+            }]
+        );
+    }
+
+    #[test]
+    fn an_unverified_fix_is_pending_for_its_reviewer() {
+        let record = with(
+            "medium",
+            "high",
+            "  - status: fixed\n    by: developer\n    ref: abc\n",
+        );
+        assert_eq!(pending(&record)[0].awaiting, Awaiting::Reviewer);
+        let maintained = with(
+            "high",
+            "high",
+            "  - status: disputed\n    by: developer\n    note: n\n  - status: disputed\n    by: security\n    note: m\n",
+        );
+        assert_eq!(pending(&maintained)[0].awaiting, Awaiting::Human);
+    }
+
+    #[test]
+    fn a_low_confidence_finding_is_never_pending() {
+        assert!(pending(&with("high", "low", "")).is_empty());
+    }
+
+    #[test]
+    fn a_low_severity_finding_is_never_pending() {
+        assert!(pending(&with("low", "high", "")).is_empty());
     }
 }

@@ -18,7 +18,7 @@ pub mod mode;
 mod parse;
 
 pub use evidence::{EvidenceMatch, line_count, match_code, match_plan};
-pub use gate::{Blocker, StepRoles, check_roles, gate};
+pub use gate::{Blocker, Pending, StepRoles, check_roles, gate, pending};
 pub use mode::{ModeOrigin, ReviewMode};
 pub use parse::parse;
 

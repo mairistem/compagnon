@@ -1702,6 +1702,19 @@ pub struct ReviewEntryV1 {
 pub struct ReviewGateV1 {
     pub ready: bool,
     pub blockers: Vec<ReviewBlockerV1>,
+    /// `ready`, and no finding left pending. Additive in v1.
+    pub settled: bool,
+    /// The reported `medium` or `high` findings that still await someone,
+    /// in record order. Additive in v1.
+    pub pending: Vec<ReviewPendingV1>,
+}
+
+/// A finding that keeps the record from being settled.
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ReviewPendingV1 {
+    pub id: String,
+    pub awaiting: &'static str,
 }
 
 #[derive(Debug, Serialize)]
@@ -1738,16 +1751,29 @@ impl From<&crate::commands::ReviewOutcome> for ReviewV1 {
                     message: f.message.clone(),
                 })
                 .collect(),
-            archive: ReviewGateV1 {
-                ready: check.blockers.is_empty(),
-                blockers: check
-                    .blockers
-                    .iter()
-                    .map(|b| ReviewBlockerV1 {
-                        code: b.code,
-                        message: b.message.clone(),
-                    })
-                    .collect(),
+            archive: {
+                let pending = record
+                    .map(compagnon_core::review::pending)
+                    .unwrap_or_default();
+                ReviewGateV1 {
+                    ready: check.blockers.is_empty(),
+                    blockers: check
+                        .blockers
+                        .iter()
+                        .map(|b| ReviewBlockerV1 {
+                            code: b.code,
+                            message: b.message.clone(),
+                        })
+                        .collect(),
+                    settled: check.blockers.is_empty() && pending.is_empty(),
+                    pending: pending
+                        .into_iter()
+                        .map(|p| ReviewPendingV1 {
+                            id: p.id,
+                            awaiting: p.awaiting.as_str(),
+                        })
+                        .collect(),
+                }
             },
             corrections: outcome
                 .corrections
@@ -1876,7 +1902,7 @@ pub fn review_shape() -> serde_json::Value {
         "steps": [],
         "findings": [],
         "issues": [],
-        "archive": { "ready": false, "blockers": [] },
+        "archive": { "ready": false, "blockers": [], "settled": false, "pending": [] },
         "corrections": [],
         "correctionsIssues": [],
     })

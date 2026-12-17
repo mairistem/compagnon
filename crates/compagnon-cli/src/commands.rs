@@ -3735,6 +3735,52 @@ edition = "2024"
         assert_eq!(code["roles"][0]["state"], "no-finding");
     }
 
+    fn medium_finding(answers: &str) -> String {
+        security_finding("high", answers).replace("severity: high", "severity: medium")
+    }
+
+    #[test]
+    fn review_json_lists_a_pending_medium_finding() {
+        let h = reviewed_change(&medium_finding(""));
+        let outcome = review(&h.ctx(), Some("add-auth")).unwrap();
+        let json = serde_json::to_value(crate::contract::ReviewV1::from(&outcome)).unwrap();
+        assert_eq!(json["archive"]["ready"], true, "{}", json["archive"]);
+        assert_eq!(json["archive"]["settled"], false);
+        assert_eq!(
+            json["archive"]["pending"],
+            serde_json::json!([{ "id": "R-newcomer-1", "awaiting": "author" }])
+        );
+    }
+
+    #[test]
+    fn review_json_is_settled_when_nothing_awaits() {
+        let h = reviewed_change(&medium_finding(
+            "  - status: fixed\n    by: developer\n    ref: abc\n  - status: fixed\n    by: newcomer\n",
+        ));
+        let outcome = review(&h.ctx(), Some("add-auth")).unwrap();
+        let json = serde_json::to_value(crate::contract::ReviewV1::from(&outcome)).unwrap();
+        assert_eq!(json["archive"]["settled"], true, "{}", json["archive"]);
+        assert_eq!(json["archive"]["pending"], serde_json::json!([]));
+
+        let low = reviewed_change(
+            &security_finding("high", "").replace("severity: high", "severity: low"),
+        );
+        let outcome = review(&low.ctx(), Some("add-auth")).unwrap();
+        let json = serde_json::to_value(crate::contract::ReviewV1::from(&outcome)).unwrap();
+        assert_eq!(json["archive"]["settled"], true, "{}", json["archive"]);
+        assert_eq!(json["findings"][0]["reported"], true);
+    }
+
+    #[test]
+    fn review_json_is_not_settled_without_a_record() {
+        let h = reviewed_change("");
+        let outcome = review(&h.ctx(), Some("add-auth")).unwrap();
+        let json = serde_json::to_value(crate::contract::ReviewV1::from(&outcome)).unwrap();
+        assert_eq!(json["archive"]["ready"], false);
+        assert_eq!(json["archive"]["settled"], false);
+        assert_eq!(json["archive"]["pending"], serde_json::json!([]));
+    }
+
     #[test]
     fn review_without_a_record_succeeds() {
         let h = reviewed_change("");

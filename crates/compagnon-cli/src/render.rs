@@ -781,11 +781,27 @@ fn review_corrections(out: &mut String, check: &compagnon_engine::corrections::C
 fn review_gate(out: &mut String, check: &compagnon_engine::review::ReviewCheck) {
     if check.blockers.is_empty() {
         let _ = writeln!(out, "\nArchive: the review lets the change be archived.");
-        return;
+    } else {
+        let _ = writeln!(out, "\nArchive: blocked");
+        for blocker in &check.blockers {
+            let _ = writeln!(out, "  - {} ({})", blocker.message, blocker.code);
+        }
     }
-    let _ = writeln!(out, "\nArchive: blocked");
-    for blocker in &check.blockers {
-        let _ = writeln!(out, "  - {} ({})", blocker.message, blocker.code);
+    let pending = check
+        .record
+        .as_ref()
+        .map(compagnon_core::review::pending)
+        .unwrap_or_default();
+    if check.blockers.is_empty() && pending.is_empty() {
+        let _ = writeln!(out, "Settled: nothing is left to decide.");
+    } else if pending.is_empty() {
+        let _ = writeln!(out, "Settled: no, the archive is blocked.");
+    } else {
+        let names: Vec<String> = pending
+            .iter()
+            .map(|p| format!("{} ({})", p.id, p.awaiting.as_str()))
+            .collect();
+        let _ = writeln!(out, "Settled: no, still pending: {}", names.join(", "));
     }
 }
 
@@ -2011,6 +2027,42 @@ apply:
         ] {
             assert!(text.contains(expected), "missing `{expected}` in:\n{text}");
         }
+    }
+
+    #[test]
+    fn review_output_names_the_pending_findings() {
+        let record = compagnon_core::review::parse(
+            "## code.review\n\n### newcomer\n\n#### R-newcomer-1 Dense one-liner\n\n```yaml\nseverity: medium\nconfidence: high\nlocation: src/a.rs:3\nevidence: x\nrecommendation: y\nhistory:\n  - status: open\n    by: newcomer\n```\n",
+        )
+        .value;
+        let mut outcome = crate::commands::ReviewOutcome {
+            change: compagnon_core::ChangeId::parse("add-auth").unwrap(),
+            check: compagnon_engine::review::ReviewCheck {
+                path: "_compagnon/changes/add-auth/review.md".into(),
+                record: Some(record),
+                findings: Vec::new(),
+                steps: Vec::new(),
+                blockers: Vec::new(),
+            },
+            corrections: Default::default(),
+            warnings: Vec::new(),
+        };
+        let text = review(&outcome);
+        assert!(
+            text.contains("Settled: no, still pending: R-newcomer-1 (author)"),
+            "{text}"
+        );
+        let gate = text.find("Archive:").unwrap();
+        assert!(gate < text.find("Settled:").unwrap(), "{text}");
+
+        outcome.check.record = Some(
+            compagnon_core::review::parse("## code.review\n\n### newcomer\n\nNo finding.\n").value,
+        );
+        assert!(
+            review(&outcome).contains("Settled: nothing is left to decide."),
+            "{}",
+            review(&outcome)
+        );
     }
 
     #[test]
