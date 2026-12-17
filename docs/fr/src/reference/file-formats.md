@@ -373,6 +373,7 @@ restent en anglais : Compagnon les lit.
 | `#### <id> <title>` | Un constat : `R-<role-id>-<n>`, unique dans le compte rendu, jamais réutilisé, suivi d'un unique bloc `yaml` |
 | `Mode: <mode>.` | Facultatif, sous une étape : `inline` ou `isolated`, la manière dont l'étape a été relue. Une fois par étape |
 | `Summarized: <texte>.` | Facultatif, sous une étape, en nombre quelconque : un fichier de la matière que les relecteurs ont reçu sous forme de résumé |
+| `Reviewed: <mode>.` | Facultatif, sous un rôle, une fois : `inline` ou `isolated`, le mode suivi par le rôle quand il diffère du `Mode:` de l'étape |
 | `Fallback: <raison>.` | Facultatif, sous un rôle, une fois : pourquoi le rôle a relu en ligne lors d'une relecture isolée |
 
 | Champ | Type | Signification |

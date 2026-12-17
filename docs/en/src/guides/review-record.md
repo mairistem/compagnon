@@ -90,11 +90,15 @@ No finding.
   lists every role that raised it, its own first. That role re-checks
   the answers. A role whose findings were all merged says `No finding.`;
   `compagnon review` shows it as credited on the shared finding.
+- **`Reviewed:`** — the role ran in another mode than the step's, because
+  the project set its own `review:` under [`roles`](../reference/configuration.md#roles):
+  for example `Reviewed: isolated.` under the newcomer in an inline step.
 - **`Fallback:`** — the role's sub-agent failed twice and it reviewed
   inline, in the conversation.
 
 `compagnon validate` reports a `Mode:` other than `inline` or `isolated`, a
-second `Mode:` or `Fallback:` line, and a `raised_by` that is not a list
+second `Mode:`, `Reviewed:` or `Fallback:` line, a `Reviewed:` other than
+`inline` or `isolated`, and a `raised_by` that is not a list
 of distinct role ids starting with the finding's own role
 (`review_invalid`). A Compagnon that predates these lines ignores them, and
 warns about `raised_by` as an unknown field (`review_unknown_field`).

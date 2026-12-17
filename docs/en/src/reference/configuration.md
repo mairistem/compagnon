@@ -247,6 +247,7 @@ activation, or a mapping:
 | `when` | `always`, `never` or `on_domain`; the default is `on_domain` for the experts, `always` for every other role. `on_domain` activates a role only for a change whose proposal ticks one of its domains. A step whose roles are all inactive is skipped, and the skill says so |
 | `done_when` | Criteria added after the role's own, with the origin `project`; blank entries are ignored |
 | `model` | The model the role's sub-agent runs on in the `isolated` [review mode](#review): `opus`, `sonnet` or `haiku`, or `inherit` for the session's model. No role sets one by default — see [The reviewers' models](../roles.md#the-reviewers-models). In the `inline` mode every role runs on the session's model |
+| `review` | The role's own [review mode](#review), `inline` or `isolated`, used instead of the project's `review.mode` — a change's `review.mode` still decides for all its roles. No role sets one by default — see [Inline or isolated review](../roles.md#inline-or-isolated-review) |
 
 ```yaml
 roles:
@@ -287,6 +288,11 @@ on a role that serves no reviewing step (`plan.trace`, `plan.challenge`,
 `code.review`) and is not the `developer` never applies: it is a
 `role_model_unused` warning. The `developer`'s model implements the tasks
 of `/compagnon-apply` in a sub-agent, in either review mode (decision 0012).
+A `review` other than `inline` or `isolated` is an `invalid_role_review`
+error; a `review` on a role that reviews at no step is a
+`role_review_unused` warning. A Compagnon older than the release that
+introduced `review` under a role warns about it as an unknown key: raise
+[`compagnon_version`](#compagnon_version) before setting it.
 
 **`model` and older Compagnon versions.** A Compagnon older than the release that
 introduced `model` does not know the key: Compagnon 0.6.1 and earlier refuse it,
@@ -474,11 +480,11 @@ frontmatter:
 
 | Skill | `allowed-tools` |
 |---|---|
-| `compagnon-propose` | `Bash(compagnon:*), Read, Write, Edit, Glob, Grep`, plus the Jira MCP tool when configured, plus `Agent` in isolated review mode |
+| `compagnon-propose` | `Bash(compagnon:*), Read, Write, Edit, Glob, Grep`, plus the Jira MCP tool when configured, plus `Agent` in isolated review mode or when a reviewing role sets `review: isolated` |
 | `compagnon-explore` | `Bash(compagnon:*), Read, Glob, Grep` |
 | `compagnon-onboard` | `Bash(compagnon:*), Read, Glob` |
 | `compagnon-configure` | `Bash(compagnon:*), Read, Write, Edit, Glob, Grep` |
-| `compagnon-apply` | `Bash(compagnon:*), Read, Write, Edit, Glob, Grep, Bash`, plus `Agent` in isolated review mode or when the `developer` has a model |
+| `compagnon-apply` | `Bash(compagnon:*), Read, Write, Edit, Glob, Grep, Bash`, plus `Agent` in isolated review mode, when a reviewing role sets `review: isolated`, or when the `developer` has a model |
 | `compagnon-update` | `Bash(compagnon:*), Read, Write, Edit, Glob, Grep` |
 | `compagnon-sync` | `Bash(compagnon:*), Read` |
 | `compagnon-archive` | `Bash(compagnon:*), Read` |

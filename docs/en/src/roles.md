@@ -368,6 +368,18 @@ Isolated review costs more: each reviewer reads the material, where
 inline review reads it once. That is why `inline` stays the default; see
 [Configuration](reference/configuration.md#review) to switch.
 
+You can also choose role by role, with `review:` under a role in
+[`roles`](reference/configuration.md#roles): for example the newcomer,
+meant to read without having seen the plan, alone, and the other roles
+inline. `review.mode` stays the default for every role you do not set; a
+change's `review.mode` still decides for all its roles. A step whose
+roles mix both modes starts its sub-agents first, reviews its inline
+roles before reading what the sub-agents return, then holds the meeting;
+the record notes a role that ran in another mode than the step's with a
+`Reviewed:` line. A `review` on a role that reviews at no step never
+applies: `compagnon validate` warns with `role_review_unused`; a value
+other than `inline` or `isolated` is an `invalid_role_review` error.
+
 <details>
 <summary>Under the hood: what an isolated reviewer receives, and the meeting</summary>
 

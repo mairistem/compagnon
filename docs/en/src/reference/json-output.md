@@ -451,6 +451,8 @@ see the [codes](cli.md#compagnon-self-update).
     "activatedBy": "always",
     "model": null,
     "modelOrigin": "default",
+    "reviewMode": null,
+    "reviewModeOrigin": null,
     "disableable": false,
     "knowledge": null,
     "doneWhen": [
@@ -608,6 +610,7 @@ lists main specs removed by a change that retires a capability.
 | `steps[].activeRoles` | The roles active at the step for the change, as `compagnon roles --at <step> --change <name>` returns them |
 | `steps[].roles[].state` | `findings`, `no-finding`, `disabled`, `empty` (a section with nothing usable), or `missing` (an active role without a section, in a recorded step) |
 | `steps[].roles[].fallback` | The role's `Fallback:` line — why it reviewed inline in an isolated review — or `null` |
+| `steps[].roles[].reviewed` | The role's `Reviewed:` line — `inline` or `isolated`, the mode it ran in when it differs from the step's — or `null` |
 | `steps[].roles[].credited` | The ids of other roles' findings of the step whose `raised_by` names this role |
 | `steps[].mode` | The step's `Mode:` line, `inline` or `isolated`, or `null` when not written |
 | `steps[].summarized` | The step's `Summarized:` lines, in file order |
@@ -679,6 +682,8 @@ leaves out or gets wrong are `null`.
       "activatedBy": "project",
       "model": "sonnet",
       "modelOrigin": "default",
+      "reviewMode": "inline",
+      "reviewModeOrigin": "default",
       "disableable": true,
       "knowledge": "## Signals\n\nPlanning smells — each one is a question to raise, not a verdict.\n…",
       "doneWhen": [
@@ -701,6 +706,8 @@ leaves out or gets wrong are `null`.
       "activatedBy": "domain:user-interface",
       "model": null,
       "modelOrigin": "default",
+      "reviewMode": "inline",
+      "reviewModeOrigin": "default",
       "disableable": true,
       "knowledge": "## Scope\n\nLook at the user interface the change adds or modifies…",
       "doneWhen": [
@@ -743,6 +750,7 @@ leaves out or gets wrong are `null`.
 | `roles[].when`, `roles[].whenOrigin` | `always`, `never` or `on_domain`, set by `default`, `project` or `change` |
 | `roles[].activatedBy` | Why the role is active: `always`, `project`, `change`, or `domain:<name>` for an expert whose domain the proposal ticks; `null` when it is inactive |
 | `roles[].model`, `roles[].modelOrigin` | The model the role's sub-agent runs on in the `isolated` review mode — `opus`, `sonnet` or `haiku`, or `null` for the session's model — set by `default` (the role's own) or `project` (`model:` under [`roles`](configuration.md#roles), `inherit` giving `null`). The inline mode ignores it |
+| `roles[].reviewMode`, `roles[].reviewModeOrigin` | The role's review mode, `inline` or `isolated`, set by `change` (the change's `review.mode`, for all its roles), `role` (`review:` under [`roles`](configuration.md#roles)), `project` (the project's `review.mode`) or `default`; both `null` for a role that reviews at no step |
 | `roles[].disableable` | `false` for the artifact roles, the `analyst` and the `developer` |
 | `roles[].knowledge` | The role's knowledge, as markdown in the sections Scope, Signals, By stack, References and Reporting, for an active role that has some, its `By stack` part filtered as `stacks.filter` says; `null` otherwise |
 | `roles[].doneWhen` | The role's criteria, then the project's, each with its `origin`: `built-in`, `schema:<name>` or `project` |

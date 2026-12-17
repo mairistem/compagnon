@@ -358,6 +358,7 @@ Disabled by configuration.
 | `#### <id> <title>` | A finding: `R-<role-id>-<n>`, unique in the record, never reused, followed by one fenced `yaml` block |
 | `Mode: <mode>.` | Optional, under a step: `inline` or `isolated`, how the step was reviewed. Once per step |
 | `Summarized: <text>.` | Optional, under a step, any number: a file of the material the reviewers received as a summary |
+| `Reviewed: <mode>.` | Optional, under a role, once: `inline` or `isolated`, the mode the role ran in when it differs from the step's `Mode:` |
 | `Fallback: <reason>.` | Optional, under a role, once: why the role reviewed inline in an isolated review |
 
 | Field | Type | Meaning |

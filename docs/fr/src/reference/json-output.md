@@ -459,6 +459,8 @@ portent leur code dans `status` — voir les [codes](cli.md#compagnon-self-updat
     "activatedBy": "always",
     "model": null,
     "modelOrigin": "default",
+    "reviewMode": null,
+    "reviewModeOrigin": null,
     "disableable": false,
     "knowledge": null,
     "doneWhen": [
@@ -618,6 +620,7 @@ les spécifications principales supprimées par une modification qui retire une 
 | `steps[].activeRoles` | Les rôles actifs à l'étape pour la modification, tels que `compagnon roles --at <step> --change <name>` les renvoie |
 | `steps[].roles[].state` | `findings`, `no-finding`, `disabled`, `empty` (une section sans rien d'exploitable), ou `missing` (un rôle actif sans section, dans une étape consignée) |
 | `steps[].roles[].fallback` | La ligne `Fallback:` du rôle — pourquoi il a relu en ligne lors d'une relecture isolée — ou `null` |
+| `steps[].roles[].reviewed` | La ligne `Reviewed:` du rôle — `inline` ou `isolated`, le mode suivi quand il diffère de celui de l'étape — ou `null` |
 | `steps[].roles[].credited` | Les identifiants des constats d'autres rôles de l'étape dont le `raised_by` nomme ce rôle |
 | `steps[].mode` | La ligne `Mode:` de l'étape, `inline` ou `isolated`, ou `null` lorsqu'elle n'est pas écrite |
 | `steps[].summarized` | Les lignes `Summarized:` de l'étape, dans l'ordre du fichier |
@@ -689,6 +692,8 @@ champs que le fichier omet ou rend invalides valent `null`.
       "activatedBy": "project",
       "model": "sonnet",
       "modelOrigin": "default",
+      "reviewMode": "inline",
+      "reviewModeOrigin": "default",
       "disableable": true,
       "knowledge": "## Signals\n\nPlanning smells — each one is a question to raise, not a verdict.\n…",
       "doneWhen": [
@@ -711,6 +716,8 @@ champs que le fichier omet ou rend invalides valent `null`.
       "activatedBy": "domain:user-interface",
       "model": null,
       "modelOrigin": "default",
+      "reviewMode": "inline",
+      "reviewModeOrigin": "default",
       "disableable": true,
       "knowledge": "## Scope\n\nLook at the user interface the change adds or modifies…",
       "doneWhen": [
@@ -753,6 +760,7 @@ champs que le fichier omet ou rend invalides valent `null`.
 | `roles[].when`, `roles[].whenOrigin` | `always`, `never` ou `on_domain`, fixé par `default`, `project` ou `change` |
 | `roles[].activatedBy` | Pourquoi le rôle est actif : `always`, `project`, `change`, ou `domain:<nom>` pour un expert dont la proposition coche le domaine ; `null` lorsqu'il est inactif |
 | `roles[].model`, `roles[].modelOrigin` | Le modèle sur lequel tourne le sous-agent du rôle dans le mode de relecture `isolated` — `opus`, `sonnet` ou `haiku`, ou `null` pour le modèle de la session —, fixé par `default` (celui du rôle) ou `project` (`model:` sous [`roles`](configuration.md#roles), `inherit` donnant `null`). Le mode en ligne l'ignore |
+| `roles[].reviewMode`, `roles[].reviewModeOrigin` | Le mode de relecture du rôle, `inline` ou `isolated`, fixé par `change` (le `review.mode` de la modification, pour tous ses rôles), `role` (`review:` sous [`roles`](configuration.md#roles)), `project` (le `review.mode` du projet) ou `default` ; tous deux `null` pour un rôle qui ne relit à aucune étape |
 | `roles[].disableable` | `false` pour les rôles d'artefact, l'`analyst` et le `developer` |
 | `roles[].knowledge` | Les connaissances du rôle, en markdown dans les sections Scope, Signals, By stack, References et Reporting, pour un rôle actif qui en a, sa partie `By stack` filtrée comme l'indique `stacks.filter` ; `null` sinon |
 | `roles[].doneWhen` | Les critères du rôle, puis ceux du projet, chacun avec son `origin` : `built-in`, `schema:<name>` ou `project` |

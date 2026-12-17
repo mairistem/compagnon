@@ -67,8 +67,9 @@ Vous n'avez rien à installer à la main : `compagnon init` et
 
 Chaque compétence ne reçoit que les outils dont sa tâche a besoin : seule
 `/compagnon-apply` peut lancer n'importe quelle commande, parce qu'elle
-lance vos [tests](glossary.md#test). En mode de relecture isolé,
-`/compagnon-propose` et `/compagnon-apply` utilisent aussi `Agent`,
+lance vos [tests](glossary.md#test). En mode de relecture isolé, ou quand
+un rôle relecteur est réglé pour relire seul, `/compagnon-propose` et
+`/compagnon-apply` utilisent aussi `Agent`,
 l'outil de sous-agent de Claude Code. Voir
 [Permissions des outils](reference/configuration.md#permissions-des-outils).
 

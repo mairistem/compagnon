@@ -715,6 +715,8 @@ mod tests {
                     "`inherit`",
                     "`invalid_role_model`",
                     "`role_model_unused`",
+                    "`invalid_role_review`",
+                    "`role_review_unused`",
                 ],
             ),
             (
@@ -722,9 +724,12 @@ mod tests {
                 roles_section,
                 &[
                     "| `model` |",
+                    "| `review` |",
                     "`inherit`",
                     "`invalid_role_model`",
                     "`role_model_unused`",
+                    "`invalid_role_review`",
+                    "`role_review_unused`",
                     "[`compagnon_version`](#compagnon_version)",
                     "[`inherits`](#inherits)",
                 ],
@@ -732,7 +737,12 @@ mod tests {
             (
                 "reference/json-output.md",
                 chapter("reference/json-output.md"),
-                &["`roles[].model`, `roles[].modelOrigin`", "\"modelOrigin\""],
+                &[
+                    "`roles[].model`, `roles[].modelOrigin`",
+                    "\"modelOrigin\"",
+                    "`roles[].reviewMode`, `roles[].reviewModeOrigin`",
+                    "`steps[].roles[].reviewed`",
+                ],
             ),
         ];
         checks

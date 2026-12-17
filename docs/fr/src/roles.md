@@ -379,6 +379,19 @@ relecture en ligne ne lit qu'une fois. C'est pourquoi `inline` reste le mode
 par défaut ; voyez la [configuration](reference/configuration.md#review)
 pour en changer.
 
+Vous pouvez aussi choisir rôle par rôle, avec `review:` sous un rôle dans
+[`roles`](reference/configuration.md#roles) : par exemple le nouvel
+arrivant, censé lire sans avoir vu le plan, seul, et les autres rôles en
+ligne. `review.mode` reste la valeur par défaut de chaque rôle que vous ne
+réglez pas ; le `review.mode` d'une modification décide toujours pour tous
+ses rôles. Une étape dont les rôles mêlent les deux modes lance d'abord ses
+sous-agents, relit ses rôles en ligne avant de lire ce que les sous-agents
+renvoient, puis tient la réunion ; le compte rendu signale un rôle qui a
+relu autrement que l'étape par une ligne `Reviewed:`. Un `review` sur un
+rôle qui ne relit à aucune étape ne s'applique jamais : `compagnon validate`
+avertit par `role_review_unused` ; une valeur autre que `inline` ou
+`isolated` est une erreur `invalid_role_review`.
+
 <details>
 <summary>Sous le capot : ce que reçoit un relecteur isolé, et la réunion</summary>
 

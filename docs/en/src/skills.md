@@ -66,8 +66,9 @@ write each one in its own folder, `.claude/skills/compagnon-<workflow>/SKILL.md`
 
 Each skill gets only the tools its job needs: only `/compagnon-apply` may
 run any command, because it runs your [tests](glossary.md#test). In
-isolated review mode, `/compagnon-propose` and `/compagnon-apply` also use
-`Agent`, Claude Code's sub-agent tool. See
+isolated review mode, or when one reviewing role is set to review alone,
+`/compagnon-propose` and `/compagnon-apply` also use `Agent`, Claude
+Code's sub-agent tool. See
 [Tool permissions](reference/configuration.md#tool-permissions).
 
 </details>

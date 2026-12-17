@@ -95,11 +95,16 @@ No finding.
   C'est ce rôle qui revérifie les réponses. Un rôle dont tous les constats
   ont été fusionnés indique `No finding.` ; `compagnon review` le montre
   crédité sur le constat partagé.
+- **`Reviewed:`** — le rôle a relu autrement que l'étape, parce que le
+  projet a réglé son propre `review:` sous [`roles`](../reference/configuration.md#roles) :
+  par exemple `Reviewed: isolated.` sous le nouvel arrivant dans une étape
+  en ligne.
 - **`Fallback:`** — le sous-agent du rôle a échoué deux fois et le rôle a
   relu en ligne, dans la conversation.
 
 `compagnon validate` signale un `Mode:` autre que `inline` ou `isolated`, une
-deuxième ligne `Mode:` ou `Fallback:`, et un `raised_by` qui n'est pas une
+deuxième ligne `Mode:`, `Reviewed:` ou `Fallback:`, un `Reviewed:` autre
+que `inline` ou `isolated`, et un `raised_by` qui n'est pas une
 liste d'identifiants de rôles distincts commençant par le rôle du constat
 (`review_invalid`). Un Compagnon antérieur à ces lignes les ignore, et signale
 `raised_by` comme champ inconnu (`review_unknown_field`).

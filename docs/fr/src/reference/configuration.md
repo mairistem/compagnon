@@ -261,6 +261,7 @@ de rôle ; sa valeur est soit une activation, soit une table :
 | `when` | `always`, `never` ou `on_domain` ; la valeur par défaut est `on_domain` pour les experts, `always` pour tous les autres rôles. `on_domain` n'active un rôle que pour une modification dont la proposition coche l'un de ses domaines. Une étape dont tous les rôles sont inactifs est sautée, et la compétence le signale |
 | `done_when` | Critères ajoutés après ceux du rôle, avec l'origine `project` ; les entrées vides sont ignorées |
 | `model` | Le modèle sur lequel tourne le sous-agent du rôle dans le [mode de relecture](#review) `isolated` : `opus`, `sonnet` ou `haiku`, ou `inherit` pour le modèle de la session. Aucun rôle n'en fixe par défaut — voir [Les modèles des relecteurs](../roles.md#les-modèles-des-relecteurs). En mode `inline`, chaque rôle tourne sur le modèle de la session |
+| `review` | Le [mode de relecture](#review) propre au rôle, `inline` ou `isolated`, utilisé à la place du `review.mode` du projet — le `review.mode` d'une modification décide toujours pour tous ses rôles. Aucun rôle n'en fixe par défaut — voir [Relecture en ligne ou isolée](../roles.md#relecture-en-ligne-ou-isolée) |
 
 ```yaml
 roles:
@@ -303,7 +304,12 @@ aucune étape de relecture (`plan.trace`, `plan.challenge`, `code.review`)
 et qui n'est pas le `developer` ne s'applique jamais : c'est un
 avertissement `role_model_unused`. Le modèle du `developer` implémente les
 tâches de `/compagnon-apply` dans un sous-agent, quel que soit le mode de
-relecture (décision 0012).
+relecture (décision 0012). Un `review` autre que `inline` ou `isolated` est
+une erreur `invalid_role_review` ; un `review` sur un rôle qui ne relit à
+aucune étape est un avertissement `role_review_unused`. Un Compagnon
+antérieur à la version qui a introduit `review` sous un rôle le signale
+comme clé inconnue : relevez [`compagnon_version`](#compagnon_version) avant
+de le régler.
 
 **`model` et les versions plus anciennes de Compagnon.** Un Compagnon antérieur à
 la version qui a introduit `model` ne connaît pas la clé : Compagnon 0.6.1 et
@@ -508,11 +514,11 @@ Chaque compétence déclare les outils qu'elle peut utiliser dans le champ
 
 | Compétence | `allowed-tools` |
 |---|---|
-| `compagnon-propose` | `Bash(compagnon:*), Read, Write, Edit, Glob, Grep`, plus l'outil MCP Jira s'il est configuré, plus `Agent` en mode de relecture isolé |
+| `compagnon-propose` | `Bash(compagnon:*), Read, Write, Edit, Glob, Grep`, plus l'outil MCP Jira s'il est configuré, plus `Agent` en mode de relecture isolé ou quand un rôle relecteur règle `review: isolated` |
 | `compagnon-explore` | `Bash(compagnon:*), Read, Glob, Grep` |
 | `compagnon-onboard` | `Bash(compagnon:*), Read, Glob` |
 | `compagnon-configure` | `Bash(compagnon:*), Read, Write, Edit, Glob, Grep` |
-| `compagnon-apply` | `Bash(compagnon:*), Read, Write, Edit, Glob, Grep, Bash`, plus `Agent` en mode de relecture isolé ou quand le `developer` a un modèle |
+| `compagnon-apply` | `Bash(compagnon:*), Read, Write, Edit, Glob, Grep, Bash`, plus `Agent` en mode de relecture isolé, quand un rôle relecteur règle `review: isolated`, ou quand le `developer` a un modèle |
 | `compagnon-update` | `Bash(compagnon:*), Read, Write, Edit, Glob, Grep` |
 | `compagnon-sync` | `Bash(compagnon:*), Read` |
 | `compagnon-archive` | `Bash(compagnon:*), Read` |
