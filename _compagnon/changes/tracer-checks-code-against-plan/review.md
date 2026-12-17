@@ -151,6 +151,11 @@ recommendation: "Task 2.1 is verified in part by `compagnon update` regenerating
 history:
   - status: open
     by: tracer
+  - status: fixed
+    by: developer
+    ref: ".claude/skills/: the eight installed skills regenerated with `compagnon update` built from this branch; a second run changes nothing. The regeneration also brings in the drift `main` already had."
+  - status: fixed
+    by: tracer
 ```
 
 #### R-tracer-2 "Every review role turned off" is covered by an engine test, not by the CLI test task 2.2 names
