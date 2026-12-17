@@ -51,7 +51,7 @@ The exploration ends in one of these three ways, and you say which one:
 1. **It crystallizes.** Summarize in three points: the problem, the chosen
    approach, the scope. Then offer to plan it, on the last line:
    "I can plan this change — say “plan this change”
-   (shortcut: `/compagnon-propose`)."
+   (shortcut: `/compagnon:propose`)."
 2. **Information is missing.** Name precisely what is missing and who or
    what can provide it.
 3. **It was not worth pursuing.** Say so. An exploration that concludes "this
@@ -67,4 +67,4 @@ The exploration ends in one of these three ways, and you say which one:
   are assuming.
 - If the user asks you to implement during the exploration, do not: tell
   them a change is planned first, and why, then offer to plan it — say
-  “plan this change” (shortcut: `/compagnon-propose`).
+  “plan this change” (shortcut: `/compagnon:propose`).

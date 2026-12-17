@@ -288,7 +288,7 @@ Summarize:
 - **To decide** — from step 7: what only the user can decide, or
   "Nothing to decide";
 - "Review them. When you are ready, say “the plan is good, build it”
-  (shortcut: `/compagnon-apply`)." — alone, on the last line.
+  (shortcut: `/compagnon:apply`)." — alone, on the last line.
 
 ## Guardrails
 

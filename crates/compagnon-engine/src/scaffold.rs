@@ -46,7 +46,7 @@ schema: spec-driven
 # Names of the MCP tools to use in skills. The name depends on the user's
 # Claude Code config — uncomment and replace with the exact name of the MCP
 # available in your session. Without this key, ticket detection in
-# `/compagnon-propose` is inactive (silent fallback).
+# `/compagnon:propose` is inactive (silent fallback).
 # mcp:
 #   jira_tool: mcp__claude_ai_Atlassian_Rovo__getJiraIssue
 "#;

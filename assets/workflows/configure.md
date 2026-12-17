@@ -35,7 +35,7 @@ compagnon status --json
 If the command fails with `no_compagnon_root`, say:
 
 > This project has no `.compagnon/`. Run `compagnon init` first, then say
-> “configure Compagnon for this project” (shortcut: `/compagnon-configure`).
+> “configure Compagnon for this project” (shortcut: `/compagnon:configure`).
 
 Then stop.
 
@@ -162,7 +162,7 @@ If `yes`:
   `rules:` sections. **Preserve** `schema`, `language`, `workflows`,
   `mcp`, `inherits`, `compagnon_version`, and **every comment**.
 - Add a comment above `context:`:
-  `# written by /compagnon-configure`. If there was already one
+  `# written by /compagnon:configure`. If there was already one
   (e.g. "detected from Cargo.toml"), replace it with the new one.
 - Confirm: "✓ `.compagnon/config.yaml` enriched."
 
@@ -171,7 +171,7 @@ If `no`:
 - Write nothing.
 - Begin the reply with "No changes made." word for word.
 - Then, alone on the last line, the way to retry: say “configure
-  Compagnon” (shortcut: `/compagnon-configure`).
+  Compagnon” (shortcut: `/compagnon:configure`).
 
 ## Output
 

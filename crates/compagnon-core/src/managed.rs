@@ -207,7 +207,7 @@ pub fn splice(existing: Option<&str>, body: &str, mode: SpliceMode) -> Splice {
 mod tests {
     use super::*;
 
-    const BODY: &str = "## compagnon\n\nUse /compagnon-propose.";
+    const BODY: &str = "## compagnon\n\nUse /compagnon:propose.";
 
     fn written(splice: Splice) -> (String, SpliceAction) {
         match splice {

@@ -46,4 +46,22 @@ pub struct SkillsPlan {
     /// possible to tell the user why their skill did not change, and how to
     /// force it.
     pub preserved: Vec<PathBuf>,
+    /// The former skill folders this plan removes (`.claude/skills/compagnon-<workflow>/`):
+    /// Compagnon's own rendering, replaced by a command file. What the
+    /// execution actually removed is what the user is told.
+    pub retired: Vec<PathBuf>,
+    /// The former skill folders this plan leaves in place, for the user to
+    /// deal with: edited by hand, holding another file, or of a workflow
+    /// that is not configured.
+    pub former_kept: Vec<FormerKept>,
+}
+
+/// A former skill folder left in place by [`SkillsPlan`].
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FormerKept {
+    pub dir: PathBuf,
+    /// Whether its workflow is configured: `--force` can retire the folder
+    /// of a configured workflow (but never a file it did not write), and
+    /// never touches the folder of a workflow that is not.
+    pub configured: bool,
 }

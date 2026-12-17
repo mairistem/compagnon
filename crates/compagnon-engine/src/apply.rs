@@ -22,6 +22,9 @@ pub struct Applied {
     pub deleted: Vec<PathBuf>,
     /// Moves performed — `(from, to)`.
     pub moved: Vec<(PathBuf, PathBuf)>,
+    /// Directories removed because they were empty. One that still held
+    /// anything, or that was already gone, is not listed.
+    pub removed_dirs: Vec<PathBuf>,
 }
 
 impl Applied {
@@ -82,6 +85,11 @@ pub fn execute(plan: &Plan, fs: &dyn FileSystem) -> Result<Applied> {
     // atomic. A file missing at deletion time is not an error — the
     // change may already have been applied, or the file may have been
     // deleted by hand between planning and execution.
+    // Which emptied-directory removals target a directory present now,
+    // before the deletions: one that vanishes with its last file (as a
+    // directory does in an in-memory tree) still counts as removed.
+    let present_before: Vec<bool> = plan.dir_removals.iter().map(|d| fs.exists(d)).collect();
+
     for path in &plan.deletions {
         match fs.remove_file(path) {
             Ok(()) => applied.deleted.push(path.clone()),
@@ -94,6 +102,20 @@ pub fn execute(plan: &Plan, fs: &dyn FileSystem) -> Result<Applied> {
                     source,
                 });
             }
+        }
+    }
+
+    // Emptied directories next: the deletions above may just have emptied
+    // them. A directory that still holds anything is left as it is — the
+    // port refuses it — so a file nobody planned to delete is never lost;
+    // it is simply not reported as removed.
+    for (path, was_present) in plan.dir_removals.iter().zip(present_before) {
+        let removed = match fs.remove_dir(path) {
+            Ok(()) => true,
+            Err(err) => err.kind() == std::io::ErrorKind::NotFound && was_present,
+        };
+        if removed {
+            applied.removed_dirs.push(path.clone());
         }
     }
 
@@ -238,6 +260,35 @@ mod tests {
 
         let err = execute(&plan, &fs).unwrap_err();
         assert_eq!(err.code(), "write_failed");
+    }
+
+    #[test]
+    fn an_emptied_directory_is_removed() {
+        let fs = MemoryFileSystem::new().with_file("/p/old/SKILL.md", "x");
+        let mut plan = Plan::new();
+        plan.delete("/p/old/SKILL.md").remove_empty_dir("/p/old");
+
+        let applied = execute(&plan, &fs).unwrap();
+
+        assert_eq!(applied.removed_dirs, [PathBuf::from("/p/old")]);
+        assert!(!fs.exists(Path::new("/p/old")));
+    }
+
+    #[test]
+    fn removing_a_non_empty_directory_is_refused() {
+        let fs = MemoryFileSystem::new()
+            .with_file("/p/old/SKILL.md", "x")
+            .with_file("/p/old/notes.md", "mine");
+        let mut plan = Plan::new();
+        plan.delete("/p/old/SKILL.md").remove_empty_dir("/p/old");
+
+        let applied = execute(&plan, &fs).unwrap();
+
+        assert!(applied.removed_dirs.is_empty());
+        assert_eq!(
+            fs.read_to_string(Path::new("/p/old/notes.md")).unwrap(),
+            "mine"
+        );
     }
 
     #[test]

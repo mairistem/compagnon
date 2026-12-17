@@ -91,12 +91,13 @@ pub fn setup(outcome: &SetupOutcome, initialized: bool) -> String {
         "  Structure   .compagnon/ — specs, decisions, changes, schemas"
     );
     if outcome.skills.is_empty() {
-        let _ = writeln!(out, "  Skills      none (no workflow selected)");
+        let _ = writeln!(out, "  Commands    none (no workflow selected)");
     } else {
+        let commands: Vec<String> = outcome.skills.iter().map(|s| format!("/{s}")).collect();
         let _ = writeln!(
             out,
-            "  Skills      {} → .claude/skills/",
-            outcome.skills.join(", ")
+            "  Commands    {} → .claude/commands/compagnon/",
+            commands.join(", ")
         );
     }
     for pin in &outcome.pins {
@@ -118,9 +119,10 @@ pub fn setup(outcome: &SetupOutcome, initialized: bool) -> String {
     if outcome.changed_anything() {
         let _ = writeln!(
             out,
-            "  {} file(s) created, {} updated",
+            "  {} file(s) created, {} updated, {} former skill(s) retired",
             outcome.created.len(),
-            outcome.updated.len()
+            outcome.updated.len(),
+            outcome.retired.len()
         );
     } else {
         let _ = writeln!(out, "  Nothing to do, everything is already in place.");
@@ -137,6 +139,29 @@ pub fn setup(outcome: &SetupOutcome, initialized: bool) -> String {
         }
     }
 
+    let (configured, unconfigured): (Vec<_>, Vec<_>) =
+        outcome.former_kept.iter().partition(|kept| kept.configured);
+    if !configured.is_empty() {
+        let _ = writeln!(out);
+        let _ = writeln!(
+            out,
+            "  Former skills left in place, edited by hand or holding another file — delete them by hand once their edits are carried over, or rerun with --force:"
+        );
+        for kept in configured {
+            let _ = writeln!(out, "    {}", kept.dir.display());
+        }
+    }
+    if !unconfigured.is_empty() {
+        let _ = writeln!(out);
+        let _ = writeln!(
+            out,
+            "  Former skills of workflows that are not configured — delete them by hand; --force does not touch them:"
+        );
+        for kept in unconfigured {
+            let _ = writeln!(out, "    {}", kept.dir.display());
+        }
+    }
+
     if initialized && !outcome.skills.is_empty() {
         let has_configure = outcome.skills.iter().any(|s| s.ends_with("configure"));
         let _ = writeln!(out);
@@ -148,7 +173,7 @@ pub fn setup(outcome: &SetupOutcome, initialized: bool) -> String {
             let _ = writeln!(out, "→ Recommended next step: in Claude Code, ask");
             let _ = writeln!(
                 out,
-                "  \"configure Compagnon for this project\" (shortcut: /compagnon-configure)."
+                "  \"configure Compagnon for this project\" (shortcut: /compagnon:configure)."
             );
             let _ = writeln!(
                 out,
@@ -162,19 +187,19 @@ pub fn setup(outcome: &SetupOutcome, initialized: bool) -> String {
             );
             let _ = writeln!(
                 out,
-                "\"plan <an-idea>\" (shortcut: /compagnon-propose <an-idea>)."
+                "\"plan <an-idea>\" (shortcut: /compagnon:propose <an-idea>)."
             );
         } else if outcome.skills.iter().any(|s| s.ends_with("propose")) {
             let _ = writeln!(
                 out,
-                "Restart Claude Code so it discovers the skills, then ask it to plan"
+                "Restart Claude Code so it discovers the commands, then ask it to plan"
             );
-            let _ = writeln!(out, "your first change (shortcut: /compagnon-propose).");
+            let _ = writeln!(out, "your first change (shortcut: /compagnon:propose).");
         } else if let Some(first) = outcome.skills.first() {
             // Without propose, name a skill that is installed.
             let _ = writeln!(
                 out,
-                "Restart Claude Code so it discovers the skills, then ask it to use"
+                "Restart Claude Code so it discovers the commands, then ask it to use"
             );
             let _ = writeln!(out, "them (shortcut: /{first}).");
         }
@@ -1619,6 +1644,8 @@ apply:
             updated: Vec::new(),
             untouched: Vec::new(),
             preserved: Vec::new(),
+            retired: Vec::new(),
+            former_kept: Vec::new(),
             skills: skills.iter().map(|s| s.to_string()).collect(),
             warnings: Vec::new(),
             config_thin,
@@ -1632,24 +1659,24 @@ apply:
     fn setup_thin_config_with_configure_points_to_configure() {
         let outcome = setup_outcome(
             &[
-                "compagnon-propose",
-                "compagnon-configure",
-                "compagnon-apply",
+                "compagnon:propose",
+                "compagnon:configure",
+                "compagnon:apply",
             ],
             true,
         );
         let rendered = setup(&outcome, true);
         assert!(
-            rendered.contains("/compagnon-configure"),
-            "thin output must cite /compagnon-configure: {rendered}"
+            rendered.contains("(shortcut: /compagnon:configure)"),
+            "thin output must cite /compagnon:configure: {rendered}"
         );
         assert!(
             rendered.contains("~30 seconds"),
             "thin output must cite the estimated time: {rendered}"
         );
         assert!(
-            rendered.contains("/compagnon-propose"),
-            "output must keep /compagnon-propose as an alternative: {rendered}"
+            rendered.contains("/compagnon:propose"),
+            "output must keep /compagnon:propose as an alternative: {rendered}"
         );
         let before = |request: &str, command: &str| {
             let (r, c) = (rendered.find(request), rendered.find(command));
@@ -1658,23 +1685,23 @@ apply:
         assert!(
             before(
                 "\"configure Compagnon for this project\"",
-                "/compagnon-configure"
+                "(shortcut: /compagnon:configure)"
             ),
             "the plain request comes first: {rendered}"
         );
         assert!(
-            before("\"plan <an-idea>\"", "/compagnon-propose <an-idea>"),
+            before("\"plan <an-idea>\"", "/compagnon:propose <an-idea>"),
             "{rendered}"
         );
     }
 
     #[test]
     fn setup_non_thin_config_does_not_cite_configure() {
-        let outcome = setup_outcome(&["compagnon-propose", "compagnon-configure"], false);
+        let outcome = setup_outcome(&["compagnon:propose", "compagnon:configure"], false);
         let rendered = setup(&outcome, true);
         assert!(
-            !rendered.contains("/compagnon-configure"),
-            "non-thin output must NOT cite /compagnon-configure: {rendered}"
+            !rendered.contains("(shortcut: /compagnon:configure)"),
+            "non-thin output must NOT cite /compagnon:configure: {rendered}"
         );
         assert!(
             rendered.contains("Restart Claude Code"),
@@ -1682,30 +1709,32 @@ apply:
         );
         let (request, command) = (
             rendered.find("ask it to plan").expect("a plain request"),
-            rendered.find("/compagnon-propose").expect("the shortcut"),
+            rendered
+                .find("(shortcut: /compagnon:propose)")
+                .expect("the shortcut"),
         );
         assert!(request < command, "{rendered}");
     }
 
     #[test]
     fn setup_without_propose_names_an_installed_skill() {
-        let outcome = setup_outcome(&["compagnon-explore", "compagnon-onboard"], true);
+        let outcome = setup_outcome(&["compagnon:explore", "compagnon:onboard"], true);
         let rendered = setup(&outcome, true);
         assert!(
-            rendered.contains("(shortcut: /compagnon-explore)"),
+            rendered.contains("(shortcut: /compagnon:explore)"),
             "{rendered}"
         );
-        assert!(!rendered.contains("/compagnon-propose"), "{rendered}");
-        assert!(!rendered.contains("/compagnon-configure"), "{rendered}");
+        assert!(!rendered.contains("/compagnon:propose"), "{rendered}");
+        assert!(!rendered.contains("/compagnon:configure"), "{rendered}");
     }
 
     #[test]
     fn setup_thin_without_configure_installed_falls_back_to_the_short_message() {
         // A project that explicitly removed `configure` from its workflows
         // must not see the hint — it would be broken (missing skill).
-        let outcome = setup_outcome(&["compagnon-propose", "compagnon-explore"], true);
+        let outcome = setup_outcome(&["compagnon:propose", "compagnon:explore"], true);
         let rendered = setup(&outcome, true);
-        assert!(!rendered.contains("/compagnon-configure"), "{rendered}");
+        assert!(!rendered.contains("/compagnon:configure"), "{rendered}");
         assert!(rendered.contains("Restart Claude Code"), "{rendered}");
     }
 
@@ -1775,7 +1804,7 @@ apply:
     #[test]
     fn setup_lists_integration_steps_and_reasons() {
         use compagnon_engine::integration::{IntegrationStep, Step, StepAction};
-        let mut outcome = setup_outcome(&["compagnon-propose"], false);
+        let mut outcome = setup_outcome(&["compagnon:propose"], false);
         outcome.integration = vec![
             IntegrationStep {
                 step: Step::ClaudeMd,
@@ -1804,7 +1833,7 @@ apply:
 
     #[test]
     fn setup_ends_with_the_doctor_hint_when_something_is_missing() {
-        let mut outcome = setup_outcome(&["compagnon-propose"], false);
+        let mut outcome = setup_outcome(&["compagnon:propose"], false);
         outcome.doctor_missing = Some(2);
         let rendered = setup(&outcome, true);
         assert!(
@@ -1838,7 +1867,7 @@ apply:
         let repository = rendered.find("\nRepository\n").unwrap();
         assert!(configuration < planning && planning < repository);
         assert!(rendered.contains("  ✗ config.rules"));
-        assert!(rendered.contains("      fix: /compagnon-configure"));
+        assert!(rendered.contains("      fix: /compagnon:configure"));
         assert!(rendered.contains("  ✓ config.language"));
         assert!(rendered.contains("  ✓ config.keys"));
         assert!(rendered.contains("  ✓ planning_root"));

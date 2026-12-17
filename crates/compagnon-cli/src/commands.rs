@@ -126,6 +126,14 @@ pub struct SetupOutcome {
     pub updated: Vec<PathBuf>,
     pub untouched: Vec<PathBuf>,
     pub preserved: Vec<PathBuf>,
+    /// The former skill folders (`.claude/skills/compagnon-<workflow>/`) this
+    /// run removed, replaced by command files.
+    pub retired: Vec<PathBuf>,
+    /// The former skill folders left in place, for the human hint; each is
+    /// also a `former_skills_kept` warning.
+    pub former_kept: Vec<compagnon_agents::target::FormerKept>,
+    /// The configured commands, as typed without the slash:
+    /// `compagnon:propose`.
     pub skills: Vec<String>,
     pub warnings: Vec<Warning>,
     /// True if the resolved `.compagnon/config.yaml` is thin (no rules). Used to
@@ -570,6 +578,14 @@ pub fn migrate(ctx: &Ctx, dry_run: bool) -> Result<MigrateOutcome> {
         ),
         fix: failure.fix,
     })?;
+    // The former skill folders the refresh left in place were edited by
+    // hand: kept, like a former file the move itself keeps.
+    for kept in refresh.former_kept.iter().filter(|k| k.configured) {
+        outcome.kept.push(format!(
+            "kept {}/SKILL.md (edited by hand)",
+            slashed(kept.dir.strip_prefix(&root).unwrap_or(&kept.dir))
+        ));
+    }
     outcome.refresh = Some(refresh);
     Ok(outcome)
 }
@@ -653,9 +669,29 @@ fn install_skills(ctx: &Ctx, layout: &Layout, force: bool) -> Result<SetupOutcom
     let planned = target.plan_skills(ctx.fs, layout.project_root(), &selected, ctx.version, force);
     let applied = apply::execute(&planned.plan, ctx.fs)?;
 
+    // What was planned for removal is reported only once removed: a folder
+    // someone filled in the meantime stays, and is reported as kept.
+    let mut former_kept = planned.former_kept;
+    let mut retired = Vec::new();
+    for dir in planned.retired {
+        if applied.removed_dirs.contains(&dir) {
+            retired.push(dir);
+        } else {
+            former_kept.push(compagnon_agents::target::FormerKept {
+                dir,
+                configured: true,
+            });
+        }
+    }
+    warnings.extend(
+        former_kept
+            .iter()
+            .map(|kept| former_kept_warning(layout, kept)),
+    );
+
     // Hint indicator — evaluated on the resolved config. Used to decide
     // whether the human output of `compagnon init` should point to
-    // `/compagnon-configure`. The decision rests solely on the absence of
+    // `/compagnon:configure`. The decision rests solely on the absence of
     // `rules:`: `context:` is often auto-filled by the probe and is not a
     // reliable signal of user intent.
     let config_thin = compagnon_core::config::is_config_thin(config.rules.is_empty());
@@ -666,9 +702,11 @@ fn install_skills(ctx: &Ctx, layout: &Layout, force: bool) -> Result<SetupOutcom
         updated: Vec::new(),
         untouched: Vec::new(),
         preserved: planned.preserved,
+        retired,
+        former_kept,
         skills: selected
             .iter()
-            .map(|w| ClaudeCode::skill_name(w.id))
+            .map(|w| ClaudeCode::command_name(w.id))
             .collect(),
         warnings,
         config_thin,
@@ -680,6 +718,33 @@ fn install_skills(ctx: &Ctx, layout: &Layout, force: bool) -> Result<SetupOutcom
     Ok(outcome)
 }
 
+/// The `former_skills_kept` warning of a former skill folder left in place,
+/// with the way out: for a configured workflow, delete it by hand once its
+/// edits are carried over, or rerun with `--force`; for a workflow that is
+/// not configured, only by hand, since `--force` does not touch it.
+fn former_kept_warning(layout: &Layout, kept: &compagnon_agents::target::FormerKept) -> Warning {
+    let dir = kept
+        .dir
+        .strip_prefix(layout.project_root())
+        .unwrap_or(&kept.dir)
+        .display()
+        .to_string()
+        .replace('\\', "/");
+    let message = if kept.configured {
+        format!(
+            "{dir}/ is a former skill, replaced by a command but left in place because \
+             it was edited by hand or holds another file: delete it by hand once its \
+             edits are carried over, or rerun with --force"
+        )
+    } else {
+        format!(
+            "{dir}/ is a former skill of a workflow that is not configured, left in place: \
+             delete it by hand; --force does not touch it"
+        )
+    };
+    Warning::new("former_skills_kept", message)
+}
+
 impl SetupOutcome {
     fn absorb(&mut self, applied: Applied) {
         self.created.extend(applied.created);
@@ -688,7 +753,7 @@ impl SetupOutcome {
     }
 
     pub fn changed_anything(&self) -> bool {
-        !self.created.is_empty() || !self.updated.is_empty()
+        !self.created.is_empty() || !self.updated.is_empty() || !self.retired.is_empty()
     }
 
     fn apply_integration(&mut self, ctx: &Ctx, planned: IntegrationPlan) -> Result<()> {
@@ -1706,7 +1771,7 @@ pub fn decision_promote(
             "design_missing",
             format!(
                 "change `{change_name}` has no `design.md` — nothing to \
-                 promote; create it first with `compagnon-propose` or by hand"
+                 promote; create it first with `/compagnon:propose` or by hand"
             ),
         ));
     }
@@ -2555,20 +2620,20 @@ mod tests {
         assert_eq!(
             outcome.skills,
             [
-                "compagnon-propose",
-                "compagnon-explore",
-                "compagnon-onboard",
-                "compagnon-apply",
-                "compagnon-sync",
-                "compagnon-archive",
-                "compagnon-update",
-                "compagnon-configure"
+                "compagnon:propose",
+                "compagnon:explore",
+                "compagnon:onboard",
+                "compagnon:apply",
+                "compagnon:sync",
+                "compagnon:archive",
+                "compagnon:update",
+                "compagnon:configure"
             ]
         );
         assert!(h.fs.read("/p/.compagnon/config.yaml").is_some());
         assert!(
-            h.fs.read("/p/.claude/skills/compagnon-propose/SKILL.md")
-                .is_some_and(|c| c.contains("name: compagnon-propose"))
+            h.fs.read("/p/.claude/commands/compagnon/propose.md")
+                .is_some_and(|c| c.starts_with("---\ndescription: ") && !c.contains("\nname:"))
         );
         assert!(outcome.changed_anything());
     }
@@ -2607,9 +2672,9 @@ mod tests {
     fn init_respects_already_configured_workflows() {
         let h = Harness::new().with("/p/.compagnon/config.yaml", "workflows:\n  - explore\n");
         let outcome = init(&h.ctx(), ".", false, &test_init_opts()).unwrap();
-        assert_eq!(outcome.skills, ["compagnon-explore"]);
+        assert_eq!(outcome.skills, ["compagnon:explore"]);
         assert!(
-            h.fs.read("/p/.claude/skills/compagnon-propose/SKILL.md")
+            h.fs.read("/p/.claude/commands/compagnon/propose.md")
                 .is_none()
         );
     }
@@ -2647,8 +2712,8 @@ edition = "2024"
 
         // 8 skills installed (full default — 7 cycle workflows + configure).
         assert_eq!(outcome.skills.len(), 8);
-        assert!(outcome.skills.iter().any(|s| s == "compagnon-apply"));
-        assert!(outcome.skills.iter().any(|s| s == "compagnon-configure"));
+        assert!(outcome.skills.iter().any(|s| s == "compagnon:apply"));
+        assert!(outcome.skills.iter().any(|s| s == "compagnon:configure"));
 
         // The config.yaml exists and carries the MCP tool + the detected
         // context.
@@ -5100,7 +5165,7 @@ The rationale for the choice.
         );
         assert!(h.fs.read("/p/.compagnon/compagnon.lock").is_none());
         assert!(
-            h.fs.read("/p/.claude/skills/compagnon-propose/SKILL.md")
+            h.fs.read("/p/.claude/commands/compagnon/propose.md")
                 .is_some()
         );
         assert!(
@@ -5129,7 +5194,7 @@ The rationale for the choice.
             assert_eq!(action_of(&outcome, step), StepAction::Created, "{step:?}");
         }
         let claude = h.fs.read("/p/CLAUDE.md").unwrap();
-        assert!(claude.contains("/compagnon-propose") && claude.contains("/compagnon-apply"));
+        assert!(claude.contains("/compagnon:propose") && claude.contains("/compagnon:apply"));
         let workflow = h.fs.read("/p/.github/workflows/compagnon.yml").unwrap();
         assert!(workflow.contains("COMPAGNON_VERSION=0.1.0"));
         assert!(workflow.contains("compagnon validate --strict"));
@@ -5360,12 +5425,38 @@ The rationale for the choice.
                 "language: en\nworkflows: [propose]\ninherits:\n  - git: https://example.com/c.git\n    ref: main\n",
             )
             .with(
-                "/p/.claude/skills/compagnon-propose/SKILL.md",
+                "/p/.claude/commands/compagnon/propose.md",
                 "---\nname: compagnon-propose\nmetadata:\n  version: \"0.0.1\"\n---\nbody\n",
             );
         let outcome = doctor(&h.ctx()).unwrap();
         assert_eq!(check(&outcome, "skills").code, "skills_outdated");
         assert_eq!(check(&outcome, "sources").code, "source_unpinned");
+    }
+
+    #[test]
+    fn doctor_reports_missing_commands_on_a_former_layout() {
+        // Former skill folders rendered by this very version do not count
+        // as installed: only the command files do.
+        let former = ClaudeCode::render_former(
+            workflows::find("propose").unwrap(),
+            "0.1.0",
+            &Default::default(),
+        );
+        let h = Harness::new()
+            .with(
+                "/p/.compagnon/config.yaml",
+                "language: en\nworkflows: [propose]\n",
+            )
+            .with("/p/.claude/skills/compagnon-propose/SKILL.md", &former);
+        let outcome = doctor(&h.ctx()).unwrap();
+        let skills = check(&outcome, "skills");
+        assert_eq!(skills.code, "skills_missing");
+        assert!(
+            skills.message.contains("/compagnon:propose"),
+            "{}",
+            skills.message
+        );
+        assert_eq!(skills.fix.as_deref(), Some("compagnon update"));
     }
 
     #[test]
@@ -5532,13 +5623,13 @@ The rationale for the choice.
                 .exists(Path::new(&format!("/p/.compagnon/{}", legacy::LOCK_FILE)))
         );
         assert!(
-            h.fs.read("/p/.claude/skills/compagnon-propose/SKILL.md")
-                .is_some_and(|s| s.contains("name: compagnon-propose"))
+            h.fs.read("/p/.claude/commands/compagnon/propose.md")
+                .is_some_and(|s| s.starts_with("---\ndescription: ") && !s.contains("\nname:"))
         );
         assert!(!h.fs.exists(Path::new(&former_skill_dir("propose"))));
         let claude_md = h.fs.read("/p/CLAUDE.md").unwrap();
         assert!(claude_md.starts_with("# Team notes\n"), "{claude_md}");
-        assert!(claude_md.contains("/compagnon-propose"), "{claude_md}");
+        assert!(claude_md.contains("/compagnon:propose"), "{claude_md}");
         assert!(!claude_md.contains(legacy::BEGIN_PREFIX), "{claude_md}");
     }
 
@@ -5588,7 +5679,7 @@ The rationale for the choice.
             outcome.kept
         );
         assert!(
-            h.fs.read("/p/.claude/skills/compagnon-apply/SKILL.md")
+            h.fs.read("/p/.claude/commands/compagnon/apply.md")
                 .is_some()
         );
     }
@@ -5648,6 +5739,64 @@ The rationale for the choice.
         );
         let again = migrate(&h.ctx(), false).unwrap();
         assert!(again.already_migrated, "{:?}", again.operations);
+    }
+
+    #[test]
+    fn migrate_retires_the_former_compagnon_skills() {
+        let h = visible_root_project();
+        write_helper(
+            &h,
+            &former_skill_path("propose").display().to_string(),
+            &former_rendering("propose"),
+        );
+
+        let outcome = migrate(&h.ctx(), false).unwrap();
+
+        assert!(!h.fs.exists(&former_dir_path("propose")));
+        assert!(h.fs.exists(&skill_path("propose")));
+        let refreshed = outcome.refresh.as_ref().unwrap();
+        assert_eq!(refreshed.retired, [former_dir_path("propose")]);
+        let json = serde_json::to_value(crate::contract::MigrateV1::from(&outcome)).unwrap();
+        assert_eq!(
+            json["refreshed"]["retired"][0],
+            "/p/.claude/skills/compagnon-propose"
+        );
+    }
+
+    #[test]
+    fn migrate_keeps_a_hand_edited_former_compagnon_skill() {
+        let h = visible_root_project();
+        let edited = format!("{}\nOur own step.\n", former_rendering("apply"));
+        write_helper(
+            &h,
+            &former_skill_path("apply").display().to_string(),
+            &edited,
+        );
+
+        let outcome = migrate(&h.ctx(), false).unwrap();
+
+        assert_eq!(
+            h.fs.read(former_skill_path("apply")).as_deref(),
+            Some(edited.as_str())
+        );
+        assert!(h.fs.exists(&skill_path("apply")));
+        assert!(
+            outcome
+                .kept
+                .iter()
+                .any(|k| k.contains(".claude/skills/compagnon-apply/SKILL.md")),
+            "{:?}",
+            outcome.kept
+        );
+        let json = serde_json::to_value(crate::contract::MigrateV1::from(&outcome)).unwrap();
+        assert!(
+            json["status"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|s| s["code"] == "former_skills_kept"),
+            "{json}"
+        );
     }
 
     #[test]
@@ -5948,7 +6097,7 @@ The rationale for the choice.
         assert!(!outcome.already_migrated);
         assert!(!h.fs.exists(Path::new(&former_skill_dir("propose"))));
         assert!(
-            h.fs.read("/p/.claude/skills/compagnon-propose/SKILL.md")
+            h.fs.read("/p/.claude/commands/compagnon/propose.md")
                 .is_some()
         );
         assert!(h.fs.read("/p/.compagnon/compagnon.lock").is_some());
@@ -5962,7 +6111,7 @@ The rationale for the choice.
         assert!(outcome.kept.is_empty(), "{:?}", outcome.kept);
         assert!(!h.fs.exists(Path::new(&former_skill_dir("propose"))));
         assert!(
-            h.fs.read("/p/.claude/skills/compagnon-propose/SKILL.md")
+            h.fs.read("/p/.claude/commands/compagnon/propose.md")
                 .is_some()
         );
     }
@@ -6701,7 +6850,7 @@ The rationale for the choice.
             outcome.warnings
         );
         let skill =
-            h.fs.read_to_string(Path::new("/p/.claude/skills/compagnon-propose/SKILL.md"))
+            h.fs.read_to_string(Path::new("/p/.claude/commands/compagnon/propose.md"))
                 .unwrap();
         assert!(skill.contains("mcp__a__getJiraIssue"));
     }
@@ -6745,7 +6894,7 @@ The rationale for the choice.
         let skills = check(&doctor(&h.ctx()).unwrap(), "skills").clone();
         assert_eq!(skills.code, "skills_review_mode");
         assert_eq!(skills.status, CheckStatus::Missing);
-        for word in ["compagnon-propose", "compagnon-apply", "isolated"] {
+        for word in ["compagnon:propose", "compagnon:apply", "isolated"] {
             assert!(skills.message.contains(word), "{}", skills.message);
         }
         assert!(skills.fix.unwrap().starts_with("compagnon update"));
@@ -6760,7 +6909,7 @@ The rationale for the choice.
         let skills = check(&doctor(&h.ctx()).unwrap(), "skills").clone();
         assert_eq!(skills.code, "skills_review_mode");
         assert!(
-            skills.message.contains("compagnon-apply"),
+            skills.message.contains("compagnon:apply"),
             "{}",
             skills.message
         );
@@ -8003,7 +8152,7 @@ The rationale for the choice.
     // ─────────────── update: skills ───────────────
 
     fn skill_path(workflow: &str) -> PathBuf {
-        PathBuf::from(format!("/p/.claude/skills/compagnon-{workflow}/SKILL.md"))
+        PathBuf::from(format!("/p/.claude/commands/compagnon/{workflow}.md"))
     }
 
     #[test]
@@ -8014,7 +8163,7 @@ The rationale for the choice.
         let sync = h.fs.read(skill_path("sync")).unwrap();
         write_helper(
             &h,
-            "/p/.claude/skills/compagnon-sync/SKILL.md",
+            "/p/.claude/commands/compagnon/sync.md",
             &sync.replace("version: \"0.1.0\"", "version: \"0.0.1\""),
         );
 
@@ -8036,6 +8185,197 @@ The rationale for the choice.
                 "`{workflow}` carries the running version"
             );
         }
+    }
+
+    fn former_skill_path(workflow: &str) -> PathBuf {
+        PathBuf::from(format!("/p/.claude/skills/compagnon-{workflow}/SKILL.md"))
+    }
+
+    fn former_dir_path(workflow: &str) -> PathBuf {
+        PathBuf::from(format!("/p/.claude/skills/compagnon-{workflow}"))
+    }
+
+    /// A former skill as an earlier release rendered it.
+    fn former_rendering(workflow: &str) -> String {
+        ClaudeCode::render_former(
+            workflows::find(workflow).unwrap(),
+            "0.0.9",
+            &Default::default(),
+        )
+    }
+
+    #[test]
+    fn update_retires_former_skills_end_to_end() {
+        let h = Harness::new();
+        init(&h.ctx(), ".", false, &test_init_opts()).unwrap();
+        for workflow in ["propose", "apply"] {
+            write_helper(
+                &h,
+                &former_skill_path(workflow).display().to_string(),
+                &former_rendering(workflow),
+            );
+        }
+
+        let outcome = update(&h.ctx(), false).unwrap();
+
+        assert_eq!(
+            outcome.retired,
+            [former_dir_path("propose"), former_dir_path("apply")]
+        );
+        assert!(!h.fs.exists(&former_dir_path("propose")));
+        assert!(
+            !outcome
+                .warnings
+                .iter()
+                .any(|w| w.code == "former_skills_kept")
+        );
+        let json = serde_json::to_value(crate::contract::SetupV1 {
+            root: String::new(),
+            created: Vec::new(),
+            updated: Vec::new(),
+            untouched: Vec::new(),
+            preserved: Vec::new(),
+            retired: crate::contract::json_paths(&outcome.retired),
+            skills: outcome.skills.clone(),
+            integration: Vec::new(),
+            status: Vec::new(),
+        })
+        .unwrap();
+        assert_eq!(json["retired"][0], "/p/.claude/skills/compagnon-propose");
+        assert!(
+            crate::render::setup(&outcome, false).contains("2 former skill(s) retired"),
+            "{}",
+            crate::render::setup(&outcome, false)
+        );
+        // Once retired, nothing is left to do.
+        let again = update(&h.ctx(), false).unwrap();
+        assert!(again.retired.is_empty() && !again.changed_anything());
+    }
+
+    #[test]
+    fn update_names_kept_former_skills_in_json_and_human_output() {
+        let h = Harness::new();
+        init(&h.ctx(), ".", false, &test_init_opts()).unwrap();
+        write_helper(
+            &h,
+            &former_skill_path("apply").display().to_string(),
+            &format!("{}\nOur own step.\n", former_rendering("apply")),
+        );
+
+        let outcome = update(&h.ctx(), false).unwrap();
+
+        assert!(outcome.retired.is_empty());
+        assert!(h.fs.exists(&former_skill_path("apply")));
+        let kept: Vec<_> = outcome
+            .warnings
+            .iter()
+            .filter(|w| w.code == "former_skills_kept")
+            .collect();
+        assert_eq!(kept.len(), 1, "{:?}", outcome.warnings);
+        assert!(kept[0].message.contains(".claude/skills/compagnon-apply/"));
+        assert!(kept[0].message.contains("--force"));
+        let rendered = crate::render::setup(&outcome, false);
+        assert!(
+            rendered.contains("Former skills left in place")
+                && rendered.contains("compagnon-apply"),
+            "{rendered}"
+        );
+    }
+
+    #[test]
+    fn update_hints_by_hand_for_an_unconfigured_former_skill() {
+        let h = Harness::new();
+        init(&h.ctx(), ".", false, &test_init_opts()).unwrap();
+        write_helper(
+            &h,
+            &former_skill_path("archive").display().to_string(),
+            &former_rendering("archive"),
+        );
+        write_helper(
+            &h,
+            "/p/.compagnon/config.yaml",
+            "schema: spec-driven\nworkflows: [propose]\n",
+        );
+
+        let outcome = update(&h.ctx(), true).unwrap();
+
+        assert!(h.fs.exists(&former_skill_path("archive")));
+        let kept = outcome
+            .warnings
+            .iter()
+            .find(|w| w.code == "former_skills_kept")
+            .expect("the unconfigured former skill is named");
+        assert!(
+            kept.message.contains("--force does not touch it"),
+            "{}",
+            kept.message
+        );
+    }
+
+    #[test]
+    fn update_refreshes_a_claude_md_section_with_former_names() {
+        let h = Harness::new();
+        init(&h.ctx(), ".", false, &test_init_opts()).unwrap();
+        let former = format!(
+            "# House rules\n\nBe kind.\n\n{}\n## Spec-driven development with compagnon\n\n\
+             - For any change of behavior, start with `/compagnon-propose`, then implement it \
+             with `/compagnon-apply`.\n\nInstalled skills: `/compagnon-propose`.\n{}\n\nAfter.\n",
+            compagnon_core::managed::BEGIN_LINE,
+            compagnon_core::managed::END_LINE
+        );
+        write_helper(&h, "/p/CLAUDE.md", &former);
+
+        update(&h.ctx(), false).unwrap();
+
+        let claude = h.fs.read("/p/CLAUDE.md").unwrap();
+        assert!(claude.contains("`/compagnon:propose`") && claude.contains("`/compagnon:apply`"));
+        assert!(!claude.contains("/compagnon-propose") && !claude.contains("/compagnon-apply"));
+        assert!(
+            claude.starts_with("# House rules\n\nBe kind.\n\n"),
+            "{claude}"
+        );
+        assert!(claude.ends_with("\n\nAfter.\n"), "{claude}");
+    }
+
+    #[test]
+    fn init_installs_commands_only_on_a_new_project() {
+        let h = Harness::new();
+        let outcome = init(&h.ctx(), ".", false, &test_init_opts()).unwrap();
+
+        assert!(outcome.skills.contains(&"compagnon:propose".to_string()));
+        assert!(outcome.retired.is_empty());
+        assert!(h.fs.exists(&skill_path("propose")));
+        assert!(!h.fs.exists(Path::new("/p/.claude/skills")));
+    }
+
+    #[test]
+    fn init_retires_and_names_former_skills() {
+        let h = Harness::new();
+        write_helper(
+            &h,
+            &former_skill_path("propose").display().to_string(),
+            &former_rendering("propose"),
+        );
+        write_helper(
+            &h,
+            &former_skill_path("apply").display().to_string(),
+            &format!("{}\nOur own step.\n", former_rendering("apply")),
+        );
+
+        let outcome = init(&h.ctx(), ".", false, &test_init_opts()).unwrap();
+
+        assert_eq!(outcome.retired, [former_dir_path("propose")]);
+        assert!(
+            outcome
+                .warnings
+                .iter()
+                .any(|w| w.code == "former_skills_kept"
+                    && w.message.contains(".claude/skills/compagnon-apply/"))
+        );
+        assert!(
+            h.fs.read(former_skill_path("apply"))
+                .is_some_and(|c| c.contains("Our own step."))
+        );
     }
 
     #[test]
@@ -8061,7 +8401,7 @@ The rationale for the choice.
         let rendered = h.fs.read(skill_path("apply")).unwrap();
         write_helper(
             &h,
-            "/p/.claude/skills/compagnon-apply/SKILL.md",
+            "/p/.claude/commands/compagnon/apply.md",
             &format!("{rendered}\nMy own rule.\n"),
         );
 
@@ -8089,7 +8429,7 @@ The rationale for the choice.
         );
 
         let outcome = update(&h.ctx(), false).unwrap();
-        assert_eq!(outcome.skills, ["compagnon-propose"]);
+        assert_eq!(outcome.skills, ["compagnon:propose"]);
         assert!(
             outcome
                 .warnings

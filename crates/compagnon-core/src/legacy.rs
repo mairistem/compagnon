@@ -8,7 +8,12 @@
 //! builds it from these constants, never from a literal. The repository's
 //! audit (`rg -i codev`) relies on it.
 //!
-//! See `.compagnon/decisions/0014-the-product-is-named-compagnon.md`.
+//! It also holds the former layout of the workflows, the skill folders
+//! `.claude/skills/compagnon-<workflow>/` that command files replaced, so
+//! that only the code retiring them knows where they were.
+//!
+//! See `.compagnon/decisions/0014-the-product-is-named-compagnon.md` and
+//! `.compagnon/decisions/0016-the-workflows-are-namespaced-commands-compagnonworkflow.md`.
 
 /// The former planning root, refused by every command but `migrate`.
 pub const PLANNING_DIR: &str = "_codev";
@@ -89,6 +94,20 @@ pub fn rename_notice(exe_stem: &str) -> Option<String> {
              (or reinstall it with the installer), then run `compagnon migrate` in each project."
         )
     })
+}
+
+/// The former skills directory: until decision 0016, each workflow was a
+/// skill folder `.claude/skills/compagnon-<workflow>/`, invoked as
+/// `/compagnon-<workflow>`. Now each is a command file; `compagnon update`
+/// retires the former folders it rendered.
+pub const SKILLS_DIR: &str = ".claude/skills";
+
+/// The prefix of a former skill folder: `propose` was `compagnon-propose`.
+pub const FORMER_SKILL_PREFIX: &str = "compagnon-";
+
+/// The former skill name of a workflow: `compagnon-propose`.
+pub fn former_skill_name(workflow_id: &str) -> String {
+    format!("{FORMER_SKILL_PREFIX}{workflow_id}")
 }
 
 #[cfg(test)]

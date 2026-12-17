@@ -52,7 +52,7 @@ Find the requested artifact in `artifacts[]`:
 - status `done` → OK, it can be revised.
 - status `ready` or `blocked` → the artifact does not exist yet.
   **Refuse** and explicitly suggest creating it with the plan, say
-  “finish the plan of <name>” (shortcut: `/compagnon-propose`).
+  “finish the plan of <name>” (shortcut: `/compagnon:propose`).
 - status `skipped` → **refuse** and explain that this artifact is
   disabled by `skip_specs` in `change.yaml`.
 
@@ -111,7 +111,7 @@ After writing, compare the state of the change with what changed:
     requirement at stake.
 
 **Report**, **suggest** the next action (often: say “update the specs: …”
-(shortcut: `/compagnon-update specs …`), or say “delete the orphaned spec”
+(shortcut: `/compagnon:update specs …`), or say “delete the orphaned spec”
 for `.compagnon/changes/<name>/specs/<capability>/spec.md`),
 but **do not act** without explicit confirmation.
 
@@ -133,9 +133,9 @@ One or two sentences:
 - the file or files touched;
 - the `compagnon validate` verdict;
 - the recommended next action — often say “implement the change”
-  (shortcut: `/compagnon-apply`) if the revision affects the
+  (shortcut: `/compagnon:apply`) if the revision affects the
   implementation, or say “archive the change”
-  (shortcut: `/compagnon-archive`) if the acknowledged gap is closed.
+  (shortcut: `/compagnon:archive`) if the acknowledged gap is closed.
 
 {{fragment:memory-capture}}
 
@@ -151,7 +151,7 @@ status (accepted by the user, declined, deferred to a separate revision).
   the apply step's job after the revision.
 - **No creation** — if the requested artifact does not exist, refuse and
   suggest finishing the plan: say “finish the plan of <name>”
-  (shortcut: `/compagnon-propose`). Never create a `proposal.md`, `design.md` or
+  (shortcut: `/compagnon:propose`). Never create a `proposal.md`, `design.md` or
   `tasks.md` from scratch in this skill.
 - **Nothing archived** — a change living under `changes/archive/` is
   history. Refuse and remind the user that correcting it requires

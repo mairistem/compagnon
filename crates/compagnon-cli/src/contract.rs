@@ -1218,6 +1218,7 @@ impl From<&crate::commands::MigrateOutcome> for MigrateV1 {
             updated: json_paths(&r.updated),
             untouched: json_paths(&r.untouched),
             preserved: json_paths(&r.preserved),
+            retired: json_paths(&r.retired),
             skills: r.skills.clone(),
             integration: r.integration.iter().map(IntegrationStepV1::from).collect(),
             status: statuses(&r.warnings),
@@ -1255,8 +1256,13 @@ pub struct SetupV1 {
     pub created: Vec<String>,
     pub updated: Vec<String>,
     pub untouched: Vec<String>,
-    /// The skills left in place because they were edited by hand.
+    /// The command files left in place because they were edited by hand.
     pub preserved: Vec<String>,
+    /// The former skill folders removed, replaced by command files.
+    /// Additive in v1.
+    pub retired: Vec<String>,
+    /// The configured commands, as typed without the slash:
+    /// `compagnon:propose`.
     pub skills: Vec<String>,
     /// One entry per repository integration step (`CLAUDE.md`, CI, pull
     /// request template). Additive in v1; empty when no step ran.
@@ -2832,6 +2838,7 @@ apply:
             updated: Vec::new(),
             untouched: Vec::new(),
             preserved: Vec::new(),
+            retired: Vec::new(),
             skills: Vec::new(),
             integration: vec![
                 IntegrationStepV1::from(&IntegrationStep {
@@ -2891,7 +2898,7 @@ apply:
         assert_eq!(rules["group"], "configuration");
         assert_eq!(rules["status"], "missing");
         assert_eq!(rules["code"], "rules_missing");
-        assert_eq!(rules["fix"], "/compagnon-configure");
+        assert_eq!(rules["fix"], "/compagnon:configure");
         let language = checks
             .iter()
             .find(|c| c["id"] == "config.language")

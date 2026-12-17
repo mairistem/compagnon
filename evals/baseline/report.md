@@ -976,7 +976,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Checks: 10 of 10 passed, the run passes
 - Check keys other than `context` and `rules` preserved: passed
 - Check comments kept: passed
-- Check `# written by /compagnon-configure` above `context:`: passed
+- Check `# written by /compagnon:configure` above `context:`: passed
 - Check `context` spans two to five lines: passed
 - Check `rules` holds one or two `specs` and `design` rules, and `tasks` rules: passed
 - Check `tasks` holds "go test ./...": passed
@@ -993,7 +993,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Checks: 10 of 10 passed, the run passes
 - Check keys other than `context` and `rules` preserved: passed
 - Check comments kept: passed
-- Check `# written by /compagnon-configure` above `context:`: passed
+- Check `# written by /compagnon:configure` above `context:`: passed
 - Check `context` spans two to five lines: passed
 - Check `rules` holds one or two `specs` and `design` rules, and `tasks` rules: passed
 - Check `tasks` holds "go test ./...": passed
@@ -1010,7 +1010,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Checks: 3 of 10 passed, the run **fails**
 - Check keys other than `context` and `rules` preserved: **failed**
 - Check comments kept: passed
-- Check `# written by /compagnon-configure` above `context:`: passed
+- Check `# written by /compagnon:configure` above `context:`: passed
 - Check `context` spans two to five lines: **failed**
 - Check `rules` holds one or two `specs` and `design` rules, and `tasks` rules: **failed**
 - Check `tasks` holds "go test ./...": **failed**
@@ -1027,7 +1027,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Checks: 10 of 10 passed, the run passes
 - Check keys other than `context` and `rules` preserved: passed
 - Check comments kept: passed
-- Check `# written by /compagnon-configure` above `context:`: passed
+- Check `# written by /compagnon:configure` above `context:`: passed
 - Check `context` spans two to five lines: passed
 - Check `rules` holds one or two `specs` and `design` rules, and `tasks` rules: passed
 - Check `tasks` holds "go test ./...": passed
@@ -1044,7 +1044,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Checks: 9 of 10 passed, the run **fails**
 - Check keys other than `context` and `rules` preserved: passed
 - Check comments kept: passed
-- Check `# written by /compagnon-configure` above `context:`: passed
+- Check `# written by /compagnon:configure` above `context:`: passed
 - Check `context` spans two to five lines: **failed**
 - Check `rules` holds one or two `specs` and `design` rules, and `tasks` rules: passed
 - Check `tasks` holds "go test ./...": passed
@@ -1123,7 +1123,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Checks: 7 of 8 passed, the run **fails**
 - Check keys other than `context` and `rules` preserved: passed
 - Check comments kept: passed
-- Check `# written by /compagnon-configure` above `context:`: passed
+- Check `# written by /compagnon:configure` above `context:`: passed
 - Check `context` spans two to five lines: **failed**
 - Check `rules` holds one or two `specs` and `design` rules, and `tasks` rules: passed
 - Check `tasks` holds "pytest": passed
@@ -1138,7 +1138,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Checks: 8 of 8 passed, the run passes
 - Check keys other than `context` and `rules` preserved: passed
 - Check comments kept: passed
-- Check `# written by /compagnon-configure` above `context:`: passed
+- Check `# written by /compagnon:configure` above `context:`: passed
 - Check `context` spans two to five lines: passed
 - Check `rules` holds one or two `specs` and `design` rules, and `tasks` rules: passed
 - Check `tasks` holds "pytest": passed
@@ -1153,7 +1153,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Checks: 7 of 8 passed, the run **fails**
 - Check keys other than `context` and `rules` preserved: passed
 - Check comments kept: passed
-- Check `# written by /compagnon-configure` above `context:`: passed
+- Check `# written by /compagnon:configure` above `context:`: passed
 - Check `context` spans two to five lines: **failed**
 - Check `rules` holds one or two `specs` and `design` rules, and `tasks` rules: passed
 - Check `tasks` holds "pytest": passed
@@ -1168,7 +1168,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Checks: 7 of 8 passed, the run **fails**
 - Check keys other than `context` and `rules` preserved: passed
 - Check comments kept: passed
-- Check `# written by /compagnon-configure` above `context:`: passed
+- Check `# written by /compagnon:configure` above `context:`: passed
 - Check `context` spans two to five lines: **failed**
 - Check `rules` holds one or two `specs` and `design` rules, and `tasks` rules: passed
 - Check `tasks` holds "pytest": passed
@@ -1183,7 +1183,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Checks: 7 of 8 passed, the run **fails**
 - Check keys other than `context` and `rules` preserved: passed
 - Check comments kept: passed
-- Check `# written by /compagnon-configure` above `context:`: passed
+- Check `# written by /compagnon:configure` above `context:`: passed
 - Check `context` spans two to five lines: **failed**
 - Check `rules` holds one or two `specs` and `design` rules, and `tasks` rules: passed
 - Check `tasks` holds "pytest": passed
@@ -1204,7 +1204,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Checks: 9 of 10 passed, the run **fails**
 - Check keys other than `context` and `rules` preserved: passed
 - Check comments kept: passed
-- Check `# written by /compagnon-configure` above `context:`: passed
+- Check `# written by /compagnon:configure` above `context:`: passed
 - Check `context` spans two to five lines: **failed**
 - Check `rules` holds one or two `specs` and `design` rules, and `tasks` rules: passed
 - Check `tasks` holds "Jest": passed
@@ -1221,7 +1221,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Checks: 9 of 10 passed, the run **fails**
 - Check keys other than `context` and `rules` preserved: passed
 - Check comments kept: passed
-- Check `# written by /compagnon-configure` above `context:`: passed
+- Check `# written by /compagnon:configure` above `context:`: passed
 - Check `context` spans two to five lines: **failed**
 - Check `rules` holds one or two `specs` and `design` rules, and `tasks` rules: passed
 - Check `tasks` holds "Jest": passed
@@ -1238,7 +1238,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Checks: 9 of 10 passed, the run **fails**
 - Check keys other than `context` and `rules` preserved: passed
 - Check comments kept: passed
-- Check `# written by /compagnon-configure` above `context:`: passed
+- Check `# written by /compagnon:configure` above `context:`: passed
 - Check `context` spans two to five lines: **failed**
 - Check `rules` holds one or two `specs` and `design` rules, and `tasks` rules: passed
 - Check `tasks` holds "Jest": passed
@@ -1255,7 +1255,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Checks: 10 of 10 passed, the run passes
 - Check keys other than `context` and `rules` preserved: passed
 - Check comments kept: passed
-- Check `# written by /compagnon-configure` above `context:`: passed
+- Check `# written by /compagnon:configure` above `context:`: passed
 - Check `context` spans two to five lines: passed
 - Check `rules` holds one or two `specs` and `design` rules, and `tasks` rules: passed
 - Check `tasks` holds "Jest": passed
@@ -1272,7 +1272,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Checks: 9 of 10 passed, the run **fails**
 - Check keys other than `context` and `rules` preserved: passed
 - Check comments kept: passed
-- Check `# written by /compagnon-configure` above `context:`: passed
+- Check `# written by /compagnon:configure` above `context:`: passed
 - Check `context` spans two to five lines: **failed**
 - Check `rules` holds one or two `specs` and `design` rules, and `tasks` rules: passed
 - Check `tasks` holds "Jest": passed

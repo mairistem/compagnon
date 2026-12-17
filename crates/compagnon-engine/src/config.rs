@@ -151,7 +151,7 @@ pub struct ChangelogConfig {
 #[derive(Debug, Clone, Default, Deserialize, PartialEq, Eq)]
 pub struct McpConfig {
     /// The MCP tool to call to fetch a Jira ticket mentioned in the prompt
-    /// of a `/compagnon-propose`. Examples:
+    /// of a `/compagnon:propose`. Examples:
     /// `mcp__claude_ai_Atlassian_Rovo__getJiraIssue`,
     /// `mcp__claude_ai_Atlassian__getJiraIssue`.
     #[serde(default)]

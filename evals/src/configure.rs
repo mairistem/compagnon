@@ -13,7 +13,17 @@ use crate::checked::{CheckScore, Checks, holds};
 use crate::observed::{ConfigureObserved, Observed};
 
 /// The comment the skill writes directly above `context:`.
-pub const MARKER: &str = "# written by /compagnon-configure";
+pub const MARKER: &str = "# written by /compagnon:configure";
+
+/// The same comment as the skill wrote it before its command was
+/// namespaced (decision 0016). The baseline's runs, and any configuration
+/// enriched before, carry it: it still counts.
+fn former_marker() -> String {
+    format!(
+        "# written by /{}",
+        compagnon_core::legacy::former_skill_name("configure")
+    )
+}
 
 /// The fields the skill writes; every other top-level key is preserved.
 const WRITTEN_KEYS: [&str; 2] = ["context", "rules"];
@@ -139,7 +149,10 @@ fn score_written(expect: &ConfigureCase, seen: Option<&ConfigureObserved>, check
         let lines: Vec<&str> = after.lines().collect();
         context_line(&lines)
             .and_then(|at| at.checked_sub(1))
-            .is_some_and(|above| lines[above].trim() == MARKER)
+            .is_some_and(|above| {
+                let line = lines[above].trim();
+                line == MARKER || line == former_marker()
+            })
     });
     checks.check(format!("`{MARKER}` above `context:`"), marked);
     let spans = after.map_or(0, context_lines);
@@ -250,7 +263,7 @@ compagnon_version: \">=0.6\"
 mcp:
   jira_tool: mcp__jira__getIssue
 
-# written by /compagnon-configure
+# written by /compagnon:configure
 context: >
   Service FastAPI en Python 3.12.
   Erreurs levées en exceptions typées.
@@ -377,13 +390,13 @@ triggers:
             )),
             [shape]
         );
-        let no_marker = WRITTEN.replace("# written by /compagnon-configure\n", "");
+        let no_marker = WRITTEN.replace("# written by /compagnon:configure\n", "");
         assert_eq!(
             failed(&score_configure(
                 &e,
                 &run(Some(BEFORE), Some(&no_marker), &[])
             )),
-            ["`# written by /compagnon-configure` above `context:`"]
+            ["`# written by /compagnon:configure` above `context:`"]
         );
     }
 

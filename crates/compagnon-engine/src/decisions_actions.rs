@@ -217,7 +217,7 @@ impl ActionError {
             ),
             Self::DesignMissing { change } => format!(
                 "change `{change}` has no `design.md` — nothing to promote; \
-                 create it first with `compagnon-propose` or by hand"
+                 create it first with `/compagnon:propose` or by hand"
             ),
             Self::DecisionHeadingNotFound { title } => format!(
                 "no `### Decision: {title}` block found under `## Decisions` \

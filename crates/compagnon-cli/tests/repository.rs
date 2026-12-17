@@ -549,7 +549,7 @@ fn both_readmes_stay_short_keep_the_one_liners_and_link_the_introduction() {
             "curl -sSL https://raw.githubusercontent.com/mairistem/compagnon/main/install.sh | sh",
             "iwr -useb https://raw.githubusercontent.com/mairistem/compagnon/main/install.ps1 | iex",
             "compagnon init",
-            "/compagnon-propose",
+            "/compagnon:propose",
         ] {
             assert!(
                 section.contains(needle),

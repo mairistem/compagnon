@@ -8,16 +8,19 @@ use compagnon_core::{Plan, WriteMode};
 use compagnon_engine::FileSystem;
 use compagnon_engine::integration::{self, IntegrationPlan, Step};
 
-use crate::target::{AgentTarget, SkillsPlan};
+use crate::target::{AgentTarget, FormerKept, SkillsPlan};
 use crate::workflows::Workflow;
 
 /// Claude Code.
 ///
-/// A skill placed in `.claude/skills/<name>/SKILL.md` is discovered
-/// automatically **and** can be invoked by the user by typing `/<name>`. That
-/// is why compagnon does not generate separate command files: they would be two
-/// files to keep consistent for a single workflow.
-/// See `.compagnon/decisions/0004-single-identity-for-skill-and-command.md`.
+/// Each workflow is one command file, `.claude/commands/compagnon/<workflow>.md`:
+/// Claude Code names a file in a subfolder of `.claude/commands/` with that
+/// folder as a namespace, so the user types `/compagnon:propose`, and Claude
+/// may also start it on its own from its `description`. A command file
+/// loads wherever the repository's `.claude/` is read — the terminal, cloud
+/// sessions, `claude -p` — with no install and no workspace trust, which a
+/// plugin would need.
+/// See `.compagnon/decisions/0016-the-workflows-are-namespaced-commands-compagnonworkflow.md`.
 ///
 /// The instance carries a `RenderCtx`: the CLI feeds it from the project
 /// config (`.compagnon/config.yaml.mcp.jira_tool`, …), and it feeds placeholder
@@ -151,26 +154,29 @@ pub fn substitute_jira_mcp(source: &str, jira_tool: Option<&str>) -> String {
     }
 }
 
-const SKILLS_ROOT: &str = ".claude/skills";
+/// The folder of Compagnon's command files. Its last segment is the
+/// namespace Claude Code gives them: `propose.md` there is `/compagnon:propose`.
+const COMMANDS_ROOT: &str = ".claude/commands/compagnon";
 
-/// Skill name prefix. `propose` becomes `compagnon-propose`, invocable as
-/// `/compagnon-propose`.
-const SKILL_PREFIX: &str = "compagnon";
+/// The namespace of the commands, the last segment of [`COMMANDS_ROOT`].
+const NAMESPACE: &str = "compagnon";
 
 impl ClaudeCode {
     pub fn ctx(&self) -> &RenderCtx {
         &self.ctx
     }
 
-    pub fn skill_name(workflow_id: &str) -> String {
-        format!("{SKILL_PREFIX}-{workflow_id}")
+    /// The command's name, as the user types it without the slash:
+    /// `compagnon:propose`.
+    pub fn command_name(workflow_id: &str) -> String {
+        format!("{NAMESPACE}:{workflow_id}")
     }
 
-    pub fn skill_file(project_root: &Path, workflow_id: &str) -> PathBuf {
+    /// Where the workflow's command file goes.
+    pub fn command_file(project_root: &Path, workflow_id: &str) -> PathBuf {
         project_root
-            .join(SKILLS_ROOT)
-            .join(Self::skill_name(workflow_id))
-            .join("SKILL.md")
+            .join(COMMANDS_ROOT)
+            .join(format!("{workflow_id}.md"))
     }
 
     /// Renders the complete `SKILL.md`: generated frontmatter, body as is.
@@ -179,6 +185,31 @@ impl ClaudeCode {
     /// A `RenderCtx::default()` renders "without MCP" — the placeholder is
     /// removed cleanly and replaced by an informative fallback in the body.
     pub fn render(workflow: &Workflow, version: &str, ctx: &RenderCtx) -> String {
+        Self::render_with_name(workflow, version, ctx, None)
+    }
+
+    /// What the running version would have rendered under the former
+    /// layout, `.claude/skills/compagnon-<workflow>/SKILL.md`: the same file
+    /// with a `name:` line, which a skill folder required. Only used to
+    /// recognise a former skill that is still Compagnon's rendering.
+    pub fn render_former(workflow: &Workflow, version: &str, ctx: &RenderCtx) -> String {
+        Self::render_with_name(
+            workflow,
+            version,
+            ctx,
+            Some(&compagnon_core::legacy::former_skill_name(workflow.id)),
+        )
+    }
+
+    /// The rendering, with a `name:` line only for the former layout:
+    /// Claude Code refuses `name` in a command file, whose path is its
+    /// identity.
+    fn render_with_name(
+        workflow: &Workflow,
+        version: &str,
+        ctx: &RenderCtx,
+        name: Option<&str>,
+    ) -> String {
         let tools = with_agent_tool(
             &substitute_jira_mcp(workflow.allowed_tools, ctx.jira_mcp_tool.as_deref()),
             wants_agent_tool(ctx, workflow.id),
@@ -188,8 +219,7 @@ impl ClaudeCode {
         ));
         let unsealed = format!(
             "---\n\
-             name: {name}\n\
-             description: {description}\n\
+             {name}description: {description}\n\
              allowed-tools: {tools}\n\
              license: MIT\n\
              metadata:\n\
@@ -198,7 +228,7 @@ impl ClaudeCode {
              ---\n\
              \n\
              {body}",
-            name = Self::skill_name(workflow.id),
+            name = name.map(|n| format!("name: {n}\n")).unwrap_or_default(),
             description = yaml_scalar(workflow.description),
             tools = yaml_scalar(&tools),
             body = body.trim_end(),
@@ -239,6 +269,26 @@ impl ClaudeCode {
     }
 }
 
+impl ClaudeCode {
+    /// Whether a former `SKILL.md` is still Compagnon's rendering, judged
+    /// **whatever version it carries**: no release that writes command
+    /// files ever wrote a former skill, so every one carries an earlier
+    /// stamp, and the version clause of [`Self::is_hand_edited`] would take
+    /// a hand edit for Compagnon's own. Its own checksum decides; without
+    /// one, only the former rendering of the running version, in either
+    /// review mode, counts as Compagnon's.
+    fn is_former_rendering(&self, workflow: &Workflow, version: &str, current: &str) -> bool {
+        match matches_its_checksum(current) {
+            Some(matches) => matches,
+            None => [self.ctx.clone(), self.ctx.other_review_mode()]
+                .iter()
+                .any(|ctx| {
+                    current == without_checksum(&Self::render_former(workflow, version, ctx))
+                }),
+        }
+    }
+}
+
 impl AgentTarget for ClaudeCode {
     fn id(&self) -> &'static str {
         "claude"
@@ -264,7 +314,7 @@ impl AgentTarget for ClaudeCode {
         let mut preserved = Vec::new();
 
         for workflow in workflows {
-            let path = Self::skill_file(project_root, workflow.id);
+            let path = Self::command_file(project_root, workflow.id);
             let desired = Self::render(workflow, version, &self.ctx);
 
             // A skill edited by hand is left in place and reported:
@@ -282,7 +332,56 @@ impl AgentTarget for ClaudeCode {
             plan.write(path, desired, WriteMode::Overwrite);
         }
 
-        SkillsPlan { plan, preserved }
+        let mut retired = Vec::new();
+        let mut former_kept = Vec::new();
+        for workflow in crate::workflows::CATALOG {
+            let dir = project_root
+                .join(compagnon_core::legacy::SKILLS_DIR)
+                .join(compagnon_core::legacy::former_skill_name(workflow.id));
+            let entries = fs.list_dir(&dir).unwrap_or_default();
+            if entries.is_empty() {
+                continue;
+            }
+            let configured = workflows.iter().any(|w| w.id == workflow.id);
+            if !configured {
+                // Its command file would not be written either: `update`
+                // deletes nothing of a workflow left out of `workflows:`.
+                former_kept.push(FormerKept { dir, configured });
+                continue;
+            }
+            let skill = dir.join("SKILL.md");
+            let holds_only_the_skill = entries.iter().all(|e| e == "SKILL.md");
+            let own_rendering = fs
+                .read_to_string(&skill)
+                .is_ok_and(|current| self.is_former_rendering(workflow, version, &current));
+            // Without `--force`, only Compagnon's own rendering alone in its
+            // folder goes; with it, the skill goes whatever it holds.
+            let retire_skill = if force {
+                entries.iter().any(|e| e == "SKILL.md")
+            } else {
+                own_rendering && holds_only_the_skill
+            };
+            if !retire_skill {
+                former_kept.push(FormerKept { dir, configured });
+                continue;
+            }
+            plan.delete(&skill);
+            if holds_only_the_skill {
+                plan.remove_empty_dir(&dir);
+                retired.push(dir);
+            } else {
+                // `--force` takes the skill, never a file Compagnon did not
+                // write: the folder stays, holding it.
+                former_kept.push(FormerKept { dir, configured });
+            }
+        }
+
+        SkillsPlan {
+            plan,
+            preserved,
+            retired,
+            former_kept,
+        }
     }
 }
 
@@ -293,16 +392,16 @@ impl ClaudeCode {
     /// The body of compagnon's managed section in `CLAUDE.md`.
     ///
     /// Written for Claude Code, in English whatever the artifact language:
-    /// short, imperative, naming only skills that are installed.
+    /// short, imperative, naming only commands that are installed.
     pub fn claude_md_body(skills: &[String]) -> String {
         let has = |name: &str| skills.iter().any(|s| s == name);
-        let implement = if has("compagnon-apply") {
-            "then implement it with `/compagnon-apply`"
+        let implement = if has("compagnon:apply") {
+            "then implement it with `/compagnon:apply`"
         } else {
             "then implement it by following the change's `tasks.md`"
         };
-        let propose = if has("compagnon-propose") {
-            "start with `/compagnon-propose`"
+        let propose = if has("compagnon:propose") {
+            "start with `/compagnon:propose`"
         } else {
             "start by creating a compagnon change (`compagnon new change <name>`)"
         };
@@ -321,7 +420,7 @@ impl ClaudeCode {
         body.push_str("- Run `compagnon validate` before committing.\n");
         if !skills.is_empty() {
             let list: Vec<String> = skills.iter().map(|s| format!("`/{s}`")).collect();
-            body.push_str(&format!("\nInstalled skills: {}.\n", list.join(", ")));
+            body.push_str(&format!("\nInstalled commands: {}.\n", list.join(", ")));
         }
         body
     }
@@ -358,7 +457,7 @@ impl ClaudeCode {
         workflows
             .iter()
             .map(|w| {
-                let state = match fs.read_to_string(&Self::skill_file(project_root, w.id)) {
+                let state = match fs.read_to_string(&Self::command_file(project_root, w.id)) {
                     Err(_) => SkillState::Missing,
                     Ok(contents) => match stamped_version(&contents) {
                         Some(v) if v == version => {
@@ -377,7 +476,7 @@ impl ClaudeCode {
                         other => SkillState::Outdated(other),
                     },
                 };
-                (Self::skill_name(w.id), state)
+                (Self::command_name(w.id), state)
             })
             .collect()
     }
@@ -501,11 +600,11 @@ mod tests {
     }
 
     #[test]
-    fn the_skill_name_is_the_slash_command() {
-        assert_eq!(ClaudeCode::skill_name("propose"), "compagnon-propose");
+    fn the_propose_workflow_is_a_namespaced_command() {
+        assert_eq!(ClaudeCode::command_name("propose"), "compagnon:propose");
         assert_eq!(
-            ClaudeCode::skill_file(Path::new("/p"), "propose"),
-            PathBuf::from("/p/.claude/skills/compagnon-propose/SKILL.md")
+            ClaudeCode::command_file(Path::new("/p"), "propose"),
+            PathBuf::from("/p/.claude/commands/compagnon/propose.md")
         );
     }
 
@@ -514,7 +613,8 @@ mod tests {
         let rendered = ClaudeCode::render(propose(), VERSION, &RenderCtx::default());
 
         assert!(rendered.starts_with("---\n"));
-        assert!(rendered.contains("name: compagnon-propose\n"));
+        // Claude Code refuses `name` in a command file: its path names it.
+        assert!(!rendered.contains("\nname:"));
         // Rendered without a configured MCP: the placeholder and the comma
         // preceding it have been removed.
         assert!(
@@ -529,7 +629,7 @@ mod tests {
     }
 
     #[test]
-    fn every_skill_frontmatter_is_valid_yaml() {
+    fn frontmatter_has_no_name_and_parses() {
         // The guardrail that matters: a description containing a colon, an
         // em dash or an apostrophe must not produce a frontmatter that
         // Claude Code refuses to read — and the error would be silent, the
@@ -544,10 +644,14 @@ mod tests {
             let parsed: serde_norway::Value = serde_norway::from_str(frontmatter)
                 .unwrap_or_else(|e| panic!("unreadable frontmatter for `{}`: {e}", workflow.id));
 
-            assert_eq!(
-                parsed["name"].as_str(),
-                Some(ClaudeCode::skill_name(workflow.id).as_str()),
-                "the skill name must match its folder"
+            assert!(
+                parsed.get("name").is_none(),
+                "a command file carries no `name`: its path is its identity"
+            );
+            assert!(
+                parsed["allowed-tools"]
+                    .as_str()
+                    .is_some_and(|t| t.contains("Bash(compagnon:*)"))
             );
             assert_eq!(parsed["metadata"]["version"].as_str(), Some(VERSION));
             assert_eq!(
@@ -582,7 +686,7 @@ mod tests {
         assert_eq!(planned.plan.writes.len(), 1);
         assert_eq!(
             planned.plan.writes[0].path,
-            PathBuf::from("/p/.claude/skills/compagnon-propose/SKILL.md")
+            PathBuf::from("/p/.claude/commands/compagnon/propose.md")
         );
         assert!(planned.preserved.is_empty());
     }
@@ -590,8 +694,8 @@ mod tests {
     #[test]
     fn regenerates_a_skill_from_an_earlier_version() {
         let older = ClaudeCode::render(propose(), "0.0.1", &RenderCtx::default());
-        let fs = MemoryFileSystem::new()
-            .with_file("/p/.claude/skills/compagnon-propose/SKILL.md", older);
+        let fs =
+            MemoryFileSystem::new().with_file("/p/.claude/commands/compagnon/propose.md", older);
 
         let planned =
             ClaudeCode::new().plan_skills(&fs, Path::new("/p"), &[propose()], VERSION, false);
@@ -610,13 +714,196 @@ mod tests {
     }
 
     fn plan_for(existing: String, ctx: RenderCtx) -> SkillsPlan {
-        let fs = MemoryFileSystem::new()
-            .with_file("/p/.claude/skills/compagnon-propose/SKILL.md", existing);
+        let fs =
+            MemoryFileSystem::new().with_file("/p/.claude/commands/compagnon/propose.md", existing);
         ClaudeCode::with_ctx(ctx).plan_skills(&fs, Path::new("/p"), &[propose()], VERSION, false)
     }
 
+    const EARLIER: &str = "0.0.9";
+
+    fn former_dir(workflow: &str) -> PathBuf {
+        PathBuf::from(format!("/p/.claude/skills/compagnon-{workflow}"))
+    }
+
+    fn former_skill(workflow: &str) -> PathBuf {
+        former_dir(workflow).join("SKILL.md")
+    }
+
+    /// A former skill as an earlier release rendered it, untouched since.
+    fn former_rendering(workflow: &str) -> String {
+        ClaudeCode::render_former(
+            workflows::find(workflow).unwrap(),
+            EARLIER,
+            &RenderCtx::default(),
+        )
+    }
+
+    fn plan_former(fs: &MemoryFileSystem, ids: &[&str], force: bool) -> SkillsPlan {
+        let selected: Vec<&Workflow> = ids.iter().map(|id| workflows::find(id).unwrap()).collect();
+        ClaudeCode::new().plan_skills(fs, Path::new("/p"), &selected, VERSION, force)
+    }
+
+    fn kept(dir: PathBuf, configured: bool) -> FormerKept {
+        FormerKept { dir, configured }
+    }
+
     #[test]
-    fn a_rendered_skill_matches_its_checksum() {
+    fn former_skills_compagnon_rendered_are_retired() {
+        let fs = MemoryFileSystem::new()
+            .with_file(former_skill("propose"), former_rendering("propose"))
+            .with_file(former_skill("apply"), former_rendering("apply"));
+
+        let planned = plan_former(&fs, &["propose", "apply"], false);
+
+        assert_eq!(
+            planned.retired,
+            [former_dir("propose"), former_dir("apply")]
+        );
+        assert!(planned.former_kept.is_empty());
+        assert!(planned.plan.deletions.contains(&former_skill("propose")));
+        assert!(planned.plan.dir_removals.contains(&former_dir("apply")));
+    }
+
+    #[test]
+    fn a_hand_edited_former_skill_of_an_earlier_version_is_kept() {
+        // Stamped with an earlier version, as every former skill is: the
+        // version must not make a hand edit look like Compagnon's.
+        let edited = format!("{}\nOur own step.\n", former_rendering("apply"));
+        let fs = MemoryFileSystem::new().with_file(former_skill("apply"), edited);
+
+        let planned = plan_former(&fs, &["apply"], false);
+
+        assert!(planned.retired.is_empty());
+        assert_eq!(planned.former_kept, [kept(former_dir("apply"), true)]);
+        assert!(planned.plan.deletions.is_empty());
+    }
+
+    #[test]
+    fn a_former_skill_from_before_checksums_is_kept_unless_forced() {
+        let unsealed = without_checksum(&former_rendering("sync"));
+        let fs = MemoryFileSystem::new().with_file(former_skill("sync"), unsealed);
+
+        let planned = plan_former(&fs, &["sync"], false);
+        assert_eq!(planned.former_kept, [kept(former_dir("sync"), true)]);
+
+        let forced = plan_former(&fs, &["sync"], true);
+        assert_eq!(forced.retired, [former_dir("sync")]);
+        assert!(forced.former_kept.is_empty());
+    }
+
+    #[test]
+    fn a_former_skill_of_the_running_version_without_checksum_is_retired() {
+        let unsealed = without_checksum(&ClaudeCode::render_former(
+            workflows::find("sync").unwrap(),
+            VERSION,
+            &isolated(),
+        ));
+        let fs = MemoryFileSystem::new().with_file(former_skill("sync"), unsealed);
+
+        let planned = plan_former(&fs, &["sync"], false);
+
+        assert_eq!(planned.retired, [former_dir("sync")]);
+    }
+
+    #[test]
+    fn a_former_folder_holding_another_file_is_kept() {
+        let fs = MemoryFileSystem::new()
+            .with_file(former_skill("propose"), former_rendering("propose"))
+            .with_file(former_dir("propose").join("notes.md"), "ours");
+
+        let planned = plan_former(&fs, &["propose"], false);
+        assert!(planned.retired.is_empty());
+        assert_eq!(planned.former_kept, [kept(former_dir("propose"), true)]);
+        assert!(planned.plan.deletions.is_empty());
+    }
+
+    #[test]
+    fn force_keeps_a_user_file_in_a_former_folder() {
+        let fs = MemoryFileSystem::new()
+            .with_file(former_skill("propose"), former_rendering("propose"))
+            .with_file(former_dir("propose").join("notes.md"), "ours");
+
+        let planned = plan_former(&fs, &["propose"], true);
+
+        assert_eq!(planned.plan.deletions, [former_skill("propose")]);
+        assert!(planned.plan.dir_removals.is_empty());
+        assert!(planned.retired.is_empty());
+        assert_eq!(planned.former_kept, [kept(former_dir("propose"), true)]);
+    }
+
+    #[test]
+    fn force_retires_a_hand_edited_former_skill() {
+        let edited = format!("{}\nOur own step.\n", former_rendering("apply"));
+        let fs = MemoryFileSystem::new().with_file(former_skill("apply"), edited);
+
+        let planned = plan_former(&fs, &["apply"], true);
+
+        assert_eq!(planned.retired, [former_dir("apply")]);
+        assert!(planned.former_kept.is_empty());
+    }
+
+    #[test]
+    fn an_unconfigured_former_skill_is_kept_and_named() {
+        let fs =
+            MemoryFileSystem::new().with_file(former_skill("apply"), former_rendering("apply"));
+
+        for force in [false, true] {
+            let planned = plan_former(&fs, &["propose"], force);
+            assert!(planned.retired.is_empty());
+            assert_eq!(planned.former_kept, [kept(former_dir("apply"), false)]);
+            assert!(planned.plan.deletions.is_empty());
+        }
+    }
+
+    #[test]
+    fn another_skills_folder_is_untouched_even_with_force() {
+        let fs = MemoryFileSystem::new().with_file(
+            "/p/.claude/skills/compagnon-helper/SKILL.md",
+            "our own skill",
+        );
+
+        let planned = plan_former(&fs, &["propose"], true);
+
+        assert!(planned.retired.is_empty());
+        assert!(planned.former_kept.is_empty());
+        assert!(planned.plan.deletions.is_empty());
+    }
+
+    #[test]
+    fn the_former_rendering_carries_the_former_name_and_its_own_checksum() {
+        let former = ClaudeCode::render_former(propose(), VERSION, &RenderCtx::default());
+        assert!(former.starts_with("---\nname: compagnon-propose\ndescription: "));
+        assert_eq!(matches_its_checksum(&former), Some(true));
+        // Beyond the name line and the checksum, the two renderings agree.
+        let current = ClaudeCode::render(propose(), VERSION, &RenderCtx::default());
+        assert_eq!(
+            without_checksum(&former).replacen("name: compagnon-propose\n", "", 1),
+            without_checksum(&current)
+        );
+    }
+
+    #[test]
+    fn rendered_bodies_name_the_namespaced_form_only() {
+        for ctx in [RenderCtx::default(), isolated()] {
+            for workflow in workflows::CATALOG {
+                let rendered = ClaudeCode::render(workflow, VERSION, &ctx);
+                for other in workflows::CATALOG {
+                    let former =
+                        format!("/{}", compagnon_core::legacy::former_skill_name(other.id));
+                    assert!(
+                        !rendered.contains(&former),
+                        "`{}` still names `{former}`",
+                        workflow.id
+                    );
+                }
+            }
+        }
+        let propose = ClaudeCode::render(propose(), VERSION, &RenderCtx::default());
+        assert!(propose.contains("/compagnon:apply"));
+    }
+
+    #[test]
+    fn checksum_matches_content() {
         for workflow in workflows::CATALOG {
             let rendered = ClaudeCode::render(workflow, VERSION, &RenderCtx::default());
             assert_eq!(
@@ -692,8 +979,8 @@ mod tests {
             "{}\n\nMy own instruction added at the end.\n",
             ClaudeCode::render(propose(), VERSION, &RenderCtx::default())
         );
-        let fs = MemoryFileSystem::new()
-            .with_file("/p/.claude/skills/compagnon-propose/SKILL.md", edited);
+        let fs =
+            MemoryFileSystem::new().with_file("/p/.claude/commands/compagnon/propose.md", edited);
 
         let planned =
             ClaudeCode::new().plan_skills(&fs, Path::new("/p"), &[propose()], VERSION, false);
@@ -704,9 +991,7 @@ mod tests {
         );
         assert_eq!(
             planned.preserved,
-            [PathBuf::from(
-                "/p/.claude/skills/compagnon-propose/SKILL.md"
-            )]
+            [PathBuf::from("/p/.claude/commands/compagnon/propose.md")]
         );
     }
 
@@ -716,8 +1001,8 @@ mod tests {
             "{}\n\nMy instruction.\n",
             ClaudeCode::render(propose(), VERSION, &RenderCtx::default())
         );
-        let fs = MemoryFileSystem::new()
-            .with_file("/p/.claude/skills/compagnon-propose/SKILL.md", edited);
+        let fs =
+            MemoryFileSystem::new().with_file("/p/.claude/commands/compagnon/propose.md", edited);
 
         let planned =
             ClaudeCode::new().plan_skills(&fs, Path::new("/p"), &[propose()], VERSION, true);
@@ -731,7 +1016,7 @@ mod tests {
         // The plan contains it, but execution will recognize it as identical
         // and write nothing: `apply::execute` is the one that decides.
         let fs = MemoryFileSystem::new().with_file(
-            "/p/.claude/skills/compagnon-propose/SKILL.md",
+            "/p/.claude/commands/compagnon/propose.md",
             ClaudeCode::render(propose(), VERSION, &RenderCtx::default()),
         );
         let planned =
@@ -942,8 +1227,8 @@ mod tests {
     #[test]
     fn a_skill_of_the_other_mode_is_regenerated() {
         let inline = ClaudeCode::render(propose(), VERSION, &RenderCtx::default());
-        let fs = MemoryFileSystem::new()
-            .with_file("/p/.claude/skills/compagnon-propose/SKILL.md", inline);
+        let fs =
+            MemoryFileSystem::new().with_file("/p/.claude/commands/compagnon/propose.md", inline);
         let planned = ClaudeCode::with_ctx(isolated()).plan_skills(
             &fs,
             Path::new("/p"),
@@ -962,8 +1247,8 @@ mod tests {
             "{}\n\nMy own instruction.\n",
             ClaudeCode::render(propose(), VERSION, &RenderCtx::default())
         );
-        let fs = MemoryFileSystem::new()
-            .with_file("/p/.claude/skills/compagnon-propose/SKILL.md", edited);
+        let fs =
+            MemoryFileSystem::new().with_file("/p/.claude/commands/compagnon/propose.md", edited);
         let planned = ClaudeCode::with_ctx(isolated()).plan_skills(
             &fs,
             Path::new("/p"),
@@ -982,15 +1267,15 @@ mod tests {
         let apply = workflows::find("apply").unwrap();
         let fs = MemoryFileSystem::new()
             .with_file(
-                "/p/.claude/skills/compagnon-propose/SKILL.md",
+                "/p/.claude/commands/compagnon/propose.md",
                 ClaudeCode::render(propose, VERSION, &RenderCtx::default()),
             )
             .with_file(
-                "/p/.claude/skills/compagnon-explore/SKILL.md",
+                "/p/.claude/commands/compagnon/explore.md",
                 ClaudeCode::render(explore, VERSION, &RenderCtx::default()),
             )
             .with_file(
-                "/p/.claude/skills/compagnon-apply/SKILL.md",
+                "/p/.claude/commands/compagnon/apply.md",
                 ClaudeCode::render(apply, VERSION, &isolated()),
             );
         let all = [propose, explore, apply];
@@ -998,9 +1283,9 @@ mod tests {
         assert_eq!(
             states,
             [
-                ("compagnon-propose".to_string(), SkillState::OtherReviewMode),
-                ("compagnon-explore".to_string(), SkillState::Current),
-                ("compagnon-apply".to_string(), SkillState::Current),
+                ("compagnon:propose".to_string(), SkillState::OtherReviewMode),
+                ("compagnon:explore".to_string(), SkillState::Current),
+                ("compagnon:apply".to_string(), SkillState::Current),
             ]
         );
         let states =
@@ -1016,9 +1301,9 @@ mod tests {
     #[test]
     fn claude_md_section_names_propose_apply_and_the_installed_skills() {
         let body = ClaudeCode::claude_md_body(&names(&[
-            "compagnon-propose",
-            "compagnon-explore",
-            "compagnon-apply",
+            "compagnon:propose",
+            "compagnon:explore",
+            "compagnon:apply",
         ]));
         assert!(
             body.contains(
@@ -1027,20 +1312,20 @@ mod tests {
         );
         assert!(body.contains("`.compagnon/decisions/`"));
         assert!(body.contains(
-            "start with `/compagnon-propose`, then implement it with `/compagnon-apply`"
+            "start with `/compagnon:propose`, then implement it with `/compagnon:apply`"
         ));
         assert!(body.contains("Do not modify behavior without a compagnon change"));
         assert!(body.contains("Trivial fixes"));
         assert!(body.contains("`compagnon validate`"));
         assert!(body.contains(
-            "Installed skills: `/compagnon-propose`, `/compagnon-explore`, `/compagnon-apply`."
+            "Installed commands: `/compagnon:propose`, `/compagnon:explore`, `/compagnon:apply`."
         ));
 
         let fs = MemoryFileSystem::new();
         let planned = ClaudeCode::plan_claude_md(
             &fs,
             Path::new("/p"),
-            &names(&["compagnon-propose"]),
+            &names(&["compagnon:propose"]),
             SpliceMode::Init,
         );
         compagnon_engine::apply::execute(&planned.plan, &fs).unwrap();
@@ -1050,9 +1335,9 @@ mod tests {
 
     #[test]
     fn claude_md_falls_back_to_tasks_when_apply_is_not_installed() {
-        let body = ClaudeCode::claude_md_body(&names(&["compagnon-propose", "compagnon-explore"]));
+        let body = ClaudeCode::claude_md_body(&names(&["compagnon:propose", "compagnon:explore"]));
         assert!(body.contains("following the change's `tasks.md`"));
-        assert!(!body.contains("/compagnon-apply"));
+        assert!(!body.contains("/compagnon:apply"));
     }
 
     #[test]
@@ -1061,7 +1346,7 @@ mod tests {
         let planned = ClaudeCode::plan_claude_md(
             &fs,
             Path::new("/p"),
-            &names(&["compagnon-propose"]),
+            &names(&["compagnon:propose"]),
             SpliceMode::Refresh,
         );
         assert!(planned.plan.is_empty() && planned.steps.is_empty());
@@ -1088,11 +1373,11 @@ mod tests {
         let apply = workflows::find("apply").unwrap();
         let fs = MemoryFileSystem::new()
             .with_file(
-                "/p/.claude/skills/compagnon-propose/SKILL.md",
+                "/p/.claude/commands/compagnon/propose.md",
                 ClaudeCode::render(propose, VERSION, &RenderCtx::default()),
             )
             .with_file(
-                "/p/.claude/skills/compagnon-explore/SKILL.md",
+                "/p/.claude/commands/compagnon/explore.md",
                 ClaudeCode::render(explore, "0.0.9", &RenderCtx::default()),
             );
         let states = ClaudeCode::skill_states(
@@ -1105,12 +1390,12 @@ mod tests {
         assert_eq!(
             states,
             [
-                ("compagnon-propose".to_string(), SkillState::Current),
+                ("compagnon:propose".to_string(), SkillState::Current),
                 (
-                    "compagnon-explore".to_string(),
+                    "compagnon:explore".to_string(),
                     SkillState::Outdated(Some("0.0.9".into()))
                 ),
-                ("compagnon-apply".to_string(), SkillState::Missing),
+                ("compagnon:apply".to_string(), SkillState::Missing),
             ]
         );
     }

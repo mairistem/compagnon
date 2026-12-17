@@ -21,6 +21,11 @@ pub struct Plan {
     /// in a future `--dry-run` mode without having to
     /// re-parse `contents=""`.
     pub deletions: Vec<PathBuf>,
+    /// Directories to remove once emptied — applied right after the
+    /// deletions. Only an empty directory is ever removed: one that still
+    /// holds anything is left in place, so a file someone added between
+    /// planning and execution survives rather than going with it.
+    pub dir_removals: Vec<PathBuf>,
     /// Directory (or file) moves — applied after the writes.
     ///
     /// Order matters: a `Move` may need a parent directory to
@@ -102,6 +107,16 @@ impl Plan {
         self
     }
 
+    /// Schedules the removal of a directory, if it is empty by then. A
+    /// given path is added only once.
+    pub fn remove_empty_dir(&mut self, path: impl Into<PathBuf>) -> &mut Self {
+        let path = path.into();
+        if !self.dir_removals.contains(&path) {
+            self.dir_removals.push(path);
+        }
+        self
+    }
+
     /// Schedules a move. A given `(from, to)` is added only once —
     /// two identical moves make no sense and would hide a composition
     /// bug.
@@ -127,6 +142,9 @@ impl Plan {
         for path in other.deletions {
             self.delete(path);
         }
+        for path in other.dir_removals {
+            self.remove_empty_dir(path);
+        }
         for mv in other.moves {
             self.move_dir(mv.from, mv.to);
         }
@@ -136,6 +154,7 @@ impl Plan {
         self.dirs.is_empty()
             && self.writes.is_empty()
             && self.deletions.is_empty()
+            && self.dir_removals.is_empty()
             && self.moves.is_empty()
     }
 }
@@ -225,6 +244,20 @@ mod tests {
 
         first.merge(second);
         assert_eq!(first.deletions, [PathBuf::from("/a"), PathBuf::from("/b")]);
+    }
+
+    #[test]
+    fn merge_absorbs_dir_removals_once() {
+        let mut first = Plan::new();
+        first.remove_empty_dir("/a");
+        let mut second = Plan::new();
+        second.remove_empty_dir("/a").remove_empty_dir("/b");
+        first.merge(second);
+        assert_eq!(
+            first.dir_removals,
+            [PathBuf::from("/a"), PathBuf::from("/b")]
+        );
+        assert!(!first.is_empty());
     }
 
     #[test]

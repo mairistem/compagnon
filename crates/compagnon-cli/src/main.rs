@@ -42,7 +42,7 @@ const TARGET: &str = env!("COMPAGNON_TARGET");
     long_about = "compagnon adds a thin layer of specs to a repository so that you and your agent \
                   agree on what must be built before a single line of code is written.\n\n\
                   The commands below run in your terminal. The workflows are invoked in the \
-                  Claude Code chat: /compagnon-propose, /compagnon-explore."
+                  Claude Code chat: /compagnon:propose, /compagnon:explore."
 )]
 struct Cli {
     #[command(subcommand)]
@@ -913,10 +913,10 @@ fn run(cli: Cli) -> i32 {
             Err(err) => {
                 let exit = fail(json, status_shape(), &err);
                 // Conditional hint: on `no_active_change` in human output,
-                // if the config is thin, suggest `/compagnon-configure`. The JSON
+                // if the config is thin, suggest `/compagnon:configure`. The JSON
                 // stays strictly unchanged.
                 if !json && err.code == "no_active_change" && config_is_thin(&ctx) {
-                    eprintln!("hint: the config is sparse — /compagnon-configure can enrich it");
+                    eprintln!("hint: the config is sparse — /compagnon:configure can enrich it");
                 }
                 if !json && err.code == "no_active_change" {
                     update_line(commands::update_notice(&ctx).as_ref());
@@ -1392,6 +1392,7 @@ fn setup_v1(outcome: &commands::SetupOutcome) -> SetupV1 {
         updated: contract::json_paths(&outcome.updated),
         untouched: contract::json_paths(&outcome.untouched),
         preserved: contract::json_paths(&outcome.preserved),
+        retired: contract::json_paths(&outcome.retired),
         skills: outcome.skills.clone(),
         integration: outcome
             .integration
@@ -1409,6 +1410,7 @@ fn setup_shape() -> serde_json::Value {
         "updated": [],
         "untouched": [],
         "preserved": [],
+        "retired": [],
         "skills": [],
         "integration": [],
     })
@@ -1824,12 +1826,14 @@ mod doctor_tests {
             root: path("C:\\work\\acme"),
             created: vec![path("C:\\work\\acme\\.compagnon\\config.yaml")],
             updated: vec![path(
-                "C:\\work\\acme\\.claude\\skills\\compagnon-apply\\SKILL.md",
+                "C:\\work\\acme\\.claude\\commands\\compagnon\\apply.md",
             )],
             untouched: vec![path("C:\\work\\acme\\.compagnon\\specs")],
             preserved: vec![path(
-                "C:\\work\\acme\\.claude\\skills\\compagnon-sync\\SKILL.md",
+                "C:\\work\\acme\\.claude\\commands\\compagnon\\sync.md",
             )],
+            retired: vec![path("C:\\work\\acme\\.claude\\skills\\compagnon-propose")],
+            former_kept: Vec::new(),
             skills: Vec::new(),
             warnings: Vec::new(),
             config_thin: false,
@@ -1842,12 +1846,16 @@ mod doctor_tests {
         assert_eq!(json["created"][0], "C:/work/acme/.compagnon/config.yaml");
         assert_eq!(
             json["updated"][0],
-            "C:/work/acme/.claude/skills/compagnon-apply/SKILL.md"
+            "C:/work/acme/.claude/commands/compagnon/apply.md"
         );
         assert_eq!(json["untouched"][0], "C:/work/acme/.compagnon/specs");
         assert_eq!(
             json["preserved"][0],
-            "C:/work/acme/.claude/skills/compagnon-sync/SKILL.md"
+            "C:/work/acme/.claude/commands/compagnon/sync.md"
+        );
+        assert_eq!(
+            json["retired"][0],
+            "C:/work/acme/.claude/skills/compagnon-propose"
         );
     }
 

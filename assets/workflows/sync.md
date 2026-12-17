@@ -3,7 +3,7 @@ change**. The change stays active where it is.
 
 **When to use it.** When a new capability must appear in the specs before
 another change builds on it, or when you want to review the merge before
-archiving. In the normal case, `compagnon-archive` already runs the sync as a
+archiving. In the normal case, the archive workflow already runs the sync as a
 pre-flight step — there is no need to `sync` then `archive` separately.
 
 ---
@@ -39,7 +39,7 @@ compagnon status --change "<name>" --json
 
 If `isPlanningComplete` is `false`, stop: planning is not ready. Name the
 missing artifacts and suggest finishing the plan, say “finish the plan of
-<name>” (shortcut: `/compagnon-propose`). Do not run `sync`.
+<name>” (shortcut: `/compagnon:propose`). Do not run `sync`.
 
 ### 2. Run the merge in JSON mode
 
@@ -86,7 +86,7 @@ Updated:
 If `created` or `updated` is non-empty, add **a single line**, without
 pressing the point:
 
-> The change is ready to be archived if you want to close the cycle: say “archive it” (shortcut: `/compagnon-archive`).
+> The change is ready to be archived if you want to close the cycle: say “archive it” (shortcut: `/compagnon:archive`).
 
 If both lists are empty (`unchanged` only), suggest nothing — a no-op
 sync does not call for an archive.
@@ -100,7 +100,7 @@ archive, or something else).
 ## Guardrails
 
 - **Never move the change** — the power of `compagnon sync` ends at the
-  merge. Moving is the job of `compagnon-archive`.
+  merge. Moving is the job of the archive workflow.
 - **Do not archive** — if the user wanted to archive, they would have
   asked for it.
 - **Do not parse any JSON other than `sync`'s** — the skill knows the
