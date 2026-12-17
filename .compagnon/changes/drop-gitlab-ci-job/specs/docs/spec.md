@@ -26,4 +26,4 @@ service, they describe it without naming the service or its file.
 - **GIVEN** the command-line reference saying that `compagnon migrate`
   lists "a `.gitlab-ci.yml`"
 - **WHEN** the check runs on it
-- **THEN** it fails naming `reference/cli.md`
+- **THEN** it reports the line naming `.gitlab-ci.yml`

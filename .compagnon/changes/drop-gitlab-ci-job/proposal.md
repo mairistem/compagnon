@@ -76,4 +76,4 @@ the whole documentation, reference included, follow.
 
 ## Release note
 
-- Removed: `compagnon init` no longer prints a job to paste into `.gitlab-ci.yml`; outside GitHub it now only reminds you to add `compagnon validate --strict` to your CI. A job you already pasted keeps working, `compagnon doctor` still recognizes it, and `compagnon migrate` still lists it when its pinned version must be raised.
+- Removed: `compagnon init` no longer prints a job to paste into `.gitlab-ci.yml`; outside GitHub it names the pipeline that already runs `compagnon validate`, or reminds you to add `compagnon validate --strict` to your CI. A job you already pasted keeps working, `compagnon doctor` still recognizes it, and `compagnon migrate` still lists it when its pinned version must be raised.
