@@ -35,10 +35,10 @@
   - `skills.md` and `workflow.md`: the size check of `/compagnon-propose`, the split, and where the limits come from.
 
   Verified by the docs checks (`cargo test -p compagnon-cli docs_checks`), `compagnon docs --print --lang fr` showing the new sections, and no `split_above` left in `docs/`.
-- [ ] 4.2 Check that the proposal's release note reaches the changelog. Verified by `compagnon changelog --format json`, once the change is archived in a throwaway worktree, listing its three items, the first marked **BREAKING**.
+- [x] 4.2 Check that the proposal's release note reaches the changelog. Verified by `compagnon changelog --format json`, once the change is archived in a throwaway worktree, listing its three items, the first marked **BREAKING**.
 
 ## 5. Evaluation and checks
 
 - [x] 5.1 Run `compagnon-evals compare --step plan.write` against the committed baseline (decision 0008): quality stays within the baseline's range, and no case stops before its plan. Verified by the pasted `compare` output in the pull request.
-- [ ] 5.2 Run `compagnon validate propose-size-guard --strict`, `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings` and `cargo test --workspace`. Verified by all four passing.
+- [x] 5.2 Run `compagnon validate propose-size-guard --strict`, `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings` and `cargo test --workspace`. Verified by all four passing.
 - [ ] 5.3 Run `compagnon-evals run --step plan.write` once more, then `compare --across-models` against the committed baseline: quality stays within the baseline's range, no case stops before its plan, and no summary of a case within its limits mentions the size. Verified by the pasted `compare` output and the count of summaries that mention the size, in the pull request.

@@ -74,5 +74,5 @@ it smaller. Now, because the same oversized plans keep the cost high.
 ## Release note
 
 - Changed: **BREAKING** `/compagnon-propose` estimates the size of a change before writing its specs, and stops to offer a split into smaller changes when it exceeds 60 scenarios, 10 groups of tasks or 40 files. You can always keep the change whole. A run told to ask no question never stops: its summary reports the size.
-- Added: a schema declares the size of the changes it fits, under `fits:` (`scenarios`, `groups`, `files`). To change the limits, copy the built-in schema into `_compagnon/schemas/spec-driven/` and edit its `fits:`; such a schema needs Compagnon 0.8, since Compagnon 0.7 and earlier warn on the key (`schema_unknown_key`) and fail `compagnon validate --strict`.
+- Added: A schema declares the size of the changes it fits, under `fits:` (`scenarios`, `groups`, `files`). To change the limits, copy the built-in schema into `_compagnon/schemas/spec-driven/` and edit its `fits:`; such a schema needs Compagnon 0.8, since Compagnon 0.7 and earlier warn on the key (`schema_unknown_key`) and fail `compagnon validate --strict`.
 - Added: `compagnon status --json` reports the measured size of a change and the limits of its schema, under `size`.
