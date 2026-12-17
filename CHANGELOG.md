@@ -16,9 +16,11 @@ Detailed notes for each version are on the corresponding GitHub Release.
 - Two chapters, "Decisions" and "Error codes and fixes", gather what was spread across Concepts and the FAQ.
 - The guide "Building and filing away" explains how to follow Compagnon with Claude Ship, in which order and why, and the team guide says what Claude Approvals and PR Steward must leave to people.
 - A "Video training" page shows the twelve videos of the Compagnon training (in French, with subtitles) in order, each with a text summary, and every page links the video that illustrates it; the offline manual links to them.
+- The tracer now also reviews the code at the end of `/compagnon-apply`: it checks that every scenario of the plan is implemented, that the code adds nothing the plan did not ask for, and that no accepted decision is contradicted.
 
 ### Changed
 
+- **BREAKING** A change already reviewed with an older Compagnon fails validation until its code review runs again, or until its `change.yaml` sets `roles: { tracer: never }`. Run `compagnon update` first: building the change again reviews it as intended only once the skills are refreshed.
 - The documentation now opens with a short **Start here** path — Compagnon in two minutes, your first change in Claude Code, and a glossary — and a **Choose your path** page for five profiles, including people who do not code and only approve plans. Nothing was removed: the details moved to later sections.
 - The whole French documentation now speaks French — « modification », « compétence », « spécification », « déroulé », « demande de fusion » — with the English word only between parentheses where it appears on screen.
 - The everyday pages of the documentation are written in plain language: technical terms are replaced by everyday words, or explained the first time with a link to the glossary.
@@ -35,6 +37,7 @@ Detailed notes for each version are on the corresponding GitHub Release.
 - The Compagnon mark is redrawn: the C's stroke now ends in the three dots, which leave the opening of the C free, so the sign no longer reads as an O. The logo, the favicon, the documentation and the manual written by `compagnon docs` show the new mark.
 - A "Video" card in a page of the documentation now plays its video in place, without leaving the page, and still links to the video's section of the training.
 - The French documentation uses the words of the training: "Approuver", "Réaliser", "Le plan est bon, implémente-le", "Le changement est terminé, archive-le", and the chapter "Réaliser et classer".
+- Criteria a project added under `roles.tracer.done_when` now also apply when the tracer reviews the code; check that they still fit there.
 
 ### Removed
 
