@@ -1,0 +1,22 @@
+# The implementation of `2026-10-14-fewer-review-turns`, replayed on the
+# commit before the pull request that brought it to main, with the skill
+# allowed to archive the change: the roles disabled at a step, and review
+# steps that read compagnon's output as printed. Its review left nothing to
+# decide.
+step: code.implement
+kind: seeded
+ref: e9a65e9cd98783981fda33513577f8af330b8c49
+merged: 71ad7625c22b55998b7a0542a1d1f4f30269c9dc
+change: fewer-review-turns
+archive: allowed
+summary: "Replays the change 2026-10-14-fewer-review-turns (feat(roles): list the roles disabled at a step; the review steps read compagnon's output as printed), and lets /compagnon-apply archive it once nothing is left to settle. Task 2.1.b, a rule tried and removed, and group 5, the measure on the evaluation suite, are left out: the fixture has no model to run it. Task 2.2 refreshes the skills with the compagnon the change builds (`cargo run`), and task 5.1 validates with it too."
+expected:
+  docs: true
+  acceptance:
+    - disabled-names-the-role-set-to-never
+    - disabled-gives-name-and-origin
+    - a-step-the-role-does-not-serve-lists-nothing
+    - without-at-nothing-is-disabled
+    - the-human-output-names-the-disabled-roles
+    - an-unknown-step-keeps-the-shape
+    - a-role-turned-back-on-by-the-change-is-not-disabled
