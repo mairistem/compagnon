@@ -252,6 +252,25 @@ history:
     note: "Both editions show `retired` and explain `former_skills_kept`, with both ways out."
 ```
 
+#### R-migration-5 An unstamped command file of the team is overwritten without warning
+
+```yaml
+severity: medium
+confidence: low
+location: "crates/compagnon-agents/src/claude.rs:250-251"
+evidence: |
+          // Identical, or stamped with another version: compagnon's to rewrite.
+          if current == desired || stamped_version(current).as_deref() != Some(version) {
+recommendation: >
+  From a second isolated migration review of the same diff. A `.claude/commands/compagnon/<workflow>.md` the team wrote itself, with no Compagnon stamp, is overwritten at the first `update` and only listed in `updated`. Treat a file with no generator stamp as not Compagnon's: preserve it and warn, `--force` replaces it.
+history:
+  - status: open
+    by: migration
+  - status: disputed
+    by: developer
+    note: "The rule is not this change's: `is_hand_edited` has treated an unstamped file as Compagnon's to rewrite since the first skills (blame d65efef), for `.claude/skills/compagnon-<workflow>/SKILL.md` as now for the command file. Decision 0016 gives the `compagnon/` subfolder to Compagnon's commands. Changing it is a change of its own."
+```
+
 ### newcomer
 
 #### R-newcomer-1 "Skill" names now point at command files, beside new "former skill" names
@@ -402,3 +421,38 @@ history:
     note: "Verified on c13dc07."
 ```
 
+#### R-newcomer-7 The fixture tests write skills to folders no layout has: `.claude/skills/compagnon:propose/`
+
+```yaml
+severity: medium
+confidence: high
+location: "evals/tests/fixture.rs:41"
+evidence: |
+          &repo.join(".claude/commands/compagnon/propose.md"),
+recommendation: >
+  From a second isolated newcomer review. The sweep turned `compagnon-propose` into `compagnon:propose` inside folder names, so the tests wrote `.claude/skills/compagnon:propose/SKILL.md`, a layout that does not exist; they passed because only the copy is checked. Use `.claude/commands/compagnon/<workflow>.md`.
+history:
+  - status: open
+    by: newcomer
+  - status: fixed
+    by: developer
+    ref: "35013a6: every fixture path is `.claude/commands/compagnon/<workflow>.md`; the evidence quotes the line as fixed"
+```
+
+#### R-newcomer-8 `{name}description:` in the render format reads as a typo
+
+```yaml
+severity: low
+confidence: high
+location: "crates/compagnon-agents/src/claude.rs:224"
+evidence: |
+               {name}description: {description}\n\
+recommendation: >
+  From a second isolated newcomer review. Say why the optional `name:` line shares the line of `description:`.
+history:
+  - status: open
+    by: newcomer
+  - status: fixed
+    by: developer
+    ref: "35013a6: a comment above the format says that `{name}` is a whole line or nothing"
+```
