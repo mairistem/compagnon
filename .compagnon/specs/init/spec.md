@@ -447,11 +447,13 @@ the skills:
   binary (`COMPAGNON_VERSION=<version>`), and runs `compagnon validate --strict`.
   It is not written when that file exists without the Compagnon marker, nor
   when another workflow of `.github/workflows/` already runs
-  `compagnon validate`; no other workflow file is ever modified. For a GitLab
-  repository — a `.gitlab-ci.yml` file or a remote on `gitlab.com` —
-  `.gitlab-ci.yml` is never modified and the human output prints a
-  ready-to-paste job running `compagnon validate --strict`. Otherwise the CI
-  step is skipped with a hint.
+  `compagnon validate`; no other workflow file is ever modified. Outside
+  GitHub, no CI file is written or modified and no CI job is printed: the
+  CI step is skipped naming the CI file that already runs
+  `compagnon validate` — a workflow of `.github/workflows/` or
+  `.gitlab-ci.yml` — when there is one, and otherwise with the hint to add
+  `compagnon validate --strict` to the project's CI. The same hint is given
+  whatever the git remote, GitLab included.
 - **A pull request template section**, for a GitHub repository only: in the
   first existing template among `.github/`, the project root and `docs/`
   (file name `pull_request_template.md`, in any case), or in a new
@@ -486,13 +488,27 @@ interactive question is added. `--no-detect` does not affect integration.
 - **AND** the summary reports the CI and pull request template steps as
   skipped, with the reason
 
-#### Scenario: GitLab CI gets a snippet, not an edit
+#### Scenario: A GitLab project gets the generic hint, no job
 
-- **GIVEN** a project with a `.gitlab-ci.yml` file and no `.github/`
+- **GIVEN** a project with no `.github/`, a git remote on `gitlab.com` and
+  a `.gitlab-ci.yml` that does not run `compagnon validate`
 - **WHEN** the user runs `compagnon init --yes`
 - **THEN** `.gitlab-ci.yml` is identical byte for byte
-- **AND** the human output prints a job that installs Compagnon and runs
+- **AND** the summary reports the CI step as skipped with the hint to add
+  `compagnon validate --strict` to the project's CI
+- **AND** the human output prints no CI job to paste
+- **AND** in `compagnon init --yes --json`, the `ci` entry has
+  `action: "skipped"` and `path: null`
+
+#### Scenario: A pipeline already running `compagnon validate` outside GitHub
+
+- **GIVEN** a project with no `.github/` whose `.gitlab-ci.yml` runs
   `compagnon validate --strict`
+- **WHEN** the user runs `compagnon init --yes`
+- **THEN** `.gitlab-ci.yml` is identical byte for byte
+- **AND** the summary reports the CI step as skipped, naming
+  `.gitlab-ci.yml` as already running `compagnon validate`
+- **AND** in `compagnon init --yes --json`, the `ci` entry has `path: null`
 
 #### Scenario: An existing workflow already runs `compagnon validate`
 

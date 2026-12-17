@@ -230,6 +230,22 @@ with every archived change. Outside a Compagnon project, it fails with the code
 - **THEN** the check `planning_root` is a `warning` with the code
   `planning_root_unchecked`, never `ok`
 
+#### Scenario: A pipeline outside GitHub already runs `compagnon validate`
+
+- **GIVEN** a project with no `.github/` whose `.gitlab-ci.yml` runs
+  `compagnon validate --strict`
+- **WHEN** the user runs `compagnon doctor`
+- **THEN** `ci` is `ok` and its message names `.gitlab-ci.yml`
+
+#### Scenario: The CI fix outside GitHub does not depend on the forge
+
+- **GIVEN** a project with no `.github/`, a git remote on `gitlab.com` and
+  no CI file running `compagnon validate`
+- **WHEN** the user runs `compagnon doctor`
+- **THEN** `ci` is `missing` with the code `ci_validate_missing` and the
+  fix to add `compagnon validate --strict` to the CI pipeline
+- **AND** the fix names neither `compagnon init` nor a job to paste
+
 ### Requirement: Human output groups the checks and counts what is left to fix
 
 The human output of `compagnon doctor` SHALL group the checks under
