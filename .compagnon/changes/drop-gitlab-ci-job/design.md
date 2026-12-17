@@ -124,9 +124,13 @@ the behavior without naming a forge other than GitHub:
 
 ### Decision: The release note is a `Removed` item, not breaking
 
-The removed job was human output only: the JSON contract
-(`compagnon-cli::contract::v1`) does not change — `snippet` was never
-serialized, `reason` is free text, the codes and exit codes stay. No skill
+The removed job was human output only, and the JSON contract
+(`compagnon-cli::contract::v1`) keeps its fields, codes and exit codes:
+`snippet` was never serialized and `reason` is free text. One value
+changes: on a GitLab repository the skipped `ci` entry's `path` becomes
+`null` instead of `".gitlab-ci.yml"`. `path` is documented as "relative to
+the project, or `null`", already `null` for a project with no forge, and
+no skill in `assets/` reads `integration`; the note says it for scripts. No skill
 reads the job. A user who relied on it loses a hint, not a behavior of
 their pipeline, so the item is `Removed` without `**BREAKING**`. It is
 written so that a GitLab user knows their job keeps working.
@@ -162,8 +166,8 @@ is reverting the commit.
 
 Decision 0008 applies to a change of what the agents read or do. This
 change touches no skill, workflow or role, and leaves the JSON of `init`
-and `doctor` identical except for the `reason` and `fix` text of a
-project outside GitHub — a case none of the evaluation cases covers.
+and `doctor` identical except, for a project outside GitHub, the
+`reason` and `fix` text and the `path` of `init`'s skipped `ci` entry — a case none of the evaluation cases covers.
 The cases whose fixtures copy the `doctor` spec
 (`archive-validation-failed`, `implement-forward-compatible-config`,
 `sync-merges`, `sync-validation-failed`, `update-proposal-ripple`,

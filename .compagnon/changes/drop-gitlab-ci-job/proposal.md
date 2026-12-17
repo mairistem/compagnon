@@ -55,8 +55,11 @@ the whole documentation, reference included, follow.
   line disappears.
 - `crates/compagnon-cli/src/docs_checks.rs`: the GitLab exception for the
   two reference chapters is removed.
-- The JSON output is unchanged: the snippet was human output only, and the
-  `reason` of a skipped step is free text.
+- The JSON output keeps its shape: the snippet was human output only and
+  `reason` is free text. One value changes: on a repository with a
+  `.gitlab-ci.yml` or a GitLab remote, the skipped `ci` entry of
+  `compagnon init --json` has `"path": null` where it had
+  `".gitlab-ci.yml"`; `path` is already documented as possibly `null`.
 - `compagnon migrate` (`crates/compagnon-engine/src/migrate.rs`) and its
   `migration` spec are unchanged.
 - Documentation, both editions: `reference/cli.md` (init, migrate,
@@ -76,4 +79,4 @@ the whole documentation, reference included, follow.
 
 ## Release note
 
-- Removed: `compagnon init` no longer prints a job to paste into `.gitlab-ci.yml`; outside GitHub it names the pipeline that already runs `compagnon validate`, or reminds you to add `compagnon validate --strict` to your CI. A job you already pasted keeps working, `compagnon doctor` still recognizes it, and `compagnon migrate` still lists it when its pinned version must be raised.
+- Removed: `compagnon init` no longer prints a job to paste into `.gitlab-ci.yml`; outside GitHub it names the pipeline that already runs `compagnon validate`, or reminds you to add `compagnon validate --strict` to your CI. A job you already pasted keeps working, `compagnon doctor` still recognizes it, and `compagnon migrate` still lists it when its pinned version must be raised. A script reading `compagnon init --json` now gets `null` as the `path` of that skipped CI step.

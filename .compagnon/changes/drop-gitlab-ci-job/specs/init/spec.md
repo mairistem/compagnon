@@ -72,6 +72,8 @@ interactive question is added. `--no-detect` does not affect integration.
 - **AND** the summary reports the CI step as skipped with the hint to add
   `compagnon validate --strict` to the project's CI
 - **AND** the human output prints no CI job to paste
+- **AND** in `compagnon init --yes --json`, the `ci` entry has
+  `action: "skipped"` and `path: null`
 
 #### Scenario: A pipeline already running `compagnon validate` outside GitHub
 
@@ -81,6 +83,7 @@ interactive question is added. `--no-detect` does not affect integration.
 - **THEN** `.gitlab-ci.yml` is identical byte for byte
 - **AND** the summary reports the CI step as skipped, naming
   `.gitlab-ci.yml` as already running `compagnon validate`
+- **AND** in `compagnon init --yes --json`, the `ci` entry has `path: null`
 
 #### Scenario: An existing workflow already runs `compagnon validate`
 
