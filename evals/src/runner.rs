@@ -3495,14 +3495,14 @@ mod tests {
         assert_eq!(
             source_of(
                 "Bash",
-                &json!({"command": "cat .claude/skills/compagnon:apply/SKILL.md"})
+                &json!({"command": "cat .claude/skills/compagnon-apply/SKILL.md"})
             ),
             "skill"
         );
         assert_eq!(
             source_of(
                 "Read",
-                &json!({"file_path": "/p/.claude/skills/compagnon:apply/SKILL.md"})
+                &json!({"file_path": "/p/.claude/skills/compagnon-apply/SKILL.md"})
             ),
             "skill"
         );

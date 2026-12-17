@@ -90,8 +90,8 @@ project, `.git` excepted.
 
 - **GIVEN** an onboard case whose `base/` holds no `.compagnon/`
 - **WHEN** the runner prepares it
-- **THEN** the case's directory holds the skill under
-  `.claude/skills/compagnon:onboard/` and no `.compagnon/` folder
+- **THEN** the case's directory holds the command
+  `.claude/commands/compagnon/onboard.md` and no `.compagnon/` folder
 
 #### Scenario: Selecting the explore cases
 
