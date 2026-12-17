@@ -22,6 +22,6 @@
 
 ## 5. Verification
 
-- [ ] 5.1 Search `assets/` and `crates/` for the former reason "no GitHub or GitLab repository detected" and for `is_gitlab`, `render_gitlab_snippet` and `snippet`; verified by no remaining match
-- [ ] 5.2 Run the full suite and the lints; verified by `cargo test --workspace`, `cargo clippy --workspace --all-targets -- -D warnings` and `cargo fmt --check` passing
-- [ ] 5.3 Run `compagnon validate --strict`; verified by no error and no warning (the `[Unreleased]` notes gain this change's `Removed` item when it is archived, not before)
+- [x] 5.1 Search `assets/` and `crates/` for the former reason "no GitHub or GitLab repository detected" and for `is_gitlab`, `render_gitlab_snippet` and `snippet`; verified by no remaining match
+- [x] 5.2 Run the full suite and the lints; verified by `cargo test --workspace`, `cargo clippy --workspace --all-targets -- -D warnings` and `cargo fmt --check` passing
+- [x] 5.3 Run `compagnon validate --strict`; verified by no error and no warning (the `[Unreleased]` notes gain this change's `Removed` item when it is archived, not before)
