@@ -117,7 +117,7 @@ aux personnes :
   désigne qui doit approuver une demande de fusion, pas qui peut y pousser
   du code. Une personne vérifie donc chaque envoi de PR Steward qui touche
   `_compagnon/`. L'ordre à suivre est dans
-  [Réaliser et ranger](build-and-file.md#enchaîner-avec-claude-ship).
+  [Réaliser et classer](build-and-file.md#enchaîner-avec-claude-ship).
 
 ## Les rôles de relecture
 

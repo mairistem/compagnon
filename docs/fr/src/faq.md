@@ -111,6 +111,21 @@ liste chaque code, avec ce qu'il signifie et comment le corriger, ainsi
 que les problèmes courants qui n'ont pas de code, comme des compétences
 qui n'apparaissent pas dans Claude Code.
 
+## Quand ça coince
+
+Un test qui échoue, un archivage refusé, un avis de mise à jour : Claude s'arrête et vous laisse décider.
+
+<details class="video-card">
+<summary>En vidéo : Quand ça coince · 1 min 14</summary>
+
+Chapitre 9 sur 11 de la formation Compagnon. Comme chaque chapitre, il se termine par un exercice à faire vous-même et par ce qu'il faut retenir.
+
+<video controls preload="none" width="1920" height="1080" aria-label="Quand ça coince" poster="https://mairistem.github.io/compagnon/videos/compagnon-c9.jpg" src="https://mairistem.github.io/compagnon/videos/compagnon-c9.mp4"><a href="https://mairistem.github.io/compagnon/videos/compagnon-c9.mp4">Télécharger la vidéo « Quand ça coince »</a></video>
+
+[Quand ça coince : le résumé et toute la formation](training.md#9-quand-ça-coince)
+
+</details>
+
 ## Pour aller plus loin
 
 - [Codes d'erreur et solutions](reference/errors.md)

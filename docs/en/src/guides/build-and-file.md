@@ -30,6 +30,17 @@ specs say what is now true.
 
 ## Build
 
+<details class="video-card">
+<summary>Video: Building · 1 min 15, in French</summary>
+
+Chapter 7 of 11 of the Compagnon training. Like each chapter, it ends with an exercise to do yourself and what to remember.
+
+<video controls preload="none" width="1920" height="1080" aria-label="Building" poster="https://mairistem.github.io/compagnon/videos/compagnon-c7.jpg" src="https://mairistem.github.io/compagnon/videos/compagnon-c7.mp4"><a href="https://mairistem.github.io/compagnon/videos/compagnon-c7.mp4" hreflang="fr">Download the video “Building”</a></video>
+
+[Building: summary and the whole training](../training.md#7-building)
+
+</details>
+
 When the plan suits you, say so:
 
 > The plan is good, implement it.
@@ -161,6 +172,17 @@ miss.
 </details>
 
 ## Archive
+
+<details class="video-card">
+<summary>Video: Reviewing, testing, filing away · 1 min 13, in French</summary>
+
+Chapter 8 of 11 of the Compagnon training. Like each chapter, it ends with an exercise to do yourself and what to remember.
+
+<video controls preload="none" width="1920" height="1080" aria-label="Reviewing, testing, filing away" poster="https://mairistem.github.io/compagnon/videos/compagnon-c8.jpg" src="https://mairistem.github.io/compagnon/videos/compagnon-c8.mp4"><a href="https://mairistem.github.io/compagnon/videos/compagnon-c8.mp4" hreflang="fr">Download the video “Reviewing, testing, filing away”</a></video>
+
+[Reviewing, testing, filing away: summary and the whole training](../training.md#8-reviewing-testing-filing-away)
+
+</details>
 
 When the result suits you:
 
