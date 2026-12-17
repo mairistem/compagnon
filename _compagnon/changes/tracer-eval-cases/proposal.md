@@ -4,7 +4,7 @@
 
 The change `tracer-checks-code-against-plan` makes the tracer review the
 code against the plan, but its evaluation was deferred by the user to a
-full run on `main`, to spend the evaluation's tokens once and on an API
+full run once everything is merged, to spend the evaluation's tokens once and on an API
 key rather than on a personal plan's quota. Its evaluation cases cannot
 land before that run: the suite's own test requires a baseline
 observation for every case, and only a paid run records one. This change
@@ -20,10 +20,11 @@ carries those cases, so that they land with the run that measures them.
 - The suite's coverage rule counts the tracer's cases per step: at least
   one seeded case and one control at `plan.trace`, and at least three
   seeded cases and one control at `code.review`.
-- The full evaluation on `main` records the four cases' baseline
-  observations, and checks a bar set now: each seeded case's expected
-  finding matched in at least 4 of 5 runs, and the control without an
-  invented finding in at least 4 of 5 runs.
+- The full evaluation, run on this change's branch (`main` with this
+  change on top), records the four cases' baseline observations, which
+  this change's pull request carries; it checks them against the bar the
+  design sets. That bar is an acceptance criterion of this run, not a
+  behavior of the suite, so no requirement holds it.
 
 ## Capabilities
 
@@ -43,11 +44,14 @@ carries those cases, so that they land with the run that measures them.
 - Depends on `tracer-checks-code-against-plan`, merged first: before it,
   the tracer serves no `code.review` step and the suite refuses these
   cases.
-- The evaluation is paid with an API key, the repository's
-  `ANTHROPIC_API_KEY` secret and the "Role evaluations" workflow, not with
-  a personal plan's quota.
-- No user-facing documentation changes: `reliability.md` is regenerated
-  by `compagnon-evals docs` after the baseline is recorded.
+- The evaluation is paid with an API key, not with a personal plan's
+  quota: `compagnon-evals run --repeat 5` on a workstation with
+  `ANTHROPIC_API_KEY` exported, as CONTRIBUTING.md records a baseline.
+  The "Role evaluations" workflow cannot record it: it runs 1 to 3
+  repetitions and only uploads its output.
+- Documentation: `reliability.md`, in English and French, changes only
+  by regeneration with `compagnon-evals docs` once the baseline is
+  recorded; no other page changes.
 
 ## Domains
 

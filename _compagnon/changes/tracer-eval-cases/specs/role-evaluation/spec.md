@@ -43,3 +43,17 @@ Python case.
 - **GIVEN** a suite whose `tracer` cases are all at `plan.trace`
 - **WHEN** its coverage is checked
 - **THEN** the check fails, naming `tracer` and `code.review`
+
+#### Scenario: A tracer short of code-review cases
+
+- **GIVEN** a suite whose `tracer` has one seeded case and one control at
+  `plan.trace`, and two seeded cases and no control at `code.review`
+- **WHEN** its coverage is checked
+- **THEN** the check fails, naming `tracer`, `code.review`, the seeded
+  cases missing and the control missing
+
+#### Scenario: A tracer without plan-trace cases
+
+- **GIVEN** a suite whose `tracer` cases are all at `code.review`
+- **WHEN** its coverage is checked
+- **THEN** the check fails, naming `tracer` and `plan.trace`

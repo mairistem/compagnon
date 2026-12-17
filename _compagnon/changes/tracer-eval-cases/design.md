@@ -23,8 +23,19 @@ cases: the runner turns every other role off.
 
 ### Decision: Merged with the full run, not before
 
-The cases land in the same pull request as the baseline the full run
-records, so `main` never holds a case without its observation.
+The full run is made on this change's branch — `main` with this change on
+top — and its recorded baseline is committed to that branch, so the
+cases and their observations land in one pull request and `main` never
+holds a case without its observation.
+
+Decision 0008 asks for `tracer-checks-code-against-plan` to be evaluated
+before it is merged. By the user's choice it is merged first and
+evaluated later: this change's pull request is where that evaluation
+happens, and it says so.
+
+The run checks a bar set now, before it: each seeded case's expected
+finding matched in at least 4 of 5 runs, and the control without an
+invented finding in at least 4 of 5 runs.
 
 **Alternatives considered**: merging the cases first and recording later
 — `main` would fail its tests in between. Recording only these four cases
@@ -38,11 +49,10 @@ different things; `COVERAGE` keeps the other roles as they are.
 **Alternatives considered**: raising the tracer's per-role minimum — four
 `plan.trace` cases would then satisfy it without any `code.review` case.
 
-Decision 0008 is what this change completes for
-`tracer-checks-code-against-plan`.
-
 ## Risks / Trade-offs
 
 - [The tracer misses the seeded gaps in the full run] → the bar is set
-  before the run; a miss is reported, and the tracer's criteria are
-  revised in a change of their own rather than the bar lowered.
+  before the run and not lowered. The baseline is recorded and this
+  change merged all the same, so that the full run's baseline of every
+  role lands once; the miss is reported in the pull request, which names
+  the follow-up change that revises the tracer's criteria.
