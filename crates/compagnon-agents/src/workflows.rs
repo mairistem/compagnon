@@ -160,8 +160,10 @@ pub const CATALOG: &[Workflow] = &[
         id: "apply",
         description: "Implement the tasks of an already planned compagnon change: read tasks.md, \
                       work through each unchecked box in order, checking them off along the \
-                      way. Modifies project code. Does not modify other changes, does not \
-                      archive and does not sync — those steps stay explicit on the user's side. Use for requests like \"the plan is good, implement it\", \"carry out the tasks of add-dark-mode\", « le plan me va, réalise la modification », « réalise les tâches de add-dark-mode ».",
+                      way, then review the code. Modifies project code. Archives the change \
+                      once nothing is left to settle — tests and strict validation pass, no \
+                      finding left to decide — unless the project keeps archiving explicit. \
+                      Does not modify other changes and does not sync. Use for requests like \"the plan is good, implement it\", \"carry out the tasks of add-dark-mode\", « le plan me va, réalise la modification », « réalise les tâches de add-dark-mode ».",
         // General `Bash` in addition to `Bash(compagnon:*)`: tasks cite
         // verification commands (cargo, git, npm, python…) that must be
         // runnable. The `Bash(compagnon:*)` prefix stays first to document the
@@ -1174,8 +1176,11 @@ mod tests {
                 skill.contains("never filter it through another program"),
                 "{name}"
             );
+            // The review loop reads the record as printed; only apply's
+            // last step reads `archive.settled` from the JSON.
+            let review_loop = skill.split("### 6. Finish").next().unwrap();
             assert!(
-                !skill.contains("compagnon review --change \"<name>\" --json"),
+                !review_loop.contains("compagnon review --change \"<name>\" --json"),
                 "{name}"
             );
         }
@@ -1647,6 +1652,212 @@ mod tests {
         );
     }
 
+    /// Step 6 of the apply skill, as rendered, flattened.
+    fn apply_finish() -> String {
+        let body = body("apply");
+        flat(section(&body, "### 6. Finish", "## Output"))
+    }
+
+    #[test]
+    fn apply_archives_a_settled_change_and_reports_the_merge() {
+        let finish = apply_finish();
+        assert_contains_all(
+            &finish,
+            &[
+                "**Archive the change** when all of these hold",
+                "`archive.settled` is `true`, `apply.archive` is `auto`",
+                "compagnon archive --change \"<name>\" --json",
+                "`ArchiveReportV1`",
+                "(`created[]`)",
+                "(`updated[]`)",
+                "(`movedTo`)",
+                "The change is archived in `<movedTo>`",
+            ],
+        );
+    }
+
+    #[test]
+    fn apply_lists_pending_findings_and_archives_once_decided() {
+        let finish = apply_finish();
+        assert_contains_all(
+            &finish,
+            &[
+                "each finding `archive.pending` names goes under **To decide**",
+                "Once the user has decided each one in this conversation",
+                "you have recorded the decisions (step 5 f)",
+                "read `archive.settled` again",
+                "archive when it is `true`",
+                "The change is archived once each is decided",
+            ],
+        );
+    }
+
+    #[test]
+    fn apply_reads_settled_from_compagnon_review() {
+        let finish = apply_finish();
+        assert_contains_all(
+            &finish,
+            &[
+                "compagnon review --change \"<name>\" --json",
+                "Read `archive.settled` and `archive.pending`",
+            ],
+        );
+        // The CLI decides what is pending — low confidence and low
+        // severity included —; the skill does not re-judge findings.
+        assert!(!finish.contains("confidence `low`"), "{finish}");
+    }
+
+    #[test]
+    fn apply_archives_only_after_tests_and_strict_validation() {
+        let finish = apply_finish();
+        let suite = finish.find("full test suite once").unwrap();
+        let validate = finish
+            .find("compagnon validate \"<name>\" --strict --json")
+            .unwrap();
+        let archive = finish
+            .find("compagnon archive --change \"<name>\" --json")
+            .unwrap();
+        assert!(suite < validate && validate < archive, "{finish}");
+        assert_contains_all(
+            &finish,
+            &[
+                "the change is not done, and it is not archived",
+                "An error is reported as a failure",
+                "the tests pass, validation reports nothing",
+            ],
+        );
+    }
+
+    #[test]
+    fn apply_resumes_at_the_review_when_every_task_is_checked() {
+        let skill = body("apply");
+        let resolve = flat(section(&skill, "### 1. Resolve", "### 2. Read"));
+        assert_contains_all(
+            &resolve,
+            &[
+                "When every task of `tasks.md` is already checked",
+                "skip steps 2 to 4: resume at step 5 from the record",
+                "findings are never raised again, then finish with step 6",
+            ],
+        );
+    }
+
+    #[test]
+    fn apply_reports_a_refused_archive_from_its_code() {
+        let finish = apply_finish();
+        assert_contains_all(
+            &finish,
+            &[
+                "read `status[0].code` and reply as the `archive` skill does",
+                "`validation_failed`",
+                "(shortcut: `compagnon validate <name>`)",
+                "`review_blocked`",
+                "(shortcut: `compagnon review --change <name>`)",
+                "relay `status[0].message` as is",
+                "change no file to get past a refusal",
+            ],
+        );
+    }
+
+    #[test]
+    fn apply_routes_strict_warnings_before_archiving() {
+        let finish = apply_finish();
+        assert_contains_all(
+            &finish,
+            &[
+                "`domain_suggested` goes under **To decide**",
+                "on `review_evidence_moved` or `review_evidence_unchecked`, correct the finding's `location` and `evidence`",
+                "without changing what the finding says, then validate again",
+                "any other warning is reported as a failure",
+            ],
+        );
+    }
+
+    #[test]
+    fn apply_does_not_archive_on_the_default_branch() {
+        let finish = apply_finish();
+        assert_contains_all(
+            &finish,
+            &[
+                "the current branch is not the repository's default branch",
+                "on the repository's default branch, no pull request would show the archive to a person: end on the request to archive",
+            ],
+        );
+    }
+
+    #[test]
+    fn apply_does_not_archive_when_status_has_no_apply_archive() {
+        let skill = body("apply");
+        let resolve = flat(section(&skill, "### 1. Resolve", "### 2. Read"));
+        assert!(
+            resolve.contains(
+                "When the JSON has no `apply.archive` — a `compagnon` older than this skill — take it as `explicit`"
+            ),
+            "{resolve}"
+        );
+        assert!(
+            apply_finish().contains("say that a newer Compagnon archives on its own"),
+            "{}",
+            apply_finish()
+        );
+    }
+
+    #[test]
+    fn apply_does_not_archive_when_review_has_no_settled() {
+        let finish = apply_finish();
+        assert_contains_all(
+            &finish,
+            &[
+                "When the JSON has no `archive.settled` — a `compagnon` older than this skill — take the record as not settled",
+                "never fall back to `archive.ready`",
+            ],
+        );
+    }
+
+    #[test]
+    fn apply_does_not_archive_when_told_not_to() {
+        let finish = apply_finish();
+        assert_contains_all(
+            &finish,
+            &[
+                "this session was not told not to archive — an evaluation run, or a user who said so",
+                "or in a session told not to archive, end on the request to archive",
+            ],
+        );
+    }
+
+    #[test]
+    fn apply_ends_on_the_archive_request_when_explicit() {
+        let finish = apply_finish();
+        assert_contains_all(
+            &finish,
+            &[
+                "with `apply.archive` at `explicit`",
+                "The change is ready to be archived. Once you have reviewed it, say “archive the change” (shortcut: `/compagnon-archive`, or `compagnon archive` in a terminal).",
+            ],
+        );
+    }
+
+    #[test]
+    fn apply_has_no_guardrail_against_archiving_but_keeps_no_sync() {
+        let skill = flat(&body("apply"));
+        for gone in [
+            "Do not archive yourself",
+            "No automatic sync or archive",
+            "it does not archive, it does not sync",
+        ] {
+            assert!(!skill.contains(gone), "still says `{gone}`");
+        }
+        assert_contains_all(
+            &skill,
+            &[
+                "it modifies no other change and it does not sync",
+                "**No sync, and no archive but step 6's**",
+                "syncing is a separate decision, made by the user",
+            ],
+        );
+    }
+
     #[test]
     fn apply_restarts_the_developer_on_the_rest_of_the_group_after_a_stop() {
         assert!(
@@ -2101,6 +2312,20 @@ mod plain_words {
             let lines = commands_not_given_as_shortcuts(&body);
             assert!(lines.is_empty(), "{id}: {lines:#?}");
         }
+    }
+
+    #[test]
+    fn apply_description_says_it_archives_once_settled() {
+        let description = find("apply").unwrap().description;
+        for part in [
+            "Archives the change once nothing is left to settle",
+            "unless the project keeps archiving explicit",
+            "does not sync",
+        ] {
+            assert!(description.contains(part), "{part}: {description}");
+        }
+        assert!(!description.contains("does not archive"), "{description}");
+        assert!(description_problems("apply", description).is_empty());
     }
 
     #[test]

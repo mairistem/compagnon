@@ -1,12 +1,12 @@
 ---
 name: compagnon-apply
-description: "Implement the tasks of an already planned compagnon change: read tasks.md, work through each unchecked box in order, checking them off along the way. Modifies project code. Does not modify other changes, does not archive and does not sync — those steps stay explicit on the user's side. Use for requests like \"the plan is good, implement it\", \"carry out the tasks of add-dark-mode\", « le plan me va, réalise la modification », « réalise les tâches de add-dark-mode »."
+description: "Implement the tasks of an already planned compagnon change: read tasks.md, work through each unchecked box in order, checking them off along the way, then review the code. Modifies project code. Archives the change once nothing is left to settle — tests and strict validation pass, no finding left to decide — unless the project keeps archiving explicit. Does not modify other changes and does not sync. Use for requests like \"the plan is good, implement it\", \"carry out the tasks of add-dark-mode\", « le plan me va, réalise la modification », « réalise les tâches de add-dark-mode »."
 allowed-tools: "Bash(compagnon:*), Read, Write, Edit, Glob, Grep, Bash, Agent"
 license: MIT
 metadata:
   generator: compagnon
   version: "0.7.0"
-  checksum: "d8d8bfeb140bcadcb1d0d849f15cec1478cf185a26607f77ed297468bfc0745a"
+  checksum: "e7e60ba98a4d16727f00cd5f5a224652586147102f142535270597e8eaa1d6a0"
 ---
 
 Implement the tasks of a compagnon change — work through each `- [ ]` box in
@@ -15,8 +15,10 @@ Implement the tasks of a compagnon change — work through each `- [ ]` box in
 **Implementation boundary.** This workflow **writes project code**: it is
 the only Compagnon workflow that touches anything outside the `_compagnon/` folder.
 In return, it is strictly confined to the named change: it modifies no other
-change, it does not archive, it does not sync. Those are explicit next
-steps, for the user to request.
+change and it does not sync. It archives the change only as its last step
+says — once nothing is left to settle, unless the project keeps archiving
+explicit; otherwise archiving stays an explicit next step, for the user to
+request.
 
 ---
 
@@ -100,7 +102,13 @@ Never ask again during this action, and never in the middle of it.
 
 Keep `apply.pause` from the same JSON: `group`, or no `apply` at all,
 means the pause between groups of step 3 applies; `none` means it does
-not.
+not. Keep `apply.archive` too, for step 6: `auto` or `explicit`. When the
+JSON has no `apply.archive` — a `compagnon` older than this skill — take
+it as `explicit`.
+
+When every task of `tasks.md` is already checked — a change continued
+after its implementation — skip steps 2 to 4: resume at step 5 from the
+record, whose findings are never raised again, then finish with step 6.
 
 If `isPlanningComplete` is `false`, stop: planning is not ready. Say which
 artifacts are missing and suggest finishing the plan, say “finish the plan
@@ -460,12 +468,76 @@ h. **Report from the record.** Present only the findings `compagnon review`
    justification), or defer it (to a change or an issue). If there is
    none, write "Nothing to decide".
 
-### 6. Finish — suggest archiving as an explicit next step
+### 6. Finish — archive once nothing is left to settle
 
 Then run the project's full test suite once. If it fails, report the
-failure instead of the summary below: the change is not done.
+failure instead of the summary below: the change is not done, and it is
+not archived.
 
-Otherwise, summarize:
+Then validate the change strictly:
+
+```bash
+compagnon validate "<name>" --strict --json
+```
+
+An error is reported as a failure, as above. Route each warning:
+
+- `domain_suggested` goes under **To decide**, as the suggested domains of
+  step 5 do;
+- on `review_evidence_moved` or `review_evidence_unchecked`, correct the
+  finding's `location` and `evidence` in the record from the file as it
+  is now, without changing what the finding says, then validate again;
+- any other warning is reported as a failure: the change is not done.
+
+Then read whether the review is settled:
+
+```bash
+compagnon review --change "<name>" --json
+```
+
+Read `archive.settled` and `archive.pending`. When the JSON has no
+`archive.settled` — a `compagnon` older than this skill — take the record
+as not settled; never fall back to `archive.ready`.
+
+**Archive the change** when all of these hold: the tests pass, validation
+reports nothing, `archive.settled` is `true`, `apply.archive` is `auto`,
+the current branch is not the repository's default branch, and this
+session was not told not to archive — an evaluation run, or a user who
+said so. Then run:
+
+```bash
+compagnon archive --change "<name>" --json
+```
+
+On success, the JSON is an `ArchiveReportV1`: report the main specs it
+created (`created[]`) and updated (`updated[]`), and the folder the change
+moved to (`movedTo`). On a non-zero exit, read `status[0].code` and reply
+as the `archive` skill does, in the user's language:
+
+- `validation_failed`: “The change has errors. Say “show me the errors”
+  and I will list them (shortcut: `compagnon validate <name>`).”
+- `review_blocked`: “The review record blocks archiving. Say “show me what
+  is left to decide” (shortcut: `compagnon review --change <name>`).”
+- any other code: relay `status[0].message` as is.
+
+Do not retry, and change no file to get past a refusal.
+
+**Otherwise, archive nothing**, and say why in the summary:
+
+- each finding `archive.pending` names goes under **To decide**, with its
+  choices. Once the user has decided each one in this conversation and
+  you have recorded the decisions (step 5 f), read `archive.settled`
+  again with `compagnon review --change "<name>" --json`, and archive when
+  it is `true`, as above;
+- on the repository's default branch, no pull request would show the
+  archive to a person: end on the request to archive;
+- when `apply.archive` or `archive.settled` was missing, say that a newer
+  Compagnon archives on its own (shortcut: `compagnon self-update`), and
+  end on the request to archive;
+- with `apply.archive` at `explicit`, or in a session told not to
+  archive, end on the request to archive.
+
+Then summarize:
 
 - number of tasks done, counted from the boxes checked in `tasks.md` —
   every group, whichever session implemented it,
@@ -479,14 +551,17 @@ Otherwise, summarize:
   beyond five. If nothing is worth raising, write
   "No review concern found"; never invent notes. When no role is active at
   step 5, write "The review is disabled by configuration" instead,
-- **To decide** — from step 5: what only the user can decide, the
-  suggested domains still `unticked` included, or "Nothing to decide".
-  `compagnon archive` refuses while a `high` finding is `open` or `disputed`,
-- "The change is ready to be archived. Once you have reviewed it, say
-  “archive the change” (shortcut: `/compagnon-archive`, or
-  `compagnon archive` in a terminal)."
-
-**Do not archive yourself.** The user must review first.
+- **To decide** — from step 5 and step 6: what only the user can decide,
+  the suggested domains still `unticked` included, the pending findings
+  too, or "Nothing to decide". The change is archived once each is
+  decided,
+- when the change was archived: “The change is archived in `<movedTo>`;
+  its specifications are merged into the main specs.”, then the specs
+  created and updated;
+- otherwise, when nothing is left to decide: “The change is ready to be
+  archived. Once you have reviewed it, say “archive the change”
+  (shortcut: `/compagnon-archive`, or `compagnon archive` in a
+  terminal).”
 
 ## The author's corrections
 
@@ -523,8 +598,11 @@ A final summary, as described in step 6.
 - **Change boundary**: do not modify any file of another active or
   archived change. If a task forces you to touch another change, that is a
   sign the current change is poorly scoped — stop and ask.
-- **No automatic sync or archive**: these operations are separate
-  decisions, made by the user.
+- **No sync, and no archive but step 6's**: syncing is a separate
+  decision, made by the user. Archive only as step 6 says — never while
+  a test, a validation finding or a pending finding remains, never with
+  `apply.archive` at `explicit`, never on the default branch, never in a
+  session told not to archive.
 - **No working around errors**: a failing test is not checked off.
   `--no-verify`, `#[ignore]`, a convenient `expect_err`: each is a red flag
   that replaces silence with a lie.
