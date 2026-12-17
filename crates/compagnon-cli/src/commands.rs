@@ -5273,6 +5273,24 @@ The rationale for the choice.
     }
 
     #[test]
+    fn doctor_gives_the_generic_ci_fix_on_a_gitlab_remote() {
+        let h = Harness::new();
+        init(&h.ctx(), ".", false, &test_init_opts()).unwrap();
+        let h = h.with(
+            "/p/.git/config",
+            "[remote \"origin\"]\n\turl = https://gitlab.com/acme/app.git\n",
+        );
+        let outcome = doctor(&h.ctx()).unwrap();
+        let ci = check(&outcome, "ci");
+        assert_eq!(ci.status, CheckStatus::Missing);
+        assert_eq!(ci.code, "ci_validate_missing");
+        assert_eq!(
+            ci.fix.as_deref(),
+            Some("add `compagnon validate --strict` to your CI pipeline")
+        );
+    }
+
+    #[test]
     fn doctor_lists_an_expert_forced_by_the_project() {
         let h = Harness::new();
         init(&h.ctx(), ".", false, &test_init_opts()).unwrap();

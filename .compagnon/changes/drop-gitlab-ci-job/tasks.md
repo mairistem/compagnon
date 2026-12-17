@@ -9,11 +9,11 @@
 ## 2. `compagnon doctor` gives the generic fix outside GitHub
 
 - [x] 2.1 In `crates/compagnon-core/src/doctor.rs`, remove `DoctorFacts::is_gitlab` and the GitLab branch of the `ci` fix; replace `ci_fix_depends_on_the_forge` with `ci_fix_outside_github_is_generic` (no GitHub, no CI file: `missing`, `ci_validate_missing`, fix "add `compagnon validate --strict` to your CI pipeline", not naming `compagnon init`) and add `a_pipeline_outside_github_satisfies_ci` (`ci_validating_files: [".gitlab-ci.yml"]`, no GitHub: `ok`, message names `.gitlab-ci.yml`); remove `is_gitlab` from `crates/compagnon-cli/src/commands.rs` (line 2323); verified by `cargo test -p compagnon-core doctor`
-- [ ] 2.2 Add the command-level test `doctor_gives_the_generic_ci_fix_on_a_gitlab_remote` in `crates/compagnon-cli/src/commands.rs`, next to `doctor_does_not_ask_git_for_a_diff`, on a project whose `.git/config` holds a `gitlab.com` remote and no CI file: `ci` is `missing` with the generic fix; verified by `cargo test -p compagnon-cli doctor_gives_the_generic_ci_fix_on_a_gitlab_remote`
+- [x] 2.2 Add the command-level test `doctor_gives_the_generic_ci_fix_on_a_gitlab_remote` in `crates/compagnon-cli/src/commands.rs`, next to `doctor_does_not_ask_git_for_a_diff`, on a project whose `.git/config` holds a `gitlab.com` remote and no CI file: `ci` is `missing` with the generic fix; verified by `cargo test -p compagnon-cli doctor_gives_the_generic_ci_fix_on_a_gitlab_remote`
 
 ## 3. `compagnon migrate` keeps warning about a pasted job
 
-- [ ] 3.1 Confirm `migrate::unowned_ci` still lists `.gitlab-ci.yml` after group 1 (no code change expected); verified by the existing `a_pipeline_migrate_does_not_own_is_reported` passing with `cargo test -p compagnon-cli migrate`
+- [x] 3.1 Confirm `migrate::unowned_ci` still lists `.gitlab-ci.yml` after group 1 (no code change expected); verified by the existing `a_pipeline_migrate_does_not_own_is_reported` passing with `cargo test -p compagnon-cli migrate`
 
 ## 4. The documentation names GitLab nowhere
 
