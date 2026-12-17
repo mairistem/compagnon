@@ -16,9 +16,13 @@ Detailed notes for each version are on the corresponding GitHub Release.
 - Two chapters, "Decisions" and "Error codes and fixes", gather what was spread across Concepts and the FAQ.
 - The guide "Building and filing away" explains how to follow Compagnon with Claude Ship, in which order and why, and the team guide says what Claude Approvals and PR Steward must leave to people.
 - A "Video training" page shows the twelve videos of the Compagnon training (in French, with subtitles) in order, each with a text summary, and every page links the video that illustrates it; the offline manual links to them.
+- `compagnon doctor` reports the plans as missing when git ignores `.compagnon/` (a `.*` pattern in `.gitignore`), so that they never stay out of the repository by accident.
 
 ### Changed
 
+- **BREAKING** The planning folder is now `.compagnon/`, hidden like `.claude/` and `.github/`. Run `compagnon migrate` once in each project: it moves `_compagnon/` and refreshes the skills, `CLAUDE.md`, the pull request template and the CI workflow. Until then, commands refuse the project and name the fix.
+- **BREAKING** Everyone working on a project must update to this version before pulling its move to `.compagnon/`: an older version does not find the folder. CI jobs that install a pinned Compagnon and that `compagnon migrate` does not manage (a pasted GitLab job, a workflow edited by hand) must be raised too; `compagnon migrate` lists them. It refuses to move the folder while `.gitignore` would ignore `.compagnon/`.
+- **BREAKING** An inherited source still on `_compagnon/` is refused until its maintainers run `compagnon migrate` in it, or, for a git source pinned before its migration, until you run `compagnon sources update`. Maintainers of a shared source migrate it once its consumers run this version, or keep a pre-move ref for them until then.
 - The documentation now opens with a short **Start here** path — Compagnon in two minutes, your first change in Claude Code, and a glossary — and a **Choose your path** page for five profiles, including people who do not code and only approve plans. Nothing was removed: the details moved to later sections.
 - The whole French documentation now speaks French — « modification », « compétence », « spécification », « déroulé », « demande de fusion » — with the English word only between parentheses where it appears on screen.
 - The everyday pages of the documentation are written in plain language: technical terms are replaced by everyday words, or explained the first time with a link to the glossary.
