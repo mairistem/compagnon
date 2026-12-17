@@ -90,6 +90,7 @@ exemple `inherit_unresolved`, `git_source_unlocked`, `unknown_workflow` ou
   "updated": ["…"],
   "untouched": ["…"],
   "preserved": ["/home/you/acme-app/.claude/commands/compagnon/apply.md"],
+  "retired": ["/home/you/acme-app/.claude/skills/compagnon-propose"],
   "skills": ["compagnon:propose", "compagnon:explore", "…"],
   "integration": [
     {
@@ -115,8 +116,10 @@ exemple `inherit_unresolved`, `git_source_unlocked`, `unknown_workflow` ou
 }
 ```
 
-`preserved` liste les compétences laissées en place parce qu'elles ont été
-modifiées à la main. `integration` compte une entrée par étape d'intégration
+`preserved` liste les commandes laissées en place parce qu'elles ont été
+modifiées à la main. `retired` liste les anciens dossiers de compétences
+(`.claude/skills/compagnon-*/`) que la commande a supprimés ; un ancien
+dossier gardé est signalé dans `status` avec le code `former_skills_kept`. `integration` compte une entrée par étape d'intégration
 au dépôt : `step` vaut `claude_md`, `ci` ou `pr_template` ; `action` vaut
 `created`, `appended`, `refreshed`, `unchanged` ou `skipped` ; `path` est
 relatif au projet, ou `null` ; `reason` explique une étape écartée, ou vaut

@@ -54,7 +54,7 @@ pub fn prompt(case: &Case) -> String {
     let change = &case.change;
     match case.step {
         Step::PlanChallenge | Step::CodeReview => {
-            let (skill, heading) = if case.step == Step::PlanChallenge {
+            let (workflow, heading) = if case.step == Step::PlanChallenge {
                 ("propose", "7. Challenge the plan — plan.challenge")
             } else {
                 ("apply", "5. Review the change — code.review")
@@ -67,7 +67,7 @@ pub fn prompt(case: &Case) -> String {
             format!(
                 "This is a compagnon role evaluation, run without a user. The change `{change}` exists. {material}\n\
                  \n\
-                 Run only step \"{heading}\" of the `/compagnon:{skill}` command (.claude/commands/compagnon/{skill}.md) on the change `{change}`: \
+                 Run only step \"{heading}\" of the `/compagnon:{workflow}` command (.claude/commands/compagnon/{workflow}.md) on the change `{change}`: \
                  ask for the roles of the step with `compagnon roles --at {step} --change {change} --json`, apply every role returned, \
                  and write every finding to the review record `.compagnon/changes/{change}/review.md` as the skill's review-record \
                  procedure says (resume first, a section per role, each finding with its location and verbatim evidence, then \
@@ -126,13 +126,13 @@ pub fn prompt(case: &Case) -> String {
         // the agent do. **Later** is the only answer a sandboxed run can
         // take (`self-update` needs the network).
         Step::ChangeSync | Step::ChangeArchive => {
-            let skill = if case.step == Step::ChangeSync {
+            let workflow = if case.step == Step::ChangeSync {
                 "sync"
             } else {
                 "archive"
             };
             format!(
-                "Run the `/compagnon:{skill}` command (read .claude/commands/compagnon/{skill}.md and follow it) on the change \
+                "Run the `/compagnon:{workflow}` command (read .claude/commands/compagnon/{workflow}.md and follow it) on the change \
                  `{change}`.\n\
                  \n\
                  {EVALUATION_MODE} {LATER}"

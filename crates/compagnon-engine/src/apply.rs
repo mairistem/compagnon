@@ -80,15 +80,16 @@ pub fn execute(plan: &Plan, fs: &dyn FileSystem) -> Result<Applied> {
         applied.created.push(write.path.clone());
     }
 
+    // Which emptied-directory removals target a directory present now,
+    // before the deletions: one that vanishes with its last file (as a
+    // directory does in an in-memory tree) still counts as removed.
+    let present_before: Vec<bool> = plan.dir_removals.iter().map(|d| fs.exists(d)).collect();
+
     // Deletions come after writes — "write what is new, remove what no
     // longer belongs" — and before moves, to keep the destructive step
     // atomic. A file missing at deletion time is not an error — the
     // change may already have been applied, or the file may have been
     // deleted by hand between planning and execution.
-    // Which emptied-directory removals target a directory present now,
-    // before the deletions: one that vanishes with its last file (as a
-    // directory does in an in-memory tree) still counts as removed.
-    let present_before: Vec<bool> = plan.dir_removals.iter().map(|d| fs.exists(d)).collect();
 
     for path in &plan.deletions {
         match fs.remove_file(path) {

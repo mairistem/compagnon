@@ -86,6 +86,7 @@ Warnings reuse the codes of the condition they report, for example
   "updated": ["…"],
   "untouched": ["…"],
   "preserved": ["/home/you/acme-app/.claude/commands/compagnon/apply.md"],
+  "retired": ["/home/you/acme-app/.claude/skills/compagnon-propose"],
   "skills": ["compagnon:propose", "compagnon:explore", "…"],
   "integration": [
     {
@@ -111,7 +112,10 @@ Warnings reuse the codes of the condition they report, for example
 }
 ```
 
-`preserved` lists the skills left in place because they were edited by hand.
+`preserved` lists the commands left in place because they were edited by hand.
+`retired` lists the former skill folders (`.claude/skills/compagnon-*/`) the
+run removed; a former skill folder it kept is reported in `status` with the
+code `former_skills_kept`.
 `integration` has one entry per repository integration step: `step` is
 `claude_md`, `ci` or `pr_template`; `action` is `created`, `appended`,
 `refreshed`, `unchanged` or `skipped`; `path` is relative to the project, or

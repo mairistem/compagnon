@@ -165,6 +165,20 @@ before checksums existed is kept the same way, until one
 
 </details>
 
+### `former_skills_kept`
+
+`compagnon update` replaced a former skill (`.claude/skills/compagnon-*/`)
+with its command (`/compagnon:<workflow>`), but left the former folder in
+place: you edited its `SKILL.md` by hand, or the folder holds another file.
+Until you remove it, Claude Code still offers the former skill, next to the
+command.
+
+- Carry your edits over to `.claude/commands/compagnon/<workflow>.md`, then
+  delete the former folder by hand.
+- Or, for a workflow listed in `workflows:`, run `compagnon update --force`,
+  which removes the former `SKILL.md`. A folder holding another file, and
+  the folder of a workflow no longer listed, are only ever deleted by hand.
+
 ### `skills_review_mode`
 
 `compagnon doctor` reports that the review mode was changed (`review.mode`,

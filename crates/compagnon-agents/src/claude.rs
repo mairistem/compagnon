@@ -179,7 +179,7 @@ impl ClaudeCode {
             .join(format!("{workflow_id}.md"))
     }
 
-    /// Renders the complete `SKILL.md`: generated frontmatter, body as is.
+    /// Renders the complete command file: generated frontmatter, body as is.
     ///
     /// `ctx` carries the project-specific substitutions (Jira MCP name, …).
     /// A `RenderCtx::default()` renders "without MCP" — the placeholder is
@@ -317,7 +317,7 @@ impl AgentTarget for ClaudeCode {
             let path = Self::command_file(project_root, workflow.id);
             let desired = Self::render(workflow, version, &self.ctx);
 
-            // A skill edited by hand is left in place and reported:
+            // A command file edited by hand is left in place and reported:
             // overwriting it would lose someone's work without warning.
             let edited_by_hand = !force
                 && fs.read_to_string(&path).is_ok_and(|current| {
@@ -332,6 +332,35 @@ impl AgentTarget for ClaudeCode {
             plan.write(path, desired, WriteMode::Overwrite);
         }
 
+        let (retired, former_kept) =
+            self.plan_former_skills(fs, project_root, workflows, version, force, &mut plan);
+
+        SkillsPlan {
+            plan,
+            preserved,
+            retired,
+            former_kept,
+        }
+    }
+}
+
+impl ClaudeCode {
+    /// Plans the retirement of the former skill folders
+    /// (`.claude/skills/compagnon-<workflow>/`), which the command files
+    /// replace, and returns the folders it removes and those it keeps.
+    ///
+    /// It walks the whole catalog, not only the configured workflows: a
+    /// former folder of a workflow left out of `workflows:` is kept — its
+    /// command is not written either — but still reported.
+    fn plan_former_skills(
+        &self,
+        fs: &dyn FileSystem,
+        project_root: &Path,
+        workflows: &[&Workflow],
+        version: &str,
+        force: bool,
+        plan: &mut Plan,
+    ) -> (Vec<PathBuf>, Vec<FormerKept>) {
         let mut retired = Vec::new();
         let mut former_kept = Vec::new();
         for workflow in crate::workflows::CATALOG {
@@ -343,45 +372,38 @@ impl AgentTarget for ClaudeCode {
                 continue;
             }
             let configured = workflows.iter().any(|w| w.id == workflow.id);
-            if !configured {
-                // Its command file would not be written either: `update`
-                // deletes nothing of a workflow left out of `workflows:`.
-                former_kept.push(FormerKept { dir, configured });
-                continue;
-            }
             let skill = dir.join("SKILL.md");
             let holds_only_the_skill = entries.iter().all(|e| e == "SKILL.md");
-            let own_rendering = fs
-                .read_to_string(&skill)
-                .is_ok_and(|current| self.is_former_rendering(workflow, version, &current));
             // Without `--force`, only Compagnon's own rendering alone in its
-            // folder goes; with it, the skill goes whatever it holds.
-            let retire_skill = if force {
-                entries.iter().any(|e| e == "SKILL.md")
-            } else {
-                own_rendering && holds_only_the_skill
-            };
-            if !retire_skill {
-                former_kept.push(FormerKept { dir, configured });
-                continue;
-            }
-            plan.delete(&skill);
-            if holds_only_the_skill {
-                plan.remove_empty_dir(&dir);
-                retired.push(dir);
-            } else {
+            // folder goes; with it, the skill goes whatever it holds. A
+            // workflow that is not configured keeps its folder either way.
+            let retire_skill = configured
+                && if force {
+                    entries.iter().any(|e| e == "SKILL.md")
+                } else {
+                    holds_only_the_skill
+                        && fs.read_to_string(&skill).is_ok_and(|current| {
+                            self.is_former_rendering(workflow, version, &current)
+                        })
+                };
+            match (retire_skill, holds_only_the_skill) {
+                // Removed, folder and all.
+                (true, true) => {
+                    plan.delete(&skill);
+                    plan.remove_empty_dir(&dir);
+                    retired.push(dir);
+                }
                 // `--force` takes the skill, never a file Compagnon did not
                 // write: the folder stays, holding it.
-                former_kept.push(FormerKept { dir, configured });
+                (true, false) => {
+                    plan.delete(&skill);
+                    former_kept.push(FormerKept { dir, configured });
+                }
+                // Edited by hand, holding another file, or not configured.
+                (false, _) => former_kept.push(FormerKept { dir, configured }),
             }
         }
-
-        SkillsPlan {
-            plan,
-            preserved,
-            retired,
-            former_kept,
-        }
+        (retired, former_kept)
     }
 }
 

@@ -70,7 +70,10 @@ prenaient un tiret — écrites dans `.claude/commands/compagnon/` au lieu de
 
 1. Faites d'abord mettre à jour tout le monde (`compagnon self-update`) :
    un Compagnon antérieur à 0.8 qui lance `compagnon update` réécrit les
-   anciennes compétences, à côté des commandes.
+   anciennes compétences, à côté des commandes. Lancé dans le projet,
+   `compagnon self-update` y lance déjà le nouveau `compagnon update` :
+   il fait l'étape 2, et nomme les anciennes compétences qu'il a gardées
+   (`former_skills_kept`).
 2. Lancez une fois `compagnon update`. Il écrit les commandes et supprime
    les anciens dossiers de compétences qu'il avait générés. Une ancienne
    compétence modifiée à la main, ou un dossier qui contient un autre

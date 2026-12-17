@@ -578,11 +578,13 @@ pub fn migrate(ctx: &Ctx, dry_run: bool) -> Result<MigrateOutcome> {
         ),
         fix: failure.fix,
     })?;
-    // The former skill folders the refresh left in place were edited by
-    // hand: kept, like a former file the move itself keeps.
+    // The former skill folders the refresh left in place — edited by hand,
+    // or holding another file — are kept, like a former file the move
+    // itself keeps. Those of an unconfigured workflow are not listed here:
+    // their `former_skills_kept` warning already names them.
     for kept in refresh.former_kept.iter().filter(|k| k.configured) {
         outcome.kept.push(format!(
-            "kept {}/SKILL.md (edited by hand)",
+            "kept {}/ (edited by hand or holds another file)",
             slashed(kept.dir.strip_prefix(&root).unwrap_or(&kept.dir))
         ));
     }
@@ -723,13 +725,11 @@ fn install_skills(ctx: &Ctx, layout: &Layout, force: bool) -> Result<SetupOutcom
 /// edits are carried over, or rerun with `--force`; for a workflow that is
 /// not configured, only by hand, since `--force` does not touch it.
 fn former_kept_warning(layout: &Layout, kept: &compagnon_agents::target::FormerKept) -> Warning {
-    let dir = kept
-        .dir
-        .strip_prefix(layout.project_root())
-        .unwrap_or(&kept.dir)
-        .display()
-        .to_string()
-        .replace('\\', "/");
+    let dir = slashed(
+        kept.dir
+            .strip_prefix(layout.project_root())
+            .unwrap_or(&kept.dir),
+    );
     let message = if kept.configured {
         format!(
             "{dir}/ is a former skill, replaced by a command but left in place because \
@@ -5753,7 +5753,7 @@ The rationale for the choice.
         let outcome = migrate(&h.ctx(), false).unwrap();
 
         assert!(!h.fs.exists(&former_dir_path("propose")));
-        assert!(h.fs.exists(&skill_path("propose")));
+        assert!(h.fs.exists(&command_path("propose")));
         let refreshed = outcome.refresh.as_ref().unwrap();
         assert_eq!(refreshed.retired, [former_dir_path("propose")]);
         let json = serde_json::to_value(crate::contract::MigrateV1::from(&outcome)).unwrap();
@@ -5779,12 +5779,10 @@ The rationale for the choice.
             h.fs.read(former_skill_path("apply")).as_deref(),
             Some(edited.as_str())
         );
-        assert!(h.fs.exists(&skill_path("apply")));
+        assert!(h.fs.exists(&command_path("apply")));
         assert!(
-            outcome
-                .kept
-                .iter()
-                .any(|k| k.contains(".claude/skills/compagnon-apply/SKILL.md")),
+            outcome.kept.iter().any(|k| k
+                == "kept .claude/skills/compagnon-apply/ (edited by hand or holds another file)"),
             "{:?}",
             outcome.kept
         );
@@ -6878,11 +6876,11 @@ The rationale for the choice.
         assert!(outcome.preserved.is_empty(), "{:?}", outcome.preserved);
         for name in ["propose", "apply"] {
             assert!(
-                outcome.updated.contains(&skill_path(name)),
+                outcome.updated.contains(&command_path(name)),
                 "{:?}",
                 outcome.updated
             );
-            let skill = h.fs.read_to_string(&skill_path(name)).unwrap();
+            let skill = h.fs.read_to_string(&command_path(name)).unwrap();
             assert!(skill.contains(", Agent\"\n"), "{skill}");
         }
         assert_eq!(outcome.updated.len(), 2, "{:?}", outcome.updated);
@@ -6901,11 +6899,11 @@ The rationale for the choice.
 
         // Edited by hand after its rendering: update keeps it, doctor
         // still names it and points to `--force`.
-        let apply = h.fs.read_to_string(&skill_path("apply")).unwrap();
-        h.fs.write(&skill_path("apply"), &format!("{apply}\nMine.\n"))
+        let apply = h.fs.read_to_string(&command_path("apply")).unwrap();
+        h.fs.write(&command_path("apply"), &format!("{apply}\nMine.\n"))
             .unwrap();
         let outcome = update(&h.ctx(), false).unwrap();
-        assert_eq!(outcome.preserved, [skill_path("apply")]);
+        assert_eq!(outcome.preserved, [command_path("apply")]);
         let skills = check(&doctor(&h.ctx()).unwrap(), "skills").clone();
         assert_eq!(skills.code, "skills_review_mode");
         assert!(
@@ -8151,7 +8149,7 @@ The rationale for the choice.
 
     // ─────────────── update: skills ───────────────
 
-    fn skill_path(workflow: &str) -> PathBuf {
+    fn command_path(workflow: &str) -> PathBuf {
         PathBuf::from(format!("/p/.claude/commands/compagnon/{workflow}.md"))
     }
 
@@ -8159,8 +8157,8 @@ The rationale for the choice.
     fn update_creates_missing_and_rewrites_outdated_skills() {
         let h = Harness::new();
         init(&h.ctx(), ".", false, &test_init_opts()).unwrap();
-        h.fs.remove_file(&skill_path("explore")).unwrap();
-        let sync = h.fs.read(skill_path("sync")).unwrap();
+        h.fs.remove_file(&command_path("explore")).unwrap();
+        let sync = h.fs.read(command_path("sync")).unwrap();
         write_helper(
             &h,
             "/p/.claude/commands/compagnon/sync.md",
@@ -8169,18 +8167,18 @@ The rationale for the choice.
 
         let outcome = update(&h.ctx(), false).unwrap();
         assert!(
-            outcome.created.contains(&skill_path("explore")),
+            outcome.created.contains(&command_path("explore")),
             "{:?}",
             outcome.created
         );
         assert!(
-            outcome.updated.contains(&skill_path("sync")),
+            outcome.updated.contains(&command_path("sync")),
             "{:?}",
             outcome.updated
         );
         for workflow in ["explore", "sync"] {
             assert!(
-                h.fs.read(skill_path(workflow))
+                h.fs.read(command_path(workflow))
                     .is_some_and(|c| c.contains("version: \"0.1.0\"")),
                 "`{workflow}` carries the running version"
             );
@@ -8344,7 +8342,7 @@ The rationale for the choice.
 
         assert!(outcome.skills.contains(&"compagnon:propose".to_string()));
         assert!(outcome.retired.is_empty());
-        assert!(h.fs.exists(&skill_path("propose")));
+        assert!(h.fs.exists(&command_path("propose")));
         assert!(!h.fs.exists(Path::new("/p/.claude/skills")));
     }
 
@@ -8398,7 +8396,7 @@ The rationale for the choice.
     fn update_force_rewrites_a_hand_edited_skill() {
         let h = Harness::new();
         init(&h.ctx(), ".", false, &test_init_opts()).unwrap();
-        let rendered = h.fs.read(skill_path("apply")).unwrap();
+        let rendered = h.fs.read(command_path("apply")).unwrap();
         write_helper(
             &h,
             "/p/.claude/commands/compagnon/apply.md",
@@ -8406,16 +8404,16 @@ The rationale for the choice.
         );
 
         let kept = update(&h.ctx(), false).unwrap();
-        assert_eq!(kept.preserved, [skill_path("apply")]);
+        assert_eq!(kept.preserved, [command_path("apply")]);
 
         let forced = update(&h.ctx(), true).unwrap();
         assert!(
-            forced.updated.contains(&skill_path("apply")),
+            forced.updated.contains(&command_path("apply")),
             "{:?}",
             forced.updated
         );
         assert!(forced.preserved.is_empty());
-        assert_eq!(h.fs.read(skill_path("apply")).unwrap(), rendered);
+        assert_eq!(h.fs.read(command_path("apply")).unwrap(), rendered);
     }
 
     #[test]
@@ -8444,12 +8442,12 @@ The rationale for the choice.
     fn update_keeps_the_skill_of_a_workflow_no_longer_listed() {
         let h = Harness::new();
         init(&h.ctx(), ".", false, &test_init_opts()).unwrap();
-        let apply_skill = h.fs.read(skill_path("apply"));
+        let apply_skill = h.fs.read(command_path("apply"));
         assert!(apply_skill.is_some(), "the default catalog installs apply");
         write_helper(&h, "/p/.compagnon/config.yaml", "workflows: [propose]\n");
 
         update(&h.ctx(), false).unwrap();
-        assert_eq!(h.fs.read(skill_path("apply")), apply_skill);
+        assert_eq!(h.fs.read(command_path("apply")), apply_skill);
     }
 
     #[test]

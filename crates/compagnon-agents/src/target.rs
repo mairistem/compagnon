@@ -25,7 +25,8 @@ pub trait AgentTarget {
     /// project may want skills for a tool it has not configured yet.
     fn detect(&self, fs: &dyn FileSystem, project_root: &Path) -> bool;
 
-    /// Plans the writing of the skills, without writing anything.
+    /// Plans the writing of the skills — the command files — and the
+    /// retirement of the former skill folders, without writing anything.
     fn plan_skills(
         &self,
         fs: &dyn FileSystem,
@@ -36,7 +37,9 @@ pub trait AgentTarget {
     ) -> SkillsPlan;
 }
 
-/// The result of planning skills.
+/// The result of planning skills. Since 0.8 a "skill" written here is the
+/// command file `.claude/commands/compagnon/<workflow>.md`; "former skill"
+/// names the `.claude/skills/compagnon-<workflow>/` folders it replaces.
 #[derive(Debug, Default)]
 pub struct SkillsPlan {
     pub plan: Plan,

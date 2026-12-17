@@ -63,7 +63,10 @@ to `.claude/commands/compagnon/` instead of `.claude/skills/compagnon-*/`.
 
 1. Have everyone on the project upgrade (`compagnon self-update`) first:
    a Compagnon older than 0.8 that runs `compagnon update` writes the
-   former skills back, next to the commands.
+   former skills back, next to the commands. Run inside the project,
+   `compagnon self-update` already runs the new `compagnon update` there:
+   it does step 2, and names the former skills it kept
+   (`former_skills_kept`).
 2. Run `compagnon update` once. It writes the commands and removes the
    former skill folders it generated. A former skill you edited by hand,
    or a folder holding another file, stays and is named in the output

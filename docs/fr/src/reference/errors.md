@@ -177,6 +177,22 @@ en donne une.
 
 </details>
 
+### `former_skills_kept`
+
+`compagnon update` a remplacé une ancienne compétence
+(`.claude/skills/compagnon-*/`) par sa commande (`/compagnon:<workflow>`), mais
+a laissé l'ancien dossier en place : vous avez modifié son `SKILL.md` à la
+main, ou le dossier contient un autre fichier. Tant que vous ne l'avez pas
+supprimé, Claude Code propose encore l'ancienne compétence, à côté de la
+commande.
+
+- Reportez vos modifications dans `.claude/commands/compagnon/<workflow>.md`,
+  puis supprimez l'ancien dossier à la main.
+- Ou, pour un déroulé listé dans `workflows:`, lancez
+  `compagnon update --force`, qui supprime l'ancien `SKILL.md`. Un dossier
+  qui contient un autre fichier, et le dossier d'un déroulé qui n'est plus
+  listé, ne se suppriment qu'à la main.
+
 ### `skills_review_mode`
 
 `compagnon doctor` signale que le mode de relecture a changé
