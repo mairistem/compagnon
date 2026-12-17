@@ -11,9 +11,10 @@ the implementation.
 
 The binary already parses delta specs (`compagnon-core::parser::delta`,
 used by validation and merge). Nothing in it reads `tasks.md`: the
-`apply` skill parses it itself. `apply-pause-per-group` adds the `apply:`
-configuration section and the `unknown_config_value` warning; this change
-follows the same pattern for `propose:`.
+`apply` skill parses it itself. A schema (`schema.yaml`, built in or
+under `_compagnon/schemas/<name>/`) declares the artifacts of a change and
+is recorded in its `change.yaml`; a project schema of the same name
+replaces the built-in one.
 
 Decision 0001 keeps the binary free of orchestration and 0007 puts the
 orchestration in the skill text: the binary serves data and checks.
@@ -28,6 +29,8 @@ orchestration in the skill text: the binary serves data and checks.
   wrong is still caught before implementation.
 - Limits the project can set, with defaults above Compagnon's own
   changes and well below the 150-scenario plan that motivates the change.
+- Limits that a schema declares, so that the coming `small`, `medium` and
+  `large` schemas each say what size of change they accept.
 
 **Non-Goals**
 
@@ -37,6 +40,9 @@ orchestration in the skill text: the binary serves data and checks.
   change kept whole is the user's choice.
 - Measuring the files touched: they are known only once the code exists.
   `files` is an estimate at planning time.
+- Choosing a schema by size: that belongs to the change that brings the
+  `small`, `medium` and `large` schemas. This change only gives each
+  schema the means to declare its limits.
 - Checking size in `/compagnon-update`: a revision rarely multiplies the
   size of a plan, and the measured size in `status` is there if needed.
 
@@ -62,6 +68,31 @@ each artifact (step 5), so no new command is needed.
 - A `validate` warning `change_too_large`. It would fail
   `validate --strict` on every change kept whole on purpose, and on
   archived history.
+
+### Decision: The limits belong to the schema, under `fits:`
+
+A size limit says what one change of a given shape can carry: a schema
+with four artifacts and two reviews is worth it for a change of 40
+scenarios, and wasted on a one-line fix. The coming `small`, `medium`
+and `large` schemas differ by exactly that, so each declares, in its own
+file, the size it fits; the propose skill will pick the smallest whose
+`fits:` hold, and offer a split above the largest. With the limits in
+`config.yaml`, a project would hold one set of limits for every schema,
+and the triage would need a second place to read from.
+
+A project that wants other limits copies the schema into
+`_compagnon/schemas/spec-driven/` and edits `fits:`: the existing way to
+change a schema, with no new configuration key. The cost is a copy of the
+whole schema for one number; the coming schemas make that copy the
+normal way to tune a path, not an exception.
+
+**Alternatives considered**:
+
+- A configuration key `propose.split_above` (this change's first plan).
+  One set of limits for all schemas, and a key to deprecate once the
+  schemas carry their own.
+- Both, the configuration overriding the schema. Two places to read and
+  document for the same three numbers.
 
 ### Decision: The check runs once the proposal is written, before the specs
 
@@ -104,21 +135,28 @@ changes would have stopped, about one in ten, against 12 with a limit of
 150-scenario, 16-group plan stops well before its specs. The archive
 records no files touched per change: 40 files is an assumption, of the
 order of a change of 10 groups of a few files each, to revise once the
-`files` estimates of real plans can be compared with their diffs. A project
-sets its own with `propose: { split_above: { … } }`.
+`files` estimates of real plans can be compared with their diffs. The
+built-in `spec-driven` schema carries them under `fits:`.
 
 **Alternatives considered**:
 
 - No default, opt-in limits. The users who need the check are those who
   do not know to ask for it, as for the pause between groups.
 
-### Decision: An invalid limit warns and falls back to its default
+### Decision: An invalid `fits` refuses the schema
 
-Following decision 0013 and `apply-pause-per-group`, an unknown key under
-`propose` is an `unknown_config_key` warning, and a limit that is not a
-whole number of at least 1 is an `unknown_config_value` warning with the
-default applied. No check depends on the limits: the worst case is one
-question too many or too few.
+A schema is already refused with `schema_invalid` for a structural defect
+(an unknown required artifact, a cycle), so a `fits:` that is not a
+mapping, or a limit that is not a whole number of at least 1, is refused
+the same way: one rule for everything in `schema.yaml`. An unknown key
+under `fits:` is a `schema_unknown_key` warning, as any unknown key of a
+project schema (decision 0013): a newer Compagnon may add a size.
+
+**Alternatives considered**:
+
+- A warning and the default, as configuration values do. A schema has no
+  default limits to fall back to once a project copies it, and a typo in
+  a limit would silently remove the check.
 
 ### Decision: A run without a user never stops on size
 
@@ -136,25 +174,26 @@ baseline (decision 0008).
   and groups it expects; the user can rephrase it, keep the change whole,
   or set the project's limits.
 - [The stop costs a turn on large changes that should stay whole] → One
-  question per plan, only above the limits; `split_above` raises them.
+  question per plan, only above the limits; a project schema raises
+  them.
+- [A project copies a whole schema to change one number] → The copy is
+  the existing way to change a schema; `compagnon schemas` shows which
+  one a change uses.
 - [The skill text grows] → One step and one summary item; decision 0010
   looks for savings elsewhere, and the saving here is the plan not
   written.
 
 ## Migration Plan
 
-The key is optional: a project that does not set it gets the defaults
-and nothing to migrate. The key ships in Compagnon 0.8, the next release,
-with `apply-pause-per-group`. A project that sets it needs Compagnon 0.8:
-Compagnon 0.6 and 0.7 warn `unknown_config_key`, which fails their
-`validate --strict`, and Compagnon 0.5 and earlier reject the file. The
-documentation says to raise `compagnon_version` to `">=0.8"` first.
+Nothing to migrate: the built-in schema gains `fits:`, which a project
+does not see. A project that copies a schema to set its own `fits:`
+needs Compagnon 0.8: Compagnon 0.7 and earlier warn `schema_unknown_key`
+on the key, which fails their `validate --strict`, and ignore the limits.
+The documentation says to raise `compagnon_version` to `">=0.8"` first.
 
-The stop is a change of default behavior for a script or CI job that runs
-`/compagnon-propose` without saying, in its prompt, to ask no question:
-for a change above the limits, it now gets only the proposal and an
-unanswered question. The release note marks it **BREAKING** with its two
-ways out: tell the session to ask no question, or raise
-`propose.split_above`. The
-`size` object of `status --json` is additive. Rollback: remove the key;
-the defaults apply.
+The stop is a change of default behavior for a user of
+`/compagnon-propose`: for a change above the limits, the skill now asks
+before writing the specs. A run told to ask no question never stops. The
+release note marks it **BREAKING**. The `size` object of `status --json`
+is additive. Rollback: a project schema without `fits:` removes the
+check.

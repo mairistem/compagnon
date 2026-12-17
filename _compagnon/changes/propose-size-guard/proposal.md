@@ -26,11 +26,15 @@ it smaller. Now, because the same oversized plans keep the cost high.
   limit the user did not accept, the `propose` summary says so under
   **To decide** and names the split it would suggest.
 - A run without a user never stops on size: the summary reports it.
-- A new optional configuration key, `propose.split_above`, sets the
-  limits: `scenarios` (default 60), `groups` (default 10) and `files`
-  (default 40). An unknown key under it is an `unknown_config_key`
-  warning; a value that is not a positive whole number is an
-  `unknown_config_value` warning, and the default applies.
+- A schema declares the size of the changes it fits, under a new optional
+  top-level key `fits:`: `scenarios`, `groups` and `files`, each a whole
+  number of at least 1. The built-in `spec-driven` schema fits 60
+  scenarios, 10 groups and 40 files. A project that wants other limits
+  copies the schema into `_compagnon/schemas/spec-driven/` and edits its
+  `fits:`, as it already does to change any part of a schema. A schema
+  without `fits:` sets no limit, and the skill checks no size. The limits
+  thus belong to the schema, so that the coming `small`, `medium` and
+  `large` schemas each declare the size they accept.
 
 ## Capabilities
 
@@ -39,7 +43,8 @@ it smaller. Now, because the same oversized plans keep the cost high.
 ### Modified Capabilities
 
 - skills
-- configuration
+- schemas
+- changes
 
 ### Removed Capabilities
 
@@ -48,14 +53,14 @@ it smaller. Now, because the same oversized plans keep the cost high.
 - `assets/workflows/propose.md`: the size check after the proposal, the
   size check after the tasks, the summary; the rendered skills under
   `.claude/skills/`.
-- `crates/compagnon-core`: the size of a change (pure count) and the
-  limits; `crates/compagnon-engine/src/config.rs`: the `propose` key;
+- `crates/compagnon-core`: the size of a change (pure count), the limits,
+  and the `fits:` key of a schema; `assets/schemas/spec-driven/schema.yaml`:
+  its `fits:`;
   `crates/compagnon-cli/src/contract.rs` and `commands.rs`: the `size`
   object of `status --json`.
-- Depends on `apply-pause-per-group`, which introduces
-  `unknown_config_value`: build it after that change is archived.
-- Documentation, `docs/en` and `docs/fr`: `reference/configuration.md`,
-  `reference/json-output.md`, `skills.md`, `workflow.md`.
+- Builds on `apply-pause-per-group`, already archived on the same branch.
+- Documentation, `docs/en` and `docs/fr`: `reference/file-formats.md` (the
+  schema format), `reference/json-output.md`, `skills.md`, `workflow.md`.
 
 ## Domains
 
@@ -68,5 +73,6 @@ it smaller. Now, because the same oversized plans keep the cost high.
 
 ## Release note
 
-- Changed: **BREAKING** `/compagnon-propose` estimates the size of a change before writing its specs, and stops to offer a split into smaller changes when it exceeds 60 scenarios, 10 groups of tasks or 40 files. You can always keep the change whole. A script or CI job that runs it without a user now gets only the proposal for such a change: say in its prompt to ask no question, or raise the limits with `propose: { split_above: { scenarios, groups, files } }`.
-- Added: `compagnon status --json` reports the measured size of a change and its limits, under `size`. The `propose` key needs Compagnon 0.8: Compagnon 0.6 and 0.7 warn on it (`unknown_config_key`), so `compagnon validate --strict` fails there, and Compagnon 0.5 and earlier reject the file; raise `compagnon_version` to `">=0.8"` before setting it.
+- Changed: **BREAKING** `/compagnon-propose` estimates the size of a change before writing its specs, and stops to offer a split into smaller changes when it exceeds 60 scenarios, 10 groups of tasks or 40 files. You can always keep the change whole. A run told to ask no question never stops: its summary reports the size.
+- Added: a schema declares the size of the changes it fits, under `fits:` (`scenarios`, `groups`, `files`). To change the limits, copy the built-in schema into `_compagnon/schemas/spec-driven/` and edit its `fits:`; such a schema needs Compagnon 0.8, since Compagnon 0.7 and earlier warn on the key (`schema_unknown_key`) and fail `compagnon validate --strict`.
+- Added: `compagnon status --json` reports the measured size of a change and the limits of its schema, under `size`.

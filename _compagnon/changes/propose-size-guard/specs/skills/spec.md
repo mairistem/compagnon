@@ -8,7 +8,9 @@ proposal and its investigation of the code: the scenarios its delta
 specs will hold, the groups of tasks of its `tasks.md`, and the files of
 the project its implementation will touch. It SHALL compare each
 estimate with the limit `compagnon status --change <name> --json` gives
-under `size.limits`.
+under `size.limits`, the limits the change's schema declares under
+`fits:`. A size whose limit is `null` is not compared, and when
+`size.limits` is `null` the skill SHALL NOT check the size at all.
 
 When at least one estimate exceeds its limit, the skill SHALL stop before
 writing the specs and, in the user's language:
@@ -49,8 +51,9 @@ written.
 
 #### Scenario: A change within its limits
 
-- **GIVEN** a project with no `propose` key, and a request whose proposal
-  leads the skill to estimate 20 scenarios, 4 groups and 12 files
+- **GIVEN** a change using the built-in `spec-driven` schema, and a
+  request whose proposal leads the skill to estimate 20 scenarios,
+  4 groups and 12 files
 - **WHEN** the user asks Claude to plan it
 - **THEN** the skill writes the specs, the design and the tasks without
   stopping on size
@@ -61,8 +64,9 @@ written.
 
 #### Scenario: A change estimated too large
 
-- **GIVEN** a project with no `propose` key, and a request whose proposal
-  leads the skill to estimate 150 scenarios and 16 groups
+- **GIVEN** a change using the built-in `spec-driven` schema, and a
+  request whose proposal leads the skill to estimate 150 scenarios
+  and 16 groups
 - **WHEN** the user asks Claude to plan it
 - **THEN** the skill writes the proposal, then stops before writing the
   specs
@@ -75,8 +79,9 @@ written.
 
 #### Scenario: Only the files exceed their limit
 
-- **GIVEN** a project with no `propose` key, and a request whose proposal
-  leads the skill to estimate 30 scenarios, 6 groups and 55 files
+- **GIVEN** a change using the built-in `spec-driven` schema, and a
+  request whose proposal leads the skill to estimate 30 scenarios,
+  6 groups and 55 files
 - **WHEN** the user asks Claude to plan it
 - **THEN** the skill stops before writing the specs, gives the estimate
   of 55 files against the limit of 40, and proposes a split
@@ -116,6 +121,14 @@ written.
 - **WHEN** the session runs the propose skill
 - **THEN** the skill writes the whole plan without stopping
 - **AND** its summary reports the estimate against its limit
+
+#### Scenario: A schema without limits
+
+- **GIVEN** a change using a project schema without `fits:`, and a
+  request whose proposal leads the skill to estimate 150 scenarios
+- **WHEN** the user asks Claude to plan it
+- **THEN** the skill writes the whole plan without stopping on size, and
+  its summary does not mention the size
 
 #### Scenario: The rendered skill carries the size check
 
