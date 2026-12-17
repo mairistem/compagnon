@@ -228,6 +228,9 @@ history:
   - status: fixed
     by: developer
     ref: "16b5dac: `refresh_error` reads the first `error` entry of the stdout document, stderr kept as a fallback; test `self_update_names_the_error_a_json_refresh_reports_on_stdout`"
+  - status: fixed
+    by: migration
+    note: "Verified on 16b5dac, at the owner's request: the refresh's error is read from the stdout JSON document, stderr as a fallback."
 ```
 
 #### R-migration-4 The JSON and error references leave out the new `retired` field and the `former_skills_kept` code
