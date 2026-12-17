@@ -44,6 +44,7 @@ Detailed notes for each version are on the corresponding GitHub Release.
 
 - **BREAKING** Seven pages and their addresses, with no redirect: "Choose your path" and the four profile pages (the home page now shows the five steps), "Starting from nothing" (now a section of Installation), "Repository integration" (now in Deploying Compagnon for a team) and "Moving from codev" (the documentation no longer covers moving from codev); How it works' Apply, Sync and Archive sections move to the new "Building and filing away".
 - The "Discovering AI agents" profile; links to the former profile sections of Choose your path (`#i-am-discovering-ai-agents`…) now open the page at its top.
+- `compagnon init` no longer prints a job to paste into `.gitlab-ci.yml`; outside GitHub it names the pipeline that already runs `compagnon validate`, or reminds you to add `compagnon validate --strict` to your CI. A job you already pasted keeps working, `compagnon doctor` still recognizes it, and `compagnon migrate` still lists it when its pinned version must be raised. A script reading `compagnon init --json` now gets `null` as the `path` of that skipped CI step.
 <!-- compagnon:end -->
 
 ## [0.7.0] - 2026-11-25
