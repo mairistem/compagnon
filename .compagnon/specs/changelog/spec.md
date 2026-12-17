@@ -40,10 +40,10 @@ single spaces. A `None` note MUST produce no changelog item.
 `compagnon changelog` SHALL list the changes present in
 `.compagnon/changes/archive/` at `--until` — by default, in the working tree —
 and absent from it at `--since`. Presence at a ref MUST be read from git,
-never from dates. At a ref whose tree holds no `.compagnon/` but holds the
-former planning root `_codev/`, presence SHALL be read from
-`_codev/changes/archive/` at that ref, so that a change archived before the
-project was migrated is never listed again. The default `--since` is the
+never from dates. At a ref whose tree holds no `.compagnon/`, presence SHALL
+be read from the archive of the first former planning root that tree holds,
+`_compagnon/changes/archive/` then `_codev/changes/archive/`, so that a
+change archived before the project was migrated is never listed again. The default `--since` is the
 highest `v*` tag by version order, excluding `--until` and any tag of a
 higher version when `--until` names a version tag; with no such tag, every
 archived change is in range. Changes are listed in archive order. Changes
@@ -75,6 +75,14 @@ the working tree is skipped with the warning `archived_change_unreadable`.
 - **GIVEN** a git repository tagged `v0.6.1` while its planning root was
   `_codev/`, holding the archived change `a`, then migrated to `.compagnon/`,
   then given the archived change `b`
+- **WHEN** the user runs `compagnon changelog`
+- **THEN** only the items of `b` are listed
+
+#### Scenario: A range that spans the move to the hidden folder
+
+- **GIVEN** a git repository tagged `v0.7.0` while its planning root was
+  `_compagnon/`, holding the archived change `a`, then migrated to
+  `.compagnon/`, then given the archived change `b`
 - **WHEN** the user runs `compagnon changelog`
 - **THEN** only the items of `b` are listed
 

@@ -18,6 +18,7 @@ when not `ok`, a one-line fix naming the exact command or skill:
 
 | id | passes when | otherwise | code | fix |
 |---|---|---|---|---|
+| `planning_root` | git does not ignore `.compagnon/`, and no former planning root (`_compagnon/`, `_codev/`) sits next to it; outside a git repository only the second condition applies | missing, or warning when git could not be run | `planning_root_ignored`, `former_root_leftover` or `planning_root_unchecked` | add `!.compagnon/` to `.gitignore`, naming the pattern git reports; remove the former folder once its content is in `.compagnon/` and update every teammate with `compagnon self-update`; for `planning_root_unchecked`, the reason git gave |
 | `config.rules` | `rules:` has at least one entry, inherited ones included | missing | `rules_missing` | `/compagnon-configure` |
 | `config.language` | `language:` is set in `.compagnon/config.yaml` | missing | `language_missing` | add `language: <code>` to `.compagnon/config.yaml` |
 | `config.keys` | `.compagnon/config.yaml` holds no key the running Compagnon ignores (top level, `mcp`, `review` or a role's mapping under `roles:`) | warning | `unknown_config_key` | `compagnon self-update` when the running Compagnon does not satisfy `compagnon_version`, otherwise correct or remove the key, naming the keys |
@@ -55,7 +56,7 @@ The `compagnon_version` check reads the per-user update cache that
 
 `compagnon doctor` MUST NOT write any file or access the network. The only
 process it MAY spawn is `git`, for the local, read-only queries the
-`changelog` check needs; outside a git repository, that check compares
+`planning_root` and `changelog` checks need; outside a git repository, the `changelog` check compares
 with every archived change. Outside a Compagnon project, it fails with the code
 `no_compagnon_root`.
 
@@ -67,7 +68,7 @@ with every archived change. Outside a Compagnon project, it fails with the code
 - **WHEN** the user runs `compagnon doctor`
 - **THEN** `config.rules` and `specs` are `missing`, `decisions` is a
   `warning`, `ci` is `missing`
-- **AND** `config.keys`, `config.roles`, `config.language`, `skills`, `sources`,
+- **AND** `planning_root`, `config.keys`, `config.roles`, `config.language`, `skills`, `sources`,
   `compagnon_version`, `claude_md` and `validate` are `ok`
 - **AND** `changelog` is a `warning` with the code `changelog_missing`
 - **AND** no `pr_template` check is reported
@@ -204,6 +205,30 @@ with every archived change. Outside a Compagnon project, it fails with the code
 - **THEN** `config.keys` is a `warning` with the code `unknown_config_key`
   naming `roles.skeptic.cadence`
 - **AND** `config.roles` is `ok`
+
+#### Scenario: Git ignores the planning folder
+
+- **GIVEN** a git repository whose `.gitignore` holds `.*` and a project in
+  `.compagnon/`
+- **WHEN** the user runs `compagnon doctor --json`
+- **THEN** the check `planning_root` is `missing` with the code
+  `planning_root_ignored`
+- **AND** its fix names `!.compagnon/` and the pattern `.*`
+
+#### Scenario: A former root recreated next to the planning root
+
+- **GIVEN** a project in `.compagnon/` next to which a `_compagnon/` folder
+  was created
+- **WHEN** the user runs `compagnon doctor --json`
+- **THEN** the check `planning_root` is `missing` with the code
+  `former_root_leftover`
+
+#### Scenario: Git cannot answer
+
+- **GIVEN** a git repository where `git check-ignore` exits with 128
+- **WHEN** the user runs `compagnon doctor --json`
+- **THEN** the check `planning_root` is a `warning` with the code
+  `planning_root_unchecked`, never `ok`
 
 ### Requirement: Human output groups the checks and counts what is left to fix
 
