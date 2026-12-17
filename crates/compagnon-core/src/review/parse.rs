@@ -106,6 +106,10 @@ struct OpenRole {
     headings: usize,
     findings: Vec<ReviewFinding>,
     fallback: Option<String>,
+    reviewed: Option<ReviewMode>,
+    /// Whether a `Reviewed:` line was read, valid or not, to report a
+    /// second one.
+    reviewed_seen: bool,
 }
 
 /// A finding heading whose block has not been read yet.
@@ -244,6 +248,8 @@ impl Parser {
             headings: 0,
             findings: Vec::new(),
             fallback: None,
+            reviewed: None,
+            reviewed_seen: false,
         });
     }
 
@@ -323,6 +329,29 @@ impl Parser {
         let Some(role) = &mut self.role else {
             return;
         };
+        if let Some(value) = trimmed.strip_prefix("Reviewed:") {
+            let value = sentence_text(value);
+            let problem = if role.reviewed_seen {
+                Some(format!(
+                    "`### {}` has a second `Reviewed:` line; keep one",
+                    role.role
+                ))
+            } else {
+                role.reviewed_seen = true;
+                match ReviewMode::parse(value) {
+                    Ok(mode) => {
+                        role.reviewed = Some(mode);
+                        None
+                    }
+                    Err(reason) => Some(format!("`Reviewed: {value}`: {reason}")),
+                }
+            };
+            if let Some(message) = problem {
+                self.findings
+                    .push(Finding::error(REVIEW_INVALID, line, message));
+            }
+            return;
+        }
         if let Some(value) = trimmed.strip_prefix("Fallback:") {
             let reason = sentence_text(value);
             let problem = if role.fallback.is_some() {
@@ -506,6 +535,7 @@ impl Parser {
                 state,
                 findings: open.findings,
                 fallback: open.fallback,
+                reviewed: open.reviewed,
             });
         }
     }
@@ -900,6 +930,64 @@ mod tests {
     }
 
     #[test]
+    fn a_role_reviewed_in_the_other_mode_is_read() {
+        // "A role reviewed in the other mode".
+        let source = record(
+            "## code.review\n\nMode: inline.\n\n### newcomer\n\nReviewed: isolated.\n\nNo finding.\n\n### security\n\nNo finding.\n",
+        );
+        let parsed = parse(&source);
+        assert!(parsed.findings.is_empty(), "{}", messages(&source));
+        let step = parsed.value.step("code.review").unwrap();
+        assert_eq!(step.mode, Some(ReviewMode::Inline));
+        let newcomer = step.role("newcomer").unwrap();
+        assert_eq!(newcomer.reviewed, Some(ReviewMode::Isolated));
+        assert_eq!(newcomer.state, RoleState::NoFinding);
+        assert_eq!(step.role("security").unwrap().reviewed, None);
+    }
+
+    #[test]
+    fn an_unknown_or_second_reviewed_line_is_invalid() {
+        // "An unknown mode for a role".
+        let source =
+            record("## plan.challenge\n\n### skeptic\n\nReviewed: parallel.\n\nNo finding.\n");
+        let text = messages(&source);
+        assert!(
+            text.contains("parallel") && text.contains("inline") && text.contains("isolated"),
+            "{text}"
+        );
+        // "A role with two `Reviewed:` lines".
+        let source = record(
+            "## code.review\n\n### newcomer\n\nReviewed: isolated.\nReviewed: inline.\n\nNo finding.\n",
+        );
+        assert!(
+            messages(&source).contains("second `Reviewed:`"),
+            "{}",
+            messages(&source)
+        );
+    }
+
+    #[test]
+    fn a_role_that_fell_back_in_a_mixed_step_has_no_reviewed_line() {
+        // "A role that fell back in a mixed step".
+        let source = record(
+            "## code.review\n\nMode: inline.\n\n### newcomer\n\nFallback: the sub-agent timed out twice.\n\nNo finding.\n",
+        );
+        let parsed = parse(&source);
+        assert!(parsed.findings.is_empty(), "{}", messages(&source));
+        let newcomer = parsed
+            .value
+            .step("code.review")
+            .unwrap()
+            .role("newcomer")
+            .unwrap();
+        assert_eq!(newcomer.reviewed, None);
+        assert_eq!(
+            newcomer.fallback.as_deref(),
+            Some("the sub-agent timed out twice")
+        );
+    }
+
+    #[test]
     fn a_record_without_mode_lines_reads_as_before() {
         let parsed = parse(&record("## code.review\n\n### newcomer\n\nNo finding.\n"));
         assert!(parsed.findings.is_empty());
@@ -907,6 +995,7 @@ mod tests {
         assert_eq!(step.mode, None);
         assert!(step.summarized.is_empty());
         assert_eq!(step.role("newcomer").unwrap().fallback, None);
+        assert_eq!(step.role("newcomer").unwrap().reviewed, None);
     }
 
     #[test]

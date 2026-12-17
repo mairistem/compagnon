@@ -16,6 +16,8 @@ use serde::de::Error as _;
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use serde_norway::Value;
 
+use crate::review::mode as review_mode;
+use crate::review::{ModeOrigin, ReviewMode};
 use crate::schema::Schema;
 use crate::triggers::{self, TriggerGroup};
 
@@ -47,6 +49,9 @@ pub const INVALID_ROLE_MODEL: &str = "invalid_role_model";
 /// A warning, not an error: a model on a role that never runs as its own
 /// sub-agent has no effect, and a project is never blocked for that.
 pub const ROLE_MODEL_UNUSED: &str = "role_model_unused";
+pub const INVALID_ROLE_REVIEW: &str = "invalid_role_review";
+/// A valid `review` on a role that reviews at no step: it never applies.
+pub const ROLE_REVIEW_UNUSED: &str = "role_review_unused";
 
 /// The steps whose roles run as their own sub-agent in the `isolated`
 /// review mode: the only steps where a role's model applies.
@@ -492,6 +497,8 @@ pub struct RoleSetting {
     pub done_when: Vec<String>,
     /// `opus`, `sonnet`, `haiku` or `inherit` when valid.
     pub model: Option<String>,
+    /// `inline` or `isolated` when valid: the role's own review mode.
+    pub review: Option<String>,
 }
 
 /// The keys of a role entry's mapping this compagnon knows. Any other key is
@@ -499,7 +506,7 @@ pub struct RoleSetting {
 /// warning named `roles.<id>.<key>` (decision 0013), so a misspelled
 /// `done-when` is still caught, by `compagnon validate --strict`. Keep it in
 /// sync with [`RoleSettingMapping`].
-pub const ROLE_SETTING_KEYS: &[&str] = &["when", "done_when", "model"];
+pub const ROLE_SETTING_KEYS: &[&str] = &["when", "done_when", "model", "review"];
 
 /// The mapping form of a role entry. Unknown keys are ignored here and
 /// reported by the configuration, against [`ROLE_SETTING_KEYS`].
@@ -511,6 +518,8 @@ struct RoleSettingMapping {
     done_when: Vec<String>,
     #[serde(default)]
     model: Option<Value>,
+    #[serde(default)]
+    review: Option<Value>,
 }
 
 impl<'de> Deserialize<'de> for RoleSetting {
@@ -523,12 +532,14 @@ impl<'de> Deserialize<'de> for RoleSetting {
                 when: mapping.when.as_ref().map(scalar_text),
                 done_when: mapping.done_when,
                 model: mapping.model.as_ref().map(scalar_text),
+                review: mapping.review.as_ref().map(scalar_text),
             });
         }
         Ok(Self {
             when: Some(scalar_text(&value)),
             done_when: Vec::new(),
             model: None,
+            review: None,
         })
     }
 }
@@ -618,6 +629,14 @@ pub fn check_settings(
                 ),
             ));
         }
+        if let Some(review) = &setting.review
+            && let Err(reason) = ReviewMode::parse(review)
+        {
+            findings.push(finding(
+                INVALID_ROLE_REVIEW,
+                format!("{file}: role `{id}`: {reason}"),
+            ));
+        }
         let Some(when) = &setting.when else { continue };
         match Activation::parse(when) {
             None => findings.push(finding(
@@ -686,6 +705,48 @@ pub fn unused_models(
         .collect()
 }
 
+/// Whether the project's settings isolate a built-in reviewing role
+/// (`review: isolated`), so that the reviewing skills may start sub-agents
+/// even when the project's mode is `inline`.
+pub fn isolates_a_reviewer(settings: &BTreeMap<String, RoleSetting>) -> bool {
+    let reviewers = builtin_step_roles();
+    settings.iter().any(|(id, setting)| {
+        setting.review.as_deref() == Some(ReviewMode::Isolated.as_str())
+            && reviewers
+                .iter()
+                .any(|role| &role.id == id && role.reviews())
+    })
+}
+
+/// The warnings of settings against a catalog, in id order: a valid
+/// `review` on a role that reviews at no step, which never applies.
+pub fn unused_reviews(
+    catalog: &[Role],
+    settings: &BTreeMap<String, RoleSetting>,
+    file: &str,
+) -> Vec<RoleFinding> {
+    settings
+        .iter()
+        .filter(|(_, setting)| {
+            setting
+                .review
+                .as_deref()
+                .is_some_and(|review| ReviewMode::parse(review).is_ok())
+        })
+        .filter_map(|(id, _)| {
+            let role = catalog.iter().find(|role| &role.id == id)?;
+            (!role.reviews()).then(|| RoleFinding {
+                code: ROLE_REVIEW_UNUSED,
+                role: id.clone(),
+                message: format!(
+                    "{file}: role `{id}` reviews at no step ({}), so its `review` never applies; remove it",
+                    REVIEWING_STEPS.join(", ")
+                ),
+            })
+        })
+        .collect()
+}
+
 /// A role with its settings applied.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ResolvedRole {
@@ -697,6 +758,9 @@ pub struct ResolvedRole {
     /// The model the role's sub-agent runs on; `None` for the session's.
     pub model: Option<Model>,
     pub model_origin: ModelOrigin,
+    /// The role's review mode and where it comes from; `None` for a role
+    /// that reviews at no step.
+    pub review: Option<(ReviewMode, ModeOrigin)>,
 }
 
 impl ResolvedRole {
@@ -716,6 +780,9 @@ pub struct Settings<'a> {
     /// The domains the change's proposal ticks; `None` without a change,
     /// or when its proposal lists none: `on_domain` roles stay inactive.
     pub domains: Option<&'a [String]>,
+    /// The project's `review.mode`, and the change's.
+    pub project_review: Option<ReviewMode>,
+    pub change_review: Option<ReviewMode>,
 }
 
 /// Applies the role's default, then the project's settings, then the
@@ -766,6 +833,18 @@ pub fn resolve(
                 when_origin = WhenOrigin::Change;
             }
             let activated_by = activated_by(&role, when, when_origin, settings.domains);
+            let own_review = settings
+                .project
+                .get(&role.id)
+                .and_then(|setting| setting.review.as_deref())
+                .and_then(|text| ReviewMode::parse(text).ok());
+            let review = role.reviews().then(|| {
+                review_mode::resolve_for_role(
+                    settings.project_review,
+                    own_review,
+                    settings.change_review,
+                )
+            });
             ResolvedRole {
                 role,
                 when,
@@ -773,6 +852,7 @@ pub fn resolve(
                 activated_by,
                 model,
                 model_origin,
+                review,
             }
         })
         .collect())
@@ -977,6 +1057,8 @@ apply:
                 change,
                 change_file: "change.yaml",
                 domains,
+                project_review: None,
+                change_review: None,
             },
         )
     }
@@ -1329,16 +1411,17 @@ apply:
     #[test]
     fn every_role_setting_key_is_recognized() {
         let settings = serde_norway::from_str::<BTreeMap<String, RoleSetting>>(
-            "skeptic:\n  when: always\n  done_when: [x]\n  model: opus\n",
+            "skeptic:\n  when: always\n  done_when: [x]\n  model: opus\n  review: isolated\n",
         )
         .unwrap();
         let skeptic = &settings["skeptic"];
         assert_eq!(skeptic.when.as_deref(), Some("always"));
         assert_eq!(skeptic.done_when, ["x"]);
         assert_eq!(skeptic.model.as_deref(), Some("opus"));
+        assert_eq!(skeptic.review.as_deref(), Some("isolated"));
         assert_eq!(
             ROLE_SETTING_KEYS.len(),
-            3,
+            4,
             "a new key belongs in this test too"
         );
     }
@@ -1396,6 +1479,37 @@ apply:
         let err =
             resolve_with(&settings("skeptic: { model: gpt }\n"), &BTreeMap::new()).unwrap_err();
         assert_eq!(err.code, "invalid_role_model");
+    }
+
+    #[test]
+    fn an_unknown_review_mode_for_a_role_is_invalid() {
+        let found = check_settings(
+            &demo_catalog(),
+            &settings("skeptic: { review: parallel }\n"),
+            "_compagnon/config.yaml",
+        );
+        assert_eq!(found.len(), 1);
+        assert_eq!(found[0].code, "invalid_role_review");
+        assert_eq!(found[0].role, "skeptic");
+        for word in ["parallel", "inline", "isolated", "_compagnon/config.yaml"] {
+            assert!(found[0].message.contains(word), "{}", found[0].message);
+        }
+        let valid = settings("skeptic: { review: isolated }\nnewcomer: { review: inline }\n");
+        assert!(check_settings(&demo_catalog(), &valid, "_compagnon/config.yaml").is_empty());
+    }
+
+    #[test]
+    fn a_review_mode_off_the_review_steps_is_a_warning() {
+        let project = settings(
+            "developer: { review: isolated }\nskeptic: { review: isolated }\nanalyst: { review: parallel }\n",
+        );
+        let found = unused_reviews(&demo_catalog(), &project, "_compagnon/config.yaml");
+        let roles: Vec<(&str, &str)> = found.iter().map(|f| (f.code, f.role.as_str())).collect();
+        assert_eq!(
+            roles,
+            [("role_review_unused", "developer")],
+            "an invalid mode is an error, not also a warning"
+        );
     }
 
     #[test]

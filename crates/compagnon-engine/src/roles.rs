@@ -100,6 +100,8 @@ pub fn resolve(
             change: &change_settings,
             change_file: &change_file,
             domains: domains.as_deref(),
+            project_review: config.review_mode,
+            change_review: change.and_then(|ctx| ctx.metadata.review_mode()),
         },
     )
     .map_err(|finding| EngineError::RoleSetting {
@@ -150,7 +152,13 @@ pub fn project_warnings(
         return Vec::new();
     };
     let catalog = core_roles::catalog(schema.graph.schema(), schema.name());
-    core_roles::unused_models(&catalog, &config.roles, PROJECT_FILE)
+    let mut warnings = core_roles::unused_models(&catalog, &config.roles, PROJECT_FILE);
+    warnings.extend(core_roles::unused_reviews(
+        &catalog,
+        &config.roles,
+        PROJECT_FILE,
+    ));
+    warnings
 }
 
 /// The invalid entries of a change's `roles:`, checked against the

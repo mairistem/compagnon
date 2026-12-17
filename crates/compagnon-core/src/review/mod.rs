@@ -378,6 +378,9 @@ pub struct RoleSection {
     /// Its `Fallback:` line: why the role ran inline in an isolated
     /// review.
     pub fallback: Option<String>,
+    /// Its `Reviewed:` line: the mode the role ran in, when it differs
+    /// from the step's `Mode:`.
+    pub reviewed: Option<ReviewMode>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

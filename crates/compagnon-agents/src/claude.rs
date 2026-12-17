@@ -60,6 +60,10 @@ pub struct RenderCtx {
     /// Whether the project gives the `developer` a model: the `apply`
     /// skill then hands the tasks to a sub-agent, whatever the review mode.
     pub developer_has_model: bool,
+    /// Whether the project isolates a reviewing role (`review: isolated`
+    /// under `roles:`): both reviewing skills then may start sub-agents,
+    /// whatever the project's mode.
+    pub isolates_a_reviewer: bool,
 }
 
 impl RenderCtx {
@@ -104,10 +108,12 @@ fn with_agent_tool(source: &str, wanted: bool) -> String {
 }
 
 /// Whether the skill of `workflow_id` gets the sub-agent tool: both
-/// reviewing skills in the isolated mode, and `apply` too when the
-/// developer has a model.
+/// reviewing skills in the isolated mode or when a reviewing role is
+/// isolated, and `apply` too when the developer has a model.
 pub fn wants_agent_tool(ctx: &RenderCtx, workflow_id: &str) -> bool {
-    ctx.review_mode == ReviewMode::Isolated || (ctx.developer_has_model && workflow_id == "apply")
+    ctx.review_mode == ReviewMode::Isolated
+        || ctx.isolates_a_reviewer
+        || (ctx.developer_has_model && workflow_id == "apply")
 }
 
 /// The tools of a `SKILL.md`'s `allowed-tools`, as written.
@@ -881,6 +887,45 @@ mod tests {
     }
 
     #[test]
+    fn one_isolated_role_adds_the_agent_tool_to_review_skills_only() {
+        // "One isolated role adds the sub-agent tool": an inline project
+        // whose newcomer reviews alone.
+        let ctx = RenderCtx {
+            isolates_a_reviewer: true,
+            ..RenderCtx::default()
+        };
+        for workflow in workflows::CATALOG {
+            let tools = tools_of(&ClaudeCode::render(workflow, VERSION, &ctx));
+            let reviews = matches!(workflow.id, "propose" | "apply");
+            assert_eq!(
+                tools.last().map(String::as_str) == Some(AGENT_TOOL),
+                reviews,
+                "{}: {tools:?}",
+                workflow.id
+            );
+        }
+    }
+
+    #[test]
+    fn a_role_that_does_not_review_adds_no_agent_tool() {
+        // "A role that does not review adds no sub-agent tool".
+        let settings: std::collections::BTreeMap<String, compagnon_core::roles::RoleSetting> =
+            serde_norway::from_str("analyst: { review: isolated }\n").unwrap();
+        let ctx = RenderCtx {
+            isolates_a_reviewer: compagnon_core::roles::isolates_a_reviewer(&settings),
+            ..RenderCtx::default()
+        };
+        for workflow in workflows::CATALOG {
+            let tools = tools_of(&ClaudeCode::render(workflow, VERSION, &ctx));
+            assert!(
+                !tools.iter().any(|t| t == AGENT_TOOL),
+                "{}: {tools:?}",
+                workflow.id
+            );
+        }
+    }
+
+    #[test]
     fn isolated_mode_adds_the_agent_tool_to_review_skills_only() {
         for workflow in workflows::CATALOG {
             let tools = tools_of(&ClaudeCode::render(workflow, VERSION, &isolated()));
@@ -901,6 +946,7 @@ mod tests {
             jira_mcp_tool: Some("mcp__x__getJiraIssue".into()),
             review_mode: ReviewMode::Isolated,
             developer_has_model: false,
+            isolates_a_reviewer: false,
         };
         let tools = tools_of(&ClaudeCode::render(propose(), VERSION, &ctx));
         assert_eq!(

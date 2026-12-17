@@ -566,6 +566,7 @@ fn render_ctx(config: &config::ResolvedConfig) -> compagnon_agents::claude::Rend
         jira_mcp_tool: config.mcp.jira_tool.clone(),
         review_mode: config.review_mode.unwrap_or_default(),
         developer_has_model: compagnon_core::roles::developer_has_model(&config.roles),
+        isolates_a_reviewer: compagnon_core::roles::isolates_a_reviewer(&config.roles),
     }
 }
 
@@ -2861,6 +2862,89 @@ edition = "2024"
         )
     }
 
+    /// Each role's id with its `reviewMode` and `reviewModeOrigin`.
+    fn modes_of(json: &serde_json::Value) -> Vec<(String, String, String)> {
+        json["roles"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|r| {
+                (
+                    r["id"].as_str().unwrap().to_string(),
+                    r["reviewMode"].as_str().unwrap_or("null").to_string(),
+                    r["reviewModeOrigin"].as_str().unwrap_or("null").to_string(),
+                )
+            })
+            .collect()
+    }
+
+    fn mode_of(json: &serde_json::Value, id: &str) -> (String, String) {
+        let (_, mode, origin) = modes_of(json)
+            .into_iter()
+            .find(|(role, _, _)| role == id)
+            .unwrap_or_else(|| panic!("no role {id}"));
+        (mode, origin)
+    }
+
+    fn pair(mode: &str, origin: &str) -> (String, String) {
+        (mode.to_string(), origin.to_string())
+    }
+
+    #[test]
+    fn a_role_isolated_in_an_inline_project() {
+        let h = roles_project_with_domains(
+            "roles:\n  newcomer: { review: isolated }\n",
+            "schema: spec-driven\n",
+            "- [x] security",
+        );
+        let json = roles_json(&h, Some("code.review"), Some("add-auth"));
+        assert_eq!(mode_of(&json, "newcomer"), pair("isolated", "role"));
+        assert_eq!(mode_of(&json, "security"), pair("inline", "default"));
+        assert_eq!(json["review"]["mode"], "inline");
+    }
+
+    #[test]
+    fn a_role_kept_inline_in_an_isolated_project() {
+        let h = roles_project_with_domains(
+            "review:\n  mode: isolated\nroles:\n  ops: { review: inline }\n",
+            "schema: spec-driven\n",
+            "- [x] operations",
+        );
+        let json = roles_json(&h, Some("code.review"), Some("add-auth"));
+        assert_eq!(mode_of(&json, "ops"), pair("inline", "role"));
+        assert_eq!(mode_of(&json, "newcomer"), pair("isolated", "project"));
+    }
+
+    #[test]
+    fn the_change_decides_the_mode_for_all_its_roles() {
+        let h = roles_project_with_domains(
+            "review:\n  mode: isolated\nroles:\n  ops: { review: inline }\n",
+            "schema: spec-driven\nreview:\n  mode: inline\n",
+            "- [x] operations",
+        );
+        let json = roles_json(&h, Some("code.review"), Some("add-auth"));
+        for (id, mode, origin) in modes_of(&json) {
+            assert_eq!(
+                (mode.as_str(), origin.as_str()),
+                ("inline", "change"),
+                "{id}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_role_that_reviews_at_no_step_has_no_mode() {
+        let h = roles_project(
+            "review:\n  mode: isolated\nroles:\n  developer: { review: isolated }\n",
+            "schema: spec-driven\n",
+        );
+        let json = roles_json(&h, None, None);
+        for id in ["developer", "analyst"] {
+            assert_eq!(mode_of(&json, id), pair("null", "null"), "{id}");
+        }
+        assert_eq!(mode_of(&json, "skeptic"), pair("isolated", "project"));
+    }
+
     fn ids_of(json: &serde_json::Value) -> Vec<String> {
         json["roles"]
             .as_array()
@@ -3024,6 +3108,52 @@ edition = "2024"
         assert_eq!(err.code, "invalid_role_model");
         let err = artifact_instructions(&h.ctx(), Some("specs"), Some("add-auth")).unwrap_err();
         assert_eq!(err.code, "invalid_role_model");
+    }
+
+    #[test]
+    fn roles_status_and_validate_refuse_an_unknown_review_mode() {
+        // "An unknown review mode for a role".
+        let h = roles_project(
+            "roles:\n  skeptic: { review: parallel }\n",
+            "schema: spec-driven\n",
+        );
+        let err = roles(&h.ctx(), None, None, false, false).unwrap_err();
+        assert_eq!(err.code, "invalid_role_review");
+        for word in ["skeptic", "parallel", "inline", "isolated"] {
+            assert!(err.message.contains(word), "{}", err.message);
+        }
+        let err = status(&h.ctx(), Some("add-auth")).unwrap_err();
+        assert_eq!(err.code, "invalid_role_review");
+        // "`compagnon validate` reports an unknown role mode".
+        let report = validate(&h.ctx(), ValidateArgs::All).unwrap();
+        let errors: Vec<&str> = report
+            .items
+            .iter()
+            .flat_map(|item| item.findings.iter())
+            .filter(|f| f.finding.code == "invalid_role_review")
+            .map(|f| f.finding.message.as_str())
+            .collect();
+        assert_eq!(errors.len(), 1, "{errors:?}");
+        assert!(errors[0].contains("skeptic"), "{}", errors[0]);
+    }
+
+    #[test]
+    fn validate_warns_on_a_review_mode_off_the_review_steps() {
+        // "A review mode on a role that does not review".
+        let h = roles_project(
+            "roles:\n  developer: { review: isolated }\n",
+            "schema: spec-driven\n",
+        );
+        let report = validate(&h.ctx(), ValidateArgs::All).unwrap();
+        let warnings: Vec<&str> = report
+            .items
+            .iter()
+            .flat_map(|item| item.findings.iter())
+            .filter(|f| f.finding.code == "role_review_unused")
+            .map(|f| f.finding.message.as_str())
+            .collect();
+        assert_eq!(warnings.len(), 1, "{warnings:?}");
+        assert!(warnings[0].contains("developer"), "{}", warnings[0]);
     }
 
     #[test]
@@ -3701,6 +3831,8 @@ edition = "2024"
         assert!(plan["mode"].is_null());
         assert_eq!(plan["summarized"], serde_json::json!([]));
         assert!(plan["roles"][0]["fallback"].is_null());
+        // "A record written before isolated review": no `Reviewed:` line.
+        assert!(plan["roles"][0]["reviewed"].is_null());
         let code = &json["steps"][1];
         assert_eq!(code["mode"], "isolated");
         assert_eq!(
@@ -3711,6 +3843,20 @@ edition = "2024"
             code["roles"][0]["fallback"],
             "the sub-agent timed out twice"
         );
+        assert_eq!(code["roles"][0]["state"], "no-finding");
+    }
+
+    #[test]
+    fn review_json_gives_a_role_its_reviewed_mode() {
+        // "A role reviewed in the other mode".
+        let h = reviewed_change(
+            "## plan.challenge\n\n### skeptic\n\nNo finding.\n\n## code.review\n\nMode: inline.\n\n### newcomer\n\nReviewed: isolated.\n\nNo finding.\n",
+        );
+        let outcome = review(&h.ctx(), None).unwrap();
+        let json = serde_json::to_value(crate::contract::ReviewV1::from(&outcome)).unwrap();
+        let code = &json["steps"][1];
+        assert_eq!(code["mode"], "inline");
+        assert_eq!(code["roles"][0]["reviewed"], "isolated");
         assert_eq!(code["roles"][0]["state"], "no-finding");
     }
 

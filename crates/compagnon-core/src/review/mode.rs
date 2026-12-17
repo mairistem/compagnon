@@ -45,6 +45,8 @@ impl ReviewMode {
 pub enum ModeOrigin {
     Default,
     Project,
+    /// The role's own `review` under `roles:`.
+    Role,
     Change,
 }
 
@@ -53,6 +55,7 @@ impl ModeOrigin {
         match self {
             Self::Default => "default",
             Self::Project => "project",
+            Self::Role => "role",
             Self::Change => "change",
         }
     }
@@ -66,6 +69,21 @@ pub fn resolve(
 ) -> (ReviewMode, ModeOrigin) {
     change
         .map(|mode| (mode, ModeOrigin::Change))
+        .or(project.map(|mode| (mode, ModeOrigin::Project)))
+        .unwrap_or((ReviewMode::Inline, ModeOrigin::Default))
+}
+
+/// A reviewing role's mode: the change's when it sets one (for all its
+/// roles), otherwise the role's own, otherwise the project's, otherwise
+/// `inline`.
+pub fn resolve_for_role(
+    project: Option<ReviewMode>,
+    role: Option<ReviewMode>,
+    change: Option<ReviewMode>,
+) -> (ReviewMode, ModeOrigin) {
+    change
+        .map(|mode| (mode, ModeOrigin::Change))
+        .or(role.map(|mode| (mode, ModeOrigin::Role)))
         .or(project.map(|mode| (mode, ModeOrigin::Project)))
         .unwrap_or((ReviewMode::Inline, ModeOrigin::Default))
 }

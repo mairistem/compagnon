@@ -616,6 +616,12 @@ pub struct RoleV1 {
     pub model: Option<&'static str>,
     /// `default` or `project`. Additive in v1.
     pub model_origin: &'static str,
+    /// The role's review mode, `inline` or `isolated`; `null` for a role
+    /// that reviews at no step. Additive in v1.
+    pub review_mode: Option<&'static str>,
+    /// `change`, `role`, `project` or `default`; `null` with
+    /// `reviewMode`. Additive in v1.
+    pub review_mode_origin: Option<&'static str>,
     pub disableable: bool,
     /// The role's knowledge, as markdown, for an active role that has one;
     /// `null` otherwise. Additive in v1.
@@ -647,6 +653,8 @@ impl RoleV1 {
             activated_by: resolved.activated_by.as_ref().map(|by| by.label()),
             model: resolved.model.map(|model| model.as_str()),
             model_origin: resolved.model_origin.as_str(),
+            review_mode: resolved.review.map(|(mode, _)| mode.as_str()),
+            review_mode_origin: resolved.review.map(|(_, origin)| origin.as_str()),
             disableable: role.disableable,
             knowledge: if resolved.is_active() {
                 role.knowledge.clone()
@@ -1548,6 +1556,9 @@ pub struct ReviewRoleV1 {
     pub state: &'static str,
     /// Its `Fallback:` line: why it ran inline. Additive in v1.
     pub fallback: Option<String>,
+    /// Its `Reviewed:` line: `inline` or `isolated`, the mode it ran in
+    /// when it differs from the step's. Additive in v1.
+    pub reviewed: Option<&'static str>,
     /// The findings of other roles of the step that credit it in their
     /// `raised_by`. Additive in v1.
     pub credited: Vec<String>,
@@ -1689,6 +1700,7 @@ fn review_step(check: &compagnon_engine::review::ReviewCheck, step: &str) -> Rev
                     role: r.role.clone(),
                     state: r.state.as_str(),
                     fallback: r.fallback.clone(),
+                    reviewed: r.reviewed.map(|mode| mode.as_str()),
                     credited: s.credited(&r.role).iter().map(|f| f.id.clone()).collect(),
                 })
                 .collect()
@@ -1700,6 +1712,7 @@ fn review_step(check: &compagnon_engine::review::ReviewCheck, step: &str) -> Rev
                 role: role.clone(),
                 state: "missing",
                 fallback: None,
+                reviewed: None,
                 credited: section
                     .credited(role)
                     .iter()
@@ -2074,6 +2087,7 @@ apply:
             activated_by: Some(ActivatedBy::Project),
             model: role.model,
             model_origin: roles::ModelOrigin::Default,
+            review: None,
             role,
         }
     }
@@ -2404,6 +2418,7 @@ apply:
             activated_by: Some(ActivatedBy::Always),
             model: None,
             model_origin: roles::ModelOrigin::Default,
+            review: None,
         });
         let json = serde_json::to_value(InstructionsV1::from(&instructions)).unwrap();
         assert_eq!(json["role"]["id"], "qa");

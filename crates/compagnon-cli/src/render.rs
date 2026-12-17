@@ -718,6 +718,9 @@ pub fn review(outcome: &ReviewOutcome) -> String {
             if !credited.is_empty() {
                 let _ = writeln!(out, "    shared: {}", credited.join(", "));
             }
+            if let Some(mode) = role.reviewed {
+                let _ = writeln!(out, "    reviewed {}", mode.as_str());
+            }
             if let Some(reason) = &role.fallback {
                 let _ = writeln!(out, "    ran inline: {reason}");
             }
@@ -1947,6 +1950,7 @@ apply:
             activated_by: Some(ActivatedBy::Always),
             model: None,
             model_origin: roles::ModelOrigin::Default,
+            review: None,
         }
     }
 
@@ -2016,7 +2020,7 @@ apply:
     #[test]
     fn review_prints_mode_summaries_fallbacks_and_shared_findings() {
         let record = compagnon_core::review::parse(
-            "## code.review\n\nMode: isolated.\nSummarized: src/big.rs\n\n### newcomer\n\nFallback: timed out twice\n\n#### R-newcomer-1 Dense one-liner\n\n```yaml\nseverity: low\nconfidence: high\nlocation: src/a.rs:3\nevidence: x\nrecommendation: y\nraised_by: [newcomer, security]\nhistory:\n  - status: open\n    by: newcomer\n```\n\n### security\n\nNo finding.\n",
+            "## code.review\n\nMode: isolated.\nSummarized: src/big.rs\n\n### newcomer\n\nFallback: timed out twice\n\n#### R-newcomer-1 Dense one-liner\n\n```yaml\nseverity: low\nconfidence: high\nlocation: src/a.rs:3\nevidence: x\nrecommendation: y\nraised_by: [newcomer, security]\nhistory:\n  - status: open\n    by: newcomer\n```\n\n### security\n\nReviewed: inline.\n\nNo finding.\n",
         )
         .value;
         let outcome = crate::commands::ReviewOutcome {
@@ -2038,6 +2042,8 @@ apply:
             "ran inline: timed out twice",
             "also raised by security",
             "shared: R-newcomer-1",
+            // "The human output names a role's mode".
+            "reviewed inline",
         ] {
             assert!(text.contains(expected), "missing `{expected}` in:\n{text}");
         }
@@ -2060,6 +2066,7 @@ apply:
                     activated_by: None,
                     model: role.model,
                     model_origin: compagnon_core::roles::ModelOrigin::Default,
+                    review: None,
                     role,
                 })
                 .unwrap()
