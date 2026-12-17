@@ -219,6 +219,9 @@ recommendation: >
 history:
   - status: open
     by: migration
+  - status: fixed
+    by: developer
+    ref: "c13dc07: crates/compagnon-engine/src/update.rs `refresh_project` runs `update --json` and passes on its `former_skills_kept` warnings (`refresh_warnings`, tests `self_update_passes_on_the_former_skills_the_refresh_kept` and `a_refresh_whose_output_is_not_json_passes_nothing_on`); team-rollout step 1, both editions, says self-update in a project already runs the update"
 ```
 
 #### R-migration-4 The JSON and error references leave out the new `retired` field and the `former_skills_kept` code
@@ -235,6 +238,9 @@ recommendation: >
 history:
   - status: open
     by: migration
+  - status: fixed
+    by: developer
+    ref: "c13dc07: json-output.md shows and explains `retired`, errors.md has a `former_skills_kept` section, both editions"
 ```
 
 ### newcomer
@@ -254,6 +260,9 @@ recommendation: >
 history:
   - status: open
     by: newcomer
+  - status: fixed
+    by: developer
+    ref: "c13dc07: the test helper is `command_path`, the prompt variables of evals/src/runner.rs are `workflow`; `SkillsPlan` and `plan_skills` say that a skill there is the command file. `SetupOutcome.skills` already documents the commands, and the JSON key stays"
 ```
 
 #### R-newcomer-2 migrate: the comment and the "edited by hand" label do not match what `former_kept` holds
@@ -273,6 +282,9 @@ recommendation: >
 history:
   - status: open
     by: newcomer
+  - status: fixed
+    by: developer
+    ref: "c13dc07: the comment and the label say \"edited by hand or holds another file\", name the folder, and say that unconfigured folders are named by their warning"
 ```
 
 #### R-newcomer-3 `plan_skills` now does two jobs, with a 4-way branch inlined in the second
@@ -290,6 +302,9 @@ recommendation: >
 history:
   - status: open
     by: newcomer
+  - status: fixed
+    by: developer
+    ref: "c13dc07: `ClaudeCode::plan_former_skills`, with a doc on why it walks the whole catalog and one `match` per outcome"
 ```
 
 #### R-newcomer-4 Stale doc comments in `ClaudeCode` describe the former skill layout
@@ -305,6 +320,9 @@ recommendation: >
 history:
   - status: open
     by: newcomer
+  - status: fixed
+    by: developer
+    ref: "c13dc07: \"Renders the complete command file\", \"A command file edited by hand\""
 ```
 
 #### R-newcomer-5 The new `present_before` block is wedged between the deletions' comment and the deletion loop
@@ -328,6 +346,9 @@ recommendation: >
 history:
   - status: open
     by: newcomer
+  - status: fixed
+    by: developer
+    ref: "c13dc07: the `present_before` block comes first, then a blank line, then the deletions' comment on its loop"
 ```
 
 #### R-newcomer-6 `former_kept_warning` hand-rolls the path slashing that `slashed` already does
@@ -349,5 +370,8 @@ recommendation: >
 history:
   - status: open
     by: newcomer
+  - status: fixed
+    by: developer
+    ref: "c13dc07: `former_kept_warning` uses `slashed`"
 ```
 
