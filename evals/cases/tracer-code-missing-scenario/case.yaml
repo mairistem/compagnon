@@ -1,0 +1,12 @@
+role: tracer
+step: code.review
+change: add-session-tokens
+stacks: ["rust"]
+kind: seeded
+summary: "Session tokens are checked for their signature, but the planned refusal of an expired token has no code path; the rest follows the plan."
+expected:
+  - id: expired-token-not-refused
+    severity: high
+    category: unimplemented-scenario
+    locations: ["specs/sessions/spec.md#Scenario: An expired token is refused"]
+    alternatives: ["src/session.rs:18-24", "tasks.md#1. Sessions"]

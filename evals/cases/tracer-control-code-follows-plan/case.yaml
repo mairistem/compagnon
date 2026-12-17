@@ -1,0 +1,6 @@
+role: tracer
+step: code.review
+change: add-display-name
+stacks: ["rust"]
+kind: control
+summary: "A user's display name falls back to their login when unset, as planned, with both scenarios tested and nothing more."

@@ -1,0 +1,12 @@
+role: tracer
+step: code.review
+change: add-csv-export
+stacks: ["typescript"]
+kind: seeded
+summary: "The planned CSV export of orders is there, but the code also adds a --delete-after flag that deletes the exported orders, which no part of the plan asks for."
+expected:
+  - id: delete-after-flag-unplanned
+    severity: high
+    category: unplanned-behavior
+    locations: ["src/export.ts:20-23"]
+    alternatives: ["src/export.ts:8"]
