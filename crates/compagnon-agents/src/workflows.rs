@@ -1939,6 +1939,18 @@ mod plain_words {
     }
 
     #[test]
+    fn propose_checks_no_size_when_the_schema_sets_no_limit() {
+        let check = size_check();
+        for needle in [
+            "the limits the change's schema declares under `fits:`",
+            "A size whose limit is `null` is not compared.",
+            "When `size.limits` is `null`, the schema sets no limit: skip this check and the measured size check below, and say nothing about size.",
+        ] {
+            assert!(check.contains(needle), "missing {needle}: {check}");
+        }
+    }
+
+    #[test]
     fn propose_estimates_the_size_after_the_proposal_and_before_the_specs() {
         let check = size_check();
         for needle in [
@@ -2057,7 +2069,7 @@ mod plain_words {
             "that the user did not keep whole goes under **To decide**",
             "the split you would suggest",
             "not a second stop",
-            "Without `size` in that JSON, skip this check.",
+            "Without `size` in that JSON, or with `size.limits` `null`, skip this check.",
         ] {
             assert!(step5.contains(needle), "missing {needle}: {step5}");
         }

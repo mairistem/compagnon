@@ -6,7 +6,7 @@ license: MIT
 metadata:
   generator: compagnon
   version: "0.7.0"
-  checksum: "cdf495b5bf12df0d41469a0e01aabfe79699f1da3d9c6f967477175a2e7974e6"
+  checksum: "e6d786608ed67fd11af8a1817664ae7a902768864e21b92a32db57eae9e532e6"
 ---
 
 Create a change and write its planning artifacts, in one pass.
@@ -257,9 +257,12 @@ investigation of the code three sizes of the change: the scenarios its
 delta specs will hold, the groups of tasks of its `tasks.md`, and the
 files of the project its implementation will touch. Compare each
 estimate with its limit under `size.limits` in
-`compagnon status --change "<name>" --json` — or, when that JSON has no
-`size`, as from a Compagnon older than 0.8, with 60 scenarios, 10 groups
-and 40 files.
+`compagnon status --change "<name>" --json`, the limits the change's
+schema declares under `fits:` — or, when that JSON has no `size`, as
+from a Compagnon older than 0.8, with 60 scenarios, 10 groups and 40
+files. A size whose limit is `null` is not compared. When `size.limits`
+is `null`, the schema sets no limit: skip this check and the measured
+size check below, and say nothing about size.
 
 - Every estimate within its limit → go on, and say nothing about size.
 - At least one estimate exceeds its limit → stop before writing the
@@ -313,7 +316,7 @@ and `size.over` in `compagnon status --change "<name>" --json`. Each size
 in `over` that the user did not keep whole goes under **To decide** in
 the summary, with its measure against its limit and the split you would
 suggest — not a second stop: the plan is presented. Without `size` in that
-JSON, skip this check. In a run without a
+JSON, or with `size.limits` `null`, skip this check. In a run without a
 user, report it in the summary the same way.
 
 ### 6. Check traceability — `plan.trace`

@@ -7,7 +7,6 @@ use compagnon_core::config::DEFAULT_LANGUAGE;
 use compagnon_core::detect::locale::is_valid_language_code;
 use compagnon_core::review::ReviewMode;
 use compagnon_core::roles::RoleSetting;
-use compagnon_core::size::Limits;
 use serde::Deserialize;
 
 use crate::error::{EngineError, Result, Warning};
@@ -34,7 +33,6 @@ pub const PROJECT_KEYS: &[&str] = &[
     "triggers",
     "review",
     "apply",
-    "propose",
 ];
 
 /// The keys of the `review:` section this compagnon knows. Each file applies
@@ -50,14 +48,7 @@ const SECTION_KEYS: &[(&str, &[&str])] = &[
     ("mcp", MCP_KEYS),
     ("review", REVIEW_KEYS),
     ("apply", APPLY_KEYS),
-    ("propose", PROPOSE_KEYS),
 ];
-
-/// The keys of the `propose:` section this compagnon knows, and those of its
-/// `split_above:` mapping: the limits above which `/compagnon-propose` offers
-/// to split a change. Tolerant like `apply`.
-pub const PROPOSE_KEYS: &[&str] = &["split_above"];
-pub const SPLIT_ABOVE_KEYS: &[&str] = &["scenarios", "groups", "files"];
 
 /// The keys of the `apply:` section this compagnon knows. Tolerant like
 /// `review`: a newer compagnon may add a setting there.
@@ -75,7 +66,7 @@ pub const UNKNOWN_CONFIG_KEY: &str = "unknown_config_key";
 /// The code of the warning (and of the validate finding, and of the doctor
 /// check) for a value this compagnon does not know, under a key it knows.
 /// Only for a value whose ignoring weakens no check (decision 0013):
-/// `apply.pause` and the limits of `propose.split_above`.
+/// `apply.pause`.
 pub const UNKNOWN_CONFIG_VALUE: &str = "unknown_config_value";
 
 /// A value of `_compagnon/config.yaml` this compagnon does not know, under a
@@ -88,8 +79,6 @@ pub struct UnknownValue {
     pub value: String,
     /// The values this compagnon accepts, for the message: `group or none`.
     pub accepted: String,
-    /// The value that applies instead, for the message: `group`.
-    pub default: String,
     /// The 1-based line of the key.
     pub line: usize,
 }
@@ -167,17 +156,6 @@ pub struct ProjectConfig {
     /// project only: an inherited source's is not read.
     #[serde(skip)]
     pub apply_pause: Option<ApplyPause>,
-    /// `propose:` as written; read by [`load`] into `split_above`,
-    /// leniently, like `apply`.
-    #[serde(default)]
-    pub propose: Option<serde_norway::Value>,
-    /// The limits of `propose.split_above`, each valid one the project sets
-    /// over its default — project only: an inherited source's is not read.
-    #[serde(skip)]
-    pub split_above: Limits,
-    /// Whether the project sets at least one valid limit.
-    #[serde(skip)]
-    pub split_above_set: bool,
     /// Values this compagnon does not know under keys it knows, in file
     /// order.
     #[serde(skip)]
@@ -288,10 +266,6 @@ pub struct ResolvedConfig {
     /// this compagnon does not know (reported in `unknown_values`). An
     /// inherited source's is not read: how the team implements is its own.
     pub apply_pause: Option<ApplyPause>,
-    /// The limits above which `/compagnon-propose` offers a split, and
-    /// whether the project set one; an inherited source's are not read.
-    pub split_above: Limits,
-    pub split_above_set: bool,
     /// The project's unknown values under known keys.
     pub unknown_values: Vec<UnknownValue>,
     /// The project's unknown keys — inherited sources' are not reported:
@@ -342,11 +316,6 @@ pub fn load(fs: &dyn FileSystem, path: &Path) -> Result<Option<ProjectConfig>> {
     let (pause, unknown) = read_apply_pause(config.apply.as_ref(), &raw);
     config.apply_pause = pause;
     config.unknown_values = unknown.into_iter().collect();
-    let (limits, set, unknown) = read_split_above(config.propose.as_ref(), &raw);
-    config.split_above = limits;
-    config.split_above_set = set;
-    config.unknown_values.extend(unknown);
-    config.unknown_values.sort_by_key(|u| u.line);
     Ok(Some(config))
 }
 
@@ -363,7 +332,6 @@ pub fn read_apply_pause(
         key: "apply.pause".to_string(),
         value: yaml_text(value),
         accepted: ApplyPause::allowed(),
-        default: ApplyPause::default().as_str().to_string(),
         line,
     };
     let Some(apply) = apply.filter(|value| !value.is_null()) else {
@@ -384,100 +352,6 @@ pub fn read_apply_pause(
     }
 }
 
-/// The limits of `propose.split_above` from the `propose:` value as written:
-/// each limit the project sets as a whole number of at least 1 replaces its
-/// default; any other value, and a `propose` or `split_above` that is not a
-/// mapping, is an unknown value and leaves the default. Lenient on purpose
-/// (decision 0013): a limit only decides whether a split is offered.
-pub fn read_split_above(
-    propose: Option<&serde_norway::Value>,
-    raw: &str,
-) -> (Limits, bool, Vec<UnknownValue>) {
-    use compagnon_core::yaml_lines::{Step, line_of};
-    let defaults = Limits::default();
-    let unknown = |key: &str, value: &serde_norway::Value, default: u32, line| UnknownValue {
-        key: key.to_string(),
-        value: yaml_text(value),
-        accepted: "a whole number of at least 1".to_string(),
-        default: default.to_string(),
-        line,
-    };
-    let not_a_mapping = |key: &str, value: &serde_norway::Value, path: &[Step]| UnknownValue {
-        key: key.to_string(),
-        value: yaml_text(value),
-        accepted: "a mapping".to_string(),
-        default: format!(
-            "{} scenarios, {} groups, {} files",
-            defaults.scenarios, defaults.groups, defaults.files
-        ),
-        line: line_of(raw, path),
-    };
-    let Some(propose) = propose.filter(|value| !value.is_null()) else {
-        return (defaults, false, Vec::new());
-    };
-    let Some(mapping) = propose.as_mapping() else {
-        let found = not_a_mapping("propose", propose, &[Step::Key("propose")]);
-        return (defaults, false, vec![found]);
-    };
-    let Some(split_above) = mapping.get("split_above").filter(|v| !v.is_null()) else {
-        return (defaults, false, Vec::new());
-    };
-    let Some(split_above) = split_above.as_mapping() else {
-        let path = [Step::Key("propose"), Step::Key("split_above")];
-        let found = not_a_mapping("propose.split_above", split_above, &path);
-        return (defaults, false, vec![found]);
-    };
-    let (mut limits, mut set, mut unknowns) = (defaults, false, Vec::new());
-    for (name, slot) in [
-        ("scenarios", &mut limits.scenarios),
-        ("groups", &mut limits.groups),
-        ("files", &mut limits.files),
-    ] {
-        let Some(value) = split_above.get(name).filter(|v| !v.is_null()) else {
-            continue;
-        };
-        match parse_limit(value) {
-            Some(limit) => {
-                *slot = limit;
-                set = true;
-            }
-            None => {
-                let path = [
-                    Step::Key("propose"),
-                    Step::Key("split_above"),
-                    Step::Key(name),
-                ];
-                let key = format!("propose.split_above.{name}");
-                unknowns.push(unknown(&key, value, *slot, line_of(raw, &path)));
-            }
-        }
-    }
-    (limits, set, unknowns)
-}
-
-/// A size limit as written: a whole number of at least 1 that fits a `u32`.
-fn parse_limit(value: &serde_norway::Value) -> Option<u32> {
-    value
-        .as_u64()
-        .and_then(|n| u32::try_from(n).ok())
-        .filter(|n| *n >= 1)
-}
-
-/// The unknown keys under `propose.split_above`, at their line.
-fn unknown_split_above_keys(raw: &str, propose: &serde_norway::Mapping) -> Vec<UnknownKey> {
-    use compagnon_core::yaml_lines::{Step, unknown_keys_of};
-    let Some(split_above) = propose.get("split_above").and_then(|v| v.as_mapping()) else {
-        return Vec::new();
-    };
-    unknown_keys_of(
-        raw,
-        split_above,
-        SPLIT_ABOVE_KEYS,
-        &[Step::Key("propose"), Step::Key("split_above")],
-        "propose.split_above.",
-    )
-}
-
 /// A YAML value on one line, for a message: a string as written, anything
 /// else as YAML.
 fn yaml_text(value: &serde_norway::Value) -> String {
@@ -495,6 +369,7 @@ fn yaml_text(value: &serde_norway::Value) -> String {
 pub fn unknown_value_message(
     file: &str,
     unknown: &UnknownValue,
+    default: &str,
     compagnon_version: Option<&str>,
 ) -> String {
     let requirement = compagnon_version
@@ -502,9 +377,9 @@ pub fn unknown_value_message(
         .unwrap_or_default();
     format!(
         "{file}: `{}: {}` is not a value this compagnon knows; it accepts {}, \
-         and uses `{}` meanwhile. The project may need a newer compagnon{requirement} \
+         and uses `{default}` meanwhile. The project may need a newer compagnon{requirement} \
          — run `compagnon self-update`, or correct the value if it is a typo",
-        unknown.key, unknown.value, unknown.accepted, unknown.default
+        unknown.key, unknown.value, unknown.accepted
     )
 }
 
@@ -613,9 +488,6 @@ fn unknown_keys(raw: &str) -> Vec<UnknownKey> {
         } else if let Some((_, known)) = SECTION_KEYS.iter().find(|(name, _)| *name == key)
             && let Some(mapping) = value.as_mapping()
         {
-            if key == "propose" {
-                unknown.extend(unknown_split_above_keys(raw, mapping));
-            }
             for sub in mapping.keys().filter_map(serde_norway::Value::as_str) {
                 if !known.contains(&sub) {
                     unknown.push(UnknownKey {
@@ -771,7 +643,12 @@ pub fn resolve(fs: &dyn FileSystem, env: &dyn Env, layout: &Layout) -> Result<Re
     warnings.extend(project.unknown_values.iter().map(|u| {
         Warning::new(
             UNKNOWN_CONFIG_VALUE,
-            unknown_value_message(CONFIG_FILE, u, project.compagnon_version.as_deref()),
+            unknown_value_message(
+                CONFIG_FILE,
+                u,
+                ApplyPause::default().as_str(),
+                project.compagnon_version.as_deref(),
+            ),
         )
     }));
 
@@ -892,8 +769,6 @@ pub fn resolve(fs: &dyn FileSystem, env: &dyn Env, layout: &Layout) -> Result<Re
         triggers_line: project.triggers_line,
         review_mode: project.review_mode,
         apply_pause: project.apply_pause,
-        split_above: project.split_above,
-        split_above_set: project.split_above_set,
         unknown_values: project.unknown_values.clone(),
         unknown_keys: project.unknown_keys.clone(),
         warnings,
@@ -1057,6 +932,23 @@ mod tests {
         );
     }
 
+    /// The size limits belong to the schema (`fits:`), not to the
+    /// configuration: a `propose` key is one this compagnon does not know.
+    #[test]
+    fn a_propose_key_is_an_unknown_config_key() {
+        let config = load_str("schema: spec-driven\npropose:\n  split_above:\n    groups: 4\n")
+            .unwrap()
+            .unwrap();
+        assert_eq!(
+            config.unknown_keys,
+            [UnknownKey {
+                key: "propose".into(),
+                line: 2
+            }]
+        );
+        assert!(config.unknown_values.is_empty());
+    }
+
     #[test]
     fn unknown_mcp_keys_are_collected_with_a_dotted_name() {
         let config = load_str(
@@ -1089,13 +981,12 @@ mod tests {
              roles:\n  newcomer: never\n\
              triggers:\n  - domain: security\n    paths: [src/auth/**]\n\
              review:\n  mode: isolated\n\
-             apply:\n  pause: none\n\
-             propose:\n  split_above:\n    scenarios: 50\n    groups: 9\n    files: 30\n",
+             apply:\n  pause: none\n",
         )
         .unwrap()
         .unwrap();
         assert!(config.unknown_keys.is_empty(), "{:?}", config.unknown_keys);
-        assert_eq!(PROJECT_KEYS.len(), 14, "a new key belongs in this test too");
+        assert_eq!(PROJECT_KEYS.len(), 13, "a new key belongs in this test too");
     }
 
     #[test]
@@ -1410,7 +1301,6 @@ mod tests {
                 key: "apply.pause".into(),
                 value: "task".into(),
                 accepted: "group or none".into(),
-                default: "group".into(),
                 line: 4,
             }]
         );
@@ -1477,142 +1367,6 @@ mod tests {
         assert!(config.unknown_values.is_empty());
         assert!(config.warnings.is_empty(), "{:?}", config.warnings);
         assert_eq!(config.context.len(), 1);
-    }
-
-    #[test]
-    fn size_limits_default_to_60_10_40() {
-        let config = load_str("schema: spec-driven\n").unwrap().unwrap();
-        assert_eq!(
-            config.split_above,
-            Limits {
-                scenarios: 60,
-                groups: 10,
-                files: 40
-            }
-        );
-        assert!(!config.split_above_set);
-        let empty = load_str("propose:\n  split_above:\n").unwrap().unwrap();
-        assert_eq!(empty.split_above, Limits::default());
-        assert!(!empty.split_above_set && empty.unknown_values.is_empty());
-    }
-
-    #[test]
-    fn a_project_limit_is_read_and_others_keep_their_default() {
-        let config = load_str("propose:\n  split_above:\n    scenarios: 30\n")
-            .unwrap()
-            .unwrap();
-        assert_eq!(
-            config.split_above,
-            Limits {
-                scenarios: 30,
-                ..Limits::default()
-            }
-        );
-        assert!(config.split_above_set);
-        assert!(config.unknown_values.is_empty() && config.unknown_keys.is_empty());
-    }
-
-    #[test]
-    fn a_limit_that_is_not_a_whole_number_warns_and_falls_back() {
-        let fs = MemoryFileSystem::new().with_file(
-            "/p/_compagnon/config.yaml",
-            "schema: spec-driven\npropose:\n  split_above:\n    groups: many\n",
-        );
-        let config = resolve(&fs, &env_with_home(), &Layout::new("/p")).unwrap();
-        assert_eq!(config.split_above, Limits::default());
-        assert!(!config.split_above_set);
-        assert_eq!(
-            config.unknown_values,
-            [UnknownValue {
-                key: "propose.split_above.groups".into(),
-                value: "many".into(),
-                accepted: "a whole number of at least 1".into(),
-                default: "10".into(),
-                line: 4,
-            }]
-        );
-        assert_eq!(config.warnings.len(), 1, "{:?}", config.warnings);
-        let message = &config.warnings[0].message;
-        assert_eq!(config.warnings[0].code, UNKNOWN_CONFIG_VALUE);
-        for part in [
-            "`propose.split_above.groups: many`",
-            "`10`",
-            "compagnon self-update",
-        ] {
-            assert!(message.contains(part), "{part}: {message}");
-        }
-    }
-
-    #[test]
-    fn a_zero_limit_warns_and_falls_back() {
-        let config = load_str("propose:\n  split_above:\n    files: 0\n    groups: 4.5\n")
-            .unwrap()
-            .unwrap();
-        assert_eq!(config.split_above, Limits::default());
-        let keys: Vec<&str> = config
-            .unknown_values
-            .iter()
-            .map(|u| u.key.as_str())
-            .collect();
-        assert_eq!(
-            keys,
-            ["propose.split_above.files", "propose.split_above.groups"]
-        );
-    }
-
-    #[test]
-    fn a_non_mapping_propose_warns_and_falls_back() {
-        let config = load_str("schema: spec-driven\npropose: 5\n")
-            .unwrap()
-            .unwrap();
-        assert_eq!(config.split_above, Limits::default());
-        assert_eq!(config.unknown_values.len(), 1);
-        assert_eq!(config.unknown_values[0].key, "propose");
-        assert_eq!(config.unknown_values[0].line, 2);
-        let nested = load_str("propose:\n  split_above: [60]\n")
-            .unwrap()
-            .unwrap();
-        assert_eq!(nested.unknown_values[0].key, "propose.split_above");
-        assert_eq!(nested.unknown_values[0].line, 2);
-    }
-
-    #[test]
-    fn an_unknown_propose_key_warns() {
-        let config =
-            load_str("propose:\n  split_above:\n    scenarios: 40\n    lines: 900\n  budget: 2\n")
-                .unwrap()
-                .unwrap();
-        assert_eq!(config.split_above.scenarios, 40);
-        assert_eq!(
-            config.unknown_keys,
-            [
-                UnknownKey {
-                    key: "propose.split_above.lines".into(),
-                    line: 4
-                },
-                UnknownKey {
-                    key: "propose.budget".into(),
-                    line: 5
-                },
-            ]
-        );
-    }
-
-    #[test]
-    fn an_inherited_source_propose_is_not_read() {
-        let fs = MemoryFileSystem::new()
-            .with_file(
-                "/p/_compagnon/config.yaml",
-                "inherits:\n  - path: /shared\n",
-            )
-            .with_file(
-                "/shared/_compagnon/config.yaml",
-                "context: shared\npropose:\n  split_above:\n    scenarios: 10\n",
-            );
-        let config = resolve(&fs, &env_with_home(), &Layout::new("/p")).unwrap();
-        assert_eq!(config.split_above, Limits::default());
-        assert!(!config.split_above_set);
-        assert!(config.warnings.is_empty(), "{:?}", config.warnings);
     }
 
     #[test]

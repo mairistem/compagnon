@@ -725,8 +725,7 @@ pub fn status(ctx: &Ctx, requested: Option<&str>) -> Result<StatusOutcome> {
         size: match requested {
             Some(_) => Some(crate::contract::SizeV1::new(
                 &compagnon_engine::size::measure(ctx.fs, &layout.change_dir(&change))?,
-                &config.split_above,
-                config.split_above_set,
+                ctxt.schema.graph.schema().fits.as_ref(),
             )),
             None => None,
         },
@@ -6133,15 +6132,35 @@ The rationale for the choice.
             .unwrap();
     }
 
+    /// A project schema `spec-driven`: the built-in one, with `fits` as
+    /// given (`None` removes the key).
+    fn with_spec_driven_fits(h: Harness, fits: Option<&str>) -> Harness {
+        let builtin = include_str!("../../../assets/schemas/spec-driven/schema.yaml");
+        let start = builtin
+            .find("fits:")
+            .expect("the built-in schema has `fits:`");
+        let end = start
+            + builtin[start..]
+                .find("\n\n")
+                .expect("a blank line after `fits:`");
+        let schema = format!(
+            "{}{}{}",
+            &builtin[..start],
+            fits.unwrap_or("# no fits"),
+            &builtin[end..]
+        );
+        h.with("/p/_compagnon/schemas/spec-driven/schema.yaml", &schema)
+    }
+
     #[test]
-    fn status_json_carries_the_default_size_limits_and_the_measure() {
+    fn status_json_carries_the_schema_limits_and_the_measure() {
         let h = Harness::new();
         sized_change(&h, 6, 3);
         let json = status_json(&status(&h.ctx(), Some("add-auth")).unwrap());
         assert_eq!(
             json["size"],
             serde_json::json!({
-                "limits": { "scenarios": 60, "groups": 10, "files": 40, "origin": "default" },
+                "limits": { "scenarios": 60, "groups": 10, "files": 40 },
                 "measured": { "scenarios": 12, "groups": 3, "tasks": 3 },
                 "over": [],
             })
@@ -6149,16 +6168,13 @@ The rationale for the choice.
     }
 
     #[test]
-    fn status_json_lists_a_size_over_the_project_limit() {
-        let h = Harness::new().with(
-            "/p/_compagnon/config.yaml",
-            "propose:\n  split_above:\n    scenarios: 30\n",
-        );
+    fn status_json_lists_a_size_over_a_project_schema_limit() {
+        let h = with_spec_driven_fits(Harness::new(), Some("fits:\n  scenarios: 30\n  groups: 4"));
         sized_change(&h, 18, 2);
         let json = status_json(&status(&h.ctx(), Some("add-auth")).unwrap());
         assert_eq!(
             json["size"]["limits"],
-            serde_json::json!({ "scenarios": 30, "groups": 10, "files": 40, "origin": "project" })
+            serde_json::json!({ "scenarios": 30, "groups": 4, "files": null })
         );
         assert_eq!(json["size"]["measured"]["scenarios"], 36);
         assert_eq!(json["size"]["over"], serde_json::json!(["scenarios"]));
@@ -6176,60 +6192,31 @@ The rationale for the choice.
     }
 
     #[test]
-    fn status_json_reports_an_invalid_size_limit() {
-        let h = Harness::new().with(
-            "/p/_compagnon/config.yaml",
-            "propose:\n  split_above:\n    groups: many\n",
-        );
-        project_with_change(&h);
+    fn status_json_has_null_limits_for_a_schema_without_fits() {
+        let h = with_spec_driven_fits(Harness::new(), None);
+        sized_change(&h, 100, 12);
         let json = status_json(&status(&h.ctx(), Some("add-auth")).unwrap());
-        assert_eq!(json["size"]["limits"]["groups"], 10);
-        assert_eq!(json["size"]["limits"]["origin"], "default");
-        let warning = json["status"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .find(|s| s["code"] == "unknown_config_value")
-            .expect("an unknown_config_value warning");
-        let message = warning["message"].as_str().unwrap();
-        assert!(message.contains("propose.split_above.groups"), "{message}");
-        assert!(message.contains("many"), "{message}");
+        assert!(json["size"]["limits"].is_null(), "{}", json["size"]);
+        assert_eq!(json["size"]["measured"]["scenarios"], 200);
+        assert_eq!(json["size"]["over"], serde_json::json!([]));
     }
 
     #[test]
-    fn status_json_reports_a_non_mapping_propose() {
-        let h = Harness::new().with("/p/_compagnon/config.yaml", "propose: 5\n");
+    fn status_json_warns_on_an_unknown_fits_key() {
+        let h = with_spec_driven_fits(Harness::new(), Some("fits:\n  scenarios: 40\n  lines: 900"));
         project_with_change(&h);
         let json = status_json(&status(&h.ctx(), Some("add-auth")).unwrap());
-        assert_eq!(json["size"]["limits"]["scenarios"], 60);
-        assert_eq!(json["size"]["limits"]["origin"], "default");
+        assert_eq!(json["size"]["limits"]["scenarios"], 40);
         assert!(
             json["status"]
                 .as_array()
                 .unwrap()
                 .iter()
-                .any(|s| s["code"] == "unknown_config_value"
-                    && s["message"].as_str().unwrap().contains("`propose: 5`")),
+                .any(|s| s["code"] == "schema_unknown_key"
+                    && s["message"].as_str().unwrap().contains("fits.lines")),
             "{}",
             json["status"]
         );
-    }
-
-    #[test]
-    fn status_json_ignores_an_inherited_size_limit() {
-        let h = Harness::new()
-            .with(
-                "/p/_compagnon/config.yaml",
-                "inherits:\n  - path: /shared\n",
-            )
-            .with(
-                "/shared/_compagnon/config.yaml",
-                "context: shared\npropose:\n  split_above:\n    scenarios: 10\n",
-            );
-        project_with_change(&h);
-        let json = status_json(&status(&h.ctx(), Some("add-auth")).unwrap());
-        assert_eq!(json["size"]["limits"]["scenarios"], 60);
-        assert_eq!(json["size"]["limits"]["origin"], "default");
     }
 
     #[test]

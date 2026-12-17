@@ -105,8 +105,9 @@ pub struct StatusV1 {
     /// The pause `/compagnon-apply` follows between groups of tasks.
     /// Additive: skills generated before it ignore it.
     pub apply: ApplyV1,
-    /// The measured size of the change and the limits above which
-    /// `/compagnon-propose` offers a split; present with `--change` only.
+    /// The measured size of the change and the limits its schema declares
+    /// under `fits:`, above which `/compagnon-propose` offers a split;
+    /// present with `--change` only.
     /// Additive: skills generated before it ignore it.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub size: Option<SizeV1>,
@@ -117,7 +118,8 @@ pub struct StatusV1 {
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SizeV1 {
-    pub limits: SizeLimitsV1,
+    /// `null` when the change's schema has no `fits:`: no size is checked.
+    pub limits: Option<SizeLimitsV1>,
     pub measured: SizeMeasuredV1,
     pub over: Vec<&'static str>,
 }
@@ -125,11 +127,10 @@ pub struct SizeV1 {
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SizeLimitsV1 {
-    pub scenarios: u32,
-    pub groups: u32,
-    pub files: u32,
-    /// `project` when the project sets at least one valid limit.
-    pub origin: &'static str,
+    /// Each `null` when the schema sets no limit on that size.
+    pub scenarios: Option<u32>,
+    pub groups: Option<u32>,
+    pub files: Option<u32>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -143,22 +144,22 @@ pub struct SizeMeasuredV1 {
 impl SizeV1 {
     pub fn new(
         measure: &compagnon_core::size::Measure,
-        limits: &compagnon_core::size::Limits,
-        set_by_project: bool,
+        limits: Option<&compagnon_core::size::Limits>,
     ) -> Self {
         Self {
-            limits: SizeLimitsV1 {
+            limits: limits.map(|limits| SizeLimitsV1 {
                 scenarios: limits.scenarios,
                 groups: limits.groups,
                 files: limits.files,
-                origin: if set_by_project { "project" } else { "default" },
-            },
+            }),
             measured: SizeMeasuredV1 {
                 scenarios: measure.scenarios,
                 groups: measure.groups,
                 tasks: measure.tasks,
             },
-            over: compagnon_core::size::over(measure, limits),
+            over: limits.map_or_else(Vec::new, |limits| {
+                compagnon_core::size::over(measure, limits)
+            }),
         }
     }
 }

@@ -1,15 +1,9 @@
 //! The size of a change, so that `/compagnon-propose` can offer to split a
 //! change that has grown too large: the scenarios of its delta specs and
-//! the groups and tasks of its `tasks.md`, measured against the limits the
-//! project sets under `propose.split_above`. Pure: the caller reads the
-//! files.
+//! the groups and tasks of its `tasks.md`, measured against the limits its
+//! schema declares under `fits:`. Pure: the caller reads the files.
 
 use crate::parser::{DeltaSection, fence, parse_delta};
-
-/// The default limits, chosen against Compagnon's own archived changes.
-pub const DEFAULT_SCENARIOS: u32 = 60;
-pub const DEFAULT_GROUPS: u32 = 10;
-pub const DEFAULT_FILES: u32 = 40;
 
 /// What a change holds once its specs and tasks are written.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -19,23 +13,14 @@ pub struct Measure {
     pub tasks: u32,
 }
 
-/// The limits above which a split is offered. `files` has no measure: the
+/// The limits a schema declares under `fits:`, above which a split is
+/// offered; `None` sets no limit on that size. `files` has no measure: the
 /// files are only known once the change is implemented.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct Limits {
-    pub scenarios: u32,
-    pub groups: u32,
-    pub files: u32,
-}
-
-impl Default for Limits {
-    fn default() -> Self {
-        Self {
-            scenarios: DEFAULT_SCENARIOS,
-            groups: DEFAULT_GROUPS,
-            files: DEFAULT_FILES,
-        }
-    }
+    pub scenarios: Option<u32>,
+    pub groups: Option<u32>,
+    pub files: Option<u32>,
 }
 
 /// The scenarios of a change's delta specs, given their sources. A
@@ -97,13 +82,14 @@ fn is_group_heading(line: &str) -> bool {
 }
 
 /// The measured sizes above their limit, in the order `scenarios`,
-/// `groups`.
+/// `groups`; a size without a limit is never over.
 pub fn over(measure: &Measure, limits: &Limits) -> Vec<&'static str> {
+    let exceeds = |value: u32, limit: Option<u32>| limit.is_some_and(|limit| value > limit);
     let mut over = Vec::new();
-    if measure.scenarios > limits.scenarios {
+    if exceeds(measure.scenarios, limits.scenarios) {
         over.push("scenarios");
     }
-    if measure.groups > limits.groups {
+    if exceeds(measure.groups, limits.groups) {
         over.push("groups");
     }
     over
@@ -148,7 +134,11 @@ mod tests {
 
     #[test]
     fn over_lists_the_sizes_above_their_limit_in_order() {
-        let limits = Limits::default();
+        let limits = Limits {
+            scenarios: Some(60),
+            groups: Some(10),
+            files: Some(40),
+        };
         let measure = |scenarios, groups| Measure {
             scenarios,
             groups,
@@ -157,5 +147,20 @@ mod tests {
         assert!(over(&measure(60, 10), &limits).is_empty());
         assert_eq!(over(&measure(61, 11), &limits), ["scenarios", "groups"]);
         assert_eq!(over(&measure(12, 16), &limits), ["groups"]);
+    }
+
+    #[test]
+    fn a_missing_limit_is_never_exceeded() {
+        let measure = Measure {
+            scenarios: 500,
+            groups: 50,
+            tasks: 200,
+        };
+        assert!(over(&measure, &Limits::default()).is_empty());
+        let groups_only = Limits {
+            groups: Some(4),
+            ..Limits::default()
+        };
+        assert_eq!(over(&measure, &groups_only), ["groups"]);
     }
 }
