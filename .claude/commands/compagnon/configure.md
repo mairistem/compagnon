@@ -1,12 +1,11 @@
 ---
-name: compagnon-configure
 description: "Enrich a project's `.compagnon/config.yaml` by analyzing its code: read README, CONTRIBUTING, docs and a sample of sources, then propose a detailed `context:` and per-artifact `rules:`. Shows a diff, writes only on confirmation. Never touches the workflows, the MCPs or the schema. Use for requests like \"configure Compagnon for this project\", \"suggest rules for the plans\", « configure Compagnon pour ce projet », « propose des règles pour les plans »."
 allowed-tools: "Bash(compagnon:*), Read, Write, Edit, Glob, Grep"
 license: MIT
 metadata:
   generator: compagnon
   version: "0.8.0"
-  checksum: "6051748b884ced0438193c53204efed8ae082a934f559a6c7bbc05d2c7a1d26c"
+  checksum: "8585165834367d1f2f2a5b0ebe284d6517e33e2170cdd8b14582eaf19ef4bac0"
 ---
 
 Enrich `.compagnon/config.yaml` by analyzing the project — propose a detailed
@@ -34,7 +33,7 @@ Whenever you tell the user what to do next — the step after this one, the
 way out of a refusal, the fix for a problem you report — give first the
 words to say to you, in plain language and in the language the user writes
 in, then the command in parentheses as a shortcut: say “archive it”
-(shortcut: `/compagnon-archive`). The quoted requests below are written in
+(shortcut: `/compagnon:archive`). The quoted requests below are written in
 English: say them in the user's language. In French, use French words:
 « modification » (not change), « compétence » (not skill), « spécification »
 (not spec), « déroulé » (not workflow) — say « réalise la modification »,
@@ -63,7 +62,7 @@ compagnon status --json
 If the command fails with `no_compagnon_root`, say:
 
 > This project has no `.compagnon/`. Run `compagnon init` first, then say
-> “configure Compagnon for this project” (shortcut: `/compagnon-configure`).
+> “configure Compagnon for this project” (shortcut: `/compagnon:configure`).
 
 Then stop.
 
@@ -190,7 +189,7 @@ If `yes`:
   `rules:` sections. **Preserve** `schema`, `language`, `workflows`,
   `mcp`, `inherits`, `compagnon_version`, and **every comment**.
 - Add a comment above `context:`:
-  `# written by /compagnon-configure`. If there was already one
+  `# written by /compagnon:configure`. If there was already one
   (e.g. "detected from Cargo.toml"), replace it with the new one.
 - Confirm: "✓ `.compagnon/config.yaml` enriched."
 
@@ -199,7 +198,7 @@ If `no`:
 - Write nothing.
 - Begin the reply with "No changes made." word for word.
 - Then, alone on the last line, the way to retry: say “configure
-  Compagnon” (shortcut: `/compagnon-configure`).
+  Compagnon” (shortcut: `/compagnon:configure`).
 
 ## Output
 

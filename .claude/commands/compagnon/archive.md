@@ -1,18 +1,17 @@
 ---
-name: compagnon-archive
 description: "Close a compagnon change: merge its deltas into the main specs and move the folder to the dated archive. Refuses to act if validation reports errors, and then points to `compagnon validate` for the details. Use for requests like \"the change is done, archive it\", \"close the change\", « archive la modification », « la modification est terminée, archive-la »."
 allowed-tools: "Bash(compagnon:*), Read"
 license: MIT
 metadata:
   generator: compagnon
   version: "0.8.0"
-  checksum: "6b0a34481b4e3df1fbbf0e85a005c8ec46199fe623503a9d0a2c6a03315cbb53"
+  checksum: "2a6b14ef27ab54f73d3f1b0bbc64f1d9f2466b289bdcde5e2ba0c3650efc31ad"
 ---
 
 Close a compagnon change: merge its deltas into the main specs and move the
 folder to `.compagnon/changes/archive/<date>-<name>/`.
 
-**When to use it.** After a successful `compagnon-apply`, when every task in
+**When to use it.** After a successful run of the apply workflow, when every task in
 `tasks.md` is checked and the change is ready to be filed away.
 
 **Strict refusal on validation errors.** The CLI runs an internal
@@ -27,7 +26,7 @@ Whenever you tell the user what to do next — the step after this one, the
 way out of a refusal, the fix for a problem you report — give first the
 words to say to you, in plain language and in the language the user writes
 in, then the command in parentheses as a shortcut: say “archive it”
-(shortcut: `/compagnon-archive`). The quoted requests below are written in
+(shortcut: `/compagnon:archive`). The quoted requests below are written in
 English: say them in the user's language. In French, use French words:
 « modification » (not change), « compétence » (not skill), « spécification »
 (not spec), « déroulé » (not workflow) — say « réalise la modification »,
@@ -85,7 +84,7 @@ Never ask again during this action, and never in the middle of it.
 
 If `isPlanningComplete` is `false`, stop: planning is not ready. Name what
 is missing and suggest finishing the plan, say “finish the plan of <name>”
-(shortcut: `/compagnon-propose`); do not run `archive`.
+(shortcut: `/compagnon:propose`); do not run `archive`.
 
 ### 2. Run the archive in JSON mode
 

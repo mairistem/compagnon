@@ -422,7 +422,7 @@ pub fn evaluate(facts: &DoctorFacts) -> Vec<Check> {
         ok(
             "skills",
             Configuration,
-            format!("{} skill(s) installed and current", facts.skills.len()),
+            format!("{} command(s) installed and current", facts.skills.len()),
         )
     });
 

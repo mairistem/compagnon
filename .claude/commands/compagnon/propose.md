@@ -1,12 +1,11 @@
 ---
-name: compagnon-propose
 description: "Create a compagnon change and write all its planning artifacts in one pass — proposal, specs, design, tasks. Use when the user describes what they want to build or fix and a plan ready for implementation is needed. Modifies no code. Detects a ticket identifier (pattern [A-Z]{2,}-\\d+) mentioned in the prompt and enriches the proposal through the Jira MCP configured for the project, if available. Use for requests like \"plan a dark mode\", \"write a proposal for PDF export\", « prépare un plan pour un mode sombre », « rédige une proposition »."
 allowed-tools: "Bash(compagnon:*), Read, Write, Edit, Glob, Grep, mcp__claude_ai_Atlassian_Rovo__getJiraIssue, Agent"
 license: MIT
 metadata:
   generator: compagnon
   version: "0.8.0"
-  checksum: "9c0eec9f07f60ed58cd4bd0cf5f115c90dc45a80f668ce355fd74e9704f47293"
+  checksum: "41e82d38a68764a472e2dd46361afe39061e49f662866f07c11b372f35ebe88b"
 ---
 
 Create a change and write its planning artifacts, in one pass.
@@ -25,7 +24,7 @@ Whenever you tell the user what to do next — the step after this one, the
 way out of a refusal, the fix for a problem you report — give first the
 words to say to you, in plain language and in the language the user writes
 in, then the command in parentheses as a shortcut: say “archive it”
-(shortcut: `/compagnon-archive`). The quoted requests below are written in
+(shortcut: `/compagnon:archive`). The quoted requests below are written in
 English: say them in the user's language. In French, use French words:
 « modification » (not change), « compétence » (not skill), « spécification »
 (not spec), « déroulé » (not workflow) — say « réalise la modification »,
@@ -548,7 +547,7 @@ Summarize:
 - **To decide** — from step 7: what only the user can decide, or
   "Nothing to decide";
 - "Review them. When you are ready, say “the plan is good, build it”
-  (shortcut: `/compagnon-apply`)." — alone, on the last line.
+  (shortcut: `/compagnon:apply`)." — alone, on the last line.
 
 ## Guardrails
 

@@ -1,12 +1,11 @@
 ---
-name: compagnon-update
 description: "Revise an already written planning artifact of an active compagnon change — proposal, specs, design or tasks — while keeping it consistent with the other artifacts. Modifies no project code, creates no missing artifact, touches no archived change. Use for requests like \"in the plan, keep the user's choice\", \"update the design: we store it in a cookie\", « dans le plan, garde le choix de l'utilisateur », « mets à jour la conception »."
 allowed-tools: "Bash(compagnon:*), Read, Write, Edit, Glob, Grep"
 license: MIT
 metadata:
   generator: compagnon
   version: "0.8.0"
-  checksum: "baf23474585ece7dae82d2d6890eecd4fdc570c6722e8ead3e4b47cba5c7b5ac"
+  checksum: "a155b475b34b6716af8479d5f3aa738de243832a8c33222b7fa3dcb636c94c0e"
 ---
 
 Revise an already written planning artifact of an active compagnon change —
@@ -27,7 +26,7 @@ Whenever you tell the user what to do next — the step after this one, the
 way out of a refusal, the fix for a problem you report — give first the
 words to say to you, in plain language and in the language the user writes
 in, then the command in parentheses as a shortcut: say “archive it”
-(shortcut: `/compagnon-archive`). The quoted requests below are written in
+(shortcut: `/compagnon:archive`). The quoted requests below are written in
 English: say them in the user's language. In French, use French words:
 « modification » (not change), « compétence » (not skill), « spécification »
 (not spec), « déroulé » (not workflow) — say « réalise la modification »,
@@ -96,7 +95,7 @@ Find the requested artifact in `artifacts[]`:
 - status `done` → OK, it can be revised.
 - status `ready` or `blocked` → the artifact does not exist yet.
   **Refuse** and explicitly suggest creating it with the plan, say
-  “finish the plan of <name>” (shortcut: `/compagnon-propose`).
+  “finish the plan of <name>” (shortcut: `/compagnon:propose`).
 - status `skipped` → **refuse** and explain that this artifact is
   disabled by `skip_specs` in `change.yaml`.
 
@@ -155,7 +154,7 @@ After writing, compare the state of the change with what changed:
     requirement at stake.
 
 **Report**, **suggest** the next action (often: say “update the specs: …”
-(shortcut: `/compagnon-update specs …`), or say “delete the orphaned spec”
+(shortcut: `/compagnon:update specs …`), or say “delete the orphaned spec”
 for `.compagnon/changes/<name>/specs/<capability>/spec.md`),
 but **do not act** without explicit confirmation.
 
@@ -177,9 +176,9 @@ One or two sentences:
 - the file or files touched;
 - the `compagnon validate` verdict;
 - the recommended next action — often say “implement the change”
-  (shortcut: `/compagnon-apply`) if the revision affects the
+  (shortcut: `/compagnon:apply`) if the revision affects the
   implementation, or say “archive the change”
-  (shortcut: `/compagnon-archive`) if the acknowledged gap is closed.
+  (shortcut: `/compagnon:archive`) if the acknowledged gap is closed.
 
 ## The author's corrections
 
@@ -217,7 +216,7 @@ status (accepted by the user, declined, deferred to a separate revision).
   the apply step's job after the revision.
 - **No creation** — if the requested artifact does not exist, refuse and
   suggest finishing the plan: say “finish the plan of <name>”
-  (shortcut: `/compagnon-propose`). Never create a `proposal.md`, `design.md` or
+  (shortcut: `/compagnon:propose`). Never create a `proposal.md`, `design.md` or
   `tasks.md` from scratch in this skill.
 - **Nothing archived** — a change living under `changes/archive/` is
   history. Refuse and remind the user that correcting it requires

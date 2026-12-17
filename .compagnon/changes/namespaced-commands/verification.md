@@ -19,7 +19,7 @@ trusted.
 ## What these runs cover, and what they do not
 
 - **`claude -p`**: covered directly.
-- **Cloud session**: approximated — the runs were in a cloud session's
+- **Cloud session**: approximated at first — the runs were in a cloud session's
   container and a folder never trusted, which is the condition that
   rules out a plugin folder; the claude.ai interface itself was not
   driven. Cloud sessions load a repository's `.claude/commands/` as part
@@ -28,8 +28,11 @@ trusted.
 - **Interactive terminal**: the `/` menu was not opened by hand; the
   `slash_commands` list of the `init` event is the registry it shows.
 
-Once task 6.1 has written this repository's own commands, the owner can
-confirm both by typing `/compagnon:` in a terminal session and in a cloud
-session.
+**Cloud session, confirmed directly** (task 6.1): when `compagnon update`
+wrote this repository's `.claude/commands/compagnon/*.md`, the cloud
+session running the change listed `compagnon:apply`, `compagnon:propose`,
+`compagnon:explore` and the five others among its available commands,
+each with its description, in the middle of the session. The owner can
+still confirm the interactive terminal by typing `/compagnon:`.
 
 No check failed: the change goes on.

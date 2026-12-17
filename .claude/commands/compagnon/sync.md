@@ -1,12 +1,11 @@
 ---
-name: compagnon-sync
 description: "Merge the deltas of an already planned compagnon change into the main specs, without moving the change. Use when a new capability must appear in the specs before another change consumes it, or to review the merge before archiving. Does not archive. Use for requests like \"merge the specs of this change without archiving\", \"sync the specs now\", « reporte les spécifications sans archiver », « synchronise les spécifications »."
 allowed-tools: "Bash(compagnon:*), Read"
 license: MIT
 metadata:
   generator: compagnon
   version: "0.8.0"
-  checksum: "98fb84c87d7ebbafb2fbbc8f4e2560e1352d996d8b98bf159f2d86edbf1d2c06"
+  checksum: "b339d4fec6ae842b0daee4c243744794baf6ffa39bbf0f7d1b6b1f9892f3ec60"
 ---
 
 Merge a Compagnon change's deltas into the main specs, **without moving the
@@ -14,7 +13,7 @@ change**. The change stays active where it is.
 
 **When to use it.** When a new capability must appear in the specs before
 another change builds on it, or when you want to review the merge before
-archiving. In the normal case, `compagnon-archive` already runs the sync as a
+archiving. In the normal case, the archive workflow already runs the sync as a
 pre-flight step — there is no need to `sync` then `archive` separately.
 
 ---
@@ -25,7 +24,7 @@ Whenever you tell the user what to do next — the step after this one, the
 way out of a refusal, the fix for a problem you report — give first the
 words to say to you, in plain language and in the language the user writes
 in, then the command in parentheses as a shortcut: say “archive it”
-(shortcut: `/compagnon-archive`). The quoted requests below are written in
+(shortcut: `/compagnon:archive`). The quoted requests below are written in
 English: say them in the user's language. In French, use French words:
 « modification » (not change), « compétence » (not skill), « spécification »
 (not spec), « déroulé » (not workflow) — say « réalise la modification »,
@@ -83,7 +82,7 @@ Never ask again during this action, and never in the middle of it.
 
 If `isPlanningComplete` is `false`, stop: planning is not ready. Name the
 missing artifacts and suggest finishing the plan, say “finish the plan of
-<name>” (shortcut: `/compagnon-propose`). Do not run `sync`.
+<name>” (shortcut: `/compagnon:propose`). Do not run `sync`.
 
 ### 2. Run the merge in JSON mode
 
@@ -130,7 +129,7 @@ Updated:
 If `created` or `updated` is non-empty, add **a single line**, without
 pressing the point:
 
-> The change is ready to be archived if you want to close the cycle: say “archive it” (shortcut: `/compagnon-archive`).
+> The change is ready to be archived if you want to close the cycle: say “archive it” (shortcut: `/compagnon:archive`).
 
 If both lists are empty (`unchanged` only), suggest nothing — a no-op
 sync does not call for an archive.
@@ -144,7 +143,7 @@ archive, or something else).
 ## Guardrails
 
 - **Never move the change** — the power of `compagnon sync` ends at the
-  merge. Moving is the job of `compagnon-archive`.
+  merge. Moving is the job of the archive workflow.
 - **Do not archive** — if the user wanted to archive, they would have
   asked for it.
 - **Do not parse any JSON other than `sync`'s** — the skill knows the
