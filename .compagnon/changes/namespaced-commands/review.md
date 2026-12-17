@@ -222,6 +222,12 @@ history:
   - status: fixed
     by: developer
     ref: "c13dc07: crates/compagnon-engine/src/update.rs `refresh_project` runs `update --json` and passes on its `former_skills_kept` warnings (`refresh_warnings`, tests `self_update_passes_on_the_former_skills_the_refresh_kept` and `a_refresh_whose_output_is_not_json_passes_nothing_on`); team-rollout step 1, both editions, says self-update in a project already runs the update"
+  - status: open
+    by: migration
+    note: "Self-update now passes on the refresh's warnings, but `refresh_project` runs `update --json` and still reads the failure reason from stderr; in JSON mode the error goes to stdout, so `update_project_refresh_failed` gives no reason. Read the stdout document's error, fall back to stderr."
+  - status: fixed
+    by: developer
+    ref: "16b5dac: `refresh_error` reads the first `error` entry of the stdout document, stderr kept as a fallback; test `self_update_names_the_error_a_json_refresh_reports_on_stdout`"
 ```
 
 #### R-migration-4 The JSON and error references leave out the new `retired` field and the `former_skills_kept` code
@@ -241,6 +247,9 @@ history:
   - status: fixed
     by: developer
     ref: "c13dc07: json-output.md shows and explains `retired`, errors.md has a `former_skills_kept` section, both editions"
+  - status: fixed
+    by: migration
+    note: "Both editions show `retired` and explain `former_skills_kept`, with both ways out."
 ```
 
 ### newcomer
@@ -263,6 +272,9 @@ history:
   - status: fixed
     by: developer
     ref: "c13dc07: the test helper is `command_path`, the prompt variables of evals/src/runner.rs are `workflow`; `SkillsPlan` and `plan_skills` say that a skill there is the command file. `SetupOutcome.skills` already documents the commands, and the JSON key stays"
+  - status: fixed
+    by: newcomer
+    note: "Verified on c13dc07."
 ```
 
 #### R-newcomer-2 migrate: the comment and the "edited by hand" label do not match what `former_kept` holds
@@ -285,6 +297,9 @@ history:
   - status: fixed
     by: developer
     ref: "c13dc07: the comment and the label say \"edited by hand or holds another file\", name the folder, and say that unconfigured folders are named by their warning"
+  - status: fixed
+    by: newcomer
+    note: "Verified on c13dc07."
 ```
 
 #### R-newcomer-3 `plan_skills` now does two jobs, with a 4-way branch inlined in the second
@@ -305,6 +320,9 @@ history:
   - status: fixed
     by: developer
     ref: "c13dc07: `ClaudeCode::plan_former_skills`, with a doc on why it walks the whole catalog and one `match` per outcome"
+  - status: fixed
+    by: newcomer
+    note: "Verified on c13dc07."
 ```
 
 #### R-newcomer-4 Stale doc comments in `ClaudeCode` describe the former skill layout
@@ -323,6 +341,9 @@ history:
   - status: fixed
     by: developer
     ref: "c13dc07: \"Renders the complete command file\", \"A command file edited by hand\""
+  - status: fixed
+    by: newcomer
+    note: "Verified on c13dc07."
 ```
 
 #### R-newcomer-5 The new `present_before` block is wedged between the deletions' comment and the deletion loop
@@ -349,6 +370,9 @@ history:
   - status: fixed
     by: developer
     ref: "c13dc07: the `present_before` block comes first, then a blank line, then the deletions' comment on its loop"
+  - status: fixed
+    by: newcomer
+    note: "Verified on c13dc07."
 ```
 
 #### R-newcomer-6 `former_kept_warning` hand-rolls the path slashing that `slashed` already does
@@ -373,5 +397,8 @@ history:
   - status: fixed
     by: developer
     ref: "c13dc07: `former_kept_warning` uses `slashed`"
+  - status: fixed
+    by: newcomer
+    note: "Verified on c13dc07."
 ```
 
