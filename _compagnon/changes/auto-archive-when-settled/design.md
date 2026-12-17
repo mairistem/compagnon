@@ -112,28 +112,7 @@ cost of one turn.
 
 ### Decision: The human checkpoint is the plan's approval and the pull request's review
 
-The guardrail "Do not archive yourself. The user must review first" put
-a person between the implementation and the archive. That person
-already approved the plan, which the implementation follows task by
-task, and reviews the code in the pull request, where the archive —
-specs merged, folder moved — is part of the diff; the review record
-decides what only a person can decide, and anything left to decide holds
-the archive. The request to archive added a turn, not a check. This is a
-principle of how Compagnon works, recorded as a decision promoted from
-this block.
-
-The pull request is part of that checkpoint, so the skill archives on
-its own only off the repository's default branch, which it already
-reads to recommend a branch before committing. On the default branch,
-no person would see the archive before it is part of the main specs: the
-summary ends with the request to archive, as before.
-
-**Alternatives considered**:
-
-- Keeping the request, and only shortening it. The turn stays, for every
-  change.
-- Archiving on the default branch too. A project working alone on its
-  default branch would merge specs no person has seen.
+> Promoted to ADR **0015** — see `_compagnon/decisions/0015-the-human-checkpoint-is-the-plans-approval-and-the-pull-requests-review.md`.
 
 ### Decision: Strict validation decides, and its warnings are routed
 

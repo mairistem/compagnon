@@ -23,7 +23,7 @@
 
 ## 4. The decision
 
-- [ ] 4.1 Promote the design's "Decision: The human checkpoint is the plan's approval and the pull request's review" to an ADR with `compagnon decision promote`, left `proposed` for a person to accept in the pull request. Verified by `compagnon decision list` showing it `proposed`, and `compagnon validate` reporting no decision finding.
+- [x] 4.1 Promote the design's "Decision: The human checkpoint is the plan's approval and the pull request's review" to an ADR with `compagnon decision promote`, left `proposed` for a person to accept in the pull request. Verified by `compagnon decision list` showing it `proposed`, and `compagnon validate` reporting no decision finding.
 
 ## 5. Documentation
 
