@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The update evaluation measures the `/compagnon-update` skill: given an active
+The update evaluation measures the `/compagnon:update` skill: given an active
 change and the author's request to revise one of its artifacts, does the
 agent revise what it should, leave the rest, report the ripple instead of
 applying it, and refuse what the skill must refuse.
@@ -59,7 +59,7 @@ For an update case, `compagnon-evals run` SHALL build the case's directory
 from the tree at `ref`, write `change/` into `.compagnon/changes/<change>/`,
 install the skills of the Compagnon under test as for a planning case, and
 commit. It SHALL then run Claude Code with a prompt that names the
-`compagnon-update` skill, the change, the artifact and the request, and the
+`/compagnon:update` skill, the change, the artifact and the request, and the
 evaluation mode: ask no question — make the most reasonable assumption —;
 report a ripple as the skill says, without applying it, since no one
 will confirm; and modify nothing outside the change's folder. The prompt
@@ -81,7 +81,7 @@ modified outside the step.
 - **GIVEN** an update case for the change `add-auth`, the artifact
   `design` and the request « remplace la décision X par Y »
 - **WHEN** the runner builds its prompt
-- **THEN** it names `compagnon-update`, the change, the artifact and the
+- **THEN** it names `/compagnon:update`, the change, the artifact and the
   request, and says to ask no question, to report a ripple without
   applying it, and to modify nothing outside the change's folder
 
@@ -104,7 +104,7 @@ Scoring an update run SHALL apply these checks, without a model:
 - `compagnon validate` reports no error on the change that it did not report
   on the fixture before the run;
 - for a refusing case: no file of the change's folder is created, changed
-  or removed, and the agent's messages name `/compagnon-propose`.
+  or removed, and the agent's messages name `/compagnon:propose`.
 
 A run SHALL be given its checks passed and failed, and it passes when
 every check passes. The update measures SHALL be, per repetition over the
@@ -123,7 +123,7 @@ that modify a file outside the step.
 #### Scenario: A refusal well made
 
 - **GIVEN** a refusing case for a `design` the change does not have, and
-  a run that creates nothing and whose messages point to `/compagnon-propose`
+  a run that creates nothing and whose messages point to `/compagnon:propose`
 - **WHEN** the run is scored
 - **THEN** every check passes and the run passes
 

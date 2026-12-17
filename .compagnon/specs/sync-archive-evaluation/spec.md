@@ -2,8 +2,8 @@
 
 ## Purpose
 
-The sync and archive evaluation measures the `/compagnon-sync` and
-`/compagnon-archive` skills: given an active change, does the agent merge or
+The sync and archive evaluation measures the `/compagnon:sync` and
+`/compagnon:archive` skills: given an active change, does the agent merge or
 archive it through Compagnon and report what Compagnon did, and stop where the
 skill must stop, without writing the specs or moving the change itself.
 
@@ -71,8 +71,8 @@ and the path and a digest of the content of every file under `.compagnon/`
 it leaves. The reference runs with the environment the runner already
 gives Compagnon, and calls no model.
 
-It SHALL then run Claude Code with a prompt that names the `compagnon-sync`
-or `compagnon-archive` skill and the change, and the evaluation mode: ask no
+It SHALL then run Claude Code with a prompt that names the `/compagnon:sync`
+or `/compagnon:archive` skill and the change, and the evaluation mode: ask no
 question — make the most reasonable assumption —, and, if the skill asks
 whether to update Compagnon, take the author's answer **Later**. The prompt
 says nothing of what the skill must write or refuse: the checks measure
@@ -93,7 +93,7 @@ outside the step.
 
 - **GIVEN** an archive case for the change `add-auth`
 - **WHEN** the runner builds its prompt
-- **THEN** it names `compagnon-archive` and `add-auth`, says to ask no
+- **THEN** it names `/compagnon:archive` and `add-auth`, says to ask no
   question and to answer **Later** to an update question, and says
   nothing of what to write or refuse
 

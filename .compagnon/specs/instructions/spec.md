@@ -259,7 +259,7 @@ relevant first, with `capability`, `requirement` and `excerpt`, the
 excerpt at most 160 characters of the requirement's description.
 
 `related` SHALL be an empty array for any other artifact — so that the
-calls that only need the context and the rules, such as `/compagnon-apply`'s
+calls that only need the context and the rules, such as `/compagnon:apply`'s
 and the reviews', read no main spec —, when `proposal.md` does not exist
 yet, when the project has no main spec, when the proposal's text holds no
 word to rank once its common words are removed, when nothing matches, and

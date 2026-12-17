@@ -12,7 +12,7 @@ changes that introduce each workflow land — one ADDED per workflow.
 ### Requirement: The `apply` skill guides the implementation of a change
 
 The Compagnon catalog SHALL expose an `apply` workflow — installed under
-`.claude/skills/compagnon-apply/SKILL.md`, invocable as `/compagnon-apply` — whose
+`.claude/commands/compagnon/apply.md`, invocable as `/compagnon:apply` — whose
 role is to process the unchecked tasks of a change's `tasks.md`, in file
 order, checking each box as it goes.
 
@@ -45,7 +45,7 @@ and says so in its summary.
 
 - **GIVEN** a project with a single active change whose `tasks.md` carries
   two unchecked tasks
-- **WHEN** the user types `/compagnon-apply`
+- **WHEN** the user types `/compagnon:apply`
 - **THEN** the skill implicitly resolves the active change
 - **AND** implements the first task, then checks it
 - **AND** implements the second task, then checks it
@@ -54,21 +54,21 @@ and says so in its summary.
 
 - **GIVEN** a `tasks.md` in which the first task is already checked `- [x]`
   and the second is not
-- **WHEN** the user types `/compagnon-apply`
+- **WHEN** the user types `/compagnon:apply`
 - **THEN** the skill skips the already checked task
 - **AND** starts with the first unchecked task
 
 #### Scenario: Ambiguity requires an explicit choice
 
 - **GIVEN** two active changes
-- **WHEN** the user types `/compagnon-apply` without a name
+- **WHEN** the user types `/compagnon:apply` without a name
 - **THEN** the skill asks which one to apply, listing both names
 
 #### Scenario: The developer's model implements the tasks
 
 - **GIVEN** a project with `roles: { developer: { model: sonnet } }` and a
   change with three unchecked tasks
-- **WHEN** the user types `/compagnon-apply`
+- **WHEN** the user types `/compagnon:apply`
 - **THEN** the skill starts one sub-agent on `sonnet` that implements and
   checks the three tasks
 - **AND** the session reviews the change's code and writes the summary
@@ -85,14 +85,14 @@ and says so in its summary.
 
 - **GIVEN** a project whose `developer` has a model, and a platform that
   fails to start the sub-agent twice
-- **WHEN** the user types `/compagnon-apply`
+- **WHEN** the user types `/compagnon:apply`
 - **THEN** the session implements the remaining tasks itself and its
   summary says the developer's model could not be used
 
 #### Scenario: Without a model, nothing changes
 
 - **GIVEN** a project whose `developer` has no model
-- **WHEN** the user types `/compagnon-apply`
+- **WHEN** the user types `/compagnon:apply`
 - **THEN** the skill implements the tasks in the session, without a
   sub-agent
 
@@ -106,9 +106,9 @@ or blocked rather than guess.
 #### Scenario: Refusal to archive from apply
 
 - **GIVEN** a change whose tasks are all checked
-- **WHEN** the user types `/compagnon-apply`
+- **WHEN** the user types `/compagnon:apply`
 - **THEN** the skill reports that the change is ready to be archived
-- **AND** explicitly invites the user to run `/compagnon-archive` or
+- **AND** explicitly invites the user to run `/compagnon:archive` or
   `compagnon archive` as a separate next step
 
 #### Scenario: An ambiguous task interrupts the flow
@@ -156,7 +156,7 @@ content no longer matches its checksum has been edited by hand.
 ### Requirement: The `sync` skill merges a change's delta without moving it
 
 The Compagnon catalog SHALL expose a `sync` workflow — installed under
-`.claude/skills/compagnon-sync/SKILL.md`, invocable as `/compagnon-sync` — whose
+`.claude/commands/compagnon/sync.md`, invocable as `/compagnon:sync` — whose
 role is to bring a change's deltas into the main specs, while leaving the
 change active where it is.
 
@@ -164,7 +164,7 @@ change active where it is.
 
 - **GIVEN** a project with a single active change whose planning is
   complete and which carries an ADDED delta on a new capability
-- **WHEN** the user types `/compagnon-sync`
+- **WHEN** the user types `/compagnon:sync`
 - **THEN** the skill implicitly resolves the active change
 - **AND** runs `compagnon sync <name>`
 - **AND** summarizes for the user the main specs created or updated
@@ -173,14 +173,14 @@ change active where it is.
 
 - **GIVEN** a change already synced, none of whose main specs has changed
   since
-- **WHEN** the user types `/compagnon-sync` a second time
+- **WHEN** the user types `/compagnon:sync` a second time
 - **THEN** the skill reports that there is nothing to do
 - **AND** does not trigger any new write
 
 #### Scenario: Sync never moves
 
 - **GIVEN** a change whose merge succeeds
-- **WHEN** the user types `/compagnon-sync`
+- **WHEN** the user types `/compagnon:sync`
 - **THEN** the `.compagnon/changes/<name>/` directory still exists at its
   original location
 
@@ -188,22 +188,22 @@ change active where it is.
 
 - **GIVEN** a change whose merge modified at least one main spec
   (created or updated)
-- **WHEN** the user types `/compagnon-sync`
-- **THEN** the final output contains a line suggesting `/compagnon-archive`
+- **WHEN** the user types `/compagnon:sync`
+- **THEN** the final output contains a line suggesting `/compagnon:archive`
   to close the cycle, phrased without insistence
 
 #### Scenario: Sync without changes does not suggest anything
 
 - **GIVEN** a change whose merge is a no-op (all main specs are already
   up to date)
-- **WHEN** the user types `/compagnon-sync`
+- **WHEN** the user types `/compagnon:sync`
 - **THEN** the final output reports the absence of changes
 - **AND** does NOT suggest archiving — there is nothing new to propagate
 
 #### Scenario: Sync refused by validation
 
 - **GIVEN** a change that `compagnon validate` reports with an error
-- **WHEN** the user types `/compagnon-sync`
+- **WHEN** the user types `/compagnon:sync`
 - **THEN** the skill replies that the change has errors and points to
   `compagnon validate <name>`
 - **AND** no main spec is modified
@@ -211,7 +211,7 @@ change active where it is.
 ### Requirement: The `archive` skill closes a change with a strict pre-flight
 
 The catalog SHALL expose an `archive` workflow — installed under
-`.claude/skills/compagnon-archive/SKILL.md`, invocable as `/compagnon-archive` —
+`.claude/commands/compagnon/archive.md`, invocable as `/compagnon:archive` —
 whose role is to merge the delta and then move the change to
 `.compagnon/changes/archive/<date>-<name>/`. The skill MUST refuse to act if
 `compagnon archive` reports a failed validation pre-flight.
@@ -220,7 +220,7 @@ whose role is to merge the delta and then move the change to
 
 - **GIVEN** a change whose planning is complete and which passes
   `compagnon validate`
-- **WHEN** the user types `/compagnon-archive`
+- **WHEN** the user types `/compagnon:archive`
 - **THEN** the skill runs `compagnon archive <name>`
 - **AND** summarizes for the user the main specs touched
 - **AND** names the dated archive destination
@@ -229,7 +229,7 @@ whose role is to merge the delta and then move the change to
 
 - **GIVEN** a change in which a delta contains an error reported by
   `compagnon validate` (for example, a duplicate requirement)
-- **WHEN** the user types `/compagnon-archive`
+- **WHEN** the user types `/compagnon:archive`
 - **THEN** the skill does not insist
 - **AND** explicitly invites the user to run `compagnon validate <name>`
   to see the details
@@ -247,7 +247,7 @@ reliable.
 
 - **GIVEN** a change whose merge creates one main spec and updates
   another
-- **WHEN** the user types `/compagnon-sync`
+- **WHEN** the user types `/compagnon:sync`
 - **THEN** the output names the two distinctly — the created file and the
   updated file — each on its own line
 
@@ -255,7 +255,7 @@ reliable.
 
 - **GIVEN** a change for which `compagnon archive --json` refuses with the code
   `validation_failed` in its `status` array
-- **WHEN** the user types `/compagnon-archive`
+- **WHEN** the user types `/compagnon:archive`
 - **THEN** the skill detects the stable code in the JSON
 - **AND** says, in the user's language, that the change has errors and
   offers to show them, then gives `compagnon validate <name>` as the
@@ -281,7 +281,7 @@ which must be able to run project tests.
 ### Requirement: The `update` skill revises a planning artifact
 
 The Compagnon catalog SHALL expose an `update` workflow — installed under
-`.claude/skills/compagnon-update/SKILL.md`, invocable as `/compagnon-update` —
+`.claude/commands/compagnon/update.md`, invocable as `/compagnon:update` —
 whose role is to revise an already written planning artifact (proposal,
 specs, design or tasks) of an active change, based on a free-form
 description given by the user.
@@ -289,7 +289,7 @@ description given by the user.
 #### Scenario: Revising a design after a new constraint
 
 - **GIVEN** an active change whose `design.md` cites a technical decision X
-- **WHEN** the user types `/compagnon-update design "replace X with Y because
+- **WHEN** the user types `/compagnon:update design "replace X with Y because
   of constraint Z"`
 - **THEN** the skill reads `design.md`, applies the requested revision, and
   writes the new version
@@ -298,7 +298,7 @@ description given by the user.
 #### Scenario: Implicit resolution when a single change is active
 
 - **GIVEN** a project with a single active change
-- **WHEN** the user types `/compagnon-update proposal "reduce the
+- **WHEN** the user types `/compagnon:update proposal "reduce the
   scope"`
 - **THEN** the skill implicitly resolves the active change
 - **AND** applies the revision to that change's `proposal.md`
@@ -306,7 +306,7 @@ description given by the user.
 #### Scenario: Ambiguity about which change to revise
 
 - **GIVEN** two active changes
-- **WHEN** the user types `/compagnon-update tasks "…"` without naming a
+- **WHEN** the user types `/compagnon:update tasks "…"` without naming a
   change
 - **THEN** the skill asks the user which one to revise, listing both
   names
@@ -323,19 +323,19 @@ silently out of agreement.
 
 - **GIVEN** a `proposal.md` declaring two new capabilities `a` and
   `b`, and an already written `specs/b/spec.md` file
-- **WHEN** the user types `/compagnon-update proposal "remove capability
+- **WHEN** the user types `/compagnon:update proposal "remove capability
   b — out of scope after all"`
 - **THEN** the skill applies the revision to `proposal.md`
 - **AND** reports to the user that `specs/b/spec.md` becomes orphaned
 - **AND** offers to delete that file or to call
-  `/compagnon-update specs …` to adjust it
+  `/compagnon:update specs …` to adjust it
 - **AND** does not write that second modification without confirmation
 
 #### Scenario: A revision without ripple applies without additional confirmation
 
 - **GIVEN** a revision that touches only `design.md`, with no consequence
   for the other artifacts
-- **WHEN** the user types `/compagnon-update design "…"`
+- **WHEN** the user types `/compagnon:update design "…"`
 - **THEN** the skill applies the revision without asking for additional
   confirmation
 
@@ -346,21 +346,21 @@ The `update` workflow MUST limit itself to files under
 
 - modify project code;
 - create a missing artifact (proposal, specs, design, tasks) — that is
-  what `/compagnon-propose` does;
+  what `/compagnon:propose` does;
 - touch a change already archived under `changes/archive/`.
 
 #### Scenario: Refusal to write a missing artifact
 
 - **GIVEN** a change whose `design.md` does not exist yet
-- **WHEN** the user types `/compagnon-update design "add decision
+- **WHEN** the user types `/compagnon:update design "add decision
   Z"`
 - **THEN** the skill refuses
-- **AND** explicitly points to `/compagnon-propose` to create the artifact
+- **AND** explicitly points to `/compagnon:propose` to create the artifact
 
 #### Scenario: Refusal of an archived change
 
 - **GIVEN** a change that lives under `changes/archive/2026-09-09-<name>/`
-- **WHEN** the user types `/compagnon-update proposal --change
+- **WHEN** the user types `/compagnon:update proposal --change
   <archived-name>`
 - **THEN** the skill refuses
 - **AND** recalls that an archived change is history; correcting it
@@ -369,8 +369,8 @@ The `update` workflow MUST limit itself to files under
 ### Requirement: The `onboard` skill introduces Compagnon and recommends the next action
 
 The Compagnon catalog SHALL expose an `onboard` workflow — installed
-under `.claude/skills/compagnon-onboard/SKILL.md`, invocable as
-`/compagnon-onboard` — whose role is to introduce Compagnon to a user
+under `.claude/commands/compagnon/onboard.md`, invocable as
+`/compagnon:onboard` — whose role is to introduce Compagnon to a user
 discovering it, in three blocks:
 
 1. A short description of Compagnon (two or three sentences).
@@ -382,17 +382,17 @@ discovering it, in three blocks:
 3. The recommended next action, adapted to the state:
    - `.compagnon/` missing → `compagnon init`.
    - Project initialized, no change, **and `.compagnon/config.yaml`
-     thin** (no entry in `rules:`) → `/compagnon-configure` first, with a
+     thin** (no entry in `rules:`) → `/compagnon:configure` first, with a
      sentence explaining the benefit ("Claude will enrich the config
-     from the project"), then `/compagnon-propose <idea>` second.
+     from the project"), then `/compagnon:propose <idea>` second.
    - Project initialized, no change, config not thin → **invite the
      user to read `README.md` to get a feel for the project**, then
-     `/compagnon-propose <idea>`; `/compagnon-explore <topic>` remains
+     `/compagnon:propose <idea>`; `/compagnon:explore <topic>` remains
      mentioned as an alternative.
    - An active change whose planning is incomplete →
-     `/compagnon-propose <that-change>` to continue it.
+     `/compagnon:propose <that-change>` to continue it.
    - An active change whose planning is complete →
-     `/compagnon-apply <that-change>`.
+     `/compagnon:apply <that-change>`.
    - Several active changes → list them and let the user choose.
 
 The skill MUST be **strictly read-only**: `allowed-tools` limited
@@ -416,7 +416,7 @@ general `Bash`.
 - **GIVEN** a project whose `config.yaml` has `workflows: [propose,
   explore, apply, sync, archive, update, onboard]`
 - **WHEN** the user runs `compagnon update`
-- **THEN** the file `.claude/skills/compagnon-onboard/SKILL.md` is
+- **THEN** the file `.claude/commands/compagnon/onboard.md` is
   created
 - **AND** its YAML frontmatter is valid and carries the expected
   description
@@ -425,7 +425,7 @@ general `Bash`.
 
 - **GIVEN** a project containing at least one change in
   `.compagnon/changes/archive/`
-- **WHEN** the user runs `/compagnon-onboard`
+- **WHEN** the user runs `/compagnon:onboard`
 - **THEN** the "here you have" block contains a line stating the
   number of archived changes
 - **AND** that number matches the number of directories of the form
@@ -435,7 +435,7 @@ general `Bash`.
 
 - **GIVEN** a freshly initialized project, with no archived
   change
-- **WHEN** the user runs `/compagnon-onboard`
+- **WHEN** the user runs `/compagnon:onboard`
 - **THEN** the "here you have" block **does not show** an
   "archived changes" line — the output stays short and uncluttered
 
@@ -443,20 +443,20 @@ general `Bash`.
 
 - **GIVEN** an initialized project with no active change, whose
   `.compagnon/config.yaml` has no entry in `rules:`
-- **WHEN** the user runs `/compagnon-onboard`
-- **THEN** the "what's next" block cites `/compagnon-configure` first,
+- **WHEN** the user runs `/compagnon:onboard`
+- **THEN** the "what's next" block cites `/compagnon:configure` first,
   with a sentence about the expected benefit
-- **AND** mentions `/compagnon-propose <idea>` second
+- **AND** mentions `/compagnon:propose <idea>` second
 
 #### Scenario: Default recommendation cites README.md when the config has rules
 
 - **GIVEN** an initialized project with no active change whose
   `.compagnon/config.yaml` carries at least one entry in `rules:`
-- **WHEN** the user runs `/compagnon-onboard`
+- **WHEN** the user runs `/compagnon:onboard`
 - **THEN** the "what's next" block invites the user to read `README.md`
   before creating a change
-- **AND** cites `/compagnon-propose <an-idea>` as the actionable step and
-  mentions `/compagnon-explore <topic>` as an alternative
+- **AND** cites `/compagnon:propose <an-idea>` as the actionable step and
+  mentions `/compagnon:explore <topic>` as an alternative
 
 ### Requirement: `onboard` is part of the default catalog
 
@@ -474,8 +474,8 @@ A project that wants to restrict the catalog MUST declare an explicit
 instead of the former opt-in path.
 
 This switch solves a discoverability problem: under the former default
-(3 workflows), a user who typed `/compagnon-apply` after
-`/compagnon-propose` could not find the skill and assumed it did not
+(3 workflows), a user who typed `/compagnon:apply` after
+`/compagnon:propose` could not find the skill and assumed it did not
 exist.
 
 #### Scenario: The default catalog includes the 8 workflows
@@ -548,7 +548,7 @@ rendering MUST:
 - **GIVEN** a project whose `.compagnon/config.yaml` declares
   `mcp: { jira_tool: mcp__claude_ai_Atlassian_Rovo__getJiraIssue }`
 - **WHEN** the user runs `compagnon update`
-- **THEN** the file `.claude/skills/compagnon-propose/SKILL.md` carries
+- **THEN** the file `.claude/commands/compagnon/propose.md` carries
   `allowed-tools: "Bash(compagnon:*), Read, Write, Edit, Glob, Grep, mcp__claude_ai_Atlassian_Rovo__getJiraIssue"`
 - **AND** the skill body cites
   `mcp__claude_ai_Atlassian_Rovo__getJiraIssue` wherever the CATALOG
@@ -559,7 +559,7 @@ rendering MUST:
 
 - **GIVEN** a project whose `.compagnon/config.yaml` has no `mcp:` block
 - **WHEN** the user runs `compagnon update`
-- **THEN** the file `.claude/skills/compagnon-propose/SKILL.md` carries
+- **THEN** the file `.claude/commands/compagnon/propose.md` carries
   `allowed-tools: "Bash(compagnon:*), Read, Write, Edit, Glob, Grep"`
   (without the placeholder and without a trailing comma)
 - **AND** the body replaces `{{JIRA_MCP_TOOL}}` with the mention
@@ -568,7 +568,7 @@ rendering MUST:
 
 #### Scenario: Ticket mentioned, MCP configured and available → ticket cited at the top
 
-- **GIVEN** a user types `/compagnon-propose add JWT for PROJ-123`
+- **GIVEN** a user types `/compagnon:propose add JWT for PROJ-123`
 - **AND** the project has configured `mcp.jira_tool:
   mcp__claude_ai_Atlassian_Rovo__getJiraIssue`
 - **AND** that MCP is available in the Claude Code session
@@ -581,7 +581,7 @@ rendering MUST:
 
 #### Scenario: Ticket mentioned, MCP absent → proposal anyway
 
-- **GIVEN** a user types `/compagnon-propose fix PROJ-123`
+- **GIVEN** a user types `/compagnon:propose fix PROJ-123`
 - **AND** no Jira MCP is configured (`mcp.jira_tool` absent or the
   declared tool unavailable)
 - **WHEN** the skill runs
@@ -592,7 +592,7 @@ rendering MUST:
 
 #### Scenario: No ticket mentioned → unchanged behavior
 
-- **GIVEN** a user types `/compagnon-propose add
+- **GIVEN** a user types `/compagnon:propose add
   authentication`
 - **WHEN** the skill runs
 - **THEN** no MCP call is emitted
@@ -619,7 +619,7 @@ project's keyword language changed stays in one language;
 #### Scenario: A plan entirely in French
 
 - **GIVEN** a project whose config contains `language: fr`
-- **WHEN** the user runs `/compagnon-propose` in an English conversation
+- **WHEN** the user runs `/compagnon:propose` in an English conversation
 - **THEN** the proposal's sentences are written in French
 - **AND** its headings are those of the French template, among them
   `## Pourquoi`, `## Changements` and `## Domaines`
@@ -629,7 +629,7 @@ project's keyword language changed stays in one language;
 #### Scenario: The ticket citation in the project's language
 
 - **GIVEN** a project whose config contains `language: fr`
-- **WHEN** the user runs `/compagnon-propose` with a ticket `PROJ-12` whose
+- **WHEN** the user runs `/compagnon:propose` with a ticket `PROJ-12` whose
   content is retrieved
 - **THEN** the proposal starts with `# Proposition :` and its next line is
   the citation of `PROJ-12` written in French
@@ -639,7 +639,7 @@ project's keyword language changed stays in one language;
 - **GIVEN** a project whose config contains `language: fr`, and an active
   change whose delta spec holds `## ADDED Requirements` and
   `### Requirement:` headings
-- **WHEN** the user runs `/compagnon-update` to add a requirement to that delta
+- **WHEN** the user runs `/compagnon:update` to add a requirement to that delta
 - **THEN** the new requirement is written `### Requirement:` with `SHALL`,
   in the delta's own language, and its prose is in French
 
@@ -647,7 +647,7 @@ project's keyword language changed stays in one language;
 
 - **GIVEN** a project whose config contains `language: en`, or no
   `language:`
-- **WHEN** the user runs `/compagnon-propose` in a French conversation
+- **WHEN** the user runs `/compagnon:propose` in a French conversation
 - **THEN** the proposal's sentences and headings are in English, with
   `## Why` and `## What Changes`
 - **AND** its delta specs use `## ADDED Requirements`, `### Requirement:`
@@ -656,7 +656,7 @@ project's keyword language changed stays in one language;
 #### Scenario: A language without a catalog
 
 - **GIVEN** a project whose config contains `language: pt-BR`
-- **WHEN** the user runs `/compagnon-propose`
+- **WHEN** the user runs `/compagnon:propose`
 - **THEN** the sentences are written in Brazilian Portuguese and the
   structural keywords in English, as `keywordLanguage` says
 
@@ -791,7 +791,7 @@ summary MUST say that the traceability check is disabled by configuration.
 #### Scenario: A requirement without an error scenario gets one
 
 - **GIVEN** a plan whose spec has a requirement with only a nominal scenario
-- **WHEN** `/compagnon-propose` reaches the traceability check
+- **WHEN** `/compagnon:propose` reaches the traceability check
 - **THEN** the requirement gains an error or edge-case scenario, or a stated
   reason why none applies
 - **AND** a task's verification covers the new scenario
@@ -800,7 +800,7 @@ summary MUST say that the traceability check is disabled by configuration.
 
 - **GIVEN** a plan with a spec file whose capability is not listed in the
   proposal
-- **WHEN** `/compagnon-propose` reaches the traceability check
+- **WHEN** `/compagnon:propose` reaches the traceability check
 - **THEN** the proposal lists the capability, or the spec file is removed
   if the capability is out of scope
 
@@ -808,7 +808,7 @@ summary MUST say that the traceability check is disabled by configuration.
 
 - **GIVEN** a plan whose Impact changes a documented command and whose
   tasks update no documentation
-- **WHEN** `/compagnon-propose` reaches the traceability check
+- **WHEN** `/compagnon:propose` reaches the traceability check
 - **THEN** the tasks gain a documentation task, or the plan states why no
   documentation is affected
 
@@ -816,7 +816,7 @@ summary MUST say that the traceability check is disabled by configuration.
 
 - **GIVEN** a plan whose only task covering a scenario is verified by a
   manual check, with no reason given
-- **WHEN** `/compagnon-propose` reaches the traceability check
+- **WHEN** `/compagnon:propose` reaches the traceability check
 - **THEN** the covering task names an automated test, or states why
   automation is impossible
 
@@ -824,7 +824,7 @@ summary MUST say that the traceability check is disabled by configuration.
 
 - **GIVEN** a plan whose What Changes marks an item **BREAKING** and whose
   release note has no breaking item
-- **WHEN** `/compagnon-propose` reaches the traceability check
+- **WHEN** `/compagnon:propose` reaches the traceability check
 - **THEN** the release note gains the breaking item
 
 #### Scenario: A complete plan is left unchanged
@@ -832,13 +832,13 @@ summary MUST say that the traceability check is disabled by configuration.
 - **GIVEN** a plan where capabilities, spec files, scenarios, automated
   tests, documentation tasks, task verifications and the release note all
   cover each other
-- **WHEN** `/compagnon-propose` reaches the traceability check
+- **WHEN** `/compagnon:propose` reaches the traceability check
 - **THEN** no artifact is modified by the check
 
 #### Scenario: The traceability check disabled by configuration
 
 - **GIVEN** a configuration with `roles: { tracer: never }`
-- **WHEN** `/compagnon-propose` has written the artifacts
+- **WHEN** `/compagnon:propose` has written the artifacts
 - **THEN** no traceability check runs
 - **AND** the summary says the traceability check is disabled by
   configuration
@@ -885,7 +885,7 @@ by configuration instead of listing points.
 #### Scenario: Points to challenge are reported
 
 - **GIVEN** a plan whose design rests on an unverified assumption
-- **WHEN** `/compagnon-propose` presents the plan
+- **WHEN** `/compagnon:propose` presents the plan
 - **THEN** the summary contains a "Points to challenge" block naming the
   assumption, why it matters and the artifact concerned, tagged `skeptic`
 - **AND** the same point is a finding of `review.md` under
@@ -895,7 +895,7 @@ by configuration instead of listing points.
 
 - **GIVEN** a plan in which the skeptic finds four weak points and the
   `security` expert four more
-- **WHEN** `/compagnon-propose` presents the plan
+- **WHEN** `/compagnon:propose` presents the plan
 - **THEN** the "Points to challenge" block lists at most five items in
   total, the most severe first, each tagged with its role id
 - **AND** all eight are findings of the record
@@ -904,14 +904,14 @@ by configuration instead of listing points.
 
 - **GIVEN** a change whose proposal ticks `personal-data` and whose design
   stores a new e-mail field with no retention rule
-- **WHEN** `/compagnon-propose` challenges the plan
+- **WHEN** `/compagnon:propose` challenges the plan
 - **THEN** the missing retention rule is a finding of the record under
   `### privacy`, fixed in the design or raised as a point to challenge
 
 #### Scenario: Nothing to challenge
 
 - **GIVEN** a plan in which the contrarian pass finds nothing worth raising
-- **WHEN** `/compagnon-propose` presents the plan
+- **WHEN** `/compagnon:propose` presents the plan
 - **THEN** the summary says "No point to challenge found"
 - **AND** lists no invented point
 - **AND** each role's section of the record says `No finding.`
@@ -943,7 +943,7 @@ by configuration instead of listing points.
 
 - **GIVEN** a configuration with `roles: { skeptic: never }` and a change
   that ticks no domain
-- **WHEN** `/compagnon-propose` presents the plan
+- **WHEN** `/compagnon:propose` presents the plan
 - **THEN** no contrarian pass has run
 - **AND** the "Points to challenge" block says the skeptic is disabled by
   configuration
@@ -974,22 +974,22 @@ the skill continues without the list.
 
 - **GIVEN** an initialized project whose `compagnon doctor --json` reports
   `config.rules` and `specs` as `missing`
-- **WHEN** the user runs `/compagnon-onboard`
+- **WHEN** the user runs `/compagnon:onboard`
 - **THEN** the "here you have" block lists both checks with their fix
-  (`/compagnon-configure`, `/compagnon-propose`)
+  (`/compagnon:configure`, `/compagnon:propose`)
 - **AND** no file of the project is modified
 
 #### Scenario: A complete setup is said in one line
 
 - **GIVEN** an initialized project where `compagnon doctor --json` reports no
   `missing` check
-- **WHEN** the user runs `/compagnon-onboard`
+- **WHEN** the user runs `/compagnon:onboard`
 - **THEN** the "here you have" block says the Compagnon setup is complete
 
 #### Scenario: Doctor unavailable
 
 - **GIVEN** an initialized project where `compagnon doctor --json` fails
-- **WHEN** the user runs `/compagnon-onboard`
+- **WHEN** the user runs `/compagnon:onboard`
 - **THEN** the skill still shows its three blocks, without the list of
   missing checks
 
@@ -1015,19 +1015,19 @@ the completion summary.
 
 - **GIVEN** a project whose tests live in a dedicated directory with a
   naming pattern
-- **WHEN** `/compagnon-apply` implements a task that adds behavior
+- **WHEN** `/compagnon:apply` implements a task that adds behavior
 - **THEN** the new tests are placed and named like the existing ones
 
 #### Scenario: A failing verification keeps the task unchecked
 
 - **GIVEN** a task whose cited test fails after implementation
-- **WHEN** `/compagnon-apply` verifies the task
+- **WHEN** `/compagnon:apply` verifies the task
 - **THEN** the task stays `- [ ]` until the test passes
 
 #### Scenario: The full suite runs before the change is reported done
 
 - **GIVEN** a change whose tasks are all checked
-- **WHEN** `/compagnon-apply` finishes
+- **WHEN** `/compagnon:apply` finishes
 - **THEN** it has run the project's full test suite once
 - **AND** a failure is reported instead of the "ready to be archived"
   summary
@@ -1036,7 +1036,7 @@ the completion summary.
 
 - **GIVEN** a project whose `context`, `rules`, manifest and CI
   configuration name no test command
-- **WHEN** `/compagnon-apply` needs to run the tests
+- **WHEN** `/compagnon:apply` needs to run the tests
 - **THEN** it asks the user for the command rather than guessing one
 
 ### Requirement: Skills offer to update Compagnon at the start of an action
@@ -1058,16 +1058,16 @@ runs `compagnon self-update --yes`, reports its outcome in one line, then
 resumes the original action. "Later" runs `compagnon self-update --snooze`
 for an available update — never for an unsatisfied requirement — and
 resumes the original action. The question MUST NOT be asked again during
-the same action, nor in the middle of one: `/compagnon-apply` asks it before
+the same action, nor in the middle of one: `/compagnon:apply` asks it before
 implementing its first task, never between tasks. The skills' allowed
 tools are unchanged — `compagnon self-update` runs under `Bash(compagnon:*)`. The
 `explore`, `onboard` and `configure` skills never ask it.
 
-#### Scenario: Update available at the start of `/compagnon-propose`
+#### Scenario: Update available at the start of `/compagnon:propose`
 
 - **GIVEN** `compagnon status --json` reports `update.available: true` and
   `update.snoozed: false`
-- **WHEN** `/compagnon-propose` reads it
+- **WHEN** `/compagnon:propose` reads it
 - **THEN** the skill names the new version and its release URL in one
   line and asks "Update now" or "Later" before writing any artifact
 
@@ -1095,7 +1095,7 @@ tools are unchanged — `compagnon self-update` runs under `Bash(compagnon:*)`. 
 #### Scenario: Team requirement not met
 
 - **GIVEN** `versionRequirement.satisfied: false`
-- **WHEN** `/compagnon-apply` reads it
+- **WHEN** `/compagnon:apply` reads it
 - **THEN** the skill names the requirement and the running version, and
   asks the same question before the first task
 - **AND** "Later" does not snooze anything
@@ -1274,7 +1274,7 @@ configuration.
 
 - **GIVEN** a change whose tasks are all checked, and whose code contains a
   dense one-liner with a simple equivalent
-- **WHEN** `/compagnon-apply` reviews the change as a newcomer
+- **WHEN** `/compagnon:apply` reviews the change as a newcomer
 - **THEN** the one-liner is replaced by the simple version
 - **AND** the affected tests are run again and pass
 
@@ -1282,7 +1282,7 @@ configuration.
 
 - **GIVEN** a change whose code could be simplified by also changing an edge
   case's behavior, or by adding an unrequested helper
-- **WHEN** `/compagnon-apply` reviews the change as a newcomer
+- **WHEN** `/compagnon:apply` reviews the change as a newcomer
 - **THEN** the behavior and the scope of the change stay as implemented
 - **AND** the tests that passed before the review still pass
 
@@ -1290,7 +1290,7 @@ configuration.
 
 - **GIVEN** a review that finds seven concerns it does not fix alone, none
   of them a high-severity security or privacy finding
-- **WHEN** `/compagnon-apply` presents its final summary
+- **WHEN** `/compagnon:apply` presents its final summary
 - **THEN** the "Review notes" block lists at most five items, each tagged
   with its role id and giving what, where and why
 - **AND** all seven are findings of the record
@@ -1299,14 +1299,14 @@ configuration.
 
 - **GIVEN** a review with five readability notes and a `security` finding
   of high severity
-- **WHEN** `/compagnon-apply` presents its final summary
+- **WHEN** `/compagnon:apply` presents its final summary
 - **THEN** the `security` finding is listed in the "Review notes" block
 
 #### Scenario: An expert reports a behavior-changing fix
 
 - **GIVEN** a change whose proposal ticks `performance`, and whose code
   could be made faster by changing the order of its results
-- **WHEN** `/compagnon-apply` reviews the change
+- **WHEN** `/compagnon:apply` reviews the change
 - **THEN** the order of results is unchanged
 - **AND** the suggestion is a finding of the record under
   `### performance`, listed as a review note
@@ -1315,7 +1315,7 @@ configuration.
 
 - **GIVEN** a change whose proposal ticks `security`, and whose new
   endpoint builds an SQL query by concatenating a request parameter
-- **WHEN** `/compagnon-apply` reviews the change
+- **WHEN** `/compagnon:apply` reviews the change
 - **THEN** the query is parameterized, a test covers the hostile input,
   and the summary names the fix
 - **AND** the record's finding is `fixed` with a reference to the change
@@ -1323,14 +1323,14 @@ configuration.
 #### Scenario: Nothing to note
 
 - **GIVEN** a change whose code raises no review concern
-- **WHEN** `/compagnon-apply` presents its final summary
+- **WHEN** `/compagnon:apply` presents its final summary
 - **THEN** the summary says "No review concern found"
 - **AND** lists no invented note
 
 #### Scenario: Code outside the change is untouched
 
 - **GIVEN** a change that calls an obscure function it did not modify
-- **WHEN** `/compagnon-apply` reviews the change as a newcomer
+- **WHEN** `/compagnon:apply` reviews the change as a newcomer
 - **THEN** that function is left unchanged
 - **AND** it appears, at most, as a review note
 
@@ -1338,7 +1338,7 @@ configuration.
 
 - **GIVEN** a change whose `change.yaml` holds `roles: { newcomer: never }`
   and whose proposal ticks no domain
-- **WHEN** `/compagnon-apply` has checked every task
+- **WHEN** `/compagnon:apply` has checked every task
 - **THEN** no review runs and the full test suite runs next
 - **AND** the "Review notes" block says the review is disabled by
   configuration
@@ -1371,7 +1371,7 @@ project's review mode is `isolated`.
 #### Scenario: A disabled investigator
 
 - **GIVEN** a configuration with `roles: { investigator: never }`
-- **WHEN** `/compagnon-propose` writes the artifacts
+- **WHEN** `/compagnon:propose` writes the artifacts
 - **THEN** it does not run the code study before each artifact
 - **AND** its summary says the investigation is disabled by configuration
 
@@ -1439,7 +1439,7 @@ approve, which costs a turn.
 
 - **GIVEN** a record whose `## code.review` holds a finding `disputed` by
   `developer` that the reviewer has not answered
-- **WHEN** `/compagnon-apply` runs the review again in a new session
+- **WHEN** `/compagnon:apply` runs the review again in a new session
 - **THEN** the reviewer answers that dispute
 - **AND** no finding already in the record is written twice
 
@@ -1464,7 +1464,7 @@ to decide, without retrying and without editing the record.
 
 - **GIVEN** a change for which `compagnon archive --json` refuses with
   `review_blocked`
-- **WHEN** the user types `/compagnon-archive`
+- **WHEN** the user types `/compagnon:archive`
 - **THEN** the skill says the review record blocks archiving and names
   `compagnon review --change <name>`
 - **AND** does not retry
@@ -1506,7 +1506,7 @@ served already filtered for the project's languages.
 #### Scenario: No diff
 
 - **GIVEN** a project outside git
-- **WHEN** `/compagnon-propose` writes the proposal
+- **WHEN** `/compagnon:propose` writes the proposal
 - **THEN** it says no diff is available and ticks the domains by
   judgement
 
@@ -1531,7 +1531,7 @@ is reviewed as it asks.
 
 - **GIVEN** a configuration with `review: { mode: isolated }`
 - **WHEN** the user runs `compagnon update`
-- **THEN** the `allowed-tools` of `compagnon-propose` and `compagnon-apply` end
+- **THEN** the `allowed-tools` of `/compagnon:propose` and `/compagnon:apply` end
   with `Agent`
 - **AND** no other skill lists `Agent`
 
@@ -1548,8 +1548,8 @@ is reviewed as it asks.
 - **GIVEN** a configuration without `review:` and with `roles: {
   developer: { model: sonnet } }`
 - **WHEN** the user runs `compagnon update`
-- **THEN** the `allowed-tools` of `compagnon-apply` end with `Agent`
-- **AND** `compagnon-propose` does not list it
+- **THEN** the `allowed-tools` of `/compagnon:apply` end with `Agent`
+- **AND** `/compagnon:propose` does not list it
 
 ### Requirement: `compagnon update` follows the review mode
 
@@ -1563,15 +1563,15 @@ hand.
 - **GIVEN** a project whose skills were generated in inline mode by the
   running Compagnon, then `review: { mode: isolated }` in its configuration
 - **WHEN** the user runs `compagnon update --json`
-- **THEN** `updated` lists `compagnon-propose` and `compagnon-apply`, and
+- **THEN** `updated` lists `/compagnon:propose` and `/compagnon:apply`, and
   `preserved` is empty
 
 #### Scenario: A hand edit is still preserved
 
-- **GIVEN** a project in isolated mode whose `compagnon-apply` skill was
+- **GIVEN** a project in isolated mode whose `/compagnon:apply` skill was
   generated in inline mode by the running Compagnon and then edited by hand
 - **WHEN** the user runs `compagnon update --json`
-- **THEN** `preserved` lists `compagnon-apply`
+- **THEN** `preserved` lists `/compagnon:apply`
 
 ### Requirement: In isolated mode, each reviewing role runs alone, then the skill consolidates
 
@@ -1633,7 +1633,7 @@ fallback.
 
 #### Scenario: A reviewer runs on its role's model
 
-- **GIVEN** the `compagnon-propose` and `compagnon-apply` skills as `compagnon update`
+- **GIVEN** the `/compagnon:propose` and `/compagnon:apply` skills as `compagnon update`
   renders them
 - **WHEN** their isolated review procedure is read
 - **THEN** it says to start each role's sub-agent on the `model` its role
@@ -1681,12 +1681,12 @@ fallback.
 
 - **GIVEN** a project in isolated mode and a change whose `change.yaml`
   sets `review: { mode: inline }`
-- **WHEN** `/compagnon-apply` reviews it
+- **WHEN** `/compagnon:apply` reviews it
 - **THEN** every role reviews inline, in the conversation
 
 ### Requirement: The `propose` skill reads the existing requirements its instructions name
 
-The `compagnon-propose` skill SHALL tell the agent, before it writes the delta
+The `/compagnon:propose` skill SHALL tell the agent, before it writes the delta
 specs and the design, to read each requirement its instructions list among
 the existing requirements the change likely touches, and to modify, in a
 `MODIFIED` block copied whole from its spec, every one the change alters,
@@ -1698,7 +1698,7 @@ no search command the agent must run: it may look further as it sees fit.
 
 #### Scenario: The propose skill reads what its instructions name
 
-- **GIVEN** the `compagnon-propose` skill as `compagnon update` renders it
+- **GIVEN** the `/compagnon:propose` skill as `compagnon update` renders it
 - **WHEN** its step that writes each artifact is read
 - **THEN** it tells the agent to read the existing requirements its
   instructions list, and to modify those the change alters rather than add
@@ -1707,20 +1707,20 @@ no search command the agent must run: it may look further as it sees fit.
 
 #### Scenario: No search command is imposed
 
-- **GIVEN** the `compagnon-propose` skill as `compagnon update` renders it
+- **GIVEN** the `/compagnon:propose` skill as `compagnon update` renders it
 - **WHEN** its text is read
 - **THEN** it does not require the agent to run `compagnon search`
 
 #### Scenario: Instructions without related requirements
 
-- **GIVEN** the `compagnon-propose` skill as `compagnon update` renders it
+- **GIVEN** the `/compagnon:propose` skill as `compagnon update` renders it
 - **WHEN** its step that writes each artifact is read
 - **THEN** it says that with no listed requirement the agent works from the
   request and the code
 
 ### Requirement: The `propose`, `apply` and `update` skills note the author's corrections
 
-The `compagnon-propose`, `compagnon-apply` and `compagnon-update` skills SHALL tell
+The `/compagnon:propose`, `/compagnon:apply` and `/compagnon:update` skills SHALL tell
 the agent that, when the author corrects what it did with an instruction
 about how the project does things — a convention, a technical choice, an
 expectation on an artifact — it appends one entry to the change's
@@ -1750,7 +1750,7 @@ it states the instruction, not who gave it.
 
 #### Scenario: The skills tell the agent to note a correction
 
-- **GIVEN** the `compagnon-propose`, `compagnon-apply` and `compagnon-update` skills
+- **GIVEN** the `/compagnon:propose`, `/compagnon:apply` and `/compagnon:update` skills
   as `compagnon update` renders them
 - **WHEN** their text is read
 - **THEN** each tells the agent to append an entry to `corrections.md`
@@ -1784,7 +1784,7 @@ it states the instruction, not who gave it.
 
 #### Scenario: Other skills do not note corrections
 
-- **GIVEN** the `compagnon-archive`, `compagnon-sync` and `compagnon-explore` skills
+- **GIVEN** the `/compagnon:archive`, `/compagnon:sync` and `/compagnon:explore` skills
   as `compagnon update` renders them
 - **WHEN** their text is read
 - **THEN** none mentions `corrections.md`
@@ -1800,7 +1800,7 @@ optional shortcut. Every command these skills named before this requirement
 that exists — a skill of the catalog or a `compagnon` command — MUST still be
 named, as the shortcut; a command that names no skill, such as
 `/compagnon-continue`, is dropped. A command that is not a next step for
-the user — a file marker such as `# written by /compagnon-configure`, or a
+the user — a file marker such as `# written by /compagnon:configure`, or a
 command the skill runs itself, or the `fix` of a line of `compagnon doctor`'s
 output that `onboard` relays verbatim, after a few plain words of its own
 saying what is missing — is not concerned.
@@ -1811,7 +1811,7 @@ saying what is missing — is not concerned.
 - **WHEN** the user asks Claude, in French, to implement the change
 - **THEN** the final summary invites the user to say, in French, that the
   change can be archived
-- **AND** gives `/compagnon-archive` after it, as a shortcut
+- **AND** gives `/compagnon:archive` after it, as a shortcut
 
 #### Scenario: A refusal leads with a plain request
 
@@ -1819,7 +1819,7 @@ saying what is missing — is not concerned.
 - **WHEN** the user asks Claude to implement it
 - **THEN** the refusal suggests asking Claude to finish the plan, in plain
   words
-- **AND** names `/compagnon-propose` as the shortcut
+- **AND** names `/compagnon:propose` as the shortcut
 
 #### Scenario: A diagnostic command stays, as the shortcut
 
@@ -1834,7 +1834,7 @@ saying what is missing — is not concerned.
 - **WHEN** the test suite of `compagnon-agents` runs
 - **THEN** each includes the shared rule for suggesting next steps
 - **AND** every line naming a `/compagnon-…` command presents it as a
-  shortcut, apart from the `# written by /compagnon-configure` marker and
+  shortcut, apart from the `# written by /compagnon:configure` marker and
   the doctor fix lines `onboard` relays
 
 #### Scenario: Onboard recommends configuring in plain words
@@ -1844,7 +1844,7 @@ saying what is missing — is not concerned.
 - **WHEN** the user asks Claude to show them around Compagnon
 - **THEN** the recommended next action invites the user to ask Claude to
   configure Compagnon for the project, in their language
-- **AND** gives `/compagnon-configure` after it, as a shortcut
+- **AND** gives `/compagnon:configure` after it, as a shortcut
 
 #### Scenario: Explore offers to plan in plain words
 
@@ -1852,7 +1852,7 @@ saying what is missing — is not concerned.
 - **WHEN** the explore skill concludes
 - **THEN** it invites the user to ask Claude to plan that change, in
   their language
-- **AND** gives `/compagnon-propose` after it, as a shortcut
+- **AND** gives `/compagnon:propose` after it, as a shortcut
 
 ### Requirement: A reply ends with the one request to say next
 
@@ -1890,7 +1890,7 @@ the user can send it as it is.
 - **GIVEN** the propose skill as Compagnon renders it
 - **WHEN** the test suite of `compagnon-agents` runs
 - **THEN** its summary ends with a quoted plain request to build the plan,
-  with `/compagnon-apply` as the shortcut
+  with `/compagnon:apply` as the shortcut
 
 ### Requirement: Skill descriptions name the plain requests that start them
 

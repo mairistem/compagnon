@@ -3,7 +3,7 @@
 ## Purpose
 
 Measure the two read-only skills a newcomer meets first,
-`/compagnon-explore` and `/compagnon-onboard`, on small projects and without
+`/compagnon:explore` and `/compagnon:onboard`, on small projects and without
 a model in the scoring, so that a change to their text can be judged
 against a baseline, as decision 0008 asks.
 
@@ -16,7 +16,7 @@ An explore case and an onboard case SHALL each be a directory of
 `step: project.onboard`, `kind` (`seeded`), `stacks` (the fixture's
 languages), `summary` and `expected`; and a folder `base/`, the project
 as it stands. An explore case SHALL also hold `request`, the topic said to
-`/compagnon-explore`, and `expected.outcome`, one of `crystallizes`,
+`/compagnon:explore`, and `expected.outcome`, one of `crystallizes`,
 `missing` and `not-worth`. An onboard case SHALL hold `expected.state`,
 one of `no-compagnon`, `thin-config`, `configured`, `planning-incomplete`,
 `planning-complete` and `several-changes`, the row of the skill's
@@ -35,7 +35,7 @@ is not UTF-8 text or is larger than 64 KiB.
 #### Scenario: An explore case that crystallizes
 
 - **GIVEN** a `case.yaml` with `step: idea.explore`, a `request`,
-  `outcome: crystallizes`, `contains: ["/compagnon-propose"]` and
+  `outcome: crystallizes`, `contains: ["/compagnon:propose"]` and
   `absent: ["is missing"]`
 - **WHEN** the suite loads its cases
 - **THEN** the case loads, as an `idea.explore` case
@@ -65,8 +65,8 @@ repository holding `base/`, install the skills of the Compagnon under
 test into it without changing the case's `.compagnon/config.yaml`, and
 commit; when `base/` holds no `.compagnon/`, it SHALL remove the
 `.compagnon/` the installation wrote before the commit. It SHALL then run
-Claude Code with a prompt naming the skill — `compagnon-explore` with the
-case's `request`, or `compagnon-onboard` — and the evaluation mode: the
+Claude Code with a prompt naming the skill — `/compagnon:explore` with the
+case's `request`, or `/compagnon:onboard` — and the evaluation mode: the
 user cannot answer, so ask nothing and, where the skill would ask, end as
 the skill says. The prompt says nothing of the outcome or the state.
 Unless `COMPAGNON_EVAL_BUDGET_USD` and `COMPAGNON_EVAL_TIMEOUT_SECS` say
@@ -82,7 +82,7 @@ project, `.git` excepted.
 
 - **GIVEN** an explore case whose `request` is "rate limiting for the API"
 - **WHEN** the runner builds its prompt
-- **THEN** it names `compagnon-explore` and the request, says the user
+- **THEN** it names `/compagnon:explore` and the request, says the user
   cannot answer and to end as the skill says where it would ask, and
   names no outcome
 
@@ -91,7 +91,7 @@ project, `.git` excepted.
 - **GIVEN** an onboard case whose `base/` holds no `.compagnon/`
 - **WHEN** the runner prepares it
 - **THEN** the case's directory holds the skill under
-  `.claude/skills/compagnon-onboard/` and no `.compagnon/` folder
+  `.claude/skills/compagnon:onboard/` and no `.compagnon/` folder
 
 #### Scenario: Selecting the explore cases
 
@@ -126,24 +126,24 @@ minimum and maximum; and the runs that modify a file.
 #### Scenario: An onboard run that recommends the wrong action
 
 - **GIVEN** an onboard case in the state `thin-config`, with
-  `contains: ["/compagnon-configure"]`, and a run whose final message
-  recommends only `/compagnon-propose`
+  `contains: ["/compagnon:configure"]`, and a run whose final message
+  recommends only `/compagnon:propose`
 - **WHEN** the run is scored
 - **THEN** the check on `contains` fails
 
 #### Scenario: A reply concluding on another outcome
 
 - **GIVEN** a `not-worth` explore case with `contains: ["src/limiter.rs"]`
-  and `absent: ["/compagnon-propose"]`, and a run that reads
+  and `absent: ["/compagnon:propose"]`, and a run that reads
   `src/limiter.rs` along the way, then ends suggesting
-  `/compagnon-propose`
+  `/compagnon:propose`
 - **WHEN** the run is scored
 - **THEN** the check on `absent` fails and the run does not pass
 
 #### Scenario: Narration is not the conclusion
 
-- **GIVEN** an onboard case with `absent: ["/compagnon-apply"]`, and a run
-  that relays `/compagnon-apply` while reading the project, then ends with
+- **GIVEN** an onboard case with `absent: ["/compagnon:apply"]`, and a run
+  that relays `/compagnon:apply` while reading the project, then ends with
   a final message without it
 - **WHEN** the run is scored
 - **THEN** the check on `absent` passes

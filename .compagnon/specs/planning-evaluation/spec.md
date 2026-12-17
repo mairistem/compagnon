@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Measure how well `/compagnon-propose` plans a change and what it consumes doing
+Measure how well `/compagnon:propose` plans a change and what it consumes doing
 so — which existing requirements it modifies, which decisions it follows,
 whether its plan validates — by replaying requests against this
 repository's own history, so that a change to the skills is shown to use
@@ -113,7 +113,7 @@ from the tree at `ref` (`git archive`), make it a new git repository with
 one commit, install the skills of the Compagnon under test into it (`compagnon
 update` with that binary, forced over skills edited since), and commit
 them. It SHALL then run Claude Code as for the other cases, with a
-prompt that names the `compagnon-propose` skill and the request, and the
+prompt that names the `/compagnon:propose` skill and the request, and the
 evaluation mode: ask no question — make the most reasonable assumption
 and state it in the proposal —, write the proposal, the delta specs and
 the design, then stop before the tasks, the traceability check and the
@@ -138,7 +138,7 @@ one the agent invented.
 - **GIVEN** a planning case whose request is « Je voudrais qu'une
   décision naisse en brouillon »
 - **WHEN** the runner builds its prompt
-- **THEN** the prompt names `compagnon-propose`, quotes the request, and says
+- **THEN** the prompt names `/compagnon:propose`, quotes the request, and says
   to ask no question, to stop before the tasks, the traceability check
   and the challenge, and to modify nothing outside `.compagnon/changes/`
 

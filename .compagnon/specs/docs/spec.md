@@ -406,8 +406,8 @@ hold a section titled "Who decides" ("Qui décide") saying, in plain words,
 that the reader decides, that Claude proposes and carries out, and that
 nothing is applied without the reader's approval. The quickstart MUST walk
 through the Claude Code path, with one section per step in this order:
-`/compagnon-propose`, reading the plan, `/compagnon-apply`,
-`/compagnon-archive`. A fenced shell block (`bash`, `sh`, `shell`,
+`/compagnon:propose`, reading the plan, `/compagnon:apply`,
+`/compagnon:archive`. A fenced shell block (`bash`, `sh`, `shell`,
 `console`, `powershell`, `pwsh`) outside an "Under the hood" block MAY only
 install Compagnon or run `compagnon init`.
 
@@ -435,7 +435,7 @@ install Compagnon or run `compagnon init`.
 
 - **GIVEN** the quickstart of both editions
 - **WHEN** the test suite of `compagnon-cli` runs
-- **THEN** `/compagnon-propose`, `/compagnon-apply` and `/compagnon-archive`
+- **THEN** `/compagnon:propose`, `/compagnon:apply` and `/compagnon:archive`
   first appear in that order, each in a section heading of its own
 
 #### Scenario: A terminal command outside an Under the hood block is caught
@@ -478,9 +478,9 @@ words and the cue that makes Claude pick that skill.
 
 #### Scenario: A skill without examples is caught
 
-- **GIVEN** a "How to ask" section that gives `compagnon-sync` one example
+- **GIVEN** a "How to ask" section that gives `/compagnon:sync` one example
 - **WHEN** the check runs on it
-- **THEN** it fails naming `compagnon-sync`
+- **THEN** it fails naming `/compagnon:sync`
 
 ### Requirement: The glossary defines every term of the first steps
 
@@ -581,7 +581,7 @@ and the browser makes it operable with the keyboard.
 
 `README.md` and `README.fr.md` SHALL hold, after the mark: the promise in
 at most two sentences, a "Getting started" section ("Démarrer" in French)
-in three numbered steps — install, `compagnon init`, `/compagnon-propose` —
+in three numbered steps — install, `compagnon init`, `/compagnon:propose` —
 showing the `curl … | sh` and `iwr … | iex` one-liners, and a link to
 the first page of the tunnel, `introduction.html` of its edition on the
 documentation site. Each MUST hold at
@@ -593,7 +593,7 @@ most 600 words in English and 750 in French, code blocks excluded.
 - **WHEN** the test suite of `compagnon-cli` runs
 - **THEN** it fails if either exceeds its cap
 - **AND** it fails unless each "Getting started" section shows both
-  one-liners, `compagnon init` and `/compagnon-propose`
+  one-liners, `compagnon init` and `/compagnon:propose`
 - **AND** it fails unless each links the introduction of its edition
 
 #### Scenario: A README without the tunnel's start is caught
@@ -665,7 +665,7 @@ MAY appear only between parentheses, placed after its French equivalent so
 that a reader can match the screen ("une compétence (skill)"), and stays
 untouched in inline code, fenced code, "Under the hood" blocks, command
 names, flags, configuration keys, JSON fields, error codes and paths
-(`/compagnon-apply`, `.compagnon/changes/`), and in headings that name an
+(`/compagnon:apply`, `.compagnon/changes/`), and in headings that name an
 identifier — a file name, a configuration key, a `compagnon` command.
 « artefact » and « delta », defined in the French glossary, are French
 terms of the edition; Compagnon's review is « relecture », not « revue ». The
@@ -726,7 +726,7 @@ training says « Le changement est terminé, archive-le. ».
 #### Scenario: The English word between parentheses, in code or in a path is allowed
 
 - **GIVEN** a French chapter saying « une compétence (skill) », and
-  naming `/compagnon-apply` and `.compagnon/changes/`
+  naming `/compagnon:apply` and `.compagnon/changes/`
 - **WHEN** the check runs on it
 - **THEN** it passes
 
@@ -929,7 +929,7 @@ The documentation SHALL hold these seventeen diagrams, in both editions:
 | The reading tunnel (its five steps) | `introduction.md` |
 | Inside a plan (proposal, specs, design, tasks) | `guides/review-a-plan.md`, home pages |
 | A change's folder, from start to archive | `quickstart.md` |
-| How a plan is built (the steps of `/compagnon-propose`) | `workflow.md` |
+| How a plan is built (the steps of `/compagnon:propose`) | `workflow.md` |
 | The project's records (specs, decisions, changes) and a delta merging | `concepts.md` |
 | The life of a decision | `guides/decisions.md` |
 | The life of a review finding | `guides/review-record.md` |

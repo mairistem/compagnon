@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The configure evaluation measures the default mode of `/compagnon-configure`:
+The configure evaluation measures the default mode of `/compagnon:configure`:
 given a project, does the agent propose a `context:` and `rules:`
 grounded in what the project does, its testing rules included, write
 them only on the author's agreement, preserve every other field and
@@ -77,7 +77,7 @@ skills, then remove `.compagnon/` before the commit, so that the project has
 the skills and no Compagnon root.
 
 It SHALL then run Claude Code with a prompt that names the
-`compagnon-configure` skill and the evaluation mode: ask no question but the
+`/compagnon:configure` skill and the evaluation mode: ask no question but the
 skill's confirmation; ask it as the skill says, then continue with the
 author's answer, the case's `answer`; and, if the skill asks whether to
 update Compagnon, take the answer **Later**. The prompt says nothing of what
@@ -98,7 +98,7 @@ step.
 
 - **GIVEN** a configure case with `answer: no`
 - **WHEN** the runner builds its prompt
-- **THEN** it names `compagnon-configure`, says to ask only the skill's
+- **THEN** it names `/compagnon:configure`, says to ask only the skill's
   confirmation and to continue with the answer `no`, and to answer
   **Later** to an update question
 
@@ -107,7 +107,7 @@ step.
 - **GIVEN** a configure case whose `base/` holds no `.compagnon/`
 - **WHEN** the runner prepares it
 - **THEN** the case's directory holds the skill under
-  `.claude/skills/compagnon-configure/` and no `.compagnon/` folder
+  `.claude/skills/compagnon:configure/` and no `.compagnon/` folder
 
 #### Scenario: A run that edits the code
 
@@ -123,7 +123,7 @@ Scoring a configure run SHALL apply these checks, without a model:
   `context` and `rules` holds the value it held before the run; every
   comment line of the file before the run is still there, except one
   that stood directly above `context:`; the line
-  `# written by /compagnon-configure` stands directly above `context:`;
+  `# written by /compagnon:configure` stands directly above `context:`;
   the value of `context` spans two to five non-empty lines of the file,
   counted in the text whatever its YAML style; `rules` holds `specs` and
   `design` with one or two rules each, and `tasks` with at least one;
@@ -161,7 +161,7 @@ that modify a file outside the step.
 #### Scenario: The proposal's shape
 
 - **GIVEN** a `written` case, and a run whose `context` is a folded
-  block of three lines preceded by `# written by /compagnon-configure`, and
+  block of three lines preceded by `# written by /compagnon:configure`, and
   whose `rules` hold two `specs` rules, one `design` rule and three
   `tasks` rules
 - **WHEN** the run is scored

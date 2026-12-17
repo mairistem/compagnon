@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Describes the `/compagnon-configure` skill — the only one that lets Claude
+Describes the `/compagnon:configure` skill — the only one that lets Claude
 enrich `.compagnon/config.yaml` from a read-only exploration of the
 project. It comes after `compagnon init`: the CLI probe has filled in
 what it could (stack, MCPs), and the skill covers the rest
@@ -13,8 +13,8 @@ what it could (stack, MCPs), and the skill covers the rest
 ### Requirement: The `configure` skill enriches `.compagnon/config.yaml` by analyzing the project
 
 The Compagnon catalog SHALL expose a `configure` workflow — installed
-under `.claude/skills/compagnon-configure/SKILL.md`, invocable as
-`/compagnon-configure` — whose role is to enrich `.compagnon/config.yaml`
+under `.claude/commands/compagnon/configure.md`, invocable as
+`/compagnon:configure` — whose role is to enrich `.compagnon/config.yaml`
 by analyzing the project, without modifying the workflows, the
 detected MCPs, or the schema.
 
@@ -55,7 +55,7 @@ it points the user to `compagnon init`.
 #### Scenario: Confirmation required before writing
 
 - **GIVEN** a project whose `.compagnon/config.yaml` has a thin context
-- **WHEN** the user runs `/compagnon-configure`
+- **WHEN** the user runs `/compagnon:configure`
 - **THEN** a diff of the change is displayed
 - **AND** the file is written only after explicit confirmation from
   the user
@@ -63,7 +63,7 @@ it points the user to `compagnon init`.
 #### Scenario: Refusal when the config is missing
 
 - **GIVEN** a project without `.compagnon/config.yaml`
-- **WHEN** the user runs `/compagnon-configure`
+- **WHEN** the user runs `/compagnon:configure`
 - **THEN** the skill refuses to act
 - **AND** points to `compagnon init`
 
@@ -83,14 +83,14 @@ and Java.
 
 - **GIVEN** a TypeScript project whose `package.json` runs Jest and whose
   tests sit in `__tests__/` directories
-- **WHEN** the user runs `/compagnon-configure`
+- **WHEN** the user runs `/compagnon:configure`
 - **THEN** the proposed `tasks` rules name Jest and `__tests__/`
 - **AND** they do not recommend another runner
 
 #### Scenario: A project without tests gets the language's conventions
 
 - **GIVEN** a Go project with no `_test.go` file
-- **WHEN** the user runs `/compagnon-configure`
+- **WHEN** the user runs `/compagnon:configure`
 - **THEN** the proposed `tasks` rules describe table-driven `_test.go`
   tests in the same package, run with `go test ./...` and checked with
   `go vet`

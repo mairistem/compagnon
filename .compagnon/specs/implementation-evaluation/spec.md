@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The implementation evaluation measures the `/compagnon-apply` skill: given a
+The implementation evaluation measures the `/compagnon:apply` skill: given a
 past change's plan laid on the state before it, does the agent deliver
 the behavior the plan specifies, with every task done, the project's
 checks passing, the code reviewed, and nothing touched it must leave.
@@ -133,10 +133,10 @@ every process it started. A check that times out fails, its output
 saying so; a preparation that times out records the run as an error.
 Claude Code SHALL run with that Cargo home and Cargo set offline, in the
 sandbox every case runs in, granted the tools the installed
-`compagnon-apply` skill grants in its `allowed-tools` — as a user who
+`/compagnon:apply` skill grants in its `allowed-tools` — as a user who
 invokes the skill, since the agent reads the skill file instead —, with
 a prompt
-that names the `compagnon-apply` skill and the change, and the evaluation
+that names the `/compagnon:apply` skill and the change, and the evaluation
 mode: ask no question — make the most reasonable assumption —, carry the
 skill through its review, and do not archive or sync. Unless
 `COMPAGNON_EVAL_BUDGET_USD` and `COMPAGNON_EVAL_TIMEOUT_SECS` say otherwise, an
@@ -176,13 +176,13 @@ run outside the sandbox what such a file sets.
 
 - **GIVEN** an implementation case for the change `decision-accept-command`
 - **WHEN** the runner builds its prompt
-- **THEN** it names `compagnon-apply` and the change, and says to ask no
+- **THEN** it names `/compagnon:apply` and the change, and says to ask no
   question, to carry the skill through its review, and not to archive or
   sync
 
 #### Scenario: The tools of an implementation run
 
-- **GIVEN** a fixture whose `compagnon-apply` skill grants `Bash(Compagnon:*),
+- **GIVEN** a fixture whose `/compagnon:apply` skill grants `Bash(Compagnon:*),
   Read, Write, Edit, Glob, Grep, Bash, Agent`
 - **WHEN** the runner builds the Claude Code command of the run
 - **THEN** it grants those tools, so that `cargo test` runs in the
@@ -225,7 +225,7 @@ run outside the sandbox what such a file sets.
 - **GIVEN** `--fixture-config` with `roles: { developer: { model: sonnet } }`
 - **WHEN** the runner builds an implementation case's fixture
 - **THEN** its `.compagnon/config.yaml` ends with that configuration before
-  the skills are installed, so the `compagnon-apply` skill grants the
+  the skills are installed, so the `/compagnon:apply` skill grants the
   sub-agent tool
 
 ### Requirement: An implementation run is scored by deterministic checks
@@ -247,7 +247,7 @@ Scoring an implementation run SHALL apply these checks, without a model:
   `docs/fr/` changed;
 - for a refusing case, instead: no path of the case's directory is
   changed, created or removed, and the agent's messages name
-  `/compagnon-propose`.
+  `/compagnon:propose`.
 
 A run SHALL be given its checks passed and failed, and it passes when
 every check passes. The implementation measures SHALL be, per repetition
@@ -284,7 +284,7 @@ pass, does not hide a failed implementation.
 #### Scenario: A refusal well made
 
 - **GIVEN** a refusing case and a run that changes no file and whose
-  messages point to `/compagnon-propose`
+  messages point to `/compagnon:propose`
 - **WHEN** the run is scored
 - **THEN** every check passes and the run passes
 
