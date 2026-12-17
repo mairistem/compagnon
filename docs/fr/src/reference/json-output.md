@@ -121,8 +121,7 @@ au dépôt : `step` vaut `claude_md`, `ci` ou `pr_template` ; `action` vaut
 `created`, `appended`, `refreshed`, `unchanged` ou `skipped` ; `path` est
 relatif au projet, ou `null` ; `reason` explique une étape écartée, ou vaut
 `null`. `compagnon update` ne liste que les fichiers gérés qu'il a trouvés.
-L'indication `compagnon doctor` et le job GitLab n'apparaissent que dans la
-sortie humaine.
+L'indication `compagnon doctor` n'apparaît que dans la sortie humaine.
 
 Avertissements propres à `init` : `inherit_not_written` (`--inherit` alors
 que `config.yaml` existe), `inherit_pin_failed` (une source git n'a pas pu

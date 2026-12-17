@@ -17,8 +17,8 @@
 
 ## 4. The documentation names GitLab nowhere
 
-- [ ] 4.1 Rewrite, in `docs/en/src/reference/cli.md` and `docs/fr/src/reference/cli.md`, the `init` CI paragraph, the `migrate` `ci_pin_outdated` bullet and the `doctor` `ci` row as the design's "The documentation check loses its exception" decision words them, in both editions (the French one in French words); in both `reference/json-output.md`, reduce the last sentence to "The `compagnon doctor` hint is human output only."; verified by `grep -rni gitlab docs/` returning nothing
-- [ ] 4.2 In `crates/compagnon-cli/src/docs_checks.rs`, remove `GITLAB_EXCEPTIONS` and its use in `the_documentation_names_github_only`, update the comment of `lines_naming`, and add `a_reference_chapter_naming_gitlab_is_caught` (a CLI-reference excerpt listing "a `.gitlab-ci.yml`" makes `lines_naming` report that line); verified by `cargo test -p compagnon-cli gitlab` (both `..._naming_gitlab_is_caught` tests) and `cargo test -p compagnon-cli the_documentation_names_github_only`
+- [x] 4.1 Rewrite, in `docs/en/src/reference/cli.md` and `docs/fr/src/reference/cli.md`, the `init` CI paragraph, the `migrate` `ci_pin_outdated` bullet and the `doctor` `ci` row as the design's "The documentation check loses its exception" decision words them, in both editions (the French one in French words); in both `reference/json-output.md`, reduce the last sentence to "The `compagnon doctor` hint is human output only."; verified by `grep -rni gitlab docs/` returning nothing
+- [x] 4.2 In `crates/compagnon-cli/src/docs_checks.rs`, remove `GITLAB_EXCEPTIONS` and its use in `the_documentation_names_github_only`, update the comment of `lines_naming`, and add `a_reference_chapter_naming_gitlab_is_caught` (a CLI-reference excerpt listing "a `.gitlab-ci.yml`" makes `lines_naming` report that line); verified by `cargo test -p compagnon-cli gitlab` (both `..._naming_gitlab_is_caught` tests) and `cargo test -p compagnon-cli the_documentation_names_github_only`
 
 ## 5. Verification
 

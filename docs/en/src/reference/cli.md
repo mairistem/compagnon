@@ -163,9 +163,10 @@ for the probe and the questions.
 Unless you opt out, `compagnon init` also writes Compagnon's section in `CLAUDE.md`
 and, on GitHub, `.github/workflows/compagnon.yml` and a section in the pull
 request template. The summary lists each file as created, appended,
-refreshed, up to date or skipped, with the reason; for a GitLab repository it
-prints a job to paste into `.gitlab-ci.yml`, which Compagnon never edits. The last
-line suggests `compagnon doctor` when something is still missing.
+refreshed, up to date or skipped, with the reason. Outside GitHub, Compagnon
+writes no CI file: the summary names the pipeline that already runs
+`compagnon validate`, or reminds you to add `compagnon validate --strict` to your
+CI. The last line suggests `compagnon doctor` when something is still missing.
 
 When `.compagnon/config.yaml` already exists, it is left untouched: `compagnon init`
 only creates missing folders, installs or refreshes the skills, and adds or
@@ -288,8 +289,9 @@ then:
   pull request template, and the generated `.github/workflows/compagnon.yml`,
   as `compagnon update` does;
 - lists, as `ci_pin_outdated` warnings, the CI configurations that run
-  Compagnon and that it does not rewrite — a `.gitlab-ci.yml`, a workflow
-  edited by hand — so that you raise the version they install;
+  Compagnon and that it does not rewrite — a workflow edited by hand or
+  taken over, or the pipeline of another CI service — so that you raise the
+  version they install;
 - reminds you that everyone working on the project must update Compagnon
   before pulling the move.
 
@@ -416,7 +418,7 @@ each item. It writes nothing and needs no network; the `planning_root` and
 | `decisions` | at least one decision is accepted — a warning only | `compagnon decision new` |
 | `validate` | `compagnon validate` reports nothing | `compagnon validate` |
 | `claude_md` | `CLAUDE.md` has the Compagnon section | `compagnon init` |
-| `ci` | a GitHub workflow or `.gitlab-ci.yml` runs `compagnon validate` | `compagnon init` on GitHub |
+| `ci` | a GitHub workflow, or another CI file of the project, runs `compagnon validate` | `compagnon init` on GitHub, otherwise add `compagnon validate --strict` to your CI |
 | `pr_template` | the pull request template has the Compagnon section — GitHub only | `compagnon init` |
 | `changelog` | `CHANGELOG.md` matches what `compagnon changelog` generates — a warning only | `compagnon changelog --write` |
 

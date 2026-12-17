@@ -171,10 +171,12 @@ détection et les questions.
 Sauf refus de votre part, `compagnon init` écrit aussi la section de Compagnon dans
 `CLAUDE.md` et, sur GitHub, `.github/workflows/compagnon.yml` et une section dans
 le modèle de demande de fusion. Le récapitulatif indique pour chaque fichier s'il a
-été créé, complété, rafraîchi, laissé à jour ou écarté, avec la raison ; pour
-un dépôt GitLab, il affiche un job à coller dans `.gitlab-ci.yml`, que Compagnon
-ne modifie jamais. La dernière ligne suggère `compagnon doctor` lorsqu'il manque
-encore quelque chose.
+été créé, complété, rafraîchi, laissé à jour ou écarté, avec la raison. Hors de
+GitHub, Compagnon n'écrit aucun fichier d'intégration continue : le
+récapitulatif nomme le fichier d'intégration continue qui lance déjà
+`compagnon validate`, ou vous rappelle d'y ajouter `compagnon validate --strict`.
+La dernière ligne suggère `compagnon doctor` lorsqu'il manque encore quelque
+chose.
 
 Si `.compagnon/config.yaml` existe déjà, il reste intact : `compagnon init` se
 contente de créer les dossiers manquants, d'installer ou de rafraîchir les
@@ -304,7 +306,8 @@ partir du répertoire courant, puis :
   généré, comme `compagnon update` ;
 - liste, en avertissements `ci_pin_outdated`, les configurations
   d'intégration continue qui lancent Compagnon et qu'elle ne réécrit pas
-  — un `.gitlab-ci.yml`, un déroulé modifié à la main — pour que vous
+  — un déroulé modifié à la main ou repris, ou le fichier d'un autre
+  service d'intégration continue — pour que vous
   releviez la version qu'elles installent ;
 - rappelle que chaque personne qui travaille sur le projet doit mettre
   Compagnon à jour avant de récupérer le déplacement.
@@ -441,7 +444,7 @@ locales, en lecture seule.
 | `decisions` | au moins une décision est acceptée — simple avertissement | `compagnon decision new` |
 | `validate` | `compagnon validate` ne signale rien | `compagnon validate` |
 | `claude_md` | `CLAUDE.md` contient la section de Compagnon | `compagnon init` |
-| `ci` | un fichier de déroulé GitHub Actions ou `.gitlab-ci.yml` exécute `compagnon validate` | `compagnon init` sur GitHub |
+| `ci` | un fichier de déroulé GitHub Actions, ou un autre fichier d'intégration continue du projet, exécute `compagnon validate` | `compagnon init` sur GitHub, sinon ajouter `compagnon validate --strict` à votre intégration continue |
 | `pr_template` | le modèle de demande de fusion contient la section de Compagnon — GitHub uniquement | `compagnon init` |
 | `changelog` | `CHANGELOG.md` correspond à ce que génère `compagnon changelog` — simple avertissement | `compagnon changelog --write` |
 

@@ -633,10 +633,6 @@ pub fn without_figures(md: &str) -> String {
     out
 }
 
-/// The chapters allowed to name GitLab: they describe literally what
-/// `compagnon init` prints on a GitLab repository.
-pub const GITLAB_EXCEPTIONS: [&str; 2] = ["reference/cli.md", "reference/json-output.md"];
-
 /// The former, visible planning folder, which the documentation names only
 /// in the `compagnon migrate` section of the command-line reference.
 pub const FORMER_FOLDER: &str = compagnon_core::layout::FORMER_PLANNING_DIRS[0];
@@ -723,7 +719,8 @@ pub fn migrate_section_problems(md: &str) -> Vec<String> {
 }
 
 /// The lines of a text naming `word`, in any case: the documentation names
-/// neither codev, the product's former name, nor GitLab.
+/// neither codev, the product's former name, nor GitLab, which compagnon
+/// does not integrate with — not even in the reference chapters.
 pub fn lines_naming(text: &str, word: &str) -> Vec<String> {
     text.lines()
         .filter(|line| line.to_lowercase().contains(word))
@@ -2865,6 +2862,15 @@ mod tests {
     }
 
     #[test]
+    fn a_reference_chapter_naming_gitlab_is_caught() {
+        let md = "## compagnon migrate\n\n- lists, as `ci_pin_outdated` warnings, the CI\n  configurations it does not rewrite — a `.gitlab-ci.yml`, a workflow\n";
+        assert_eq!(
+            lines_naming(md, "gitlab"),
+            ["configurations it does not rewrite — a `.gitlab-ci.yml`, a workflow"]
+        );
+    }
+
+    #[test]
     fn an_approval_guide_naming_gitlab_is_caught() {
         let md = "# Approving a plan\n\nYour team works on GitHub or GitLab.\n";
         assert_eq!(
@@ -4058,9 +4064,6 @@ mod chapter_tests {
         let mut found = Vec::new();
         for lang in LANGS {
             for (path, md) in lang.chapters() {
-                if GITLAB_EXCEPTIONS.contains(path) {
-                    continue;
-                }
                 for line in lines_naming(md, "gitlab") {
                     found.push(format!("{}/{path}: {line}", lang.tag()));
                 }

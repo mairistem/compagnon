@@ -116,8 +116,8 @@ Warnings reuse the codes of the condition they report, for example
 `claude_md`, `ci` or `pr_template`; `action` is `created`, `appended`,
 `refreshed`, `unchanged` or `skipped`; `path` is relative to the project, or
 `null`; `reason` explains a skipped step, or is `null`. `compagnon update` only
-lists the managed files it found. The `compagnon doctor` hint and the GitLab
-snippet are human output only.
+lists the managed files it found. The `compagnon doctor` hint is human output
+only.
 
 Warnings specific to `init`: `inherit_not_written` (`--inherit` with an
 existing `config.yaml`), `inherit_pin_failed` (a git source could not be
