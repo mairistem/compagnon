@@ -269,6 +269,9 @@ history:
   - status: disputed
     by: developer
     note: "The rule is not this change's: `is_hand_edited` has treated an unstamped file as Compagnon's to rewrite since the first skills (blame d65efef), for `.claude/skills/compagnon-<workflow>/SKILL.md` as now for the command file. Decision 0016 gives the `compagnon/` subfolder to Compagnon's commands. Changing it is a change of its own."
+  - status: rejected
+    by: migration
+    note: "The rule predates this change and decision 0016 gives these paths to Compagnon: a change of its own, not a defect of this one."
 ```
 
 ### newcomer
@@ -437,6 +440,9 @@ history:
   - status: fixed
     by: developer
     ref: "35013a6: every fixture path is `.claude/commands/compagnon/<workflow>.md`; the evidence quotes the line as fixed"
+  - status: fixed
+    by: newcomer
+    note: "Verified on 35013a6; the two remaining paths of the `source_of` tests in evals/src/runner.rs and the two main-spec scenarios were fixed in 19b47f8."
 ```
 
 #### R-newcomer-8 `{name}description:` in the render format reads as a typo
@@ -455,4 +461,7 @@ history:
   - status: fixed
     by: developer
     ref: "35013a6: a comment above the format says that `{name}` is a whole line or nothing"
+  - status: fixed
+    by: newcomer
+    note: "Verified on 35013a6."
 ```
