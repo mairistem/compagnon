@@ -151,7 +151,7 @@ Le schéma est enregistré dans le `change.yaml` de chaque modification, sous le
 nom de son dossier : modifier le schéma par défaut n'affecte donc pas les
 modifications déjà en cours.
 
-Les compétences fonctionnent avec n'importe quel schéma : `/compagnon-propose` rédige
+Les compétences fonctionnent avec n'importe quel schéma : `/compagnon:propose` rédige
 les artefacts prêts, dans l'ordre des dépendances, au moyen de
 `compagnon instructions`. Les `rules:` par artefact de la configuration sont
 indexées par identifiant d'artefact : des règles écrites pour `brief`

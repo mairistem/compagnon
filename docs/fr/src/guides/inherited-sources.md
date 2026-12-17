@@ -77,7 +77,7 @@ compagnon init --yes --inherit /home/you/acme-standards.git@main
 compagnon initialized in /home/you/acme-api
 
   Structure   .compagnon/ — specs, decisions, changes, schemas
-  Skills      compagnon-propose, compagnon-explore, compagnon-onboard, compagnon-apply, compagnon-sync, compagnon-archive, compagnon-update, compagnon-configure → .claude/skills/
+  Commands    /compagnon:propose, /compagnon:explore, /compagnon:onboard, /compagnon:apply, /compagnon:sync, /compagnon:archive, /compagnon:update, /compagnon:configure → .claude/commands/compagnon/
   Inherits    /home/you/acme-standards.git @main → pinned 8dc995327621
 …
 ```

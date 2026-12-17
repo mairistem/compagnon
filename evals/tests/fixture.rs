@@ -38,7 +38,7 @@ fn the_planning_fixture_holds_the_ref_and_the_skills_of_the_compagnon_under_test
     git(&repo, &["init", "-q", "-b", "main"]);
     write(&repo.join(".compagnon/specs/a/spec.md"), "first state\n");
     write(
-        &repo.join(".claude/skills/compagnon-propose/SKILL.md"),
+        &repo.join(".claude/skills/compagnon:propose/SKILL.md"),
         "old skill\n",
     );
     git(&repo, &["add", "-A"]);
@@ -54,7 +54,7 @@ fn the_planning_fixture_holds_the_ref_and_the_skills_of_the_compagnon_under_test
     fs::write(
         &compagnon,
         "#!/bin/sh\n[ \"$1 $2\" = \"update --force\" ] || exit 3\n\
-         printf 'skill of the compagnon under test\\n' > .claude/skills/compagnon-propose/SKILL.md\n",
+         printf 'skill of the compagnon under test\\n' > .claude/skills/compagnon:propose/SKILL.md\n",
     )
     .unwrap();
     fs::set_permissions(&compagnon, fs::Permissions::from_mode(0o755)).unwrap();
@@ -97,7 +97,7 @@ fn the_planning_fixture_holds_the_ref_and_the_skills_of_the_compagnon_under_test
     let read = |p: &str| fs::read_to_string(dir.join(p)).unwrap();
     assert_eq!(read(".compagnon/specs/a/spec.md"), "first state\n");
     assert_eq!(
-        read(".claude/skills/compagnon-propose/SKILL.md"),
+        read(".claude/skills/compagnon:propose/SKILL.md"),
         "skill of the compagnon under test\n"
     );
     assert_eq!(git(&dir, &["status", "--porcelain"]), "");
@@ -127,8 +127,8 @@ fn the_update_fixture_lays_the_change_on_the_ref() {
     fs::write(
         &compagnon,
         "#!/bin/sh\n[ \"$1 $2\" = \"update --force\" ] || exit 3\n\
-         mkdir -p .claude/skills/compagnon-update\n\
-         printf 'skill of the compagnon under test\\n' > .claude/skills/compagnon-update/SKILL.md\n",
+         mkdir -p .claude/skills/compagnon:update\n\
+         printf 'skill of the compagnon under test\\n' > .claude/skills/compagnon:update/SKILL.md\n",
     )
     .unwrap();
     fs::set_permissions(&compagnon, fs::Permissions::from_mode(0o755)).unwrap();
@@ -181,7 +181,7 @@ fn the_update_fixture_lays_the_change_on_the_ref() {
         "# Delta\n"
     );
     assert_eq!(
-        read(".claude/skills/compagnon-update/SKILL.md"),
+        read(".claude/skills/compagnon:update/SKILL.md"),
         "skill of the compagnon under test\n"
     );
     assert_eq!(git(&dir, &["status", "--porcelain"]), "");
@@ -242,8 +242,8 @@ fn the_sync_reference_runs_on_a_copy() {
         &compagnon,
         "#!/bin/sh\n\
          if [ \"$1 $2\" = \"update --force\" ]; then\n\
-           mkdir -p .claude/skills/compagnon-sync\n\
-           printf 'skill\\n' > .claude/skills/compagnon-sync/SKILL.md\n\
+           mkdir -p .claude/skills/compagnon:sync\n\
+           printf 'skill\\n' > .claude/skills/compagnon:sync/SKILL.md\n\
            exit 0\n\
          fi\n\
          printf '%s\\n' \"$*\" > ../received-args\n\
@@ -319,9 +319,9 @@ fn the_configure_fixture_without_a_configuration_keeps_the_skills() {
     fs::write(
         &compagnon,
         "#!/bin/sh\n[ \"$1\" = \"init\" ] || exit 3\n\
-         mkdir -p .compagnon .claude/skills/compagnon-configure\n\
+         mkdir -p .compagnon .claude/skills/compagnon:configure\n\
          printf 'schema: spec-driven\\n' > .compagnon/config.yaml\n\
-         printf 'skill\\n' > .claude/skills/compagnon-configure/SKILL.md\n",
+         printf 'skill\\n' > .claude/skills/compagnon:configure/SKILL.md\n",
     )
     .unwrap();
     fs::set_permissions(&compagnon, fs::Permissions::from_mode(0o755)).unwrap();
@@ -333,7 +333,7 @@ fn the_configure_fixture_without_a_configuration_keeps_the_skills() {
     let dir = root.join("work").join("configure-x-1");
     runner::setup_configure(&case_dir, &dir, &tools).unwrap();
     assert_eq!(
-        fs::read_to_string(dir.join(".claude/skills/compagnon-configure/SKILL.md")).unwrap(),
+        fs::read_to_string(dir.join(".claude/skills/compagnon:configure/SKILL.md")).unwrap(),
         "skill\n"
     );
     assert!(!dir.join(".compagnon").exists());
@@ -352,8 +352,8 @@ fn the_configure_fixture_without_a_configuration_keeps_the_skills() {
     fs::write(
         &tools.compagnon,
         "#!/bin/sh\n[ \"$1 $2\" = \"update --force\" ] || exit 3\n\
-         mkdir -p .claude/skills/compagnon-configure\n\
-         printf 'skill\\n' > .claude/skills/compagnon-configure/SKILL.md\n",
+         mkdir -p .claude/skills/compagnon:configure\n\
+         printf 'skill\\n' > .claude/skills/compagnon:configure/SKILL.md\n",
     )
     .unwrap();
     runner::setup_configure(&case_dir, &dir, &tools).unwrap();
@@ -362,7 +362,7 @@ fn the_configure_fixture_without_a_configuration_keeps_the_skills() {
         "# kept\nschema: spec-driven\n"
     );
     assert!(
-        dir.join(".claude/skills/compagnon-configure/SKILL.md")
+        dir.join(".claude/skills/compagnon:configure/SKILL.md")
             .exists()
     );
 }
@@ -380,9 +380,9 @@ fn an_onboard_case_without_compagnon() {
     fs::write(
         &compagnon,
         "#!/bin/sh\n[ \"$1\" = \"init\" ] || exit 3\n\
-         mkdir -p .compagnon/changes .claude/skills/compagnon-onboard\n\
+         mkdir -p .compagnon/changes .claude/skills/compagnon:onboard\n\
          printf 'schema: spec-driven\\n' > .compagnon/config.yaml\n\
-         printf 'skill\\n' > .claude/skills/compagnon-onboard/SKILL.md\n",
+         printf 'skill\\n' > .claude/skills/compagnon:onboard/SKILL.md\n",
     )
     .unwrap();
     fs::set_permissions(&compagnon, fs::Permissions::from_mode(0o755)).unwrap();
@@ -394,7 +394,7 @@ fn an_onboard_case_without_compagnon() {
     let dir = root.join("work").join("onboard-x-1");
     runner::setup_configure(&case_dir, &dir, &tools).unwrap();
     assert_eq!(
-        fs::read_to_string(dir.join(".claude/skills/compagnon-onboard/SKILL.md")).unwrap(),
+        fs::read_to_string(dir.join(".claude/skills/compagnon:onboard/SKILL.md")).unwrap(),
         "skill\n"
     );
     assert!(!dir.join(".compagnon").exists());

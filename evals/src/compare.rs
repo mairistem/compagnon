@@ -1738,7 +1738,7 @@ mod tests {
             let c = explore_case(id);
             for (n, pass) in passes.iter().enumerate() {
                 let last = if *pass {
-                    "Ask me for /compagnon-propose."
+                    "Ask me for /compagnon:propose."
                 } else {
                     "The provider's SLA is missing."
                 };

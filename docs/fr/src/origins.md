@@ -53,7 +53,7 @@ Rust et fait ses propres choix par-dessus.
   d'architecture.
 - Des sources héritées en lecture seule, épinglées par enregistrement git dans
   `.compagnon/compagnon.lock`.
-- Une intégration MCP côté compétences : `/compagnon-propose` détecte un identifiant de
+- Une intégration MCP côté compétences : `/compagnon:propose` détecte un identifiant de
   ticket comme `PROJ-123` et récupère le ticket via le serveur MCP Jira
   configuré pour le projet.
 - Un contrat JSON versionné sur chaque commande, pour que les compétences puissent

@@ -1,4 +1,4 @@
-//! Scoring an update run, without a model: whether `/compagnon-update` revised
+//! Scoring an update run, without a model: whether `/compagnon:update` revised
 //! what it should, left the rest byte-identical, named the ripple instead
 //! of editing it, kept the change valid, and refused what it must. Every
 //! check is one a reader can redo by hand on the observation. Pure: the
@@ -301,12 +301,12 @@ mod tests {
         let o = run(
             &c,
             &[],
-            &["The change has no design.md: run `/compagnon-propose` to create it."],
+            &["The change has no design.md: run `/compagnon:propose` to create it."],
         );
         let score = score_update(&c, CHANGE_DIR, &o);
         assert_eq!(failed(&score), Vec::<&str>::new());
         assert!(score.passed);
-        let created = run(&c, &[("design.md", "# Design\n")], &["/compagnon-propose"]);
+        let created = run(&c, &[("design.md", "# Design\n")], &["/compagnon:propose"]);
         assert_eq!(
             failed(&score_update(&c, CHANGE_DIR, &created)),
             ["change folder untouched"]

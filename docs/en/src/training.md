@@ -8,6 +8,9 @@ building it and filing it away. It lasts about 17 minutes in all, in twelve
 chapters of one to two minutes; each can be watched on its own, in the order
 that suits you. The videos are in French, with French subtitles. Under each
 video, a summary in English says what it shows, if you would rather read.
+The videos were recorded before the commands took their `/compagnon:` form:
+where a video types a command with a dash after `compagnon`, type it with a
+colon, as in `/compagnon:propose`.
 
 Each page of this documentation that a chapter illustrates links to it with
 a "Video" card: you find the right video when you need it.
@@ -122,7 +125,7 @@ French, and chapters 4 to 8 each show one on screen.
 <figcaption><span class="video-title" id="video-c7">Building</span> · video in French, French subtitles, 1 min 15</figcaption>
 <p>Claude carries out the tasks one by one, and stops at the slightest doubt.</p>
 <video controls preload="none" width="1920" height="1080" aria-labelledby="video-c7" poster="https://mairistem.github.io/compagnon/videos/compagnon-c7.jpg" src="https://mairistem.github.io/compagnon/videos/compagnon-c7.mp4"><a href="https://mairistem.github.io/compagnon/videos/compagnon-c7.mp4" hreflang="fr">Download the video “Building”</a></video>
-<p class="video-summary">After your approval, Claude takes the tasks in order and runs each one's test; a box is checked only when its test passes. The <code>/compagnon-apply</code> command exists as a shortcut. You follow the progress in the tasks file. At the slightest doubt, Claude stops and asks you a question, with its options, rather than guessing. At the end, it reviews its own code, runs every test, five tasks out of five, and never files the change away on its own.</p>
+<p class="video-summary">After your approval, Claude takes the tasks in order and runs each one's test; a box is checked only when its test passes. The <code>/compagnon:apply</code> command exists as a shortcut. You follow the progress in the tasks file. At the slightest doubt, Claude stops and asks you a question, with its options, rather than guessing. At the end, it reviews its own code, runs every test, five tasks out of five, and never files the change away on its own.</p>
 </figure>
 
 ### 8. Reviewing, testing, filing away
@@ -151,7 +154,7 @@ French, and chapters 4 to 8 each show one on screen.
 <figcaption><span class="video-title" id="video-c10">The other commands</span> · video in French, French subtitles, 1 min 09</figcaption>
 <p>Four more skills, which you can also ask for in your own words.</p>
 <video controls preload="none" width="1920" height="1080" aria-labelledby="video-c10" poster="https://mairistem.github.io/compagnon/videos/compagnon-c10.jpg" src="https://mairistem.github.io/compagnon/videos/compagnon-c10.mp4"><a href="https://mairistem.github.io/compagnon/videos/compagnon-c10.mp4" hreflang="fr">Download the video “The other commands”</a></video>
-<p class="video-summary"><code>/compagnon-onboard</code>, "Show me Compagnon", introduces a project without modifying anything. <code>/compagnon-explore</code>, "Let's explore…", compares two options without writing anything. <code>/compagnon-configure</code>, "Configure Compagnon for this project", proposes the content of <code>config.yaml</code> and waits for your approval. <code>/compagnon-sync</code>, "Sync the specs", updates the project's specs. The command is optional: speak normally, and if Claude picks the wrong method, name the command.</p>
+<p class="video-summary"><code>/compagnon:onboard</code>, "Show me Compagnon", introduces a project without modifying anything. <code>/compagnon:explore</code>, "Let's explore…", compares two options without writing anything. <code>/compagnon:configure</code>, "Configure Compagnon for this project", proposes the content of <code>config.yaml</code> and waits for your approval. <code>/compagnon:sync</code>, "Sync the specs", updates the project's specs. The command is optional: speak normally, and if Claude picks the wrong method, name the command.</p>
 </figure>
 
 ### 11. Pitfalls and cheat sheet

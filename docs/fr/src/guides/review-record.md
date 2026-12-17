@@ -247,7 +247,7 @@ regarde pas le compte rendu.
 
 Une modification planifiée avec un Compagnon antérieur n'a pas de compte rendu : son
 archivage est donc refusé. Relancez les étapes de relecture —
-`/compagnon-apply` relit le code et écrit le compte rendu — ou dites
+`/compagnon:apply` relit le code et écrit le compte rendu — ou dites
 explicitement que la modification n'a pas été relue en désactivant ses rôles de
 relecture dans son `change.yaml` :
 

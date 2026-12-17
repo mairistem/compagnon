@@ -85,8 +85,8 @@ Warnings reuse the codes of the condition they report, for example
   "created": ["…"],
   "updated": ["…"],
   "untouched": ["…"],
-  "preserved": ["/home/you/acme-app/.claude/skills/compagnon-apply/SKILL.md"],
-  "skills": ["compagnon-propose", "compagnon-explore", "…"],
+  "preserved": ["/home/you/acme-app/.claude/commands/compagnon/apply.md"],
+  "skills": ["compagnon:propose", "compagnon:explore", "…"],
   "integration": [
     {
       "step": "claude_md",
@@ -139,7 +139,7 @@ is left untouched). An invalid `--inherit` value fails with
       "status": "missing",
       "code": "rules_missing",
       "message": "no rules: in .compagnon/config.yaml",
-      "fix": "/compagnon-configure"
+      "fix": "/compagnon:configure"
     },
     {
       "id": "config.language",

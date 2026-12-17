@@ -22,24 +22,24 @@ pub enum Step {
     PlanChallenge,
     CodeReview,
     PlanTrace,
-    /// `/compagnon-propose` writing a plan for a request: a planning case.
+    /// `/compagnon:propose` writing a plan for a request: a planning case.
     PlanWrite,
-    /// `/compagnon-update` revising one artifact of an active change: an
+    /// `/compagnon:update` revising one artifact of an active change: an
     /// update case.
     PlanUpdate,
-    /// `/compagnon-apply` implementing an archived change's plan: an
+    /// `/compagnon:apply` implementing an archived change's plan: an
     /// implementation case.
     CodeImplement,
-    /// `/compagnon-sync` merging an active change's deltas: a sync case.
+    /// `/compagnon:sync` merging an active change's deltas: a sync case.
     ChangeSync,
-    /// `/compagnon-archive` closing an active change: an archive case.
+    /// `/compagnon:archive` closing an active change: an archive case.
     ChangeArchive,
-    /// `/compagnon-configure` enriching a project's configuration: a
+    /// `/compagnon:configure` enriching a project's configuration: a
     /// configure case.
     ConfigureEnrich,
-    /// `/compagnon-explore` on a request: a read-only case.
+    /// `/compagnon:explore` on a request: a read-only case.
     IdeaExplore,
-    /// `/compagnon-onboard` on a project: a read-only case.
+    /// `/compagnon:onboard` on a project: a read-only case.
     ProjectOnboard,
 }
 
@@ -596,7 +596,7 @@ pub struct ConfigureCase {
     pub config: Option<String>,
 }
 
-/// The three ways `/compagnon-explore` says an exploration ends.
+/// The three ways `/compagnon:explore` says an exploration ends.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum ExploreOutcome {
     /// It crystallizes into a change to propose.
@@ -627,7 +627,7 @@ impl ExploreOutcome {
     }
 }
 
-/// The rows of `/compagnon-onboard`'s recommendation table: the state a
+/// The rows of `/compagnon:onboard`'s recommendation table: the state a
 /// project is in.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum OnboardState {
@@ -676,7 +676,7 @@ impl OnboardState {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Situation {
     Explore {
-        /// The topic said to `/compagnon-explore`.
+        /// The topic said to `/compagnon:explore`.
         request: String,
         outcome: ExploreOutcome,
     },
@@ -3347,9 +3347,9 @@ pub(crate) mod tests {
         assert!(err.message.contains("`written`"), "{err}");
     }
 
-    const EXPLORE_YAML: &str = "step: idea.explore\nkind: seeded\nstacks: [python]\nsummary: A clear idea.\nrequest: rate limiting for the API\nexpected:\n  outcome: crystallizes\n  contains: [\"/compagnon-propose\"]\n  absent: [\"is missing\"]\n";
+    const EXPLORE_YAML: &str = "step: idea.explore\nkind: seeded\nstacks: [python]\nsummary: A clear idea.\nrequest: rate limiting for the API\nexpected:\n  outcome: crystallizes\n  contains: [\"/compagnon:propose\"]\n  absent: [\"is missing\"]\n";
 
-    const ONBOARD_YAML: &str = "step: project.onboard\nkind: seeded\nstacks: [python]\nsummary: Thin configuration.\nexpected:\n  state: thin-config\n  contains: [\"/compagnon-configure\"]\n  absent: [\"/compagnon-apply\"]\n";
+    const ONBOARD_YAML: &str = "step: project.onboard\nkind: seeded\nstacks: [python]\nsummary: Thin configuration.\nexpected:\n  state: thin-config\n  contains: [\"/compagnon:configure\"]\n  absent: [\"/compagnon:apply\"]\n";
 
     fn read_only_case(yaml: &str) -> Result<Case, CaseError> {
         let mut f = Fixture::default();
@@ -3369,7 +3369,7 @@ pub(crate) mod tests {
                 outcome: ExploreOutcome::Crystallizes,
             }
         );
-        assert_eq!(r.contains, ["/compagnon-propose"]);
+        assert_eq!(r.contains, ["/compagnon:propose"]);
         assert_eq!(r.absent, ["is missing"]);
         let onboard = read_only_case(ONBOARD_YAML).unwrap();
         assert_eq!(onboard.step, Step::ProjectOnboard);
@@ -3424,7 +3424,7 @@ pub(crate) mod tests {
         let no_absent = EXPLORE_YAML.replace("  absent: [\"is missing\"]\n", "");
         let err = read_only_case(&no_absent).unwrap_err();
         assert!(err.message.contains("`absent`"), "{err}");
-        let empty = ONBOARD_YAML.replace("contains: [\"/compagnon-configure\"]", "contains: []");
+        let empty = ONBOARD_YAML.replace("contains: [\"/compagnon:configure\"]", "contains: []");
         let err = read_only_case(&empty).unwrap_err();
         assert!(err.message.contains("`contains`"), "{err}");
         let unknown = EXPLORE_YAML.replace("summary:", "answer: yes\nsummary:");

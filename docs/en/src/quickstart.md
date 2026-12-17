@@ -37,14 +37,14 @@ Three sentences of yours; the steps below take them one at a time.
 
 </div>
 
-## 1. Ask for a change (`/compagnon-propose`)
+## 1. Ask for a change (`/compagnon:propose`)
 
 In Claude Code, say what you want:
 
 > Plan a dark mode that follows the system setting.
 
 Claude writes a plan and stops: it changes no code yet. The shortcut does
-the same: `/compagnon-propose add a dark mode that follows the system
+the same: `/compagnon:propose add a dark mode that follows the system
 setting`.
 
 **You have a Jira ticket?** Name it:
@@ -95,7 +95,7 @@ A change with no spec fails on purpose with `zero_delta_without_marker`.
 
 </details>
 
-## 3. Let Claude build it (`/compagnon-apply`)
+## 3. Let Claude build it (`/compagnon:apply`)
 
 Once the plan suits you:
 
@@ -103,9 +103,9 @@ Once the plan suits you:
 
 Claude works through the tasks one by one, checks each with its
 [test](glossary.md#test) (a small program that proves the task works), and
-asks you if something is unclear. Shortcut: `/compagnon-apply add-dark-mode`.
+asks you if something is unclear. Shortcut: `/compagnon:apply add-dark-mode`.
 
-## 4. File it away (`/compagnon-archive`)
+## 4. File it away (`/compagnon:archive`)
 
 Check the result, then:
 
@@ -113,7 +113,7 @@ Check the result, then:
 
 Claude adds the plan's specs to the project's specs and moves the change
 to the archive: the project now remembers why dark mode exists. Shortcut:
-`/compagnon-archive add-dark-mode`. Then save the result in the project's
+`/compagnon:archive add-dark-mode`. Then save the result in the project's
 history ([commit](glossary.md#commit) it), or ask Claude to.
 
 <figure class="diagram">

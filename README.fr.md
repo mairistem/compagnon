@@ -54,7 +54,7 @@ cela — et le plan reste dans votre dépôt.
    raccourci :
 
    ```text
-   /compagnon-propose ajoute un mode sombre qui suit le réglage du système
+   /compagnon:propose ajoute un mode sombre qui suit le réglage du système
    ```
 
    Claude rédige le plan et attend votre accord.

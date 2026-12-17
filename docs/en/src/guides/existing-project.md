@@ -35,7 +35,7 @@ things:
 ```text
 Planning
   ✗ specs            no main spec in .compagnon/specs/
-      fix: /compagnon-propose <a change> — documenting existing behavior is planned work too
+      fix: /compagnon:propose <a change> — documenting existing behavior is planned work too
 ```
 
 That is expected, and it does not block you. Compagnon works with no specs
@@ -57,7 +57,7 @@ Pick one of these:
 - **A small real change.** Something you were going to do anyway, such as
   a bug fix or a small feature. In Claude Code:
 
-  > /compagnon-propose Let users export their invoices as CSV
+  > /compagnon:propose Let users export their invoices as CSV
 
   The plan describes the new behavior; archiving it creates the first spec.
   [Your first change](../quickstart.md) walks through the four steps.
@@ -65,13 +65,13 @@ Pick one of these:
   that changes often, or that newcomers get wrong, and ask for a plan that
   writes down how it behaves today:
 
-  > /compagnon-propose Document how invoice numbering works today, without changing it
+  > /compagnon:propose Document how invoice numbering works today, without changing it
 
   The plan's requirements describe the current behavior; once archived,
   they are the spec of that part, and the next change to it starts from
   there.
 
-Before either, `/compagnon-configure` can read your README, your
+Before either, `/compagnon:configure` can read your README, your
 contributing guide, your documentation and a sample of your code, then
 propose a `context:` and `rules:` for `.compagnon/config.yaml`: the stack,
 the conventions, what each part of a plan must cover. It shows you the

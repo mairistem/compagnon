@@ -73,9 +73,9 @@ Two sentences: Claude builds and reviews, then files the plan away.
 <details>
 <summary>Under the hood: how Claude builds, step by step</summary>
 
-The shortcut is `/compagnon-apply <name>`.
+The shortcut is `/compagnon:apply <name>`.
 
-`/compagnon-apply <name>` builds what the plan describes:
+`/compagnon:apply <name>` builds what the plan describes:
 
 1. It checks that the plan is complete.
 2. It takes each unticked task of `tasks.md` (`- [ ]`) in order, does it,
@@ -159,7 +159,7 @@ every finding still open, disputed, accepted as a risk or deferred.
 `compagnon validate` checks that each quote is still in its file, near the
 cited lines: a quote that is gone is the error `review_evidence_not_found`,
 a quote that moved the warning `review_evidence_moved`, on which `--strict`
-fails too. On a second run, `/compagnon-apply` finds no task left and goes
+fails too. On a second run, `/compagnon:apply` finds no task left and goes
 to its review: it re-reads the change's diff, and corrects the record's
 locations and quotes, never what a finding says.
 
@@ -194,13 +194,13 @@ Then save the result in the project's history
 <details>
 <summary>Under the hood: what archiving does</summary>
 
-The shortcut is `/compagnon-archive <name>`.
+The shortcut is `/compagnon:archive <name>`.
 
 ```bash
 compagnon archive --change <name>
 ```
 
-`/compagnon-archive` closes a finished change, in four steps:
+`/compagnon:archive` closes a finished change, in four steps:
 
 1. It validates the change, and **refuses** on an error.
 2. It checks the [review record](review-record.md), and **refuses**
@@ -241,7 +241,7 @@ and its [conventions](../reference/cli.md#conventions).
 compagnon sync --change <name>
 ```
 
-`/compagnon-sync` copies the change's deltas into the project's specs, in
+`/compagnon:sync` copies the change's deltas into the project's specs, in
 `.compagnon/specs/`, **without** moving the change. Use it when another
 change in progress needs to see a new capability, or to check the result
 before archiving. It tells you which specs were created, updated or left

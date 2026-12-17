@@ -11,7 +11,7 @@ compagnon --help
 ```text
 compagnon adds a thin layer of specs to a repository so that you and your agent agree on what must be built before a single line of code is written.
 
-The commands below run in your terminal. The workflows are invoked in the Claude Code chat: /compagnon-propose, /compagnon-explore.
+The commands below run in your terminal. The workflows are invoked in the Claude Code chat: /compagnon:propose, /compagnon:explore.
 
 Usage: compagnon <COMMAND>
 
@@ -136,7 +136,7 @@ Options:
 
 Initialise Compagnon dans `PATH` (par défaut, le dossier courant) : crée
 l'arborescence `.compagnon/`, écrit `.compagnon/config.yaml` et installe les compétences
-dans `.claude/skills/`. Voir
+dans `.claude/commands/compagnon/`. Voir
 [Ce que fait `compagnon init`](#ce-que-fait-compagnon-init) pour la
 détection et les questions.
 
@@ -226,11 +226,11 @@ modifiées à la main sont préservées, sauf si vous passez `--force`.
      - configure
    ```
 
-4. **Il installe les compétences** dans `.claude/skills/compagnon-<workflow>/SKILL.md`.
+4. **Il installe les compétences** dans `.claude/commands/compagnon/<workflow>.md`.
 5. **Il intègre Compagnon au dépôt**, sauf si vous le refusez :
    - une section Compagnon dans `CLAUDE.md`, créé s'il n'existe pas, qui indique à
      Claude Code que les spécifications font foi et que tout changement de
-     comportement passe par `/compagnon-propose` puis `/compagnon-apply` ;
+     comportement passe par `/compagnon:propose` puis `/compagnon:apply` ;
    - sur GitHub, `.github/workflows/compagnon.yml`, qui exécute
      `compagnon validate --strict` à chaque push et demande de fusion ;
    - sur GitHub, une section Compagnon dans le modèle de demande de fusion.
@@ -433,14 +433,14 @@ locales, en lecture seule.
 | Vérification | Réussie lorsque | Correction |
 |---|---|---|
 | `planning_root` | git n'ignore pas `.compagnon/`, et aucun ancien dossier de planification n'est à côté ; un avertissement quand git ne peut pas répondre | ajouter `!.compagnon/` au `.gitignore` ; retirer l'ancien dossier et faire lancer `compagnon self-update` à chaque membre de l'équipe |
-| `config.rules` | `rules:` a au moins une entrée, héritées comprises | `/compagnon-configure` |
+| `config.rules` | `rules:` a au moins une entrée, héritées comprises | `/compagnon:configure` |
 | `config.language` | `language:` est défini | ajouter `language: <code>` |
 | `config.keys` | `.compagnon/config.yaml` ne contient aucune clé que ce Compagnon ignore — simple avertissement | corriger ou retirer la clé, ou `compagnon self-update` |
 | `config.roles` | chaque entrée de `roles:` est valide — informatif, il liste les rôles actifs, les rôles actifs selon le domaine avec leurs domaines, et les rôles désactivés ; sinon un avertissement `roles_invalid` | `compagnon validate` |
 | `skills` | chaque compétence configurée est installée et générée par cette version de Compagnon | `compagnon update` |
 | `sources` | chaque source git est épinglée dans `compagnon.lock` et présente dans le cache | `compagnon sources update` |
 | `compagnon_version` | le Compagnon en cours satisfait `compagnon_version`, et le cache de vérification ne connaît aucune version publiée plus récente — simple avertissement dans ce second cas | `compagnon self-update`, ou `compagnon self-update --version <X.Y.Z>` lorsque le Compagnon en cours dépasse l'exigence |
-| `specs` | au moins une spécification principale existe | `/compagnon-propose` |
+| `specs` | au moins une spécification principale existe | `/compagnon:propose` |
 | `decisions` | au moins une décision est acceptée — simple avertissement | `compagnon decision new` |
 | `validate` | `compagnon validate` ne signale rien | `compagnon validate` |
 | `claude_md` | `CLAUDE.md` contient la section de Compagnon | `compagnon init` |

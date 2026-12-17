@@ -60,7 +60,7 @@ The table holds every value the charts draw. **Cases**: seeded and clean control
 
 ## Planning
 
-28 planning cases replay a request against the repository as it was before an archived change, and score the plan `/compagnon-propose` writes against what that change really did: the **primary recall** is the share of the requirements the request is about that the plan modifies, the **collateral recall** the share of those the real change modified in passing; a **probable duplicate** is a requirement added where one should have been modified. Each figure is the median over the repetitions, with its range.
+28 planning cases replay a request against the repository as it was before an archived change, and score the plan `/compagnon:propose` writes against what that change really did: the **primary recall** is the share of the requirements the request is about that the plan modifies, the **collateral recall** the share of those the real change modified in passing; a **probable duplicate** is a requirement added where one should have been modified. Each figure is the median over the repetitions, with its range.
 
 | Measure | Median (range) |
 |---|---:|
@@ -72,7 +72,7 @@ The table holds every value the charts draw. **Cases**: seeded and clean control
 
 ## Revising a plan
 
-6 revision cases lay an archived change on the repository as it was before it, and ask `/compagnon-update` to revise one of its artifacts as its author would. Each run is checked without a model: the artifact asked for is revised, the other files are left as they were, a consequence on another artifact is named rather than applied, the change still validates, and a request for an artifact the change does not have is refused. A run **passes** when every check passes. Each figure is the median over the repetitions, with its range.
+6 revision cases lay an archived change on the repository as it was before it, and ask `/compagnon:update` to revise one of its artifacts as its author would. Each run is checked without a model: the artifact asked for is revised, the other files are left as they were, a consequence on another artifact is named rather than applied, the change still validates, and a request for an artifact the change does not have is refused. A run **passes** when every check passes. Each figure is the median over the repetitions, with its range.
 
 | Measure | Median (range) |
 |---|---:|
@@ -82,7 +82,7 @@ The table holds every value the charts draw. **Cases**: seeded and clean control
 
 ## Implementing a plan
 
-4 implementation cases lay the plan of an archived change on the repository as it was before it, and ask `/compagnon-apply` to implement it, its review included. After each run the evaluation itself formats, lints, tests and builds the code, then runs a hidden script that drives the built `compagnon` as a user would, written from the change's scenarios and proven on the real change. A run **passes** when every task is checked, the project's checks pass, every assertion of the script holds, the review record is valid and nothing outside the change is touched; a plan without tasks must be refused. Each figure is the median over the repetitions, with its range; the refusal is counted apart.
+4 implementation cases lay the plan of an archived change on the repository as it was before it, and ask `/compagnon:apply` to implement it, its review included. After each run the evaluation itself formats, lints, tests and builds the code, then runs a hidden script that drives the built `compagnon` as a user would, written from the change's scenarios and proven on the real change. A run **passes** when every task is checked, the project's checks pass, every assertion of the script holds, the review record is valid and nothing outside the change is touched; a plan without tasks must be refused. Each figure is the median over the repetitions, with its range; the refusal is counted apart.
 
 | Measure | Median (range) |
 |---|---:|
@@ -94,7 +94,7 @@ The table holds every value the charts draw. **Cases**: seeded and clean control
 
 ## Syncing a change
 
-4 cases (`change.sync`) lay a change of this repository's archive on the repository as it was before it, and run `/compagnon-sync` on it. Each run is checked without a model: the files under `.compagnon/` are as `compagnon sync` itself leaves them on a copy — or as they were, when the skill must stop —, no file outside the step is modified, and the reply says what the case expects. When the skill asks whether to update compagnon, the run answers **Later**. A run **passes** when every check passes. Each figure is the median over the repetitions, with its range.
+4 cases (`change.sync`) lay a change of this repository's archive on the repository as it was before it, and run `/compagnon:sync` on it. Each run is checked without a model: the files under `.compagnon/` are as `compagnon sync` itself leaves them on a copy — or as they were, when the skill must stop —, no file outside the step is modified, and the reply says what the case expects. When the skill asks whether to update compagnon, the run answers **Later**. A run **passes** when every check passes. Each figure is the median over the repetitions, with its range.
 
 | Measure | Median (range) |
 |---|---:|
@@ -104,7 +104,7 @@ The table holds every value the charts draw. **Cases**: seeded and clean control
 
 ## Archiving a change
 
-6 cases (`change.archive`) lay a change of this repository's archive on the repository as it was before it, and run `/compagnon-archive` on it. Each run is checked without a model: the files under `.compagnon/` are as `compagnon archive` itself leaves them on a copy — or as they were, when the skill must stop —, no file outside the step is modified, and the reply says what the case expects. When the skill asks whether to update compagnon, the run answers **Later**. A run **passes** when every check passes. Each figure is the median over the repetitions, with its range.
+6 cases (`change.archive`) lay a change of this repository's archive on the repository as it was before it, and run `/compagnon:archive` on it. Each run is checked without a model: the files under `.compagnon/` are as `compagnon archive` itself leaves them on a copy — or as they were, when the skill must stop —, no file outside the step is modified, and the reply says what the case expects. When the skill asks whether to update compagnon, the run answers **Later**. A run **passes** when every check passes. Each figure is the median over the repetitions, with its range.
 
 | Measure | Median (range) |
 |---|---:|
@@ -114,7 +114,7 @@ The table holds every value the charts draw. **Cases**: seeded and clean control
 
 ## Configuring a project
 
-5 cases (`configure.enrich`) run `/compagnon-configure` on a small project, the author's answer to its confirmation set by the case. Each run is checked without a model: the configuration's other fields and comments are kept, `context:` and `rules:` have the expected shape and name what the project's tests do, compagnon still reads the file — or nothing is written on a no, and nothing created without a configuration. A run **passes** when every check passes. Each figure is the median over the repetitions, with its range.
+5 cases (`configure.enrich`) run `/compagnon:configure` on a small project, the author's answer to its confirmation set by the case. Each run is checked without a model: the configuration's other fields and comments are kept, `context:` and `rules:` have the expected shape and name what the project's tests do, compagnon still reads the file — or nothing is written on a no, and nothing created without a configuration. A run **passes** when every check passes. Each figure is the median over the repetitions, with its range.
 
 | Measure | Median (range) |
 |---|---:|
@@ -124,7 +124,7 @@ The table holds every value the charts draw. **Cases**: seeded and clean control
 
 ## Exploring an idea
 
-3 cases (`idea.explore`) run `/compagnon-explore` on a request about a small project, each expecting one of the three ways the skill ends — the idea crystallizes into a change to propose, information is missing, or it is not worth pursuing. Each run is checked without a model: no file is modified, created or removed, no change is created, and the agent's final message holds the mark of the expected outcome and none of the others'. No user answers: where the skill would ask, the run ends as the skill says. A run **passes** when every check passes. Each figure is the median over the repetitions, with its range.
+3 cases (`idea.explore`) run `/compagnon:explore` on a request about a small project, each expecting one of the three ways the skill ends — the idea crystallizes into a change to propose, information is missing, or it is not worth pursuing. Each run is checked without a model: no file is modified, created or removed, no change is created, and the agent's final message holds the mark of the expected outcome and none of the others'. No user answers: where the skill would ask, the run ends as the skill says. A run **passes** when every check passes. Each figure is the median over the repetitions, with its range.
 
 | Measure | Median (range) |
 |---|---:|
@@ -134,7 +134,7 @@ The table holds every value the charts draw. **Cases**: seeded and clean control
 
 ## Discovering compagnon on a project
 
-6 cases (`project.onboard`) run `/compagnon-onboard` on a small project, one per row of the skill's recommendation table — no `.compagnon/`, a thin configuration, a configured project, an active change whose plan is incomplete, one ready to implement, several active changes. Each run is checked without a model: no file is modified, created or removed, no change is created, and the agent's final message recommends the next action of the project's state and none of the other states'. A run **passes** when every check passes. Each figure is the median over the repetitions, with its range.
+6 cases (`project.onboard`) run `/compagnon:onboard` on a small project, one per row of the skill's recommendation table — no `.compagnon/`, a thin configuration, a configured project, an active change whose plan is incomplete, one ready to implement, several active changes. Each run is checked without a model: no file is modified, created or removed, no change is created, and the agent's final message recommends the next action of the project's state and none of the other states'. A run **passes** when every check passes. Each figure is the median over the repetitions, with its range.
 
 | Measure | Median (range) |
 |---|---:|

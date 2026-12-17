@@ -71,10 +71,10 @@ en sont dispensées.
 
 1. Pour toute contribution d'envergure, ouvrez d'abord un ticket sur GitHub
    (onglet « Issues ») afin d'en discuter.
-2. Dans votre clone, lancez `/compagnon-propose <votre idée>` dans Claude
+2. Dans votre clone, lancez `/compagnon:propose <votre idée>` dans Claude
    Code, ou créez la modification à la main avec
    `compagnon new change <nom>` et rédigez son plan.
-3. Réalisez-la, avec `/compagnon-apply` ou à la main, en cochant les
+3. Réalisez-la, avec `/compagnon:apply` ou à la main, en cochant les
    tâches de `tasks.md`.
 4. Une fois le travail terminé, archivez-la avec
    `compagnon archive --change <nom>`, pour que `.compagnon/specs/`

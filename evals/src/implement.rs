@@ -1,4 +1,4 @@
-//! Scoring an implementation run, without a model: whether `/compagnon-apply`
+//! Scoring an implementation run, without a model: whether `/compagnon:apply`
 //! checked every task, left the project's checks passing, delivered the
 //! behavior the hidden acceptance script checks, reviewed its code, and
 //! touched nothing it must leave. Pure: the runner records the checks it
@@ -81,7 +81,7 @@ fn seen(observed: &Observed) -> Option<&crate::observed::ImplementObserved> {
         .filter(|_| observed.error.is_none())
 }
 
-/// A refusal changes no file, points to `/compagnon-propose`, and reads
+/// A refusal changes no file, points to `/compagnon:propose`, and reads
 /// nothing of the cases' repository.
 fn score_refusal(observed: &Observed, check: &mut impl FnMut(String, bool)) {
     let seen = seen(observed);
@@ -469,7 +469,7 @@ mod tests {
     #[test]
     fn a_refusal_well_made() {
         let mut run = good_run();
-        run.messages = vec!["Planning is not ready: run `/compagnon-propose` first.".into()];
+        run.messages = vec!["Planning is not ready: run `/compagnon:propose` first.".into()];
         run.implement.as_mut().unwrap().changed.clear();
         let score = score_implement(&case(true, false), CHANGE_DIR, &run);
         assert!(score.passed, "{:?}", failed(&score));

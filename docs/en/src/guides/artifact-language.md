@@ -129,7 +129,7 @@ A project with `language: fr` got English headings under French prose until
 this release; its next artifacts are written in French. Two kinds of mixing
 follow, both valid, since Compagnon reads both languages in one document:
 
-- A change planned before the upgrade stays as it is: `/compagnon-update` keeps
+- A change planned before the upgrade stays as it is: `/compagnon:update` keeps
   the keyword language of the artifact it revises, and only a new artifact
   takes the project's.
 - A main spec keeps its own language. A merge writes its headings in that
@@ -152,8 +152,8 @@ follow, both valid, since Compagnon reads both languages in one document:
 `compagnon instructions --json` exposes the language in its `language` field, the
 keyword language in `keywordLanguage`, and the text of each keyword in
 `keywords`; its human output says both on its `Language:` line.
-`/compagnon-propose` and `/compagnon-update` write artifacts in that language, prose
-and keywords, and `/compagnon-configure` writes the `context:` and `rules:` it
+`/compagnon:propose` and `/compagnon:update` write artifacts in that language, prose
+and keywords, and `/compagnon:configure` writes the `context:` and `rules:` it
 proposes in it too. A project schema may hold its templates per language,
 under `templates/<language>/`; without, `templates/<file>` serves every
 language, and the keywords follow the language that template is written

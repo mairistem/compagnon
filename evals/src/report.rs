@@ -1037,11 +1037,11 @@ mod tests {
             vec![
                 crate::score::read_only_case(
                     &c,
-                    &run_ending("It crystallizes: ask me for /compagnon-propose."),
+                    &run_ending("It crystallizes: ask me for /compagnon:propose."),
                 ),
                 crate::score::read_only_case(
                     &c,
-                    &run_ending("Ask me for /compagnon-propose, though the SLA is missing."),
+                    &run_ending("Ask me for /compagnon:propose, though the SLA is missing."),
                 )
                 .at(2),
             ],

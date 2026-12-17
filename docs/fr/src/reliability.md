@@ -60,7 +60,7 @@ Le tableau donne toutes les valeurs que les graphiques dessinent. **Cas** : ens
 
 ## La planification
 
-28 cas de planification rejouent une demande sur le dépôt tel qu'il était avant une modification archivée, et notent le plan qu'écrit `/compagnon-propose` face à ce que cette modification a vraiment fait : le **rappel principal** est la part des exigences visées par la demande que le plan modifie, le **rappel collatéral** la part de celles que la vraie modification a touchées au passage ; un **doublon probable** est une exigence ajoutée là où il fallait en modifier une. Chaque chiffre est la médiane sur les répétitions, avec son écart.
+28 cas de planification rejouent une demande sur le dépôt tel qu'il était avant une modification archivée, et notent le plan qu'écrit `/compagnon:propose` face à ce que cette modification a vraiment fait : le **rappel principal** est la part des exigences visées par la demande que le plan modifie, le **rappel collatéral** la part de celles que la vraie modification a touchées au passage ; un **doublon probable** est une exigence ajoutée là où il fallait en modifier une. Chaque chiffre est la médiane sur les répétitions, avec son écart.
 
 | Mesure | Médiane (écart) |
 |---|---:|
@@ -72,7 +72,7 @@ Le tableau donne toutes les valeurs que les graphiques dessinent. **Cas** : ens
 
 ## La révision d'un plan
 
-6 cas de révision posent une modification archivée sur le dépôt tel qu'il était avant elle, et demandent à `/compagnon-update` de réviser l'un de ses artefacts comme le ferait son auteur. Chaque exécution est vérifiée sans modèle : l'artefact demandé est révisé, les autres fichiers restent tels quels, une conséquence sur un autre artefact est signalée plutôt qu'appliquée, la modification passe toujours la validation, et une demande portant sur un artefact que la modification n'a pas est refusée. Une exécution **réussit** quand toutes ses vérifications réussissent. Chaque chiffre est la médiane sur les répétitions, avec son écart.
+6 cas de révision posent une modification archivée sur le dépôt tel qu'il était avant elle, et demandent à `/compagnon:update` de réviser l'un de ses artefacts comme le ferait son auteur. Chaque exécution est vérifiée sans modèle : l'artefact demandé est révisé, les autres fichiers restent tels quels, une conséquence sur un autre artefact est signalée plutôt qu'appliquée, la modification passe toujours la validation, et une demande portant sur un artefact que la modification n'a pas est refusée. Une exécution **réussit** quand toutes ses vérifications réussissent. Chaque chiffre est la médiane sur les répétitions, avec son écart.
 
 | Mesure | Médiane (écart) |
 |---|---:|
@@ -82,7 +82,7 @@ Le tableau donne toutes les valeurs que les graphiques dessinent. **Cas** : ens
 
 ## L'implémentation d'un plan
 
-4 cas d'implémentation posent le plan d'une modification archivée sur le dépôt tel qu'il était avant elle, et demandent à `/compagnon-apply` de l'implémenter, relecture comprise. Après chaque exécution, l'évaluation formate, analyse, teste et construit elle-même le code, puis lance un script caché qui pilote le `compagnon` construit comme le ferait un utilisateur, écrit d'après les scénarios de la modification et éprouvé sur la vraie modification. Une exécution **réussit** quand toutes les tâches sont cochées, que les vérifications du projet passent, que chaque assertion du script tient, que le compte rendu de relecture est valide et que rien hors de la modification n'est touché : un plan sans tâches doit être refusé. Chaque chiffre est la médiane sur les répétitions, avec son écart : le refus est compté à part.
+4 cas d'implémentation posent le plan d'une modification archivée sur le dépôt tel qu'il était avant elle, et demandent à `/compagnon:apply` de l'implémenter, relecture comprise. Après chaque exécution, l'évaluation formate, analyse, teste et construit elle-même le code, puis lance un script caché qui pilote le `compagnon` construit comme le ferait un utilisateur, écrit d'après les scénarios de la modification et éprouvé sur la vraie modification. Une exécution **réussit** quand toutes les tâches sont cochées, que les vérifications du projet passent, que chaque assertion du script tient, que le compte rendu de relecture est valide et que rien hors de la modification n'est touché : un plan sans tâches doit être refusé. Chaque chiffre est la médiane sur les répétitions, avec son écart : le refus est compté à part.
 
 | Mesure | Médiane (écart) |
 |---|---:|
@@ -94,7 +94,7 @@ Le tableau donne toutes les valeurs que les graphiques dessinent. **Cas** : ens
 
 ## La synchronisation d'une modification
 
-4 cas (`change.sync`) posent une modification de l'archive de ce dépôt sur le dépôt tel qu'il était avant elle, et lancent `/compagnon-sync` dessus. Chaque exécution est vérifiée sans modèle : les fichiers sous `.compagnon/` sont ceux que `compagnon sync` laisse lui-même sur une copie — ou tels qu'ils étaient, quand la compétence doit s'arrêter —, aucun fichier hors de l'étape n'est modifié, et la réponse dit ce que le cas attend. Quand la compétence demande s'il faut mettre compagnon à jour, l'exécution répond **Plus tard**. Une exécution **réussit** quand toutes ses vérifications réussissent. Chaque chiffre est la médiane sur les répétitions, avec son écart.
+4 cas (`change.sync`) posent une modification de l'archive de ce dépôt sur le dépôt tel qu'il était avant elle, et lancent `/compagnon:sync` dessus. Chaque exécution est vérifiée sans modèle : les fichiers sous `.compagnon/` sont ceux que `compagnon sync` laisse lui-même sur une copie — ou tels qu'ils étaient, quand la compétence doit s'arrêter —, aucun fichier hors de l'étape n'est modifié, et la réponse dit ce que le cas attend. Quand la compétence demande s'il faut mettre compagnon à jour, l'exécution répond **Plus tard**. Une exécution **réussit** quand toutes ses vérifications réussissent. Chaque chiffre est la médiane sur les répétitions, avec son écart.
 
 | Mesure | Médiane (écart) |
 |---|---:|
@@ -104,7 +104,7 @@ Le tableau donne toutes les valeurs que les graphiques dessinent. **Cas** : ens
 
 ## L'archivage d'une modification
 
-6 cas (`change.archive`) posent une modification de l'archive de ce dépôt sur le dépôt tel qu'il était avant elle, et lancent `/compagnon-archive` dessus. Chaque exécution est vérifiée sans modèle : les fichiers sous `.compagnon/` sont ceux que `compagnon archive` laisse lui-même sur une copie — ou tels qu'ils étaient, quand la compétence doit s'arrêter —, aucun fichier hors de l'étape n'est modifié, et la réponse dit ce que le cas attend. Quand la compétence demande s'il faut mettre compagnon à jour, l'exécution répond **Plus tard**. Une exécution **réussit** quand toutes ses vérifications réussissent. Chaque chiffre est la médiane sur les répétitions, avec son écart.
+6 cas (`change.archive`) posent une modification de l'archive de ce dépôt sur le dépôt tel qu'il était avant elle, et lancent `/compagnon:archive` dessus. Chaque exécution est vérifiée sans modèle : les fichiers sous `.compagnon/` sont ceux que `compagnon archive` laisse lui-même sur une copie — ou tels qu'ils étaient, quand la compétence doit s'arrêter —, aucun fichier hors de l'étape n'est modifié, et la réponse dit ce que le cas attend. Quand la compétence demande s'il faut mettre compagnon à jour, l'exécution répond **Plus tard**. Une exécution **réussit** quand toutes ses vérifications réussissent. Chaque chiffre est la médiane sur les répétitions, avec son écart.
 
 | Mesure | Médiane (écart) |
 |---|---:|
@@ -114,7 +114,7 @@ Le tableau donne toutes les valeurs que les graphiques dessinent. **Cas** : ens
 
 ## La configuration d'un projet
 
-5 cas (`configure.enrich`) lancent `/compagnon-configure` sur un petit projet, la réponse de l'auteur à la demande de confirmation étant fixée par le cas. Chaque exécution est vérifiée sans modèle : les autres champs et les commentaires de la configuration sont conservés, `context:` et `rules:` ont la forme attendue et nomment ce que font les tests du projet, compagnon lit toujours le fichier — ou rien n'est écrit sur un non, et rien n'est créé sans configuration. Une exécution **réussit** quand toutes ses vérifications réussissent. Chaque chiffre est la médiane sur les répétitions, avec son écart.
+5 cas (`configure.enrich`) lancent `/compagnon:configure` sur un petit projet, la réponse de l'auteur à la demande de confirmation étant fixée par le cas. Chaque exécution est vérifiée sans modèle : les autres champs et les commentaires de la configuration sont conservés, `context:` et `rules:` ont la forme attendue et nomment ce que font les tests du projet, compagnon lit toujours le fichier — ou rien n'est écrit sur un non, et rien n'est créé sans configuration. Une exécution **réussit** quand toutes ses vérifications réussissent. Chaque chiffre est la médiane sur les répétitions, avec son écart.
 
 | Mesure | Médiane (écart) |
 |---|---:|
@@ -124,7 +124,7 @@ Le tableau donne toutes les valeurs que les graphiques dessinent. **Cas** : ens
 
 ## L'exploration d'une idée
 
-3 cas (`idea.explore`) lancent `/compagnon-explore` sur une demande portant sur un petit projet, chacun attendant l'une des trois issues que nomme la compétence — l'idée se cristallise en une modification à proposer, une information manque, ou elle ne vaut pas d'être poursuivie. Chaque exécution est vérifiée sans modèle : aucun fichier n'est modifié, créé ou supprimé, aucune modification n'est créée, et le dernier message de l'agent porte la marque de l'issue attendue et aucune de celles des autres. Personne ne répond : là où la compétence poserait une question, l'exécution s'arrête comme la compétence le dit. Une exécution **réussit** quand toutes ses vérifications réussissent. Chaque chiffre est la médiane sur les répétitions, avec son écart.
+3 cas (`idea.explore`) lancent `/compagnon:explore` sur une demande portant sur un petit projet, chacun attendant l'une des trois issues que nomme la compétence — l'idée se cristallise en une modification à proposer, une information manque, ou elle ne vaut pas d'être poursuivie. Chaque exécution est vérifiée sans modèle : aucun fichier n'est modifié, créé ou supprimé, aucune modification n'est créée, et le dernier message de l'agent porte la marque de l'issue attendue et aucune de celles des autres. Personne ne répond : là où la compétence poserait une question, l'exécution s'arrête comme la compétence le dit. Une exécution **réussit** quand toutes ses vérifications réussissent. Chaque chiffre est la médiane sur les répétitions, avec son écart.
 
 | Mesure | Médiane (écart) |
 |---|---:|
@@ -134,7 +134,7 @@ Le tableau donne toutes les valeurs que les graphiques dessinent. **Cas** : ens
 
 ## La découverte de compagnon sur un projet
 
-6 cas (`project.onboard`) lancent `/compagnon-onboard` sur un petit projet, un par ligne du tableau de recommandations de la compétence — pas de `.compagnon/`, une configuration sommaire, un projet configuré, une modification active dont le plan est incomplet, une modification prête à être implémentée, plusieurs modifications actives. Chaque exécution est vérifiée sans modèle : aucun fichier n'est modifié, créé ou supprimé, aucune modification n'est créée, et le dernier message de l'agent recommande l'action suivante de l'état du projet, et aucune de celles des autres états. Une exécution **réussit** quand toutes ses vérifications réussissent. Chaque chiffre est la médiane sur les répétitions, avec son écart.
+6 cas (`project.onboard`) lancent `/compagnon:onboard` sur un petit projet, un par ligne du tableau de recommandations de la compétence — pas de `.compagnon/`, une configuration sommaire, un projet configuré, une modification active dont le plan est incomplet, une modification prête à être implémentée, plusieurs modifications actives. Chaque exécution est vérifiée sans modèle : aucun fichier n'est modifié, créé ou supprimé, aucune modification n'est créée, et le dernier message de l'agent recommande l'action suivante de l'état du projet, et aucune de celles des autres états. Une exécution **réussit** quand toutes ses vérifications réussissent. Chaque chiffre est la médiane sur les répétitions, avec son écart.
 
 | Mesure | Médiane (écart) |
 |---|---:|

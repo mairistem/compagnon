@@ -139,7 +139,7 @@ Move other Markdown files, such as a README, out of that folder.
 
 Claude Code looks for skills only when a session starts. After
 `compagnon init` or `compagnon update`, restart Claude Code or open a new
-session. Also check that the files `.claude/skills/compagnon-*/SKILL.md`
+session. Also check that the files `.claude/commands/compagnon/*.md`
 exist at the root of the project you opened.
 
 ### A skill is left in place by an update
@@ -181,12 +181,12 @@ role. If every role falls back, check that Claude Code can start
 sub-agents (the `Agent` tool), and that `compagnon doctor` reports no
 `skills_review_mode`.
 
-### `/compagnon-propose` ignores my ticket
+### `/compagnon:propose` ignores my ticket
 
 There are two likely causes.
 
 1. The Jira tool was not set when the skills were generated. In
-   `.claude/skills/compagnon-propose/SKILL.md`, you then read
+   `.claude/commands/compagnon/propose.md`, you then read
    "(Jira MCP not configured)" where the tool name should be. Add the
    `mcp.jira_tool` key to `.compagnon/config.yaml`, then run
    `compagnon update --force`.

@@ -10,7 +10,7 @@ outils de publication.
 
 ## Rédiger la note de version avec la proposition
 
-`/compagnon-propose` rédige la section avec le reste de la proposition, après
+`/compagnon:propose` rédige la section avec le reste de la proposition, après
 `## Impact` :
 
 ```markdown

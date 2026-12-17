@@ -95,7 +95,7 @@ chacun a un seul auteur :
 | `proposal.md` | Pourquoi la modification est nécessaire, ce qui change, quelles [capacités](glossary.md#capacité) (domaines du produit) elle touche, et une note de version pour les utilisateurs | Claude en responsable produit |
 | `specs/<capability>/spec.md` | Les [deltas](glossary.md#delta) : le comportement ajouté, modifié, supprimé ou renommé, chacun avec ses scénarios | Claude en analyste qualité |
 | `design.md` | Comment ce sera construit : décisions, solutions écartées, risques | Claude en architecte |
-| `tasks.md` | La liste des tâches, chacune avec sa vérification | Claude en référent technique ; `/compagnon-apply` coche les cases |
+| `tasks.md` | La liste des tâches, chacune avec sa vérification | Claude en référent technique ; `/compagnon:apply` coche les cases |
 | `review.md` | Le [compte rendu de relecture](guides/review-record.md) : chaque constat, la réponse de l'auteur, la vérification du relecteur | Les rôles relecteurs de Claude, pendant la planification et la réalisation |
 | `corrections.md` | Ce sur quoi vous avez corrigé Claude, pour la modification suivante | Claude, quand vous le corrigez ([Les corrections de l'auteur](skills.md#les-corrections-de-lauteur)) |
 | `change.yaml` | Les réglages de la modification, comme `skip_specs` | Compagnon le crée ; vous le modifiez |
@@ -118,7 +118,7 @@ fichier d'état.
 
 ## Proposer
 
-`/compagnon-propose` transforme votre demande en plan complet, et rien de
+`/compagnon:propose` transforme votre demande en plan complet, et rien de
 plus : même si vous dites « construis » ou « corrige », la compétence
 s'arrête une fois le plan rédigé et attend votre retour.
 
@@ -246,14 +246,14 @@ du constat. S'il n'y en a aucun, le résumé le dit.
 
 ## Les autres compétences
 
-- `/compagnon-explore` mûrit une idée avec vous et n'écrit rien.
-- `/compagnon-update` révise un fichier d'un plan, vous signale les
+- `/compagnon:explore` mûrit une idée avec vous et n'écrit rien.
+- `/compagnon:update` révise un fichier d'un plan, vous signale les
   répercussions sur les autres, et se termine par `compagnon validate`.
   Elle ne touche pas au code.
-- `/compagnon-onboard` fait visiter, liste jusqu'à cinq éléments
+- `/compagnon:onboard` fait visiter, liste jusqu'à cinq éléments
   d'installation manquants signalés par `compagnon doctor`, et propose une
   prochaine action. Elle ne modifie rien.
-- `/compagnon-configure` lit votre projet et propose le `context:` et les
+- `/compagnon:configure` lit votre projet et propose le `context:` et les
   `rules:` de `.compagnon/config.yaml`, règles de test comprises, et
   n'écrit qu'après votre accord. `compagnon init` et `compagnon status` la
   recommandent tant qu'il n'y a aucune `rules:`.

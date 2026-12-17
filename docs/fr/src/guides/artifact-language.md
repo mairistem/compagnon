@@ -136,7 +136,7 @@ prose française ; ses prochains artefacts sont écrits en français. Deux
 mélanges en découlent, tous deux valides, puisque Compagnon lit les deux langues
 dans un même document :
 
-- Une modification planifiée avant la mise à jour reste tel quel : `/compagnon-update`
+- Une modification planifiée avant la mise à jour reste tel quel : `/compagnon:update`
   garde la langue des mots-clés de l'artefact qu'il révise, et seul un
   nouvel artefact prend celle du projet.
 - Une spécification principale garde sa propre langue. Une fusion écrit ses
@@ -160,8 +160,8 @@ dans un même document :
 `compagnon instructions --json` expose la langue dans son champ `language`, la
 langue des mots-clés dans `keywordLanguage`, et le texte de chaque mot-clé
 dans `keywords` ; sa sortie lisible donne les deux sur sa ligne `Language:`.
-`/compagnon-propose` et `/compagnon-update` rédigent les artefacts dans cette langue,
-prose et mots-clés, et `/compagnon-configure` y rédige également le `context:` et les
+`/compagnon:propose` et `/compagnon:update` rédigent les artefacts dans cette langue,
+prose et mots-clés, et `/compagnon:configure` y rédige également le `context:` et les
 `rules:` qu'il propose. Un schéma de projet peut contenir ses modèles par langue, sous
 `templates/<langue>/` ; sans eux, `templates/<fichier>` sert toutes les
 langues, et les mots-clés suivent la langue dans laquelle ce modèle est

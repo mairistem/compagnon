@@ -237,7 +237,7 @@ at the record.
 ## Changes started before the record
 
 A change planned with an earlier Compagnon has no record, so archiving it is
-refused. Either run the review steps again — `/compagnon-apply` reviews the
+refused. Either run the review steps again — `/compagnon:apply` reviews the
 code and writes the record — or say explicitly that the change was not
 reviewed by turning its review roles off in its `change.yaml`:
 

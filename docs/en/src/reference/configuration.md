@@ -99,7 +99,7 @@ warning and is ignored. See
 Free text given to the agent with the instructions of **every** artifact:
 your stack, conventions, constraints — what cannot be inferred from the code.
 It is a constraint on the agent, never content to copy into the files.
-`/compagnon-configure` can draft it for you.
+`/compagnon:configure` can draft it for you.
 
 ## rules
 
@@ -110,7 +110,7 @@ the `spec-driven` schema, the ids are `proposal`, `specs`, `design` and
 YAML reads `key: value` inside a plain scalar as a map, so quote a rule that
 contains a colon followed by a space, as in the `tasks` rule above.
 
-`/compagnon-propose` applies the rules a second time when it challenges the
+`/compagnon:propose` applies the rules a second time when it challenges the
 finished plan, so `rules` is also the way to add a review lens specific to
 your project:
 
@@ -120,9 +120,9 @@ rules:
     - "Assess the accessibility (RGAA) impact of any user-interface change."
 ```
 
-Testing rules go under `tasks`: `/compagnon-propose` writes the plan with them,
-and `/compagnon-apply` follows them when it writes the tests. Describe what your
-existing tests do — `/compagnon-configure` drafts the rule from them:
+Testing rules go under `tasks`: `/compagnon:propose` writes the plan with them,
+and `/compagnon:apply` follows them when it writes the tests. Describe what your
+existing tests do — `/compagnon:configure` drafts the rule from them:
 
 ```yaml
 rules:
@@ -141,7 +141,7 @@ rules:
 ```
 
 While `rules` is empty, `compagnon init` and `compagnon status` suggest running
-`/compagnon-configure`.
+`/compagnon:configure`.
 
 ## inherits
 
@@ -183,7 +183,7 @@ Code setup, so they are never inherited.
 
 | Key | Meaning |
 |---|---|
-| `jira_tool` | Tool that fetches a Jira issue, used by `/compagnon-propose` when a ticket id is mentioned |
+| `jira_tool` | Tool that fetches a Jira issue, used by `/compagnon:propose` when a ticket id is mentioned |
 
 See [Start from a Jira ticket](../guides/mcp.md).
 
@@ -286,7 +286,7 @@ A `model` other than `opus`, `sonnet`, `haiku` or `inherit` is an
 on a role that serves no reviewing step (`plan.trace`, `plan.challenge`,
 `code.review`) and is not the `developer` never applies: it is a
 `role_model_unused` warning. The `developer`'s model implements the tasks
-of `/compagnon-apply` in a sub-agent, in either review mode (decision 0012).
+of `/compagnon:apply` in a sub-agent, in either review mode (decision 0012).
 
 **`model` and older Compagnon versions.** A Compagnon older than the release that
 introduced `model` does not know the key: Compagnon 0.6.1 and earlier refuse it,
@@ -359,7 +359,7 @@ with `invalid_review_mode`, naming `inline` and `isolated`; an unknown
 key under `review` is an `unknown_config_key` warning (`review.<key>`).
 
 **Switching.** Set the key, then run `compagnon update`: in isolated mode the
-`/compagnon-propose` and `/compagnon-apply` skills request Claude Code's `Agent`
+`/compagnon:propose` and `/compagnon:apply` skills request Claude Code's `Agent`
 tool, in inline mode they do not, and `compagnon doctor` reports
 `skills_review_mode` until they are regenerated. A skill you edited by
 hand is kept; `compagnon update --force` rewrites it.
@@ -431,8 +431,8 @@ older Compagnon learn from `compagnon doctor` and the skills which version to in
 
 ## The installed skills
 
-`compagnon init` and `compagnon update` write each skill in its own folder,
-`.claude/skills/compagnon-<workflow>/SKILL.md`. How to ask for them is in
+`compagnon init` and `compagnon update` write each skill as a command file,
+`.claude/commands/compagnon/<workflow>.md`, invoked as `/compagnon:<workflow>`. How to ask for them is in
 [Asking Claude](../skills.md); what each one does, step by step, in
 [How it works](../workflow.md).
 
@@ -454,7 +454,7 @@ workflows:
 
 Then run `compagnon update`. A name Compagnon does not know produces a
 warning and is ignored. `compagnon update` does not delete the skills you
-no longer list: remove their folders from `.claude/skills/` yourself.
+no longer list: remove their files from `.claude/commands/compagnon/` yourself.
 
 ### Tool permissions
 
@@ -463,34 +463,34 @@ write files is not given the tools to write them. This is part of what
 each skill promises you.
 
 - Every skill may run `compagnon` commands, and read files.
-- Only `/compagnon-apply` may run any command, because it must run your
+- Only `/compagnon:apply` may run any command, because it must run your
   tests and build your project.
-- `/compagnon-sync` and `/compagnon-archive` cannot write files at all:
+- `/compagnon:sync` and `/compagnon:archive` cannot write files at all:
   every change they make goes through Compagnon itself.
-- `/compagnon-explore` and `/compagnon-onboard` write nothing.
+- `/compagnon:explore` and `/compagnon:onboard` write nothing.
 
 Each skill declares the tools it may use in the `allowed-tools` field of its
 frontmatter:
 
 | Skill | `allowed-tools` |
 |---|---|
-| `compagnon-propose` | `Bash(compagnon:*), Read, Write, Edit, Glob, Grep`, plus the Jira MCP tool when configured, plus `Agent` in isolated review mode |
-| `compagnon-explore` | `Bash(compagnon:*), Read, Glob, Grep` |
-| `compagnon-onboard` | `Bash(compagnon:*), Read, Glob` |
-| `compagnon-configure` | `Bash(compagnon:*), Read, Write, Edit, Glob, Grep` |
-| `compagnon-apply` | `Bash(compagnon:*), Read, Write, Edit, Glob, Grep, Bash`, plus `Agent` in isolated review mode or when the `developer` has a model |
-| `compagnon-update` | `Bash(compagnon:*), Read, Write, Edit, Glob, Grep` |
-| `compagnon-sync` | `Bash(compagnon:*), Read` |
-| `compagnon-archive` | `Bash(compagnon:*), Read` |
+| `/compagnon:propose` | `Bash(compagnon:*), Read, Write, Edit, Glob, Grep`, plus the Jira MCP tool when configured, plus `Agent` in isolated review mode |
+| `/compagnon:explore` | `Bash(compagnon:*), Read, Glob, Grep` |
+| `/compagnon:onboard` | `Bash(compagnon:*), Read, Glob` |
+| `/compagnon:configure` | `Bash(compagnon:*), Read, Write, Edit, Glob, Grep` |
+| `/compagnon:apply` | `Bash(compagnon:*), Read, Write, Edit, Glob, Grep, Bash`, plus `Agent` in isolated review mode or when the `developer` has a model |
+| `/compagnon:update` | `Bash(compagnon:*), Read, Write, Edit, Glob, Grep` |
+| `/compagnon:sync` | `Bash(compagnon:*), Read` |
+| `/compagnon:archive` | `Bash(compagnon:*), Read` |
 
 `Bash(compagnon:*)` lets a skill run `compagnon` commands and nothing else. Only
-`compagnon-apply` gets general `Bash`, because it must run your tests and build
+`/compagnon:apply` gets general `Bash`, because it must run your tests and build
 commands.
 
-`Agent` is Claude Code's sub-agent tool. `compagnon-propose` and `compagnon-apply`
+`Agent` is Claude Code's sub-agent tool. `/compagnon:propose` and `/compagnon:apply`
 request it when this file sets `review: { mode: isolated }`
 ([Inline or isolated review](../roles.md#inline-or-isolated-review)): each
-reviewing role then runs as a sub-agent. `compagnon-apply` also requests it
+reviewing role then runs as a sub-agent. `/compagnon:apply` also requests it
 when the `developer` has a model: it then hands the tasks to a sub-agent
 on that model ([The developer's model](../roles.md#the-developers-model)).
 No other skill ever requests it.
@@ -503,7 +503,7 @@ inline.
 
 ### Editing a generated skill
 
-You can edit a skill's `SKILL.md` by hand. `compagnon update` notices it,
+You can edit a skill's command file by hand. `compagnon update` notices it,
 and leaves your edited file in place rather than overwriting it.
 `compagnon update --force` replaces it with the generated version: check
 your changes first (`git diff`), since it overwrites them, and apply them
@@ -512,14 +512,14 @@ again after.
 <details>
 <summary>Under the hood: how Compagnon detects a hand edit</summary>
 
-Each generated `SKILL.md` records the compagnon version that produced it and a
+Each generated command file records the compagnon version that produced it and a
 checksum of its own content. If you edit a skill by hand, its content no
 longer matches its checksum: `compagnon update` detects the edit and leaves the
 file in place:
 
 ```text
   Left in place because edited by hand — rerun with --force to overwrite:
-    /home/you/acme-app/.claude/skills/compagnon-apply/SKILL.md
+    /home/you/acme-app/.claude/commands/compagnon/apply.md
 ```
 
 `compagnon update --force` overwrites it with the generated version. Skills from

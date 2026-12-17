@@ -150,7 +150,7 @@ exemple.
 Claude Code ne cherche les compétences qu'au démarrage d'une session. Après
 `compagnon init` ou `compagnon update`, redémarrez Claude Code ou ouvrez
 une nouvelle session. Vérifiez aussi que les fichiers
-`.claude/skills/compagnon-*/SKILL.md` existent à la racine du projet que
+`.claude/commands/compagnon/*.md` existent à la racine du projet que
 vous avez ouvert.
 
 ### Une mise à jour laisse une compétence en place
@@ -195,12 +195,12 @@ rabattent sur la conversation principale, vérifiez que Claude Code peut
 lancer des sous-agents (l'outil `Agent`), et que `compagnon doctor` ne
 signale pas `skills_review_mode`.
 
-### `/compagnon-propose` ignore mon ticket
+### `/compagnon:propose` ignore mon ticket
 
 Il y a deux causes probables.
 
 1. L'outil Jira n'était pas défini lors de la génération des compétences.
-   Dans `.claude/skills/compagnon-propose/SKILL.md`, vous lisez alors
+   Dans `.claude/commands/compagnon/propose.md`, vous lisez alors
    « (Jira MCP not configured) » à la place du nom de l'outil. Ajoutez la
    clé `mcp.jira_tool` à `.compagnon/config.yaml`, puis lancez
    `compagnon update --force`.

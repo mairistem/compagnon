@@ -62,10 +62,10 @@ modify behavior without a compagnon change." Trivial fixes — typos,
 documentation wording — are exempt.
 
 1. For anything substantial, open an issue first to discuss the idea.
-2. In your clone, run `/compagnon-propose <your idea>` in Claude Code, or
+2. In your clone, run `/compagnon:propose <your idea>` in Claude Code, or
    create the change by hand with `compagnon new change <name>` and write
    its plan.
-3. Implement it, with `/compagnon-apply` or by hand, checking off
+3. Implement it, with `/compagnon:apply` or by hand, checking off
    `tasks.md`.
 4. Once the work is done, archive it with `compagnon archive --change
    <name>`, so that `.compagnon/specs/` describes the new behavior.

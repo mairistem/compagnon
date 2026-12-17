@@ -89,8 +89,8 @@ exemple `inherit_unresolved`, `git_source_unlocked`, `unknown_workflow` ou
   "created": ["…"],
   "updated": ["…"],
   "untouched": ["…"],
-  "preserved": ["/home/you/acme-app/.claude/skills/compagnon-apply/SKILL.md"],
-  "skills": ["compagnon-propose", "compagnon-explore", "…"],
+  "preserved": ["/home/you/acme-app/.claude/commands/compagnon/apply.md"],
+  "skills": ["compagnon:propose", "compagnon:explore", "…"],
   "integration": [
     {
       "step": "claude_md",
@@ -143,7 +143,7 @@ le fichier reste intact). Une valeur `--inherit` invalide échoue avec
       "status": "missing",
       "code": "rules_missing",
       "message": "no rules: in .compagnon/config.yaml",
-      "fix": "/compagnon-configure"
+      "fix": "/compagnon:configure"
     },
     {
       "id": "config.language",

@@ -45,15 +45,41 @@ Run `compagnon init` once, on one machine, and commit what it wrote:
 | Path | Why |
 |---|---|
 | `.compagnon/` | the specs, the decisions, the changes and the configuration, including `.compagnon/decisions/seal.yaml` and `.compagnon/compagnon.lock` |
-| `.claude/skills/` | everyone gets the same skills without running `compagnon init` |
+| `.claude/commands/compagnon/` | everyone gets the same skills without running `compagnon init` |
 | `CLAUDE.md` | tells Claude Code, in every session, to plan before changing behavior |
 | `.github/workflows/compagnon.yml` | the check on every push and pull request (GitHub) |
 | the pull request template (`.github/PULL_REQUEST_TEMPLATE.md` or yours) | the line where the developer names the change (GitHub) |
 
 After upgrading Compagnon, `compagnon update` refreshes the skills, the
 managed sections and the workflow's pinned version: commit the result too.
-See [Should I save `.compagnon/` and `.claude/skills/` in the project's
-history?](../faq.md#should-i-save-compagnon-and-claudeskills-in-the-projects-history-commit-them) in the FAQ.
+See [Should I save `.compagnon/` and `.claude/commands/compagnon/` in the project's
+history?](../faq.md#should-i-save-compagnon-and-claudecommandscompagnon-in-the-projects-history-commit-them) in the FAQ.
+
+### Moving to the `/compagnon:` commands
+
+Since Compagnon 0.8, the skills are commands typed `/compagnon:propose`,
+`/compagnon:apply`… — with a colon, where they used to take a dash — written
+to `.claude/commands/compagnon/` instead of `.claude/skills/compagnon-*/`.
+
+1. Have everyone on the project upgrade (`compagnon self-update`) first:
+   a Compagnon older than 0.8 that runs `compagnon update` writes the
+   former skills back, next to the commands.
+2. Run `compagnon update` once. It writes the commands and removes the
+   former skill folders it generated. A former skill you edited by hand,
+   or a folder holding another file, stays and is named in the output
+   (`former_skills_kept`): carry your edits over, then delete it, or run
+   `compagnon update --force`.
+3. Commit the result in one commit, so that an older `update` shows up as
+   a visible change.
+
+Once the release is out, you can raise `compagnon_version` to `">=0.8"`:
+an older Compagnon then refuses `validate`, `sync` and `archive`, which
+prompts the upgrade. It does not stop an older `compagnon update`.
+
+To go back: lower `compagnon_version` again, reinstall the previous
+release, run `compagnon update --force` (it writes the former skills and
+the former `CLAUDE.md` section), and delete `.claude/commands/compagnon/`
+by hand.
 
 ## The check that blocks a pull request
 
@@ -128,16 +154,16 @@ This repository follows spec-driven development with compagnon.
 
 - `.compagnon/specs/` describes the current behavior and is authoritative.
 - `.compagnon/decisions/` holds accepted architecture decisions: follow them, do not re-debate them.
-- For any change of behavior, start with `/compagnon-propose`, then implement it with `/compagnon-apply`. Do not modify behavior without a compagnon change.
+- For any change of behavior, start with `/compagnon:propose`, then implement it with `/compagnon:apply`. Do not modify behavior without a compagnon change.
 - Trivial fixes (typos, documentation wording) are exempt.
 - Run `compagnon validate` before committing.
 
-Installed skills: `/compagnon-propose`, `/compagnon-explore`, `/compagnon-onboard`, `/compagnon-apply`, `/compagnon-sync`, `/compagnon-archive`, `/compagnon-update`, `/compagnon-configure`.
+Installed skills: `/compagnon:propose`, `/compagnon:explore`, `/compagnon:onboard`, `/compagnon:apply`, `/compagnon:sync`, `/compagnon:archive`, `/compagnon:update`, `/compagnon:configure`.
 <!-- compagnon:end -->
 ```
 
 The section is in English whatever the `language:` of the project: it is
-written for the agent. When `/compagnon-apply` is not installed, it asks to
+written for the agent. When `/compagnon:apply` is not installed, it asks to
 implement by following the change's `tasks.md` instead.
 
 ### CI workflow
@@ -250,7 +276,7 @@ compagnon doctor — /home/you/acme-app
 
 Configuration
   ✗ config.rules     no rules: in .compagnon/config.yaml
-      fix: /compagnon-configure
+      fix: /compagnon:configure
   ✓ config.language  language: is set
   ✓ config.keys      no unknown key in .compagnon/config.yaml
   ✓ config.roles     active roles: analyst, investigator, product, qa, architect, lead, tracer, skeptic, developer, newcomer; on domain: security (security), privacy (personal-data), accessibility (user-interface), performance (performance), ops (operations), migration (migration); disabled: none
@@ -260,7 +286,7 @@ Configuration
 
 Planning
   ✗ specs            no main spec in .compagnon/specs/
-      fix: /compagnon-propose <a change> — documenting existing behavior is planned work too
+      fix: /compagnon:propose <a change> — documenting existing behavior is planned work too
   ! decisions        no accepted decision (not every project needs one)
       fix: compagnon decision new "<title>"
   ✓ validate         compagnon validate reports no issue
@@ -290,7 +316,7 @@ about keys of `.compagnon/config.yaml` this Compagnon does not know — see
 [CLI reference](../reference/cli.md#compagnon-doctor).
 
 `compagnon init` and `compagnon status` end with a one-line hint when something is
-missing, and `/compagnon-onboard` lists the missing items with their fix.
+missing, and `/compagnon:onboard` lists the missing items with their fix.
 
 In CI, `compagnon doctor --strict` exits with status `1` when a check is missing;
 warnings never fail. `compagnon doctor --json` gives the same report to scripts,

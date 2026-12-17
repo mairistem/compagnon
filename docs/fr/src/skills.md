@@ -5,7 +5,7 @@ pour un type de tâche. Compagnon vous en fournit huit, une pour chaque
 étape de son [déroulé](glossary.md#déroulé) : planifier une modification,
 la réaliser, la classer, etc. Claude Code les trouve tout seul : il vous
 suffit de demander avec vos mots. Vous pouvez aussi en lancer une
-directement en tapant son nom, par exemple `/compagnon-propose`.
+directement en tapant son nom, par exemple `/compagnon:propose`.
 
 <figure class="diagram">
 <div class="scroll">
@@ -36,14 +36,14 @@ directement en tapant son nom, par exemple `/compagnon-propose`.
 
 ```text
 > Prépare un plan pour un mode sombre qui suit le réglage du système
-⏺ Skill(compagnon-propose)
+⏺ Skill(compagnon:propose)
   ⎿ Successfully loaded skill
 ⏺ J'écris le plan dans .compagnon/changes/add-dark-mode/.
 ⏺ Le plan est prêt. Lisez d'abord proposal.md ; rien n'est construit
   avant votre accord.
 ```
 
-Vous n'avez jamais tapé `/compagnon-propose` : Claude a choisi la compétence d'après vos mots.
+Vous n'avez jamais tapé `/compagnon:propose` : Claude a choisi la compétence d'après vos mots.
 
 </div>
 
@@ -51,24 +51,24 @@ Vous n'avez jamais tapé `/compagnon-propose` : Claude a choisi la compétence d
 <summary>Sous le capot : les huit compétences, où elles vivent et ce qu'elles peuvent modifier</summary>
 
 Vous n'avez rien à installer à la main : `compagnon init` et
-`compagnon update` installent chaque compétence dans son propre dossier,
-`.claude/skills/compagnon-<workflow>/SKILL.md`.
+`compagnon update` installent chaque compétence comme un fichier de commande,
+`.claude/commands/compagnon/<workflow>.md`, qui se lance par `/compagnon:<workflow>`.
 
 | Compétence | Ce qu'elle fait | Ce qu'elle peut modifier |
 |---|---|---|
-| `/compagnon-propose` | Crée une modification et rédige tout son plan en une fois | Seulement le dossier de la modification, `.compagnon/changes/<name>/` |
-| `/compagnon-explore` | Vous aide à mûrir une idée, comparer des approches, clarifier un besoin | Rien |
-| `/compagnon-onboard` | Présente Compagnon, vous dit où en est le projet, propose la prochaine action | Rien |
-| `/compagnon-configure` | Lit votre projet et propose comment le décrire à Compagnon : un `context:` plus riche et des `rules:` pour chaque partie du plan | `.compagnon/config.yaml`, après votre accord |
-| `/compagnon-apply` | Réalise une modification planifiée, tâche par tâche, en cochant chacune | Le code de votre projet et `tasks.md` |
-| `/compagnon-update` | Révise une partie d'un plan déjà rédigé, et garde le reste cohérent | Seulement le dossier de la modification, `.compagnon/changes/<name>/` |
-| `/compagnon-sync` | Met à jour les spécifications du projet avec ce que la modification apporte, sans la clore | Rien directement : elle passe par `compagnon sync` |
-| `/compagnon-archive` | Vérifie une modification terminée, met à jour les spécifications du projet avec elle, et la classe | Rien directement : elle passe par `compagnon archive` |
+| `/compagnon:propose` | Crée une modification et rédige tout son plan en une fois | Seulement le dossier de la modification, `.compagnon/changes/<name>/` |
+| `/compagnon:explore` | Vous aide à mûrir une idée, comparer des approches, clarifier un besoin | Rien |
+| `/compagnon:onboard` | Présente Compagnon, vous dit où en est le projet, propose la prochaine action | Rien |
+| `/compagnon:configure` | Lit votre projet et propose comment le décrire à Compagnon : un `context:` plus riche et des `rules:` pour chaque partie du plan | `.compagnon/config.yaml`, après votre accord |
+| `/compagnon:apply` | Réalise une modification planifiée, tâche par tâche, en cochant chacune | Le code de votre projet et `tasks.md` |
+| `/compagnon:update` | Révise une partie d'un plan déjà rédigé, et garde le reste cohérent | Seulement le dossier de la modification, `.compagnon/changes/<name>/` |
+| `/compagnon:sync` | Met à jour les spécifications du projet avec ce que la modification apporte, sans la clore | Rien directement : elle passe par `compagnon sync` |
+| `/compagnon:archive` | Vérifie une modification terminée, met à jour les spécifications du projet avec elle, et la classe | Rien directement : elle passe par `compagnon archive` |
 
 Chaque compétence ne reçoit que les outils dont sa tâche a besoin : seule
-`/compagnon-apply` peut lancer n'importe quelle commande, parce qu'elle
+`/compagnon:apply` peut lancer n'importe quelle commande, parce qu'elle
 lance vos [tests](glossary.md#test). En mode de relecture isolé,
-`/compagnon-propose` et `/compagnon-apply` utilisent aussi `Agent`,
+`/compagnon:propose` et `/compagnon:apply` utilisent aussi `Agent`,
 l'outil de sous-agent de Claude Code. Voir
 [Permissions des outils](reference/configuration.md#permissions-des-outils).
 
@@ -94,7 +94,7 @@ Chapitre 10 sur 11 de la formation Compagnon. Comme chaque chapitre, il se termi
 
 </details>
 
-### Pour planifier une modification (`/compagnon-propose`)
+### Pour planifier une modification (`/compagnon:propose`)
 
 L'indice : vous demandez un plan, une proposition, ou quelque chose de
 nouveau à construire ou à corriger « avec Compagnon ».
@@ -103,7 +103,7 @@ nouveau à construire ou à corriger « avec Compagnon ».
 - « Rédige une proposition pour exporter les factures en PDF. »
 - « Prépare un plan pour PROJ-123. »
 
-### Pour réfléchir à une idée (`/compagnon-explore`)
+### Pour réfléchir à une idée (`/compagnon:explore`)
 
 L'indice : vous ne savez pas encore quoi construire, ou voulez comparer des
 options. Rien n'est écrit.
@@ -111,7 +111,7 @@ options. Rien n'est écrit.
 - « Explorons comment mettre en cache les résultats de recherche. »
 - « J'hésite entre deux façons de stocker les sessions : compare-les. »
 
-### Pour une visite guidée (`/compagnon-onboard`)
+### Pour une visite guidée (`/compagnon:onboard`)
 
 L'indice : vous découvrez Compagnon ou le projet, et voulez savoir où en
 sont les choses.
@@ -119,7 +119,7 @@ sont les choses.
 - « Fais-moi visiter Compagnon. »
 - « Où en est ce projet, et que dois-je faire ensuite ? »
 
-### Pour adapter l'installation (`/compagnon-configure`)
+### Pour adapter l'installation (`/compagnon:configure`)
 
 L'indice : vous voulez que Compagnon connaisse les conventions de votre
 projet.
@@ -127,21 +127,21 @@ projet.
 - « Configure Compagnon pour ce projet. »
 - « Lis notre README et notre code, et propose des règles pour les plans. »
 
-### Pour réaliser une modification planifiée (`/compagnon-apply`)
+### Pour réaliser une modification planifiée (`/compagnon:apply`)
 
 L'indice : un plan existe et vous l'approuvez.
 
 - « Le plan est bon, implémente-le. »
 - « Réalise les tâches de add-dark-mode. »
 
-### Pour réviser un plan (`/compagnon-update`)
+### Pour réviser un plan (`/compagnon:update`)
 
 L'indice : vous voulez modifier un plan déjà rédigé, avant sa réalisation.
 
 - « Dans le plan, garde le choix de l'utilisateur quand il choisit un thème à la main. »
 - « Mets à jour la conception de add-dark-mode : on stocke le thème dans un cookie. »
 
-### Pour publier les spécifications plus tôt (`/compagnon-sync`)
+### Pour publier les spécifications plus tôt (`/compagnon:sync`)
 
 L'indice : une autre modification a besoin des spécifications de celle-ci
 avant son archivage.
@@ -149,7 +149,7 @@ avant son archivage.
 - « Reporte les spécifications de add-dark-mode dans celles du projet, sans archiver. »
 - « Mets à jour maintenant les spécifications du projet avec cette modification. »
 
-### Pour classer une modification terminée (`/compagnon-archive`)
+### Pour classer une modification terminée (`/compagnon:archive`)
 
 L'indice : le travail est fini et vérifié.
 
@@ -159,8 +159,8 @@ L'indice : le travail est fini et vérifié.
 ## Annonce des mises à jour
 
 Cinq compétences vérifient, avant de commencer, que vous utilisez la bonne
-version de Compagnon : `/compagnon-propose`, `/compagnon-apply`,
-`/compagnon-update`, `/compagnon-sync` et `/compagnon-archive`. Si votre
+version de Compagnon : `/compagnon:propose`, `/compagnon:apply`,
+`/compagnon:update`, `/compagnon:sync` et `/compagnon:archive`. Si votre
 équipe exige une version que vous n'avez pas, ou si une plus récente est
 sortie, la compétence le dit en une ligne et vous demande **Update now**
 (mettre à jour maintenant) ou **Later** (plus tard), une fois par demande,
@@ -171,7 +171,7 @@ avant toute autre chose :
   puis reprend.
 
 Quand c'est votre équipe qui exige la version, **Later** ne met rien en
-sourdine, et `/compagnon-sync` et `/compagnon-archive` s'arrêtent : le
+sourdine, et `/compagnon:sync` et `/compagnon:archive` s'arrêtent : le
 message donne la version à installer.
 
 <details>
@@ -183,9 +183,9 @@ premier `compagnon status --json` ; aucune compétence n'a besoin de plus que
 **Later** lance `compagnon self-update --snooze`. L'exigence de l'équipe est
 `compagnon_version` dans la [configuration](reference/configuration.md#compagnon_version) :
 `compagnon sync` et `compagnon archive` refusent de s'exécuter avec la mauvaise
-version (`compagnon_version_unsatisfied`). `/compagnon-apply` pose la question
-avant la première tâche. `/compagnon-explore`, `/compagnon-onboard` et
-`/compagnon-configure` ne la posent jamais ; `/compagnon-onboard` relaie
+version (`compagnon_version_unsatisfied`). `/compagnon:apply` pose la question
+avant la première tâche. `/compagnon:explore`, `/compagnon:onboard` et
+`/compagnon:configure` ne la posent jamais ; `/compagnon:onboard` relaie
 plutôt le résultat de `compagnon doctor`, dont la vérification
 `compagnon_version` dit la même chose.
 
@@ -195,8 +195,8 @@ plutôt le résultat de `compagnon doctor`, dont la vérification
 
 Il vous arrive de corriger Claude sur la manière de faire de votre projet :
 une convention, un choix technique, ce que vous attendez d'une partie du
-plan. Quand cela arrive pendant `/compagnon-propose`, `/compagnon-apply` ou
-`/compagnon-update`, Claude note la correction une fois, dans le
+plan. Quand cela arrive pendant `/compagnon:propose`, `/compagnon:apply` ou
+`/compagnon:update`, Claude note la correction une fois, dans le
 [`corrections.md`](reference/file-formats.md#correctionsmd) de la
 modification : où c'était, ce qu'il avait fait, ce que vous avez demandé,
 une ligne chacun. Il vous montre ensuite l'entrée, pour que vous puissiez

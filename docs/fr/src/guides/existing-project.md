@@ -38,7 +38,7 @@ Juste après `compagnon init`, `compagnon doctor` signale, entre autres :
 ```text
 Planning
   ✗ specs            no main spec in .compagnon/specs/
-      fix: /compagnon-propose <a change> — documenting existing behavior is planned work too
+      fix: /compagnon:propose <a change> — documenting existing behavior is planned work too
 ```
 
 C'est attendu, et cela ne vous bloque pas. Compagnon fonctionne sans
@@ -63,7 +63,7 @@ Choisissez l'une de ces deux voies :
   de toute façon, comme une correction ou une petite fonctionnalité. Dans
   Claude Code :
 
-  > /compagnon-propose Permettre d'exporter ses factures au format CSV
+  > /compagnon:propose Permettre d'exporter ses factures au format CSV
 
   Le plan décrit le nouveau comportement ; l'archiver crée la première
   spécification. [Votre première modification](../quickstart.md) détaille
@@ -72,13 +72,13 @@ Choisissez l'une de ces deux voies :
   produit qui change souvent, ou que les nouveaux venus comprennent mal, et
   demandez un plan qui écrit comment elle se comporte aujourd'hui :
 
-  > /compagnon-propose Documenter comment fonctionne aujourd'hui la numérotation des factures, sans la changer
+  > /compagnon:propose Documenter comment fonctionne aujourd'hui la numérotation des factures, sans la changer
 
   Les exigences du plan décrivent le comportement actuel ; une fois
   archivées, elles forment la spécification de cette partie, et la
   prochaine modification qui la touche part de là.
 
-Avant l'une ou l'autre, `/compagnon-configure` peut lire votre README,
+Avant l'une ou l'autre, `/compagnon:configure` peut lire votre README,
 votre guide de contribution, votre documentation et un échantillon de votre
 code, puis proposer un `context:` et des `rules:` pour
 `.compagnon/config.yaml` : la technique employée, les conventions, ce que

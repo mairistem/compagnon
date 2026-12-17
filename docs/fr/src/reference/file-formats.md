@@ -267,7 +267,7 @@ supprimées lorsqu'elles ne s'appliquent pas.
 ```
 
 Les tâches sont regroupées sous des titres `##` numérotés et s'écrivent
-`- [ ] X.Y <task>` ; `/compagnon-apply` les coche sous la forme `- [x]`. Chaque
+`- [ ] X.Y <task>` ; `/compagnon:apply` les coche sous la forme `- [x]`. Chaque
 tâche indique comment la vérifier.
 
 ## change.yaml
@@ -317,7 +317,7 @@ ligne.
 
 Chemin : `.compagnon/changes/<name>/review.md`. Le
 [compte rendu de relecture](../guides/review-record.md) de la modification, écrit par
-`/compagnon-propose` (`plan.challenge`) et `/compagnon-apply` (`code.review`), ou à
+`/compagnon:propose` (`plan.challenge`) et `/compagnon:apply` (`code.review`), ou à
 la main. Ce n'est pas un artefact de planification : `compagnon status`
 l'ignore, `compagnon sync` le laisse en place, `compagnon archive` le déplace avec
 la modification.
@@ -404,7 +404,7 @@ sont dans [Compte rendu de relecture](../guides/review-record.md#ce-que-compagno
 
 Chemin : `.compagnon/changes/<name>/corrections.md`. Les consignes que
 l'auteur a données à l'agent sur la manière de faire du projet, notées par
-`/compagnon-propose`, `/compagnon-apply` et `/compagnon-update` — voir
+`/compagnon:propose`, `/compagnon:apply` et `/compagnon:update` — voir
 [les corrections de l'auteur](../skills.md#les-corrections-de-lauteur).
 Comme `review.md`, ce n'est pas un artefact de planification : `compagnon
 status` et `compagnon changelog` l'ignorent, `Compagnon sync` le laisse en place,
@@ -550,14 +550,13 @@ Une entrée `[[source]]` par source `git:`, avec la `ref` qu'elle suit,
 l'enregistrement sur lequel elle est épinglée et, le cas échéant, son `subpath`.
 Enregistrez ce fichier.
 
-## SKILL.md
+## Commandes des déroulés
 
-Chemin : `.claude/skills/compagnon-<workflow>/SKILL.md`. Généré par `compagnon init`
+Chemin : `.claude/commands/compagnon/<workflow>.md`. Généré par `compagnon init`
 et `compagnon update` :
 
 ```markdown
 ---
-name: compagnon-explore
 description: "Explore an idea, investigate a problem or clarify a need before creating a compagnon change. …"
 allowed-tools: "Bash(compagnon:*), Read, Glob, Grep"
 license: MIT

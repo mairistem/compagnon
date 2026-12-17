@@ -87,7 +87,7 @@ Le haut de la [proposition](../glossary.md#proposition) se lit alors ainsi :
 
 </div>
 
-Toute demande à `/compagnon-propose` convient, pourvu qu'elle nomme un
+Toute demande à `/compagnon:propose` convient, pourvu qu'elle nomme un
 ticket : « Planifie PROJ-123, et garde l'ancien thème en option » ajoute
 vos propres mots à ceux du ticket.
 
@@ -132,7 +132,7 @@ le nom exact dans la liste des outils d'une session Claude Code et
 renseignez-le à la main.
 
 À l'installation, Compagnon ajoute l'outil aux `allowed-tools` de
-`compagnon-propose` : la compétence peut ainsi l'appeler, et rien d'autre sur ce
+`/compagnon:propose` : la compétence peut ainsi l'appeler, et rien d'autre sur ce
 serveur. Après avoir modifié `mcp:`, régénérez les compétences :
 
 ```bash
@@ -154,7 +154,7 @@ intégration MCP.
 
 Un ticket, c'est toute chaîne correspondant à `[A-Z]{2,}-\d+`, comme
 `PROJ-123`. Quand votre demande en nomme un et que l'outil est configuré,
-`/compagnon-propose` s'en tient à ces règles :
+`/compagnon:propose` s'en tient à ces règles :
 
 - **Un seul appel**, à l'unique outil configuré, pour le premier ticket
   nommé.
@@ -193,7 +193,7 @@ que pour Jira :
    `assets/workflows/`, avec un repli propre lorsque la clé est absente.
 
 On enrichit la compétence existante plutôt que de la dupliquer : il n'existe
-qu'une seule `/compagnon-propose`, quelle que soit l'origine de la demande.
+qu'une seule `/compagnon:propose`, quelle que soit l'origine de la demande.
 
 </details>
 

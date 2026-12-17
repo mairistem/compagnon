@@ -51,7 +51,7 @@ builds exactly that — and the plan stays in your repository.
    follows the system setting" — or with the shortcut:
 
    ```text
-   /compagnon-propose add a dark mode that follows the system setting
+   /compagnon:propose add a dark mode that follows the system setting
    ```
 
    Claude writes the plan and waits for your approval. [Your first

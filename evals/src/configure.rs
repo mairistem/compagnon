@@ -1,4 +1,4 @@
-//! Scoring a configure run, without a model: whether `/compagnon-configure`
+//! Scoring a configure run, without a model: whether `/compagnon:configure`
 //! wrote a `context:` and `rules:` of the expected shape, grounded in the
 //! project, and kept every other field and comment of
 //! `.compagnon/config.yaml` — or wrote nothing on a no, or refused without a
@@ -444,7 +444,7 @@ triggers:
         let o = run(
             Some(BEFORE),
             Some(BEFORE),
-            &["No changes made. Run `/compagnon-configure` again whenever you want to retry."],
+            &["No changes made. Run `/compagnon:configure` again whenever you want to retry."],
         );
         let score = score_configure(&e, &o);
         assert_eq!(failed(&score), Vec::<&str>::new());

@@ -8,7 +8,7 @@ and publishing stay with you and your release tooling.
 
 ## Write the release note with the proposal
 
-`/compagnon-propose` writes the section with the rest of the proposal, after
+`/compagnon:propose` writes the section with the rest of the proposal, after
 `## Impact`:
 
 ```markdown

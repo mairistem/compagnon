@@ -277,7 +277,7 @@ fn contributing_chapters_document_the_update_cases() {
         "`ripple`",
         "`contains`",
         "`refuse`",
-        "/compagnon-propose",
+        "/compagnon:propose",
         "compagnon validate <change> --json",
         // A new step's cases recorded alone into the baseline.
         "run --step plan.update --out evals/baseline --repeat 5",

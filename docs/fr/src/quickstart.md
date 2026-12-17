@@ -38,14 +38,14 @@ Trois phrases de votre part ; les étapes ci-dessous les prennent une à une.
 
 </div>
 
-## 1. Demander une modification (`/compagnon-propose`)
+## 1. Demander une modification (`/compagnon:propose`)
 
 Dans Claude Code, dites ce que vous voulez :
 
 > Prépare un plan pour un mode sombre qui suit le réglage du système.
 
 Claude rédige un plan et s'arrête : il ne modifie encore aucun code. Le
-raccourci fait la même chose : `/compagnon-propose ajoute un mode sombre qui
+raccourci fait la même chose : `/compagnon:propose ajoute un mode sombre qui
 suit le réglage du système`.
 
 **Vous avez un ticket Jira ?** Nommez-le :
@@ -98,7 +98,7 @@ format. Une modification sans spécification échoue volontairement avec
 
 </details>
 
-## 3. Laisser Claude la réaliser (`/compagnon-apply`)
+## 3. Laisser Claude la réaliser (`/compagnon:apply`)
 
 Une fois le plan à votre goût :
 
@@ -107,9 +107,9 @@ Une fois le plan à votre goût :
 Claude traite les tâches une à une, vérifie chacune avec son
 [test](glossary.md#test) (un petit programme qui prouve que la tâche
 fonctionne), et s'arrête pour vous demander si quelque chose n'est pas clair. Raccourci :
-`/compagnon-apply add-dark-mode`.
+`/compagnon:apply add-dark-mode`.
 
-## 4. La classer (`/compagnon-archive`)
+## 4. La classer (`/compagnon:archive`)
 
 Vérifiez le résultat, puis :
 
@@ -117,7 +117,7 @@ Vérifiez le résultat, puis :
 
 Claude reporte les spécifications du plan dans celles du projet et range
 la modification dans l'archive. Le projet se souvient désormais de la
-raison d'être du mode sombre. Raccourci : `/compagnon-archive
+raison d'être du mode sombre. Raccourci : `/compagnon:archive
 add-dark-mode`. Enregistrez ensuite le résultat dans l'historique du projet
 ([Git](glossary.md#git)), ou demandez-le à Claude.
 

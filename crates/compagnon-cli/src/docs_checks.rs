@@ -11,14 +11,14 @@ const SHELL_LANGS: &[&str] = &["bash", "sh", "shell", "console", "powershell", "
 
 /// The skills, as their commands name them.
 pub const SKILLS: [&str; 8] = [
-    "compagnon-propose",
-    "compagnon-explore",
-    "compagnon-onboard",
-    "compagnon-configure",
-    "compagnon-apply",
-    "compagnon-update",
-    "compagnon-sync",
-    "compagnon-archive",
+    "compagnon:propose",
+    "compagnon:explore",
+    "compagnon:onboard",
+    "compagnon:configure",
+    "compagnon:apply",
+    "compagnon:update",
+    "compagnon:sync",
+    "compagnon:archive",
 ];
 
 /// One line of a chapter with what surrounds it: inside a fenced block
@@ -1568,10 +1568,10 @@ pub fn how_to_ask_problems(section: &str) -> Vec<String> {
 pub fn requests_after_commands(md: &str) -> Vec<String> {
     sections(md, "## ")
         .into_iter()
-        .filter(|(h, _)| h.contains("/compagnon-"))
+        .filter(|(h, _)| h.contains("/compagnon:"))
         .filter(|(_, body)| {
             let request = body.lines().position(|l| l.trim_start().starts_with("> "));
-            let command = body.lines().position(|l| l.contains("/compagnon-"));
+            let command = body.lines().position(|l| l.contains("/compagnon:"));
             match (request, command) {
                 (Some(r), Some(c)) => r > c,
                 (None, _) => true,
@@ -2612,21 +2612,21 @@ mod tests {
     fn a_skill_without_examples_is_caught() {
         let mut md = String::new();
         for skill in SKILLS {
-            let examples = if skill == "compagnon-sync" { 1 } else { 2 };
+            let examples = if skill == "compagnon:sync" { 1 } else { 2 };
             md.push_str(&format!("### X (`/{skill}`)\n\n"));
             for i in 0..examples {
                 md.push_str(&format!("- \"ask {i}\"\n"));
             }
         }
-        assert_eq!(how_to_ask_problems(&md), ["compagnon-sync: 1 example(s)"]);
+        assert_eq!(how_to_ask_problems(&md), ["compagnon:sync: 1 example(s)"]);
     }
 
     #[test]
     fn a_step_naming_the_command_before_the_request_is_caught() {
-        let md = "## 1. Propose (`/compagnon-propose`)\n\n> \"Add a dark mode\"\n\nOr `/compagnon-propose`.\n\n## 2. Apply (`/compagnon-apply`)\n\nRun `/compagnon-apply`.\n\n> \"Implement it\"\n";
+        let md = "## 1. Propose (`/compagnon:propose`)\n\n> \"Add a dark mode\"\n\nOr `/compagnon:propose`.\n\n## 2. Apply (`/compagnon:apply`)\n\nRun `/compagnon:apply`.\n\n> \"Implement it\"\n";
         assert_eq!(
             requests_after_commands(md),
-            ["2. Apply (`/compagnon-apply`)"]
+            ["2. Apply (`/compagnon:apply`)"]
         );
     }
 
@@ -2701,7 +2701,7 @@ mod tests {
 
     #[test]
     fn the_english_word_in_parentheses_code_or_path_is_allowed() {
-        let md = "Une compétence (skill) se lance avec `/compagnon-apply`, \
+        let md = "Une compétence (skill) se lance avec `/compagnon:apply`, \
                   dans `.compagnon/changes/` ; voir [le guide](guides/review-a-plan.md).\n";
         assert!(anglicisms(md).is_empty(), "{:?}", anglicisms(md));
         assert!(anglicisms("Spec Kit vous conviendra mieux.\n").is_empty());
@@ -3585,9 +3585,9 @@ mod chapter_tests {
                     .unwrap_or_else(|| panic!("{}: no step heading for {skill}", lang.tag()))
             };
             let (p, a, r) = (
-                position("compagnon-propose"),
-                position("compagnon-apply"),
-                position("compagnon-archive"),
+                position("compagnon:propose"),
+                position("compagnon:apply"),
+                position("compagnon:archive"),
             );
             // Four steps: propose, then reading the plan — a step of its
             // own, with no skill — then apply, then archive.

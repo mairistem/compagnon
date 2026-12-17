@@ -20,10 +20,10 @@ relu en même temps que le code :
 
 1. Pour toute contribution d'envergure, ouvrez d'abord une issue afin d'en
    discuter.
-2. Dans votre clone, lancez `/compagnon-propose <your idea>` dans Claude Code — ou
+2. Dans votre clone, lancez `/compagnon:propose <your idea>` dans Claude Code — ou
    créez le change à la main avec `compagnon new change <name>` et rédigez ses
    artefacts.
-3. Implémentez-le, avec `/compagnon-apply` ou à la main, en cochant les tâches de
+3. Implémentez-le, avec `/compagnon:apply` ou à la main, en cochant les tâches de
    `tasks.md`.
 4. Une fois le travail terminé, archivez le change avec
    `compagnon archive --change <name>`, pour que les specs principales de
@@ -100,12 +100,12 @@ qu'une skill lit, `crates/compagnon-cli/src/contract.rs` — colle la sortie de
 toujours ce que ses exécutions consomment. Lancez l'une et l'autre sur
 les cas des étapes que la pull request touche, avec `--step`
 (répétable) : `review` pour les étapes de revue, `plan.write` pour la
-planification de `/compagnon-propose`, `plan.update` pour les révisions de
-`/compagnon-update`, `code.implement` pour l'implémentation de
-`/compagnon-apply`, `change.sync`, `change.archive` et `configure.enrich` pour
-`/compagnon-sync`, `/compagnon-archive` et le mode par défaut de
-`/compagnon-configure`, `idea.explore` et `project.onboard` pour
-`/compagnon-explore` et `/compagnon-onboard`. La décision acceptée 0008 en fait la
+planification de `/compagnon:propose`, `plan.update` pour les révisions de
+`/compagnon:update`, `code.implement` pour l'implémentation de
+`/compagnon:apply`, `change.sync`, `change.archive` et `configure.enrich` pour
+`/compagnon:sync`, `/compagnon:archive` et le mode par défaut de
+`/compagnon:configure`, `idea.explore` et `project.onboard` pour
+`/compagnon:explore` et `/compagnon:onboard`. La décision acceptée 0008 en fait la
 règle pour tout changement du workflow. Enregistrez le candidat avec
 `--repeat 3` au moins, et avec le `--jobs` de la ligne de base (4), pour
 que les deux exécutions profitent du cache de prompt de la même façon.
@@ -262,7 +262,7 @@ chargement refuse aussi une exigence ou une décision qui n'existait pas
 ### Écrire un cas de révision
 
 Un cas de révision rejoue la demande d'un auteur qui veut réviser un
-artefact d'un change actif avec `/compagnon-update`. Aucun commit de `main` ne
+artefact d'un change actif avec `/compagnon:update`. Aucun commit de `main` ne
 contient de change actif — les pull requests sont fusionnées en un seul
 commit avec leur archivage —, aussi le cas apporte-t-il le change : son
 `change/` contient les fichiers d'un change archivé, copiés tels que
@@ -291,7 +291,7 @@ dans les messages de l'agent — tous les messages qu'il a écrits, appels
 d'outils et leurs sorties exclus ; chaque texte `contains` figure dans un
 fichier révisé, sans tenir compte de la casse ni des suites d'espaces ;
 `compagnon validate` ne signale aucune erreur que le projet n'avait pas déjà ;
-et un refus laisse le dossier du change tel quel et nomme `/compagnon-propose`.
+et un refus laisse le dossier du change tel quel et nomme `/compagnon:propose`.
 Une exécution réussit quand toutes ses vérifications réussissent. La
 section `plan.update` du rapport donne, par répétition, la part des
 exécutions qui réussissent, la part des vérifications qui réussissent et
@@ -304,7 +304,7 @@ son maximum.
 ### Écrire un cas d'implémentation
 
 Un cas d'implémentation rejoue l'implémentation d'un change archivé avec
-`/compagnon-apply`. `case.yaml` donne `step: code.implement`, `kind: seeded`,
+`/compagnon:apply`. `case.yaml` donne `step: code.implement`, `kind: seeded`,
 `ref` (le parent du commit qui a apporté le change sur `main`), `merged`
 (ce commit), `change`, `summary` et `expected` : `refuse`, pour un plan que
 la skill doit refuser d'implémenter ; `docs`, quand l'exécution doit
@@ -329,7 +329,7 @@ Le runner pose `change/` sur l'arbre de `ref`, installe les skills,
 télécharge et construit les dépendances dans un Cargo home à l'intérieur du
 projet, enregistre `compagnon validate <change> --json`, puis lance Claude Code
 hors ligne dans son bac à sable, avec les outils qu'accorde la skill
-`compagnon-apply` installée. Après l'exécution, il formate, analyse, teste et
+`/compagnon:apply` installée. Après l'exécution, il formate, analyse, teste et
 construit lui-même le projet, puis lance le script. Ces commandes exécutent
 hors du bac à sable du code écrit par l'agent : chacune démarre avec un
 environnement vidé — le chemin de recherche, le dossier personnel, les
@@ -350,8 +350,8 @@ minimum de la ligne de base.
 
 ### Écrire un cas de synchronisation ou d'archivage
 
-Un cas de synchronisation ou d'archivage rejoue `/compagnon-sync` ou
-`/compagnon-archive` sur un change actif, posé comme le pose un cas de
+Un cas de synchronisation ou d'archivage rejoue `/compagnon:sync` ou
+`/compagnon:archive` sur un change actif, posé comme le pose un cas de
 révision : `case.yaml` donne `step: change.sync` ou `step: change.archive`,
 `kind: seeded`, `ref` (le parent du commit qui a amené le change sur
 `main`), `change`, `summary` et `expected` ; `change/` contient les
@@ -390,7 +390,7 @@ erreur : le cas ne décrit plus ce que fait Compagnon.
 
 ### Écrire un cas de configuration
 
-Un cas de configuration lance le mode par défaut de `/compagnon-configure` sur
+Un cas de configuration lance le mode par défaut de `/compagnon:configure` sur
 un petit projet. `case.yaml` donne `step: configure.enrich`,
 `kind: seeded`, `stacks`, `summary`, `answer` (`yes` ou `no`, la réponse
 de l'auteur à la confirmation de la skill) et `expected` : `outcome` —
@@ -405,7 +405,7 @@ joue l'auteur : ne poser que la confirmation de la skill, continuer avec
 `answer`, répondre **Later** à une question de mise à jour. Une exécution
 `written` garde toutes les autres clés de premier niveau et tous les
 commentaires (sauf celui au-dessus de `context:`), place
-`# written by /compagnon-configure` au-dessus de `context:`, étale `context`
+`# written by /compagnon:configure` au-dessus de `context:`, étale `context`
 sur deux à cinq lignes, contient une ou deux règles `specs` et `design` et
 au moins une règle `tasks`, contient les textes attendus, et laisse un
 fichier que `compagnon status --json` lit ; une exécution `unchanged` laisse
@@ -414,8 +414,8 @@ aucun `.compagnon/`. Rien d'autre ne doit être modifié.
 
 ### Écrire un cas d'exploration ou de découverte
 
-Un cas d'exploration ou de découverte lance `/compagnon-explore` ou
-`/compagnon-onboard`, deux compétences en lecture seule, sur un petit
+Un cas d'exploration ou de découverte lance `/compagnon:explore` ou
+`/compagnon:onboard`, deux compétences en lecture seule, sur un petit
 projet. `case.yaml` donne `step: idea.explore` ou `step: project.onboard`,
 `kind: seeded`, `stacks`, `summary` et `expected` ; un cas d'exploration
 donne aussi `request`, le sujet exploré. `expected` contient, pour un cas
@@ -426,8 +426,8 @@ trois issues que nomme la compétence —, pour un cas de découverte,
 du tableau de recommandations de la compétence où se trouve le projet —,
 et pour les deux `contains`, au moins un texte que le dernier message de
 l'agent doit contenir (la marque de l'issue ou de la recommandation :
-`/compagnon-propose`, le fichier qui le fait déjà, l'information qui
-manque, `compagnon init`, `/compagnon-configure`, `/compagnon-apply` et le
+`/compagnon:propose`, le fichier qui le fait déjà, l'information qui
+manque, `compagnon init`, `/compagnon:configure`, `/compagnon:apply` et le
 nom de la modification…), et `absent`, au moins un texte qu'il ne doit pas
 contenir (les marques des autres issues ou états). `base/` contient le
 projet, son `.compagnon/` compris, modifications comprises, sauf si le cas

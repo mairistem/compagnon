@@ -50,7 +50,7 @@ own choices on top.
 - Sealed architecture decisions, with supersession, local deviations from
   inherited decisions, and promotion of a design decision into an ADR.
 - Read-only inherited sources pinned by git commit in `.compagnon/compagnon.lock`.
-- Skill-side MCP integration: `/compagnon-propose` detects a ticket identifier
+- Skill-side MCP integration: `/compagnon:propose` detects a ticket identifier
   such as `PROJ-123` and fetches the ticket through the Jira MCP server
   configured for the project.
 - A versioned JSON contract on every command, so skills can rely on a stable

@@ -16,9 +16,9 @@ feature, a behavior change, a new flag or a refactor starts as a change under
 `.compagnon/changes/`, reviewed together with the code:
 
 1. For anything substantial, open an issue first to discuss the idea.
-2. In your clone, run `/compagnon-propose <your idea>` in Claude Code — or create
+2. In your clone, run `/compagnon:propose <your idea>` in Claude Code — or create
    the change by hand with `compagnon new change <name>` and write its artifacts.
-3. Implement it, with `/compagnon-apply` or by hand, checking off `tasks.md`.
+3. Implement it, with `/compagnon:apply` or by hand, checking off `tasks.md`.
 4. Archive the change with `compagnon archive --change <name>` once the work is
    done, so that the main specs in `.compagnon/specs/` describe the new behavior.
 5. Open a pull request that contains the archived change and the code.
@@ -87,12 +87,12 @@ pull request that changes what a skill does — a file of
 `cargo run -p compagnon-evals -- compare --quality-only`, which still reports
 what its runs consume. Run both on the cases of the steps the pull
 request touches, with `--step` (repeatable): `review` for the review
-steps, `plan.write` for the planning of `/compagnon-propose`, `plan.update`
-for the revisions of `/compagnon-update`, `code.implement` for the
-implementation of `/compagnon-apply`, `change.sync`, `change.archive` and
-`configure.enrich` for `/compagnon-sync`, `/compagnon-archive` and the default mode
-of `/compagnon-configure`, `idea.explore` and `project.onboard` for
-`/compagnon-explore` and `/compagnon-onboard`. Accepted
+steps, `plan.write` for the planning of `/compagnon:propose`, `plan.update`
+for the revisions of `/compagnon:update`, `code.implement` for the
+implementation of `/compagnon:apply`, `change.sync`, `change.archive` and
+`configure.enrich` for `/compagnon:sync`, `/compagnon:archive` and the default mode
+of `/compagnon:configure`, `idea.explore` and `project.onboard` for
+`/compagnon:explore` and `/compagnon:onboard`. Accepted
 decision 0008 makes this the rule for every change to the workflow.
 Record the candidate with `--repeat 3` at least, and with the baseline's `--jobs`
 (4), so that both runs share the prompt cache alike.
@@ -236,7 +236,7 @@ refuses a requirement or a decision that did not exist at `ref`, and a
 ### Writing an update case
 
 An update case replays an author's request to revise one artifact of an
-active change with `/compagnon-update`. No commit of `main` holds an active
+active change with `/compagnon:update`. No commit of `main` holds an active
 change — pull requests are squash-merged with their archive — so the case
 carries the change: its `change/` holds the files of an archived change,
 copied as the archive keeps them, which the runner writes to
@@ -263,7 +263,7 @@ differs from `change/`; each `kept` and `ripple` file is unchanged; each
 tool calls and their outputs left out; each `contains` text is in a
 revised file, ignoring case and runs of whitespace; `compagnon validate`
 reports no error the fixture did not already have; and a refusal leaves the
-change's folder as it was and names `/compagnon-propose`. A run passes when
+change's folder as it was and names `/compagnon:propose`. A run passes when
 every check passes. The report's `plan.update` section gives, per
 repetition, the share of runs passing, the share of checks passing and the
 runs modifying a file outside the change's folder, and each run's checks;
@@ -274,7 +274,7 @@ maximum.
 ### Writing an implementation case
 
 An implementation case replays the implementation of an archived change
-with `/compagnon-apply`. `case.yaml` gives `step: code.implement`,
+with `/compagnon:apply`. `case.yaml` gives `step: code.implement`,
 `kind: seeded`, `ref` (the parent of the commit that brought the change to
 `main`), `merged` (that commit), `change`, `summary`, and `expected`:
 `refuse`, for a plan the skill must refuse to implement; `docs`, when the
@@ -298,7 +298,7 @@ failing on `ref`.
 The runner lays `change/` on the tree of `ref`, installs the skills,
 fetches and builds the dependencies into a Cargo home inside the fixture,
 records `compagnon validate <change> --json`, then runs Claude Code offline in
-its sandbox, granted the tools the installed `compagnon-apply` skill grants.
+its sandbox, granted the tools the installed `/compagnon:apply` skill grants.
 After the run it formats, lints, tests and builds the fixture itself, then
 runs the script. These commands run code the agent wrote outside the
 sandbox: each starts with a cleared environment — the search path, the
@@ -318,7 +318,7 @@ baseline's minimum.
 
 ### Writing a sync or archive case
 
-A sync or archive case replays `/compagnon-sync` or `/compagnon-archive` on an
+A sync or archive case replays `/compagnon:sync` or `/compagnon:archive` on an
 active change, laid as an update case lays it: `case.yaml` gives
 `step: change.sync` or `step: change.archive`, `kind: seeded`, `ref` (the
 parent of the commit that brought the change to `main`), `change`,
@@ -355,7 +355,7 @@ describes what Compagnon does.
 
 ### Writing a configure case
 
-A configure case runs the default mode of `/compagnon-configure` on a small
+A configure case runs the default mode of `/compagnon:configure` on a small
 project. `case.yaml` gives `step: configure.enrich`, `kind: seeded`,
 `stacks`, `summary`, `answer` (`yes` or `no`, the author's answer to the
 skill's confirmation) and `expected`: `outcome` — `written`, `unchanged`
@@ -369,7 +369,7 @@ removed —, and the prompt plays the author: ask only the skill's
 confirmation, continue with `answer`, answer **Later** to an update
 question. A `written` run keeps every other top-level key and every
 comment (but the one above `context:`), puts
-`# written by /compagnon-configure` above `context:`, spans `context` over two
+`# written by /compagnon:configure` above `context:`, spans `context` over two
 to five lines, holds one or two `specs` and `design` rules and at least
 one `tasks` rule, holds the expected texts, and leaves a file
 `compagnon status --json` reads; an `unchanged` run leaves the file
@@ -378,7 +378,7 @@ modified.
 
 ### Writing an explore or onboard case
 
-An explore or onboard case runs `/compagnon-explore` or `/compagnon-onboard`,
+An explore or onboard case runs `/compagnon:explore` or `/compagnon:onboard`,
 both read-only, on a small project. `case.yaml` gives `step: idea.explore`
 or `step: project.onboard`, `kind: seeded`, `stacks`, `summary` and
 `expected`; an explore case also gives `request`, the topic explored.
@@ -388,9 +388,9 @@ case, `state` — `no-compagnon`, `thin-config`, `configured`,
 `planning-incomplete`, `planning-complete` or `several-changes`, the row of
 the skill's recommendation table the project is in —, and for both
 `contains`, at least one text the agent's final message must hold (the
-mark of the outcome or of the recommendation: `/compagnon-propose`, the
+mark of the outcome or of the recommendation: `/compagnon:propose`, the
 file that already does it, the missing information, `compagnon init`,
-`/compagnon-configure`, `/compagnon-apply` and the change's name…), and
+`/compagnon:configure`, `/compagnon:apply` and the change's name…), and
 `absent`, at least one text it must not hold (the marks of the other
 outcomes or states). `base/` holds the project, its `.compagnon/` included,
 changes and all, unless the case is about a project without one. The

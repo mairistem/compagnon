@@ -143,7 +143,7 @@ schema: lite
 The schema is recorded in each change's `change.yaml`, under its folder
 name, so changing the default does not affect changes already in progress.
 
-The skills work with any schema: `/compagnon-propose` writes whatever artifacts
+The skills work with any schema: `/compagnon:propose` writes whatever artifacts
 are ready, in dependency order, using `compagnon instructions`. Per-artifact
 `rules:` in the configuration are keyed by artifact id, so rules written for
 `brief` apply to the `brief` artifact of the `lite` schema.
