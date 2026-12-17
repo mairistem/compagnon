@@ -1233,7 +1233,8 @@ and `status` (warnings). The command exits with code 0.
 Once every task is checked and before running the full test suite, the
 `apply` skill SHALL re-read only the code the change added or modified,
 with every role `compagnon roles --at code.review --change <name> --json`
-returns — the `newcomer` and the experts the change's domains activate —
+returns — the `newcomer`, the `tracer` and the experts the change's
+domains activate —
 each along its criteria, the project's extra criteria included, and using
 its `knowledge` when it has one. The `newcomer` reads as a developer
 joining the project who has seen neither the plan nor the conversation:
@@ -1245,7 +1246,13 @@ version unless the clever one is justified; comments explain the why where
 it is not obvious and never paraphrase the code; tests read as a
 description of the behavior. It MUST also apply the project's `rules`
 received through `compagnon instructions`. An expert asks whether the
-implementation respects its domain.
+implementation respects its domain. The `tracer` reads the change's
+proposal, delta specs, design and tasks and the decisions in force in
+`_compagnon/decisions/`, and asks whether the code does what the plan
+says and only that: a scenario of the delta specs left unimplemented,
+behavior the plan does not ask for, a contradicted decision and announced
+documentation left unchanged are each a finding, located at the code, or
+at the plan's heading when nothing in the code can be cited.
 
 Each finding MUST be written to the change's review record under
 `## code.review`, then answered as the review record's answer loop
@@ -1255,7 +1262,11 @@ and MUST NOT modify code the change did not add or modify. The `newcomer`
 MUST NOT change behavior. An expert MUST NOT change behavior silently: a
 fix that changes behavior is left for the human, unless it is a clear
 defect within the change's scope, which is then fixed with a test and
-named in the summary.
+named in the summary. A scenario of the delta specs left unimplemented is
+such a defect: the developer implements it with the test its task names
+and names it in the summary. Behavior the plan does not ask for and a
+contradicted decision MUST NOT be removed or rewritten by the review:
+they are left for the human.
 
 The final summary MUST carry a "Review notes" block: at most five items in
 total across the roles, taken from the findings the record reports to the
@@ -1336,12 +1347,46 @@ configuration.
 
 #### Scenario: The review disabled by configuration
 
-- **GIVEN** a change whose `change.yaml` holds `roles: { newcomer: never }`
-  and whose proposal ticks no domain
+- **GIVEN** a change whose `change.yaml` holds `roles: { newcomer: never,
+  tracer: never }` and whose proposal ticks no domain
 - **WHEN** `/compagnon-apply` has checked every task
 - **THEN** no review runs and the full test suite runs next
 - **AND** the "Review notes" block says the review is disabled by
   configuration
+
+#### Scenario: A scenario of the plan left unimplemented
+
+- **GIVEN** a change whose delta spec has a scenario "An expired token is
+  refused" that no code of the change handles, its tasks all checked
+- **WHEN** `/compagnon-apply` reviews the change
+- **THEN** the record holds a `tracer` finding naming that scenario
+- **AND** the scenario is implemented with a test, the finding is `fixed`
+  and the summary names the fix
+
+#### Scenario: Behavior the plan does not ask for
+
+- **GIVEN** a change planned to add a CSV export, whose code also adds an
+  unplanned `--delete-after` flag
+- **WHEN** `/compagnon-apply` reviews the change
+- **THEN** the flag is still there and the record holds an `open` `tracer`
+  finding citing it
+- **AND** the finding is listed in the "Review notes" block
+
+#### Scenario: A contradicted decision
+
+- **GIVEN** an accepted decision "The binary never calls a model", and a
+  change whose code adds an HTTP call to a model API in the binary
+- **WHEN** `/compagnon-apply` reviews the change
+- **THEN** the record holds a `tracer` finding naming the decision, left
+  for the human
+
+#### Scenario: Code that follows its plan
+
+- **GIVEN** a change whose code implements every scenario of its delta
+  specs and nothing else
+- **WHEN** `/compagnon-apply` reviews the change
+- **THEN** the record's `### tracer` under `## code.review` says
+  `No finding.`
 
 ### Requirement: The `propose` and `apply` skills take their roles from `compagnon roles`
 
@@ -1594,6 +1639,9 @@ The brief of each sub-agent MUST hold only:
   file marked `summarize`, a summary of its change written by a separate
   sub-agent that sees only that file's diff, quoting the changed lines
   verbatim where they fit;
+- at `code.review`, for the `tracer` only, the paths of the change's
+  proposal, delta specs, design and tasks and of the decisions in force,
+  to read whole: the plan it checks the code against;
 - the ids already in the record, so as not to raise them again;
 - the review record's format, scales and rules for a finding.
 
@@ -1683,6 +1731,15 @@ fallback.
   sets `review: { mode: inline }`
 - **WHEN** `/compagnon-apply` reviews it
 - **THEN** every role reviews inline, in the conversation
+
+#### Scenario: In isolated mode, the tracer reads the change's plan
+
+- **GIVEN** the `compagnon-apply` skill as `compagnon update` renders it
+- **WHEN** its isolated review procedure is read
+- **THEN** it says that at `code.review` the tracer's brief names the
+  change's proposal, delta specs, design and tasks and the decisions in
+  force, to read whole
+- **AND** that no other role's brief names them
 
 ### Requirement: The `propose` skill reads the existing requirements its instructions name
 
