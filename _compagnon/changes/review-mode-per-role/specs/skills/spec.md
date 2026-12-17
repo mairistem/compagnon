@@ -103,8 +103,9 @@ The skill then consolidates — the meeting:
   and the summary's caps apply as in inline mode;
 - the step's section records the step's mode (`review.mode`) with its
   `Mode:` line, one `Summarized:` line per summarized file, and, under
-  each role whose `reviewMode` differs from the step's, a `Reviewed:`
-  line with that role's mode;
+  each role that ran in a mode other than the step's, a `Reviewed:` line
+  with the mode it ran in — a role that fell back inline in an inline
+  step writes its `Fallback:` line and no `Reviewed:` line;
 - then the record is checked, and the author's answer loop and the
   escalation to the human run as in inline mode.
 

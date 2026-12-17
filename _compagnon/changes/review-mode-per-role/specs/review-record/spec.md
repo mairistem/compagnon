@@ -5,9 +5,11 @@
 Under a step heading, before its first role, the record MAY hold the
 line `Mode: inline.` or `Mode: isolated.`, and any number of lines
 `Summarized: <what was summarized>`. Under a role heading, it MAY hold
-one line `Reviewed: inline.` or `Reviewed: isolated.`, the role's mode
-when it differs from the step's, and one line `Fallback: <why the role
-ran inline>`. A final period is
+one line `Reviewed: inline.` or `Reviewed: isolated.`, the mode the role
+actually ran in when it differs from the step's, and one line `Fallback:
+<why the role ran inline>`. A role set to `isolated` that fell back
+inline in an inline step therefore writes `Fallback:` and no
+`Reviewed:` line. A final period is
 optional. Validation SHALL report as `review_invalid` a `Mode:` or
 `Reviewed:` line whose value is neither `inline` nor `isolated`, naming
 both, and a step or role holding two `Mode:`, two `Reviewed:` or two
@@ -74,3 +76,12 @@ section it does not read. The human output SHALL print them.
 - **GIVEN** the record of "A role reviewed in the other mode"
 - **WHEN** the user runs `compagnon review`
 - **THEN** the `newcomer` line says it was reviewed isolated
+
+#### Scenario: A role that fell back in a mixed step
+
+- **GIVEN** a record whose `## code.review` says `Mode: inline.` and
+  whose `### newcomer` says `Fallback: the sub-agent timed out twice.`
+  then `No finding.`, with no `Reviewed:` line
+- **WHEN** the user runs `compagnon review --json`
+- **THEN** the `newcomer` role has `reviewed: null` and `fallback: "the
+  sub-agent timed out twice"`

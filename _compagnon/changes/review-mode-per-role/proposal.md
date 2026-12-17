@@ -69,10 +69,10 @@ names "the review mode per role" as where the next savings are sought.
 
 ## Domains
 
-- [ ] security
+- [x] security
 - [ ] personal-data
 - [ ] user-interface
-- [ ] performance
+- [ ] performance — the product's speed is untouched; what a review costs in tokens changes only when a project sets the key, and the pull request reports it
 - [ ] operations
 - [x] migration
 
@@ -81,6 +81,7 @@ names "the review mode per role" as where the next savings are sought.
 - Added: Each reviewing role can review inline or in isolation, with
   `review: inline` or `review: isolated` under `roles:` in
   `_compagnon/config.yaml`; `review.mode` stays the default for the
-  others. An older Compagnon warns about the new key: raise
-  `compagnon_version` before using it, and run `compagnon update` so
-  the skills know mixed steps.
+  others. An older Compagnon warns about the new key: before setting it,
+  raise `compagnon_version` in `_compagnon/config.yaml` to this release,
+  and the `COMPAGNON_VERSION=` pin of the CI workflow too, then run
+  `compagnon update` so the skills know mixed steps.

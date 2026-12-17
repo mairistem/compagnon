@@ -90,6 +90,12 @@ change does not lower any role's quality; one mixed run, through
 shows a mixed step records both modes and keeps the newcomer's scores.
 The user is asked before anything is spent.
 
+This change adds a setting; it does not itself aim at consumption, so
+decision 0008's cost clause does not judge it, as decision 0011 shipped
+the model setting before any saving. The mixed session of task 3.3
+reports its cost, as a first figure for the teams that will use the
+setting.
+
 **Alternatives considered**: no evaluation — decision 0008 makes it a
 condition of merging a change to the skills.
 
@@ -112,6 +118,10 @@ default, the project chooses.
 
 ## Migration Plan
 
-Additive: nothing changes until a project sets `review` under a role. To
+Additive: nothing changes until a project sets `review` under a role.
+Before setting it, a project raises `compagnon_version` to this release
+and the CI workflow's `COMPAGNON_VERSION=` pin, as the release note says,
+so that no older Compagnon warns about the key in `compagnon validate
+--strict`. To
 roll back, remove the keys; records with `Reviewed:` lines stay readable
 by any release.
