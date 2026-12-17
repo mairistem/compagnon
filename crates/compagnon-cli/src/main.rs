@@ -413,10 +413,10 @@ enum Command {
     ///   nothing (for sharing — email, Confluence, shared drive);
     /// - `--print`: prints the markdown source to stdout (to pipe into
     ///   `less`, `bat` or an LLM), the diagrams' drawings left out and their
-    ///   captions kept.
+    ///   captions kept, each training video turned into a link to it.
     Docs {
-        /// Print the markdown source to stdout, without the diagrams' drawings
-        /// (does not open anything)
+        /// Print the markdown source to stdout, without the diagrams' drawings,
+        /// each video as a link (does not open anything)
         #[arg(long, conflicts_with = "write")]
         print: bool,
         /// Write the HTML to the given path (does not open anything)
@@ -659,9 +659,10 @@ fn run(cli: Cli) -> i32 {
             let lang = lang.to_lang();
             if print {
                 use std::io::Write as _;
-                return match std::io::stdout()
-                    .write_all(docs::without_drawings(&docs::markdown(lang)).as_bytes())
-                {
+                return match std::io::stdout().write_all(
+                    docs::without_drawings(&docs::without_videos(&docs::markdown(lang), lang))
+                        .as_bytes(),
+                ) {
                     Ok(()) => 0,
                     // `compagnon docs --print | head`: the reader left, which is
                     // not an error worth reporting.

@@ -51,6 +51,17 @@ pas de copier-coller, et le plan dit d'où il vient.
 <figcaption>D'un ticket Jira à un plan : vous nommez le ticket, Claude le lit une fois sans le modifier, et le plan le cite dès sa première ligne.</figcaption>
 </figure>
 
+<details class="video-card">
+<summary>En vidéo : Demander un plan depuis Jira · 2 min 05</summary>
+
+Chapitre 4 sur 11 de la formation Compagnon. Comme chaque chapitre, il se termine par un exercice à faire vous-même et par ce qu'il faut retenir.
+
+<video controls preload="none" width="1920" height="1080" aria-label="Demander un plan depuis Jira" poster="https://mairistem.github.io/compagnon/videos/compagnon-c4.jpg" src="https://mairistem.github.io/compagnon/videos/compagnon-c4.mp4"><a href="https://mairistem.github.io/compagnon/videos/compagnon-c4.mp4">Télécharger la vidéo « Demander un plan depuis Jira »</a></video>
+
+[Demander un plan depuis Jira : le résumé et toute la formation](../training.md#4-demander-un-plan-depuis-jira)
+
+</details>
+
 <div class="example">
 <p class="example-title">Exemple</p>
 

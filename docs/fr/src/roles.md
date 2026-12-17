@@ -72,7 +72,7 @@ décidez après les relectures :
 
 <figure class="diagram">
 <div class="scroll">
-<svg viewBox="0 0 760 406" role="img" aria-label="Qui relit quand. Les étapes d'une modification, de gauche à droite : comprendre (plan.understand), enquêter (plan.investigate), rédiger (plan.write), confronter (plan.trace) et contester (plan.challenge) dans /compagnon-propose, puis implémenter (code.implement) et relire (code.review) dans /compagnon-apply. Les rôles, de haut en bas : l'analyste travaille à l'étape comprendre ; l'enquêteur à l'étape enquêter ; les quatre rôles d'artefact rédigent ; le contrôleur de traçabilité relit à l'étape confronter ; le contradicteur relit à l'étape contester ; les six experts relisent aux étapes contester et relire quand la modification coche leur domaine ; le développeur travaille à l'étape implémenter ; le nouvel arrivant relit à l'étape relire ; vous validez le plan après l'étape contester et tranchez ce qui reste après l'étape relire.">
+<svg viewBox="0 0 760 406" role="img" aria-label="Qui relit quand. Les étapes d'une modification, de gauche à droite : comprendre (plan.understand), enquêter (plan.investigate), rédiger (plan.write), confronter (plan.trace) et contester (plan.challenge) dans /compagnon-propose, puis implémenter (code.implement) et relire (code.review) dans /compagnon-apply. Les rôles, de haut en bas : l'analyste travaille à l'étape comprendre ; l'enquêteur à l'étape enquêter ; les quatre rôles d'artefact rédigent ; le contrôleur de traçabilité relit à l'étape confronter ; le contradicteur relit à l'étape contester ; les six experts relisent aux étapes contester et relire quand la modification coche leur domaine ; le développeur travaille à l'étape implémenter ; le nouvel arrivant relit à l'étape relire ; vous approuvez le plan après l'étape contester et tranchez ce qui reste après l'étape relire.">
 <text x="365" y="20" text-anchor="middle" class="mono" font-size="13" style="fill:var(--dg-muted)">/compagnon-propose</text>
 <line x1="154" y1="30" x2="576" y2="30" style="stroke:var(--dg-line)" stroke-width="2"/>
 <text x="666" y="20" text-anchor="middle" class="mono" font-size="13" style="fill:var(--dg-muted)">/compagnon-apply</text>
@@ -110,7 +110,7 @@ décidez après les relectures :
 <circle cx="623" cy="273" r="8" style="fill:var(--dg-claude)"/>
 <circle cx="709" cy="303" r="7" style="fill:var(--dg-bg);stroke:var(--dg-claude)" stroke-width="3"/>
 <circle cx="537" cy="333" r="8" style="fill:var(--dg-you)"/>
-<text x="537" y="357" text-anchor="middle" font-size="12" style="fill:var(--dg-muted)">validez</text>
+<text x="537" y="357" text-anchor="middle" font-size="12" style="fill:var(--dg-muted)">approuvez</text>
 <circle cx="709" cy="333" r="8" style="fill:var(--dg-you)"/>
 <text x="709" y="357" text-anchor="middle" font-size="12" style="fill:var(--dg-muted)">tranchez</text>
 <circle cx="20" cy="387" r="7" style="fill:var(--dg-claude)"/>
@@ -726,7 +726,7 @@ L'agent s'arrête et vous passe la main à ces moments :
   ouverte (`Open Question`) change ce qu'il faut construire. `/compagnon-explore` pose les
   questions auxquelles le code ne peut pas répondre. `/compagnon-apply` s'arrête
   sur une ambiguïté ou un blocage et vous laisse décider.
-- **Valider le plan.** `/compagnon-propose` s'arrête une fois les artefacts
+- **Approuver le plan.** `/compagnon-propose` s'arrête une fois les artefacts
   rédigés. Commencez votre relecture par les points à discuter, ce qui
   reste à décider et les questions ouvertes (`Open Questions`) de la conception ; quand le plan vous convient, demandez
   `/compagnon-apply`. Pour modifier d'abord un artefact, utilisez

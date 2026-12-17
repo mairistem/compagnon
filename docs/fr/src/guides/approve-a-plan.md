@@ -11,7 +11,7 @@ commenté](example-plan.md) en montre un complet.
 
 <figure class="diagram">
 <div class="scroll">
-<svg viewBox="0 0 760 230" role="img" aria-label="Approuver sur GitHub, la vie de la demande en cinq étapes : 1, le plan est envoyé dans une demande de fusion ; 2, vous commentez ses lignes, et Claude met le plan à jour jusqu'à ce qu'il vous convienne ; 3, vous approuvez la demande ; 4, Claude construit exactement ce que dit le plan ; 5, l'équipe relit le code.">
+<svg viewBox="0 0 760 230" role="img" aria-label="Approuver sur GitHub, la vie de la demande en cinq étapes : 1, le plan est envoyé dans une demande de fusion ; 2, vous commentez ses lignes, et Claude met le plan à jour jusqu'à ce qu'il vous convienne ; 3, vous approuvez la demande ; 4, Claude réalise exactement ce que dit le plan ; 5, l'équipe relit le code.">
 <defs><marker id="dg-approve-a-plan-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--dg-line)"/></marker></defs>
 <rect x="4" y="6" width="752" height="218" rx="14" style="fill:var(--dg-box);stroke:var(--dg-line)" stroke-width="1.5"/>
 <text x="740" y="30" text-anchor="end" font-size="13" style="fill:var(--dg-muted)">Demande de fusion sur GitHub</text>
@@ -38,7 +38,7 @@ commenté](example-plan.md) en montre un complet.
 <text x="380" y="201" text-anchor="middle" font-size="12" style="fill:var(--dg-muted)">la demande</text>
 <circle cx="532" cy="120" r="16" style="fill:var(--dg-claude)"/>
 <text x="532" y="125" text-anchor="middle" font-size="14" font-weight="600" style="fill:var(--dg-box)">4</text>
-<text x="532" y="162" text-anchor="middle" font-size="15" font-weight="600" style="fill:var(--dg-ink)">Claude construit</text>
+<text x="532" y="162" text-anchor="middle" font-size="15" font-weight="600" style="fill:var(--dg-ink)">Claude réalise</text>
 <text x="532" y="184" text-anchor="middle" font-size="12" style="fill:var(--dg-muted)">exactement ce que</text>
 <text x="532" y="201" text-anchor="middle" font-size="12" style="fill:var(--dg-muted)">dit le plan</text>
 <circle cx="684" cy="120" r="16" style="fill:var(--dg-box);stroke:var(--dg-line)" stroke-width="2"/>
@@ -140,4 +140,4 @@ seulement, Claude construit.
 
 ## Étape suivante
 
-[Réaliser et ranger](build-and-file.md) Ce qui se passe une fois votre accord donné.
+[Réaliser et classer](build-and-file.md) Ce qui se passe une fois votre accord donné.
