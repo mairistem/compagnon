@@ -21,7 +21,7 @@ The catalog is made of:
 
 - the built-in step roles, embedded in Compagnon: `analyst`
   (`plan.understand`), `investigator` (`plan.investigate`), `tracer`
-  (`plan.trace`), `skeptic` (`plan.challenge`), `developer`
+  (`plan.trace` and `code.review`), `skeptic` (`plan.challenge`), `developer`
   (`code.implement`) and `newcomer` (`code.review`);
 - the built-in experts, embedded in Compagnon, each at `plan.challenge` and
   `code.review`: `security`, `privacy`, `accessibility`, `performance`,
@@ -231,7 +231,9 @@ otherwise), `domains` (the domains that activate it, empty for a role bound
 to none), `question`, `when` (`always`, `never` or `on_domain`),
 `whenOrigin` (`default`, `project` or `change`), `activatedBy`,
 `disableable`, `knowledge`, and `doneWhen`, a list of criteria each with
-its `origin` (`built-in`, `schema:<name>` or `project`) and its `text`.
+its `origin` (`built-in`, `schema:<name>` or `project`) and its `text`;
+for a role whose criteria differ by step, `doneWhen` holds the criteria
+of the step in `at`.
 
 With `--at`, `disabled` SHALL list, in workflow order, the roles that
 serve the step and whose activation, once the project's and then the
@@ -269,7 +271,7 @@ shape, with `roles`, `disabled` and `suggestions` empty and `stacks` and
 - **WHEN** the user runs `compagnon roles --at plan.trace --change add-auth
   --json`
 - **THEN** `roles` holds one entry, `tracer`, with `kind: "step"`,
-  `at: "plan.trace"`, `steps: ["plan.trace"]`, `artifact: null`,
+  `at: "plan.trace"`, `steps: ["plan.trace", "code.review"]`, `artifact: null`,
   `domains: []`, `when: "always"`, `whenOrigin: "default"`,
   `activatedBy: "always"`, `knowledge: null` and its criteria with the
   origin `built-in`
@@ -586,3 +588,66 @@ the tasks to a sub-agent on that model.
   code.implement --json`
 - **THEN** no `role_model_unused` warning is reported, and the
   `developer` has `model: "sonnet"`
+
+### Requirement: A built-in role may carry criteria per step
+
+A built-in role file's `done_when` SHALL be either a list, whose criteria
+apply at every step the role serves, or a mapping from a step the role
+serves to its list of criteria. With a mapping, `compagnon roles --at
+<step>` SHALL serve only that step's criteria, and without `--at` the
+criteria of the role's first step. A step of the mapping the role does
+not serve MUST make the role file fail to load, naming the role and the
+step; a step the role serves and the mapping omits has no built-in
+criteria. A project's `done_when:` entries SHALL still be added after the
+built-in criteria at every step the role serves.
+
+The `tracer` SHALL carry criteria per step. At `plan.trace`, its criteria
+are those it had before this requirement. At `code.review`, its criteria
+SHALL ask that every scenario of the change's delta specs is implemented
+and covered by the test its task names; that the code the change adds or
+modifies does no observable thing the specs, the design or the tasks do
+not ask for; that no accepted decision of `_compagnon/decisions/` is
+contradicted by the code; and that the documentation the plan's tasks
+announce is updated. The tracer carries no knowledge: what it reads and
+how it locates a finding at `code.review` are in those criteria and in
+the `apply` skill.
+
+#### Scenario: The tracer's criteria at each step
+
+- **GIVEN** a project with no `roles:` key and a change `add-auth`
+- **WHEN** the user runs `compagnon roles --at code.review --change
+  add-auth --json`
+- **THEN** `roles` holds `tracer` with `at: "code.review"`, whose
+  `doneWhen` names the delta specs' scenarios and the accepted decisions
+- **AND** with `--at plan.trace`, its `doneWhen` is the plan criteria and
+  names no decision
+
+#### Scenario: A project's extra criterion applies at both steps
+
+- **GIVEN** a configuration where `tracer` has `done_when:` with the entry
+  `Every API change is in the changelog`
+- **WHEN** the user runs `compagnon roles --at code.review --json`, then
+  `--at plan.trace`
+- **THEN** both `tracer` entries end with that criterion, with the origin
+  `project`
+
+#### Scenario: Without a step, the first step's criteria
+
+- **WHEN** the user runs `compagnon roles --json`
+- **THEN** the `tracer` entry has `at: "plan.trace"` and its `doneWhen` is
+  the `plan.trace` criteria
+
+#### Scenario: A step the mapping omits
+
+- **GIVEN** a built-in role file serving `plan.challenge` and
+  `code.review` whose `done_when` mapping has only `plan.challenge`, and
+  a configuration giving that role the extra criterion `Name the owner`
+- **WHEN** the role's criteria are resolved at `code.review`
+- **THEN** they hold only `Name the owner`, with the origin `project`
+
+#### Scenario: A role file naming a step it does not serve
+
+- **GIVEN** a built-in role file with `at: plan.trace` whose `done_when`
+  mapping has a `code.review` key
+- **WHEN** the role catalog is loaded
+- **THEN** loading fails with a message naming the role and `code.review`

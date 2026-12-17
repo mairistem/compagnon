@@ -884,12 +884,60 @@ mod tests {
     }
 
     #[test]
+    fn apply_review_checks_the_code_against_the_plan() {
+        let review = apply_newcomer_review(find("apply").unwrap().body);
+        for keyword in [
+            // "Code that follows its plan": the tracer is one of the roles.
+            "the tracer, which reads the change's proposal, delta specs, design and tasks and the decisions in force",
+            "whether the code does what the plan says, and only that",
+            // "A scenario of the plan left unimplemented".
+            "A scenario of the delta specs left unimplemented is a clear defect within the change's scope: implement it with the test its task names, and name it in the summary",
+            // "Behavior the plan does not ask for" and "A contradicted decision".
+            "Behavior the plan does not ask for, and a contradicted decision, are never removed or rewritten by the review: they stay `open` for the human",
+        ] {
+            assert!(review.contains(keyword), "step 5 must cite `{keyword}`");
+        }
+    }
+
+    #[test]
+    fn the_isolated_tracer_reads_the_plan_and_no_one_else_does() {
+        // "In isolated mode, the tracer reads the change's plan".
+        for id in ["propose", "apply"] {
+            let body = flat(&rendered(id));
+            assert!(
+                body.contains("at `code.review`, for the tracer only: the paths of the change's proposal, delta specs, design and tasks, and of the decisions in force"),
+                "`{id}` must brief the tracer with the plan"
+            );
+            // "AND that no other role's brief names them": the brief names
+            // the plan once, and only for the tracer.
+            let start = body.find("One brief per role").expect("the brief step");
+            let end = body[start..]
+                .find("Summaries come from a sub-agent")
+                .map_or(body.len(), |i| start + i);
+            let brief = &body[start..end];
+            assert_eq!(
+                brief
+                    .matches("proposal, delta specs, design and tasks")
+                    .count(),
+                1,
+                "`{id}`: only the tracer's line may name the plan"
+            );
+        }
+    }
+
+    #[test]
     fn skills_do_not_restate_catalog_criteria() {
         // The criteria are served by `compagnon roles`: a skill restating them
         // would drift from the catalog.
         let catalog: Vec<String> = compagnon_core::roles::builtin_step_roles()
             .into_iter()
-            .flat_map(|role| role.criteria)
+            // A role with criteria per step keeps each step's list in
+            // `step_criteria`; `criteria` repeats only the first.
+            .flat_map(|role| {
+                role.criteria
+                    .into_iter()
+                    .chain(role.step_criteria.into_values().flatten())
+            })
             .map(|criterion| flat(&criterion.text))
             .collect();
         for id in ["propose", "apply"] {

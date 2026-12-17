@@ -323,6 +323,23 @@ section or none.
 - **WHEN** the user runs `compagnon validate <change>`
 - **THEN** no review finding is reported
 
+#### Scenario: A record written before the tracer reviewed the code
+
+- **GIVEN** a change whose record's `## code.review` holds `### newcomer`
+  and no `### tracer`, with the default configuration
+- **WHEN** the user runs `compagnon validate <change>`
+- **THEN** a `review_role_missing` error names `tracer` and `code.review`
+- **AND** `compagnon archive` refuses the change through its validation
+  pre-flight
+
+#### Scenario: The way out for a change reviewed before the tracer
+
+- **GIVEN** the same change, whose `change.yaml` now sets
+  `roles: { tracer: never }`
+- **WHEN** the user runs `compagnon validate <change>`, then
+  `compagnon archive`
+- **THEN** no review finding is reported, and the change is archived
+
 ### Requirement: `compagnon review` shows the record and what is left to decide
 
 `compagnon review [--change <name>] [--json]` SHALL read the change's record
@@ -453,8 +470,9 @@ needs no section. `compagnon sync` is not affected.
 
 #### Scenario: Every review role turned off
 
-- **GIVEN** a change whose `change.yaml` sets `skeptic` and `newcomer` to
-  `never` and whose proposal ticks no domain, without `review.md`
+- **GIVEN** a change whose `change.yaml` sets `skeptic`, `newcomer` and
+  `tracer` to `never` and whose proposal ticks no domain, without
+  `review.md`
 - **WHEN** the user runs `compagnon archive`
 - **THEN** the change is archived
 

@@ -16,6 +16,10 @@ i. **One brief per role.** Build each brief only from Compagnon's outputs
      read whole — at `code.review` with the change's diff for it,
      against the default branch of `diff.base`; for each file marked
      `summarize`, its summary (step ii);
+   - at `code.review`, for the tracer only: the paths of the change's
+     proposal, delta specs, design and tasks, and of the decisions in
+     force in `_compagnon/decisions/`, to read whole — the plan it checks
+     the code against, which `review.material` leaves out;
    - the ids already in the record, as `compagnon review --change "<name>"`
      lists them, not to be raised again;
    - the finding format, the scales and the rules of the review record

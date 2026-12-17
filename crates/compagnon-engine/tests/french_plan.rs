@@ -65,7 +65,7 @@ fn project() -> MemoryFileSystem {
     MemoryFileSystem::new()
         .with_file(
             "/p/_compagnon/config.yaml",
-            "schema: spec-driven\nlanguage: fr\nroles:\n  skeptic: never\n  newcomer: never\n",
+            "schema: spec-driven\nlanguage: fr\nroles:\n  skeptic: never\n  newcomer: never\n  tracer: never\n",
         )
         .with_file(
             format!("{change}/change.yaml"),

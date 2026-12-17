@@ -1,12 +1,12 @@
 ---
 name: compagnon-apply
-description: "Implement the tasks of an already planned compagnon change: read tasks.md, work through each unchecked box in order, checking them off along the way. Modifies project code. Does not modify other changes, does not archive and does not sync — those steps stay explicit on the user's side."
+description: "Implement the tasks of an already planned compagnon change: read tasks.md, work through each unchecked box in order, checking them off along the way. Modifies project code. Does not modify other changes, does not archive and does not sync — those steps stay explicit on the user's side. Use for requests like \"the plan is good, implement it\", \"carry out the tasks of add-dark-mode\", « le plan me va, réalise la modification », « réalise les tâches de add-dark-mode »."
 allowed-tools: "Bash(compagnon:*), Read, Write, Edit, Glob, Grep, Bash, Agent"
 license: MIT
 metadata:
   generator: compagnon
   version: "0.7.0"
-  checksum: "6357f7bfd390fd102420fb76449e550584fadf26a2c3798e27e48d3171e81fb7"
+  checksum: "1238fc84c65ee38e2f09ee1a98ebf079f9b7c525169d2e357dc90e8d0fbea288"
 ---
 
 Implement the tasks of a compagnon change — work through each `- [ ]` box in
@@ -19,6 +19,25 @@ change, it does not archive, it does not sync. Those are explicit next
 steps, for the user to request.
 
 ---
+
+## Suggesting the next step
+
+Whenever you tell the user what to do next — the step after this one, the
+way out of a refusal, the fix for a problem you report — give first the
+words to say to you, in plain language and in the language the user writes
+in, then the command in parentheses as a shortcut: say “archive it”
+(shortcut: `/compagnon-archive`). The quoted requests below are written in
+English: say them in the user's language. In French, use French words:
+« modification » (not change), « compétence » (not skill), « spécification »
+(not spec), « déroulé » (not workflow) — say « réalise la modification »,
+not « applique le change ». Never present a command as the
+only way, and never drop the command a reply below names: it stays, as the
+shortcut.
+
+When your reply ends with a next step, end it on that step alone: the last
+line holds one quoted request with its shortcut — one request, never a
+list of options — so that the user can send it as it is. Name any other
+choice before that last line.
 
 ## Input
 
@@ -52,7 +71,8 @@ compagnon list
 - A single active change → use it.
 - Several active changes → ask the user which one, listing the names. Do
   not guess.
-- No active change → say so, and suggest `/compagnon-propose` to create one.
+- No active change → say so, and suggest describing the change to plan,
+  say “plan <what you want to build>” (shortcut: `/compagnon-propose`).
 
 Then check the planning:
 
@@ -79,7 +99,8 @@ In the first two cases, ask one question with two answers:
 Never ask again during this action, and never in the middle of it.
 
 If `isPlanningComplete` is `false`, stop: planning is not ready. Say which
-artifacts are missing and suggest `/compagnon-propose` or editing by hand.
+artifacts are missing and suggest finishing the plan, say “finish the plan
+of <name>” (shortcut: `/compagnon-propose`), or editing it by hand.
 Implement nothing.
 
 ### 2. Read the tasks
@@ -174,9 +195,11 @@ processed until the obstacle is cleared.
 When every box is checked, re-read only the code this change added or
 modified — its diff — with every role returned, each along its criteria
 and knowledge: the newcomer, as a developer joining the project who has
-seen neither the plan nor this conversation; and the experts the
-proposal's `## Domains` activates, asking whether the implementation
-respects their domain.
+seen neither the plan nor this conversation; the tracer, which reads the
+change's proposal, delta specs, design and tasks and the decisions in
+force in `_compagnon/decisions/`, asking whether the code does what the
+plan says, and only that; and the experts the proposal's `## Domains`
+activates, asking whether the implementation respects their domain.
 
 Simplify directly what is unambiguous, then re-run the affected tests.
 Never widen the change's scope, never touch code the change did not add or
@@ -185,6 +208,16 @@ behavior silently: a behavior-changing fix becomes a review note, unless it
 is a clear defect within the change's scope — then fix it, add a test that
 fails without the fix, and name the fix in the summary. Keep the rest for
 the review notes. Here `<step>` is `code.review`.
+
+The tracer locates a finding at the code when it can cite a line, and at
+the plan's heading otherwise (a scenario with no code path). It leaves
+readability to the newcomer, each domain to its expert, and bugs to the
+tests. A scenario of the delta specs left unimplemented is a clear defect
+within the change's scope: implement it with the test its task names,
+and name it in the summary. Behavior the plan does not ask for, and a
+contradicted decision, are never removed or rewritten by the review:
+they stay `open` for the human, who decides whether the plan or the code
+changes.
 
 Now that the code exists, the roles of this step come with the domains
 its diff suggests (`suggestions`). Every suggestion whose `state` is
@@ -226,6 +259,10 @@ i. **One brief per role.** Build each brief only from Compagnon's outputs
      read whole — at `code.review` with the change's diff for it,
      against the default branch of `diff.base`; for each file marked
      `summarize`, its summary (step ii);
+   - at `code.review`, for the tracer only: the paths of the change's
+     proposal, delta specs, design and tasks, and of the decisions in
+     force in `_compagnon/decisions/`, to read whole — the plan it checks
+     the code against, which `review.material` leaves out;
    - the ids already in the record, as `compagnon review --change "<name>"`
      lists them, not to be raised again;
    - the finding format, the scales and the rules of the review record
@@ -411,8 +448,9 @@ Otherwise, summarize:
 - **To decide** — from step 5: what only the user can decide, the
   suggested domains still `unticked` included, or "Nothing to decide".
   `compagnon archive` refuses while a `high` finding is `open` or `disputed`,
-- "The change is ready to be archived. Run `/compagnon-archive` or
-  `compagnon archive` as the next step."
+- "The change is ready to be archived. Once you have reviewed it, say
+  “archive the change” (shortcut: `/compagnon-archive`, or
+  `compagnon archive` in a terminal)."
 
 **Do not archive yourself.** The user must review first.
 

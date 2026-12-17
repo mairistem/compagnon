@@ -1,12 +1,12 @@
 ---
 name: compagnon-explore
-description: "Explore an idea, investigate a problem or clarify a need before creating a compagnon change. Use when the request is vague, when several approaches need comparing, or when it is not yet clear what to build. Writes no files."
+description: "Explore an idea, investigate a problem or clarify a need before creating a compagnon change. Use when the request is vague, when several approaches need comparing, or when it is not yet clear what to build. Writes no files. Use for requests like \"let's explore an idea\", \"should we cache the search results?\", « explorons une idée », « aide-moi à y voir clair avant de planifier »."
 allowed-tools: "Bash(compagnon:*), Read, Glob, Grep"
 license: MIT
 metadata:
   generator: compagnon
   version: "0.7.0"
-  checksum: "f5daa2c6a9ccf85208464e0ee6e7c83f95c638c5d1a527486e9ee57d401db13c"
+  checksum: "6c3c4168d46cdf8650c77bcbb1222534c35d46d66111ad06ab891de447fd3789"
 ---
 
 Explore an idea, investigate a problem, clarify a need — without committing
@@ -60,13 +60,33 @@ flow, a state machine or a topology.
 The exploration ends in one of these three ways, and you say which one:
 
 1. **It crystallizes.** Summarize in three points: the problem, the chosen
-   approach, the scope. Then offer: "I can create the change — ask me for
-   `/compagnon-propose`."
+   approach, the scope. Then offer to plan it, on the last line:
+   "I can plan this change — say “plan this change”
+   (shortcut: `/compagnon-propose`)."
 2. **Information is missing.** Name precisely what is missing and who or
    what can provide it.
 3. **It was not worth pursuing.** Say so. An exploration that concludes "this
    is not a problem" or "the code already does it" is a successful
    exploration.
+
+## Suggesting the next step
+
+Whenever you tell the user what to do next — the step after this one, the
+way out of a refusal, the fix for a problem you report — give first the
+words to say to you, in plain language and in the language the user writes
+in, then the command in parentheses as a shortcut: say “archive it”
+(shortcut: `/compagnon-archive`). The quoted requests below are written in
+English: say them in the user's language. In French, use French words:
+« modification » (not change), « compétence » (not skill), « spécification »
+(not spec), « déroulé » (not workflow) — say « réalise la modification »,
+not « applique le change ». Never present a command as the
+only way, and never drop the command a reply below names: it stays, as the
+shortcut.
+
+When your reply ends with a next step, end it on that step alone: the last
+line holds one quoted request with its shortcut — one request, never a
+list of options — so that the user can send it as it is. Name any other
+choice before that last line.
 
 ## Guardrails
 
@@ -74,4 +94,5 @@ The exploration ends in one of these three ways, and you say which one:
 - Do not present an assumption as an observed fact. Say "I assume" when you
   are assuming.
 - If the user asks you to implement during the exploration, do not: tell
-  them you go through `/compagnon-propose` first, and why.
+  them a change is planned first, and why, then offer to plan it — say
+  “plan this change” (shortcut: `/compagnon-propose`).

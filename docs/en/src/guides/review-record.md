@@ -1,7 +1,7 @@
 # Review record
 
-When the skeptic and the experts challenge a plan, or the newcomer and the
-experts review the code, what they find is not left in the conversation.
+When the skeptic and the experts challenge a plan, or the newcomer, the
+tracer and the experts review the code, what they find is not left in the conversation.
 It goes to the change's review record, `_compagnon/changes/<name>/review.md`:
 each finding with its severity, the evidence it rests on, and every answer
 it received — who fixed it, who disputed it and why, who accepted the risk.
@@ -245,6 +245,7 @@ reviewed by turning its review roles off in its `change.yaml`:
 roles:
   skeptic: never
   newcomer: never
+  tracer: never
 ```
 
 A team that does not use the skills at all sets the same in

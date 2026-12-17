@@ -151,9 +151,11 @@ processed until the obstacle is cleared.
 When every box is checked, re-read only the code this change added or
 modified — its diff — with every role returned, each along its criteria
 and knowledge: the newcomer, as a developer joining the project who has
-seen neither the plan nor this conversation; and the experts the
-proposal's `## Domains` activates, asking whether the implementation
-respects their domain.
+seen neither the plan nor this conversation; the tracer, which reads the
+change's proposal, delta specs, design and tasks and the decisions in
+force in `_compagnon/decisions/`, asking whether the code does what the
+plan says, and only that; and the experts the proposal's `## Domains`
+activates, asking whether the implementation respects their domain.
 
 Simplify directly what is unambiguous, then re-run the affected tests.
 Never widen the change's scope, never touch code the change did not add or
@@ -162,6 +164,16 @@ behavior silently: a behavior-changing fix becomes a review note, unless it
 is a clear defect within the change's scope — then fix it, add a test that
 fails without the fix, and name the fix in the summary. Keep the rest for
 the review notes. Here `<step>` is `code.review`.
+
+The tracer locates a finding at the code when it can cite a line, and at
+the plan's heading otherwise (a scenario with no code path). It leaves
+readability to the newcomer, each domain to its expert, and bugs to the
+tests. A scenario of the delta specs left unimplemented is a clear defect
+within the change's scope: implement it with the test its task names,
+and name it in the summary. Behavior the plan does not ask for, and a
+contradicted decision, are never removed or rewritten by the review:
+they stay `open` for the human, who decides whether the plan or the code
+changes.
 
 Now that the code exists, the roles of this step come with the domains
 its diff suggests (`suggestions`). Every suggestion whose `state` is

@@ -282,7 +282,7 @@ mod tests {
     fn archive_without_active_review_roles_needs_no_record() {
         let fs = well_formed_project().with_file(
             "/p/_compagnon/changes/add-auth/change.yaml",
-            "schema: spec-driven\nroles:\n  skeptic: never\n  newcomer: never\n",
+            "schema: spec-driven\nroles:\n  skeptic: never\n  newcomer: never\n  tracer: never\n",
         );
         fs.remove_file(std::path::Path::new(
             "/p/_compagnon/changes/add-auth/review.md",
