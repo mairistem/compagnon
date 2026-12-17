@@ -557,7 +557,9 @@ cocher la tâche, et décrit les options. Une fois toutes les cases cochées,
 et après la [relecture](#nouvel-arrivant-et-experts-compagnon-apply),
 elle lance une fois la suite de tests complète du projet ; un échec est
 signalé à la place du résumé. Elle ne contourne jamais un test en échec, ne
-touche jamais une autre modification, ne synchronise jamais et n'archive jamais.
+touche jamais une autre modification et ne synchronise jamais. Elle
+n'archive la modification qu'une fois qu'il ne reste rien à régler, comme
+ci-dessous.
 
 ### Nouvel arrivant et experts (`/compagnon-apply`)
 
@@ -751,9 +753,14 @@ L'agent s'arrête et vous passe la main à ces moments :
   justification, ou le reporter vers une autre modification ou un ticket. La compétence
   consigne votre décision avec votre nom ; elle n'accepte jamais un risque à
   votre place. `compagnon review` montre ce qui reste.
-- **Archiver.** `/compagnon-apply` n'archive jamais : une fois l'implémentation
-  relue, en commençant par ses notes de relecture, dites « archive la modification »
-  (raccourci : `/compagnon-archive`, ou `compagnon archive` dans un terminal).
+- **Archiver.** Une fois les tests et `compagnon validate --strict` réussis
+  et la relecture ne laissant rien à trancher (`archive.settled` dans
+  `compagnon review --json`), `/compagnon-apply` archive la modification.
+  Elle vous laisse l'archivage sur la branche par défaut du dépôt, ou quand
+  le projet définit [`apply: { archive: explicit }`](reference/configuration.md#apply) :
+  une fois l'implémentation relue, en commençant par ses notes de
+  relecture, dites « archive la modification » (raccourci :
+  `/compagnon-archive`, ou `compagnon archive` dans un terminal).
 
 ## Pour aller plus loin
 

@@ -70,6 +70,7 @@ review:
 
 apply:
   pause: group
+  archive: auto
 ```
 
 ## schema
@@ -381,12 +382,13 @@ reads the repository, CI included, understands it.
 
 ## apply
 
-How `/compagnon-apply` paces the implementation. Project only, never
-inherited.
+How `/compagnon-apply` paces the implementation, and how it ends. Project
+only, never inherited.
 
 | Key | Meaning |
 |---|---|
 | `pause` | `group` (default): the skill stops after the last task of each group of `tasks.md` — the tasks under one `## N. …` heading — while a later group has unchecked tasks. `none`: it runs through every task without pausing |
+| `archive` | `auto` (default): once every task is checked, the tests and `compagnon validate --strict` pass and the review leaves nothing to decide, the skill archives the change itself — never on the repository's default branch. `explicit`: it ends on the request to archive, as before |
 
 ```yaml
 apply:
@@ -407,6 +409,19 @@ from (`apply.pause`, `apply.origin`). An unknown value, such as
 `unknown_config_value` warning, and `group` applies; an unknown key under
 `apply` is an `unknown_config_key` warning (`apply.<key>`).
 
+It also gives the archive value in effect and where it comes from
+(`apply.archive`, `apply.archiveOrigin`). Set `archive: explicit` when a
+person must look at the change between the implementation and the
+archive — a team following [Claude Ship](../guides/build-and-file.md#following-with-claude-ship),
+for instance. An unknown value, such as `archive: never`, is an
+`unknown_config_value` warning too, and `explicit` applies: ignoring a
+value only keeps your request before the archive. An `apply` that is not
+a mapping means `group` and `explicit`, with one warning.
+
+A Compagnon that knows `pause` but not `archive` warns
+`unknown_config_key` (`apply.archive`), and its skill ends on the request
+to archive, as before.
+
 **Compagnon 0.7 and earlier do not know this key.** Compagnon 0.6 and 0.7
 warn `unknown_config_key`, which fails their `compagnon validate
 --strict`, and run through every task as before; Compagnon 0.5 and earlier
@@ -425,7 +440,7 @@ keys are treated according to what ignoring them would do:
 | top level | warning `unknown_config_key`, key ignored | each key is an independent feature: the rest of the configuration still applies |
 | `mcp` | warning `unknown_config_key` (`mcp.<key>`), key ignored | an unknown tool only leaves that integration unconfigured |
 | `review` | warning `unknown_config_key` (`review.<key>`), key ignored | an unknown review setting leaves the review as it was |
-| `apply` | warning `unknown_config_key` (`apply.<key>`), key ignored | an unknown setting leaves the pause as it was |
+| `apply` | warning `unknown_config_key` (`apply.<key>`), key ignored | an unknown setting leaves the pause and the archive as they were |
 | an `inherits` entry | error `invalid` | ignoring it would read another source than the one you described |
 | `changelog` | error `invalid` | ignoring it would make `compagnon changelog --write` write another file |
 | a `roles` entry | warning `unknown_config_key` (`roles.<id>.<key>`), key ignored | the rest of the role's mapping still applies; a key whose ignoring would drop a review comes with a raised `compagnon_version` |
@@ -456,9 +471,10 @@ code, so you know which file to open:
 
 A *value* Compagnon does not know — a `review.mode`, a role activation, an ADR
 `status` — stays an error: it cannot be ignored without guessing what you
-meant. The exception is `apply.pause`: no check depends on it, so an
-unknown value is an `unknown_config_value` warning and the pause stays
-`group`, the worst case being one pause too many. Files Compagnon writes
+meant. The exceptions are under `apply`: no check depends on them, so an
+unknown value is an `unknown_config_value` warning. The pause stays
+`group`, the worst case being one pause too many; the archive becomes
+`explicit`, the worst case being one request to archive too many. Files Compagnon writes
 itself carry their format: a
 `_compagnon/decisions/seal.yaml` of a newer `version` is refused with
 `seal_version_unsupported`, which points to `compagnon self-update`. The policy

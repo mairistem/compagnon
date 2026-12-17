@@ -537,7 +537,8 @@ the task off, and describes the options. When every box is checked, and
 after the [review](#newcomer-and-experts-compagnon-apply), it runs the
 project's full test suite once; a failure is reported instead of the
 summary. It never works around a failing test, never touches another
-change, never syncs and never archives.
+change and never syncs. It archives the change only once nothing is left
+to settle, as below.
 
 ### Newcomer and experts (`/compagnon-apply`)
 
@@ -718,9 +719,14 @@ The agent stops and hands over at these points:
   fix it, accept the risk with a justification, or defer it to another
   change or an issue. The skill records your decision with your name; it
   never accepts a risk for you. `compagnon review` shows what is left.
-- **Archiving.** `/compagnon-apply` never archives: once you have reviewed the
-  implementation, starting with its Review notes, say "archive the change"
-  (shortcut: `/compagnon-archive`, or `compagnon archive` in a terminal).
+- **Archiving.** Once the tests and `compagnon validate --strict` pass and
+  the review leaves nothing to decide (`archive.settled` in
+  `compagnon review --json`), `/compagnon-apply` archives the change. It
+  leaves the archive to you on the repository's default branch, or when
+  the project sets [`apply: { archive: explicit }`](reference/configuration.md#apply):
+  once you have reviewed the implementation, starting with its Review
+  notes, say "archive the change" (shortcut: `/compagnon-archive`, or
+  `compagnon archive` in a terminal).
 
 ## Go further
 

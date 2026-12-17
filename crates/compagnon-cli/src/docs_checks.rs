@@ -705,11 +705,18 @@ pub fn claude_ship_problems(md: &str) -> Vec<String> {
     else {
         return vec!["no section names `/ship`".to_string()];
     };
-    let mut problems: Vec<String> = ["compagnon validate --strict", "PR Steward", "review.md"]
-        .iter()
-        .filter(|name| !body.contains(*name))
-        .map(|name| format!("the Claude Ship section does not name {name}"))
-        .collect();
+    // `archive: explicit`: the skill would otherwise archive at the end of
+    // apply, before `/ship` and PR Steward have run.
+    let mut problems: Vec<String> = [
+        "compagnon validate --strict",
+        "PR Steward",
+        "review.md",
+        "archive: explicit",
+    ]
+    .iter()
+    .filter(|name| !body.contains(*name))
+    .map(|name| format!("the Claude Ship section does not name {name}"))
+    .collect();
     // Matched on the lowercased body, so "Archive it" counts too; the first
     // request in either language is the one the steps must precede.
     let lower = body.to_lowercase();
@@ -2226,7 +2233,8 @@ mod tests {
     /// A Claude Ship section holding every name, in the right order.
     const SHIP_GOOD: &str = "## Check\n\nRead it.\n\n## Ship\n\nSay `/ship`. \
         PR Steward fixes. Say `@claude stop`. Run `compagnon validate --strict`; \
-        `review.md` stays. Then: archive it.\n\n## Archive\n\nArchive it.\n";
+        `review.md` stays; `apply: { archive: explicit }` is set. Then: archive \
+        it.\n\n## Archive\n\nArchive it.\n";
 
     #[test]
     fn a_complete_claude_ship_section_passes() {
@@ -2236,7 +2244,7 @@ mod tests {
     #[test]
     fn a_guide_that_archives_before_shipping_is_caught() {
         let bad = "## Ship\n\nArchive it. Say `/ship`. PR Steward, `@claude stop`, \
-            `compagnon validate --strict`, `review.md`.\n";
+            `compagnon validate --strict`, `review.md`, `archive: explicit`.\n";
         assert_eq!(
             claude_ship_problems(bad),
             [
@@ -2254,7 +2262,8 @@ mod tests {
             [
                 "the Claude Ship section does not name compagnon validate --strict",
                 "the Claude Ship section does not name PR Steward",
-                "the Claude Ship section does not name review.md"
+                "the Claude Ship section does not name review.md",
+                "the Claude Ship section does not name archive: explicit"
             ]
         );
     }
@@ -2270,14 +2279,15 @@ mod tests {
     #[test]
     fn a_guide_that_archives_without_stopping_pr_steward_is_caught() {
         let without_stop = "## Ship\n\nSay `/ship`. PR Steward fixes. Run \
-            `compagnon validate --strict`; `review.md` stays. Then: archive it.\n";
+            `compagnon validate --strict`; `review.md` stays; `archive: explicit`. \
+            Then: archive it.\n";
         assert_eq!(
             claude_ship_problems(without_stop),
             ["the Claude Ship section does not name @claude stop"]
         );
         let stop_after_archiving = "## Ship\n\nSay `/ship`. PR Steward fixes. Run \
-            `compagnon validate --strict`; `review.md` stays. Then: archive it, \
-            `@claude stop`.\n";
+            `compagnon validate --strict`; `review.md` stays; `archive: explicit`. \
+            Then: archive it, `@claude stop`.\n";
         assert_eq!(
             claude_ship_problems(stop_after_archiving),
             ["the archiving request comes before @claude stop"]
@@ -2287,18 +2297,28 @@ mod tests {
     #[test]
     fn the_french_archiving_request_is_recognised() {
         let french = "## Enchaîner\n\nDites `/ship`. PR Steward corrige. Écrivez \
-            `@claude stop`. `compagnon validate --strict` passe ; `review.md` reste. \
-            « Archive-la ».\n";
+            `@claude stop`. `compagnon validate --strict` passe ; `review.md` reste ; \
+            `archive: explicit`. « Archive-la ».\n";
         assert!(claude_ship_problems(french).is_empty());
     }
 
     #[test]
     fn a_claude_ship_section_that_never_archives_is_caught() {
         let never_archives = "## Ship\n\nSay `/ship`. PR Steward fixes. Say \
-            `@claude stop`. Run `compagnon validate --strict`; `review.md` stays.\n";
+            `@claude stop`. Run `compagnon validate --strict`; `review.md` stays; \
+            `archive: explicit`.\n";
         assert_eq!(
             claude_ship_problems(never_archives),
             ["the Claude Ship section has no archiving request"]
+        );
+    }
+
+    #[test]
+    fn claude_ship_section_without_archive_explicit_is_caught() {
+        let lets_apply_archive = SHIP_GOOD.replace("`apply: { archive: explicit }` is set", "");
+        assert_eq!(
+            claude_ship_problems(&lets_apply_archive),
+            ["the Claude Ship section does not name archive: explicit"]
         );
     }
 

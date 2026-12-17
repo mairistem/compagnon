@@ -360,7 +360,9 @@ son code dans `status`.
   },
   "apply": {
     "pause": "group",
-    "origin": "default"
+    "origin": "default",
+    "archive": "auto",
+    "archiveOrigin": "default"
   },
   "size": {
     "limits": { "scenarios": 60, "groups": 10, "files": 40 },
@@ -389,8 +391,13 @@ changer : un consommateur qui les ignore lit le document comme avant.
 tâches que suit `/compagnon-apply`, `group` ou `none`, et `origin` vaut
 `project` quand `_compagnon/config.yaml` définit un `apply.pause` valide,
 `default` sinon. Une valeur inconnue donne `group` et `default`, avec un
-avertissement `unknown_config_value` dans `status`. L'objet apparaît avec
-Compagnon 0.8 et s'ajoute sans rien changer.
+avertissement `unknown_config_value` dans `status`. `archive` est la façon
+dont `/compagnon-apply` se termine, `auto` ou `explicit`, et
+`archiveOrigin` vaut `project` quand la configuration définit un
+`apply.archive` valide, `default` sinon ; une valeur inconnue, ou un
+`apply` qui n'est pas une table, donne `explicit` et `default`. L'objet
+apparaît avec Compagnon 0.8 et s'ajoute sans rien changer : une
+compétence qui n'y trouve pas `archive` le prend pour `explicit`.
 
 `size` n'est présent qu'avec `--change` : la taille de la modification,
 que `/compagnon-propose` compare à ses limites. `limits` donne les limites
@@ -634,6 +641,10 @@ les spécifications principales supprimées par une modification qui retire une 
     "blockers": [
       { "code": "review_step_missing", "message": "the review record has no `## code.review` section, while roles were active at it" },
       { "code": "review_unresolved", "message": "R-security-1 (Session tokens are stored in clear) is high and still disputed; fix it, or a human accepts the risk or defers it" }
+    ],
+    "settled": false,
+    "pending": [
+      { "id": "R-security-1", "awaiting": "human" }
     ]
   },
   "corrections": [],
@@ -657,6 +668,8 @@ les spécifications principales supprimées par une modification qui retire une 
 | `findings[].awaiting` | Qui agit ensuite : `author` (ouvert), `reviewer` (une correction à vérifier, une contestation à laquelle répondre), `human` (une contestation que le relecteur a maintenue), ou `null` |
 | `issues` | Les défauts du compte rendu, sous la forme des constats de `validate`, avec les codes `review_*` |
 | `archive.blockers[].code` | `review_record_missing`, `review_step_missing`, `review_unresolved` ou `review_format_unsupported` |
+| `archive.settled` | `true` quand `archive.ready` vaut `true` et que `archive.pending` est vide : `/compagnon-apply` peut alors archiver la modification d'elle-même. S'ajoute sans rien changer ; une compétence qui n'y trouve pas `settled` considère le compte rendu comme non réglé |
+| `archive.pending` | Les constats qui attendent encore quelqu'un, dans l'ordre du compte rendu, chacun avec son `id` et son `awaiting` : ceux qui sont présentés (`reported` vaut `true`), non `rejected`, de gravité `medium` ou `high`. Un constat `low`, ou de faible confiance, n'est jamais en attente. S'ajoute sans rien changer |
 | `corrections` | Les corrections de l'auteur tirées de `corrections.md`, dans l'ordre du fichier, chacune avec `id`, `title`, `step`, `where`, `did` et `asked` ; vide sans le fichier ou sans son marqueur de format |
 | `correctionsIssues` | Les défauts de `corrections.md`, avec les codes `corrections_*` ; jamais dans `issues`, jamais dans le code de sortie |
 

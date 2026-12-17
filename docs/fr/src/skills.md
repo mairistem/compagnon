@@ -140,6 +140,14 @@ session ou une nouvelle. La relecture et le résumé viennent une seule
 fois, à la fin, et couvrent tous les groupes. Pour réaliser sans pause,
 définissez [`apply: { pause: none }`](reference/configuration.md#apply).
 
+Quand la relecture ne laisse rien à trancher, et que les tests et
+`compagnon validate --strict` réussissent, Claude archive lui-même la
+modification et vous dit quelles spécifications il a reportées. S'il
+reste quelque chose à trancher, il le liste, et archive une fois que vous
+avez tranché. Il vous demande seulement d'archiver sur la branche par
+défaut du dépôt, ou quand le projet définit
+[`apply: { archive: explicit }`](reference/configuration.md#apply).
+
 ### Pour réviser un plan (`/compagnon-update`)
 
 L'indice : vous voulez modifier un plan déjà rédigé, avant sa réalisation.
@@ -157,7 +165,9 @@ avant son archivage.
 
 ### Pour classer une modification terminée (`/compagnon-archive`)
 
-L'indice : le travail est fini et vérifié.
+L'indice : le travail est fini et vérifié, et Claude ne l'a pas archivé à
+la fin de la réalisation — vous êtes sur la branche par défaut, ou le
+projet garde l'archivage explicite.
 
 - « La modification est terminée, archive-la. »
 - « Archive add-dark-mode. »

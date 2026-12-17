@@ -38,7 +38,9 @@ Claude takes the tasks one by one, in order. After each, it runs the
 [test](../glossary.md#test) the task names, and ticks the task only when
 the test passes. If something is unclear, it stops and asks you rather
 than guessing. When every task is done, it re-reads its own code with
-fresh eyes, fixes what is clear-cut, and gives you a short summary.
+fresh eyes, fixes what is clear-cut, and gives you a short summary. If
+nothing is left for you to decide, it then files the change away on its
+own: it [archives](#archive) it.
 
 <div class="example">
 <p class="example-title">Example</p>
@@ -49,13 +51,12 @@ fresh eyes, fixes what is clear-cut, and gives you a short summary.
   ⎿ Updated src/theme.ts with 18 additions and 2 removals
 ⏺ Bash(npm test)
   ⎿ ✓ 42 tests passed
-⏺ 7 tasks out of 7 done · 2 review notes, nothing to decide.
-> The change is done, archive it
-⏺ Bash(compagnon archive --change add-dark-mode)
+⏺ Bash(compagnon archive --change add-dark-mode --json)
   ⎿ ✓ Archived · moved to _compagnon/changes/archive/2026-11-27-add-dark-mode
+⏺ 7 tasks out of 7 done · 2 review notes, nothing to decide · archived.
 ```
 
-Two sentences: Claude builds and reviews, then files the plan away.
+One sentence: Claude builds, reviews, then files the plan away.
 
 </div>
 
@@ -79,15 +80,22 @@ The shortcut is `/compagnon-apply <name>`.
    ticks. It simplifies what is clear-cut, without widening the scope, and
    lists up to five review notes. A serious security or privacy finding is
    always reported.
-5. Finally, it runs all the project's tests once.
+5. Then, it runs all the project's tests once, and
+   `compagnon validate --strict`.
+6. When both pass and the review leaves nothing to decide, it archives
+   the change. Otherwise it lists what is left to decide, and archives
+   once you have decided. It only asks you to archive on the repository's
+   default branch, where no pull request would show the archive to anyone,
+   or when the project keeps archiving explicit
+   ([`apply.archive`](../reference/configuration.md#apply)).
 
 Every finding goes to the review record, with the author's answer and the
 reviewer's check. The summary ends with what only you can decide: for
 example, the code now touches personal data that the plan did not list.
 
 Claude stops at the first blocker or doubt and asks you, rather than
-guessing. It works only on the change you named, and never syncs or
-archives: you ask for those steps yourself. Apply is the only skill allowed
+guessing. It works only on the change you named, never syncs, and archives
+only when nothing is left to decide. Apply is the only skill allowed
 to run any terminal command, because it must run your tests.
 
 <details>
@@ -111,7 +119,14 @@ see your conversation), and the skill merges their findings.
 
 Read the summary: the tasks done, the review notes, and what only you can
 decide. Try the result, or ask Claude how to. If something is wrong, say
-it in plain words; Claude corrects it before you file anything away.
+it in plain words; Claude corrects it.
+
+When something was left to decide, decide it in the same conversation:
+Claude records your decision, and archives the change once nothing is
+left. In a new session, say "continue the change": every task being done,
+Claude goes straight to its review, from the review record. Once the
+change is archived, a correction of behavior is a new change: the archived
+one is history.
 
 ## Following with Claude Ship
 
@@ -120,7 +135,9 @@ Enterprise plans, billed on tokens. Its `/ship` command opens the pull
 request; its agents then review it (Claude Code Review), push fixes for
 comments and failing checks (PR Steward), and may approve it (Claude
 Approvals). Compagnon works before the code and after it, so the two
-follow each other, in this order:
+follow each other. First set `apply: { archive: explicit }` in
+`_compagnon/config.yaml`: otherwise Claude archives the change at the end
+of the build, before `/ship` and PR Steward have run. Then, in this order:
 
 1. A person approves the plan.
 2. "Build it": Claude builds, and Compagnon reviews the code.
@@ -160,7 +177,10 @@ miss.
 
 ## Archive
 
-When the result suits you:
+Claude archives the change at the end of the build when nothing is left to
+decide. It leaves the archive to you when you work on the repository's
+default branch, or when the project keeps archiving explicit. Then, when
+the result suits you:
 
 > The change is done, archive it.
 

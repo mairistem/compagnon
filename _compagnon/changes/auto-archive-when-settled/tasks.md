@@ -27,7 +27,7 @@
 
 ## 5. Documentation
 
-- [ ] 5.1 In `docs/en` and `docs/fr` (same chapters, French in vouvoiement, French lexicon):
+- [x] 5.1 In `docs/en` and `docs/fr` (same chapters, French in vouvoiement, French lexicon):
   - `reference/configuration.md`: `apply.archive`, its values, its default, why an unknown value means `explicit`, and the row of `unknown_config_value`;
   - `reference/json-output.md`: `apply.archive` and `apply.archiveOrigin` in `status`, `archive.settled` and `archive.pending` in `review`;
   - `skills.md`, `workflow.md` and `guides/build-and-file.md`: the build ends with the archive when nothing is left to decide, what happens otherwise, and how to continue;

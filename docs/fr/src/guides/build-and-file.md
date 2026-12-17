@@ -39,7 +39,8 @@ le [test](../glossary.md#test) que la tâche indique, et ne coche la tâche
 que si le test réussit. Si quelque chose n'est pas clair, il s'arrête et
 vous demande plutôt que de deviner. Une fois toutes les tâches faites, il
 relit son propre code d'un œil neuf, corrige ce qui ne fait pas de doute,
-et vous donne un résumé court.
+et vous donne un résumé court. S'il ne reste rien à trancher, il range
+ensuite la modification de lui-même : il l'[archive](#archiver).
 
 <div class="example">
 <p class="example-title">Exemple</p>
@@ -50,13 +51,12 @@ et vous donne un résumé court.
   ⎿ Updated src/theme.ts with 18 additions and 2 removals
 ⏺ Bash(npm test)
   ⎿ ✓ 42 tests passed
-⏺ 7 tâches sur 7 faites · 2 remarques de relecture, rien à trancher.
-> La modification est terminée, archive-la
-⏺ Bash(compagnon archive --change add-dark-mode)
+⏺ Bash(compagnon archive --change add-dark-mode --json)
   ⎿ ✓ Archived · moved to _compagnon/changes/archive/2026-11-27-add-dark-mode
+⏺ 7 tâches sur 7 faites · 2 remarques de relecture, rien à trancher · archivée.
 ```
 
-Deux phrases : Claude réalise et relit, puis range le plan.
+Une phrase : Claude réalise, relit, puis range le plan.
 
 </div>
 
@@ -81,7 +81,15 @@ La commande raccourcie est `/compagnon-apply <name>`.
    proposition. Il simplifie ce qui ne fait pas de doute, sans élargir le
    périmètre, et liste au plus cinq notes de relecture. Un constat grave de
    sécurité ou de données personnelles est toujours signalé.
-5. Enfin, elle lance une fois tous les tests du projet.
+5. Ensuite, elle lance une fois tous les tests du projet, et
+   `compagnon validate --strict`.
+6. Quand les deux réussissent et que la relecture ne laisse rien à
+   trancher, elle archive la modification. Sinon, elle liste ce qui reste
+   à trancher, et archive une fois que vous avez tranché. Elle vous
+   demande seulement d'archiver sur la branche par défaut du dépôt, où
+   aucune demande de fusion ne montrerait l'archivage à qui que ce soit,
+   ou quand le projet garde l'archivage explicite
+   ([`apply.archive`](../reference/configuration.md#apply)).
 
 Chaque constat va dans le compte rendu de relecture, avec la réponse de
 l'auteur et la vérification du relecteur. Le résumé se termine par ce que
@@ -90,8 +98,8 @@ données personnelles que le plan ne listait pas.
 
 Claude s'arrête au premier blocage ou au premier doute pour vous
 consulter, plutôt que de deviner. Il ne travaille que sur la modification
-désignée, et ne synchronise ni n'archive jamais : c'est à vous de demander
-ces étapes. La réalisation est la seule compétence autorisée à lancer
+désignée, ne synchronise jamais, et n'archive que lorsqu'il ne reste rien
+à trancher. La réalisation est la seule compétence autorisée à lancer
 n'importe quelle commande dans le terminal, parce qu'elle doit lancer vos
 tests.
 
@@ -118,7 +126,16 @@ compétence fusionne leurs constats.
 Lisez le résumé : les tâches faites, les notes de relecture, et ce que vous
 seul pouvez trancher. Essayez le résultat, ou demandez à Claude comment le
 faire. Si quelque chose ne va pas, dites-le avec vos mots ; Claude le
-corrige avant que vous ne rangiez quoi que ce soit.
+corrige.
+
+S'il restait quelque chose à trancher, tranchez-le dans la même
+conversation : Claude enregistre votre décision, et archive la
+modification dès qu'il ne reste plus rien. Dans une nouvelle session,
+dites « continue la modification » : toutes les tâches étant faites,
+Claude passe directement à sa relecture, à partir du compte rendu de
+relecture. Une fois la modification archivée, une correction de
+comportement est une nouvelle modification : l'archivée appartient à
+l'historique.
 
 ## Enchaîner avec Claude Ship
 
@@ -128,7 +145,10 @@ demande de fusion. Ensuite, la relecture automatique de Claude (Claude
 Code Review) la relit ; l'agent qui corrige la demande de fusion (PR
 Steward) pousse des corrections pour les commentaires et les
 vérifications en échec ; Claude Approvals peut l'approuver. Compagnon agit
-avant le code et après lui : les deux s'enchaînent, dans cet ordre.
+avant le code et après lui : les deux s'enchaînent. Réglez d'abord
+`apply: { archive: explicit }` dans `_compagnon/config.yaml` : sinon,
+Claude archive la modification à la fin de la réalisation, avant que
+`/ship` et PR Steward ne soient passés. Ensuite, dans cet ordre :
 
 1. Une personne approuve le plan.
 2. « Réalise-le » : Claude réalise, et Compagnon relit le code.
@@ -174,7 +194,10 @@ pousser une correction que les spécifications rangées ignoreraient.
 
 ## Archiver
 
-Quand le résultat vous convient :
+Claude archive la modification à la fin de la réalisation quand il ne
+reste rien à trancher. Il vous laisse l'archivage quand vous travaillez
+sur la branche par défaut du dépôt, ou quand le projet garde l'archivage
+explicite. Alors, quand le résultat vous convient :
 
 > La modification est terminée, archive-la.
 

@@ -66,6 +66,9 @@ Pour aller plus loin : [Rôles](roles.md).
 
 Les changements du plan rejoignent les spécifications du projet, et le
 plan est archivé. La personne suivante sait pourquoi le code est ainsi.
+Claude classe la modification à la fin de la réalisation dès qu'il ne
+reste rien à trancher ; sinon, il liste ce qui reste, et la classe une
+fois que vous avez tranché.
 Pour aller plus loin : [Concepts](concepts.md).
 
 </details>

@@ -352,7 +352,9 @@ and its code in `status`.
   },
   "apply": {
     "pause": "group",
-    "origin": "default"
+    "origin": "default",
+    "archive": "auto",
+    "archiveOrigin": "default"
   },
   "size": {
     "limits": { "scenarios": 60, "groups": 10, "files": 40 },
@@ -381,8 +383,12 @@ reads the document as before.
 that `/compagnon-apply` follows, `group` or `none`, and `origin` is
 `project` when `_compagnon/config.yaml` sets a valid `apply.pause`,
 `default` otherwise. An unknown value gives `group` and `default`, with an
-`unknown_config_value` warning in `status`. The object appears with
-Compagnon 0.8 and is additive.
+`unknown_config_value` warning in `status`. `archive` is how
+`/compagnon-apply` ends, `auto` or `explicit`, and `archiveOrigin` is
+`project` when the configuration sets a valid `apply.archive`, `default`
+otherwise; an unknown value, or an `apply` that is not a mapping, gives
+`explicit` and `default`. The object appears with Compagnon 0.8 and is
+additive: a skill that finds no `archive` takes it as `explicit`.
 
 `size` is present with `--change` only: the size of the change, which
 `/compagnon-propose` checks against its limits. `limits` gives the limits
@@ -622,6 +628,10 @@ lists main specs removed by a change that retires a capability.
     "blockers": [
       { "code": "review_step_missing", "message": "the review record has no `## code.review` section, while roles were active at it" },
       { "code": "review_unresolved", "message": "R-security-1 (Session tokens are stored in clear) is high and still disputed; fix it, or a human accepts the risk or defers it" }
+    ],
+    "settled": false,
+    "pending": [
+      { "id": "R-security-1", "awaiting": "human" }
     ]
   },
   "corrections": [],
@@ -645,6 +655,8 @@ lists main specs removed by a change that retires a capability.
 | `findings[].awaiting` | Who acts next: `author` (open), `reviewer` (a fix to verify, a dispute to answer), `human` (a dispute the reviewer maintained), or `null` |
 | `issues` | The record's defects, in the shape of `validate`'s findings, with the `review_*` codes |
 | `archive.blockers[].code` | `review_record_missing`, `review_step_missing`, `review_unresolved` or `review_format_unsupported` |
+| `archive.settled` | `true` when `archive.ready` is `true` and `archive.pending` is empty: `/compagnon-apply` may then archive the change on its own. Additive; a skill that finds no `settled` takes the record as not settled |
+| `archive.pending` | The findings that still await someone, in record order, each with its `id` and its `awaiting`: those reported (`reported` is `true`), not `rejected`, of severity `medium` or `high`. A `low` finding, or a low-confidence one, is never pending. Additive |
 | `corrections` | The author's corrections from `corrections.md`, in file order, each with `id`, `title`, `step`, `where`, `did` and `asked`; empty without the file or its format marker |
 | `correctionsIssues` | The defects of `corrections.md`, with the `corrections_*` codes; never in `issues`, never in the exit status |
 

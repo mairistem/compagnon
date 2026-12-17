@@ -134,6 +134,13 @@ the change add-dark-mode", in that session or a new one. The review and
 the summary come once, at the end, and cover every group. To build
 without pausing, set [`apply: { pause: none }`](reference/configuration.md#apply).
 
+Once the review leaves nothing to decide, and the tests and
+`compagnon validate --strict` pass, Claude archives the change itself and
+tells you which specs it merged. When something is left to decide, it
+lists it, and archives once you have decided. It only asks you to
+archive on the repository's default branch, or when the project sets
+[`apply: { archive: explicit }`](reference/configuration.md#apply).
+
 ### To revise a plan (`/compagnon-update`)
 
 The cue: you want to change a plan already written, before it is built.
@@ -150,7 +157,9 @@ The cue: another change needs this change's specs before it is archived.
 
 ### To file a finished change (`/compagnon-archive`)
 
-The cue: the work is done and checked.
+The cue: the work is done and checked, and Claude did not archive it at
+the end of the build — you are on the default branch, or the project
+keeps archiving explicit.
 
 - "The change is done, archive it."
 - "Archive add-dark-mode."

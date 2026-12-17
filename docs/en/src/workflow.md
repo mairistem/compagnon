@@ -61,7 +61,9 @@ Go further: [Roles](roles.md).
 <details><summary>5. Filed away</summary>
 
 The plan's changes join the project's specs, and the plan is archived. The
-next person knows why the code is the way it is.
+next person knows why the code is the way it is. Claude files the change
+away at the end of the build once nothing is left to decide; otherwise it
+lists what is left, and files it away once you have decided.
 Go further: [Concepts](concepts.md).
 
 </details>
