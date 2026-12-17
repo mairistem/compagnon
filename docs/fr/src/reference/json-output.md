@@ -60,7 +60,7 @@ Codes d'erreur courants :
 | `invalid_change_id` | Un nom de modification qui n'est pas en kebab-case, ou le nom réservé `archive` ; le message nomme la règle enfreinte |
 | `change_exists` | `new change` avec un nom déjà pris |
 | `schema_not_found` | Nom de schéma inconnu |
-| `schema_invalid`, `schema_unreadable` | Un fichier de schéma que Compagnon refuse : un défaut de structure, ou un YAML invalide ou un champ obligatoire manquant. Une clé inconnue n'est pas refusée : c'est un avertissement `schema_unknown_key` |
+| `schema_invalid`, `schema_unreadable` | Un fichier de schéma que Compagnon refuse : un défaut de structure, un `fits:` invalide, ou un YAML invalide ou un champ obligatoire manquant. Une clé inconnue n'est pas refusée : c'est un avertissement `schema_unknown_key` |
 | `unknown_artifact` | `instructions` avec un artefact que le schéma de la modification n'a pas |
 | `no_artifact_ready` | `instructions` sans artefact, alors qu'aucun n'est prêt |
 | `template_not_found` | Un schéma fait référence à un modèle manquant |
@@ -363,7 +363,7 @@ son code dans `status`.
     "origin": "default"
   },
   "size": {
-    "limits": { "scenarios": 60, "groups": 10, "files": 40, "origin": "default" },
+    "limits": { "scenarios": 60, "groups": 10, "files": 40 },
     "measured": { "scenarios": 0, "groups": 0, "tasks": 0 },
     "over": []
   },
@@ -394,18 +394,17 @@ Compagnon 0.8 et s'ajoute sans rien changer.
 
 `size` n'est présent qu'avec `--change` : la taille de la modification,
 que `/compagnon-propose` compare à ses limites. `limits` donne les limites
-en vigueur — `scenarios`, `groups`, `files` — et `origin`, qui vaut
-`project` quand `_compagnon/config.yaml` définit une limite valide sous
-`propose.split_above`, `default` sinon. `measured` compte les scénarios
-des spécifications delta de la modification (`ADDED` et `MODIFIED`), ainsi
-que les titres de groupe (`## N. …`) et les lignes de tâche de son
-`tasks.md`, hors des blocs de code ; chacun vaut `0` tant que son fichier
-n'est pas écrit. Les fichiers n'ont pas de mesure : ils ne sont connus
-qu'une fois le code écrit. `over` liste les tailles mesurées au-delà de
-leur limite, dans l'ordre `scenarios`, `groups`. Une limite invalide
-donne sa valeur par défaut, avec un avertissement `unknown_config_value`
-dans `status`. L'objet apparaît avec Compagnon 0.8 et s'ajoute sans rien
-changer.
+que le schéma de la modification déclare sous `fits:` — `scenarios`,
+`groups`, `files`, chacune `null` quand le schéma ne fixe pas de limite
+sur cette taille — et vaut lui-même `null` quand le schéma n'a pas de
+`fits:`. `measured` compte les scénarios des spécifications delta de la
+modification (`ADDED` et `MODIFIED`), ainsi que les titres de groupe (`##
+N. …`) et les lignes de tâche de son `tasks.md`, hors des blocs de code ;
+chacun vaut `0` tant que son fichier n'est pas écrit. Les fichiers n'ont
+pas de mesure : ils ne sont connus qu'une fois le code écrit. `over` liste
+les tailles mesurées au-delà de leur limite, dans l'ordre `scenarios`,
+`groups` ; elle est vide quand `limits` vaut `null`. L'objet apparaît avec
+Compagnon 0.8 et s'ajoute sans rien changer.
 
 ### self-update
 

@@ -309,6 +309,9 @@ signalée par `compagnon validate` comme une erreur de la modification (`unknown
 Les artefacts d'un `schema.yaml` peuvent déclarer leur [rôle](../roles.md)
 comme une donnée, sous `role:` — voir
 [Schémas personnalisés](../guides/custom-schemas.md#déclarer-les-rôles-des-artefacts).
+Un schéma peut déclarer la taille des modifications qu'il accepte, sous
+`fits:` — voir
+[Schémas personnalisés](../guides/custom-schemas.md#déclarer-la-taille-quun-schéma-accepte).
 Une clé d'un schéma de projet que Compagnon ne connaît pas, à tout niveau, est
 ignorée avec un avertissement `schema_unknown_key` qui nomme la clé et sa
 ligne.

@@ -27,7 +27,7 @@
 
 ## 4. Documentation
 
-- [ ] 4.1 In `docs/en` and `docs/fr` (same chapters, French in vouvoiement, French lexicon):
+- [x] 4.1 In `docs/en` and `docs/fr` (same chapters, French in vouvoiement, French lexicon):
   - `reference/configuration.md`: remove the `propose.split_above` key and its row in the unknown keys table;
   - `reference/file-formats.md`: the `fits:` key of a schema, the limits of the built-in `spec-driven` schema and why, how a project sets its own by copying the schema, and that a schema with `fits:` needs Compagnon 0.8 (0.7 and earlier warn `schema_unknown_key` and fail `validate --strict`), so raise `compagnon_version` to `">=0.8"` first;
   - `reference/errors.md`: `schema_invalid` for an invalid `fits:`, and no `propose` entry;

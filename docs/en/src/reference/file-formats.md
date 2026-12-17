@@ -298,9 +298,11 @@ project's schema. An invalid entry of `roles` is reported by
 
 The artifacts of a `schema.yaml` may declare their [role](../roles.md) as
 data under `role:` — see
-[Custom schemas](../guides/custom-schemas.md#declaring-artifact-roles). A key
-a project schema holds that Compagnon does not know, at any level, is ignored
-with a `schema_unknown_key` warning naming the key and its line.
+[Custom schemas](../guides/custom-schemas.md#declaring-artifact-roles). A
+schema may declare the size of the changes it fits under `fits:` — see
+[Custom schemas](../guides/custom-schemas.md#declaring-the-size-a-schema-fits).
+A key a project schema holds that Compagnon does not know, at any level, is
+ignored with a `schema_unknown_key` warning naming the key and its line.
 
 ## review.md
 

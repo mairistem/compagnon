@@ -56,7 +56,7 @@ Common error codes:
 | `invalid_change_id` | A change name that is not kebab-case, or the reserved `archive`; the message names the rule it breaks |
 | `change_exists` | `new change` with a name already taken |
 | `schema_not_found` | Unknown schema name |
-| `schema_invalid`, `schema_unreadable` | A schema file that Compagnon refuses: a structural defect, or invalid YAML or a missing mandatory field. An unknown key is not refused: it is a `schema_unknown_key` warning |
+| `schema_invalid`, `schema_unreadable` | A schema file that Compagnon refuses: a structural defect, an invalid `fits:`, or invalid YAML or a missing mandatory field. An unknown key is not refused: it is a `schema_unknown_key` warning |
 | `unknown_artifact` | `instructions` with an artifact that the change's schema does not have |
 | `no_artifact_ready` | `instructions` without an artifact, and none is ready |
 | `template_not_found` | A schema references a missing template |
@@ -355,7 +355,7 @@ and its code in `status`.
     "origin": "default"
   },
   "size": {
-    "limits": { "scenarios": 60, "groups": 10, "files": 40, "origin": "default" },
+    "limits": { "scenarios": 60, "groups": 10, "files": 40 },
     "measured": { "scenarios": 0, "groups": 0, "tasks": 0 },
     "over": []
   },
@@ -386,16 +386,15 @@ Compagnon 0.8 and is additive.
 
 `size` is present with `--change` only: the size of the change, which
 `/compagnon-propose` checks against its limits. `limits` gives the limits
-in effect — `scenarios`, `groups`, `files` — and `origin`, `project` when
-`_compagnon/config.yaml` sets a valid limit under `propose.split_above`,
-`default` otherwise. `measured` counts the scenarios of the change's delta
-specs (`ADDED` and `MODIFIED`), and the group headings (`## N. …`) and
-task lines of its `tasks.md`, outside fenced code; each is `0` until its
-file is written. Files have no measure: they are known only once the code
-exists. `over` lists the measured sizes above their limit, in the order
-`scenarios`, `groups`. An invalid limit gives its default, with an
-`unknown_config_value` warning in `status`. The object appears with
-Compagnon 0.8 and is additive.
+the change's schema declares under `fits:` — `scenarios`, `groups`,
+`files`, each `null` when the schema sets no limit on it — and is itself
+`null` when the schema has no `fits:`. `measured` counts the scenarios of
+the change's delta specs (`ADDED` and `MODIFIED`), and the group headings
+(`## N. …`) and task lines of its `tasks.md`, outside fenced code; each is
+`0` until its file is written. Files have no measure: they are known only
+once the code exists. `over` lists the measured sizes above their limit,
+in the order `scenarios`, `groups`; it is empty when `limits` is `null`.
+The object appears with Compagnon 0.8 and is additive.
 
 ### self-update
 

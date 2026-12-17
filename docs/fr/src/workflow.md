@@ -180,7 +180,8 @@ première réalisée. Ou gardez la modification entière. Une fois les
 tâches écrites, la taille mesurée est vérifiée à nouveau ; une taille
 au-delà de sa limite figure parmi ce que vous seul pouvez décider. Une
 exécution sans utilisateur ne s'arrête jamais sur la taille. Les limites
-se règlent avec [`propose.split_above`](reference/configuration.md#propose).
+viennent du schéma de la modification, sous
+[`fits:`](guides/custom-schemas.md#déclarer-la-taille-quun-schéma-accepte).
 
 Quel rôle travaille à chaque étape, et ce qu'il vérifie : voir
 [Rôles](roles.md).
