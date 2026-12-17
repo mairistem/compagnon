@@ -217,6 +217,8 @@ impl ClaudeCode {
         let body = crate::workflows::with_review_scale(&crate::workflows::expand_fragments(
             &substitute_jira_mcp(workflow.body, ctx.jira_mcp_tool.as_deref()),
         ));
+        // `{name}` is a whole `name: …` line, or nothing: it shares the line
+        // of `description:` so that an absent name leaves no blank line.
         let unsealed = format!(
             "---\n\
              {name}description: {description}\n\
