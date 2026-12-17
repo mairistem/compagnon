@@ -2784,13 +2784,7 @@ edition = "2024"
     }
 
     fn tracer_criteria(json: &serde_json::Value) -> Vec<String> {
-        let tracer = json["roles"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .find(|r| r["id"] == "tracer")
-            .expect("the tracer is listed");
-        tracer["doneWhen"]
+        role_by_id(json, "tracer")["doneWhen"]
             .as_array()
             .unwrap()
             .iter()
@@ -2808,17 +2802,15 @@ edition = "2024"
     fn the_tracer_checks_the_plan_then_the_code() {
         let h = roles_project("", "schema: spec-driven\n");
         let code = roles_json(&h, Some("code.review"), Some("add-auth"));
-        let tracer = code["roles"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .find(|r| r["id"] == "tracer")
-            .expect("the tracer reviews the code");
+        let tracer = role_by_id(&code, "tracer");
         assert_eq!(tracer["at"], "code.review");
         assert!(tracer["knowledge"].is_null(), "the tracer has no knowledge");
-        let code = tracer_criteria(&code).join("\n");
-        assert!(code.contains("delta specs"), "{code}");
-        assert!(code.contains("_compagnon/decisions/"), "{code}");
+        let code_criteria = tracer_criteria(&code).join("\n");
+        assert!(code_criteria.contains("delta specs"), "{code_criteria}");
+        assert!(
+            code_criteria.contains("_compagnon/decisions/"),
+            "{code_criteria}"
+        );
 
         let plan =
             tracer_criteria(&roles_json(&h, Some("plan.trace"), Some("add-auth"))).join("\n");
@@ -3949,6 +3941,26 @@ edition = "2024"
             "schema: spec-driven\nroles:\n  tracer: never\n",
         );
         archive(&h.ctx(), None).unwrap();
+    }
+
+    #[test]
+    fn archive_with_every_review_role_turned_off_needs_no_record() {
+        // "Every review role turned off": the tracer is turned off too.
+        let h = reviewed_change("");
+        write_helper(
+            &h,
+            "/p/_compagnon/changes/add-auth/change.yaml",
+            "schema: spec-driven\nroles:\n  skeptic: never\n  newcomer: never\n  tracer: never\n",
+        );
+        archive(&h.ctx(), None).unwrap();
+        // With the tracer still active, the missing record blocks.
+        let h = reviewed_change("");
+        write_helper(
+            &h,
+            "/p/_compagnon/changes/add-auth/change.yaml",
+            "schema: spec-driven\nroles:\n  skeptic: never\n  newcomer: never\n",
+        );
+        assert!(archive(&h.ctx(), None).is_err());
     }
 
     #[test]

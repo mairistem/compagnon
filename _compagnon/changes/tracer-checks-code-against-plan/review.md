@@ -129,3 +129,133 @@ history:
   - status: fixed
     by: skeptic
 ```
+
+## code.review
+
+Mode: isolated.
+
+### tracer
+
+#### R-tracer-1 The repository's own rendered skills were not regenerated, although task 2.1 is checked
+
+```yaml
+severity: medium
+confidence: high
+location: ".claude/skills/compagnon-apply/SKILL.md:176-179"
+evidence: |
+  and knowledge: the newcomer, as a developer joining the project who has
+  seen neither the plan nor this conversation; and the experts the
+  proposal's `## Domains` activates, asking whether the implementation
+  respects their domain.
+recommendation: "Task 2.1 is verified in part by `compagnon update` regenerating the repository's own skills with no other diff. The tracked `.claude/skills/compagnon-apply/SKILL.md` still has the old step 5 (no tracer), and neither it nor `.claude/skills/compagnon-propose/SKILL.md` has the isolated brief line for the tracer, so this repository's own `/compagnon-apply` does not have the tracer review the code. Regenerate the skills and commit them, or reword the task's verification."
+history:
+  - status: open
+    by: tracer
+```
+
+#### R-tracer-2 "Every review role turned off" is covered by an engine test, not by the CLI test task 2.2 names
+
+```yaml
+severity: low
+confidence: high
+location: "crates/compagnon-cli/src/commands.rs:3947"
+evidence: |
+  fn archive_with_every_review_role_turned_off_needs_no_record() {
+recommendation: "Add a CLI test for the scenario \"Every review role turned off\" with `tracer: never`, or name the engine test in the task's verification."
+history:
+  - status: open
+    by: tracer
+  - status: fixed
+    by: developer
+    ref: "crates/compagnon-cli/src/commands.rs: new test archive_with_every_review_role_turned_off_needs_no_record (all three roles off: archived; tracer still active: refused)"
+  - status: fixed
+    by: tracer
+```
+
+#### R-tracer-3 The isolated-brief test does not check that no other role receives the plan
+
+```yaml
+severity: low
+confidence: high
+location: "crates/compagnon-agents/src/workflows.rs:903"
+evidence: |
+  fn the_isolated_tracer_reads_the_plan_and_no_one_else_does() {
+recommendation: "The scenario \"In isolated mode, the tracer reads the change's plan\" ends with \"AND that no other role's brief names them\". Assert that the brief step names the plan only once, in the tracer's line, or rename the test."
+history:
+  - status: open
+    by: tracer
+  - status: fixed
+    by: developer
+    ref: "crates/compagnon-agents/src/workflows.rs: the test now counts, within the brief step of `propose` and `apply`, exactly one mention of the change's proposal, delta specs, design and tasks"
+  - status: fixed
+    by: tracer
+```
+
+### migration
+
+No finding.
+
+### newcomer
+
+#### R-newcomer-1 Role keeps the same criteria in two fields that must be kept in step
+
+```yaml
+severity: low
+confidence: high
+location: "crates/compagnon-core/src/roles.rs:257-262"
+evidence: |
+      /// The criteria at the role's first step — at every step, unless
+      /// [`Role::step_criteria`] holds a list per step.
+      pub criteria: Vec<Criterion>,
+      /// The criteria of each step the role serves, for a role whose criteria
+      /// differ by step; empty when [`Role::criteria`] applies at every step.
+      pub step_criteria: BTreeMap<String, Vec<Criterion>>,
+recommendation: "Keep one source of truth: build the lists per step from either `done_when` shape and read them only through `criteria_at(step)`; or rename `criteria` (for example `first_step_criteria`) so each call site shows which list it reads."
+history:
+  - status: open
+    by: newcomer
+  - status: disputed
+    by: developer
+    note: "design.md#Decision: Criteria per step in the role file, not a second role keeps `criteria` as the first step's list, the one served without `--at`. Every other role has a single list, and the 19 places that read `criteria` stay unchanged; the two doc comments say which list each field holds. A single store would rewrite those readers for a gain in readability only."
+  - status: rejected
+    by: newcomer
+```
+
+#### R-newcomer-2 Test helper `tracer_criteria` repeats the role lookup that `role_by_id` provides
+
+```yaml
+severity: low
+confidence: high
+location: "crates/compagnon-cli/src/commands.rs:2786"
+evidence: |
+  fn tracer_criteria(json: &serde_json::Value) -> Vec<String> {
+recommendation: "Use `role_by_id(json, \"tracer\")` in `tracer_criteria` and in `the_tracer_checks_the_plan_then_the_code`, and give the joined criteria a distinct name instead of shadowing `code`."
+history:
+  - status: open
+    by: newcomer
+  - status: fixed
+    by: developer
+    ref: "crates/compagnon-cli/src/commands.rs: both lookups use role_by_id; the joined criteria are named code_criteria"
+  - status: fixed
+    by: newcomer
+```
+
+#### R-newcomer-3 Unneeded collect inside flat_map in the catalog-criteria test
+
+```yaml
+severity: low
+confidence: high
+location: "crates/compagnon-agents/src/workflows.rs:934-935"
+evidence: |
+              // A role with criteria per step keeps each step's list in
+              // `step_criteria`; `criteria` repeats only the first.
+recommendation: "Drop the `.collect::<Vec<_>>()` inside `flat_map` and say in a comment why both fields are chained."
+history:
+  - status: open
+    by: newcomer
+  - status: fixed
+    by: developer
+    ref: "crates/compagnon-agents/src/workflows.rs: the closure chains both fields without collecting, under a comment"
+  - status: fixed
+    by: newcomer
+```

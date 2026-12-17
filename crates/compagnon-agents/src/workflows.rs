@@ -908,6 +908,20 @@ mod tests {
                 body.contains("at `code.review`, for the tracer only: the paths of the change's proposal, delta specs, design and tasks, and of the decisions in force"),
                 "`{id}` must brief the tracer with the plan"
             );
+            // "AND that no other role's brief names them": the brief names
+            // the plan once, and only for the tracer.
+            let start = body.find("One brief per role").expect("the brief step");
+            let end = body[start..]
+                .find("Summaries come from a sub-agent")
+                .map_or(body.len(), |i| start + i);
+            let brief = &body[start..end];
+            assert_eq!(
+                brief
+                    .matches("proposal, delta specs, design and tasks")
+                    .count(),
+                1,
+                "`{id}`: only the tracer's line may name the plan"
+            );
         }
     }
 
@@ -917,12 +931,12 @@ mod tests {
         // would drift from the catalog.
         let catalog: Vec<String> = compagnon_core::roles::builtin_step_roles()
             .into_iter()
+            // A role with criteria per step keeps each step's list in
+            // `step_criteria`; `criteria` repeats only the first.
             .flat_map(|role| {
-                let per_step = role.step_criteria.into_values().flatten();
                 role.criteria
                     .into_iter()
-                    .chain(per_step)
-                    .collect::<Vec<_>>()
+                    .chain(role.step_criteria.into_values().flatten())
             })
             .map(|criterion| flat(&criterion.text))
             .collect();
