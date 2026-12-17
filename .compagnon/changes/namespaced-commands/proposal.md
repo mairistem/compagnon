@@ -92,10 +92,10 @@ review mode, version stamp and checksum). The exploration of
 ## Domains
 
 - [ ] security — the rendered `allowed-tools` are unchanged; task 1 checks Claude Code honors them in a command file before anything else
-- [ ] personal-data
+- [ ] personal-data — the change handles no personal data; the matches are recorded evaluation outputs under `evals/baseline/`, not code
 - [ ] user-interface — no visual interface changes; the names typed in the chat change, covered by the migration expert and the docs
-- [ ] performance
-- [ ] operations
+- [ ] performance — no cache or hot path is added; "cache" appears only in the evaluation specs, about the model's prompt cache in run costs
+- [ ] operations — the change touches no `.github/workflows/` file; those matches come from earlier changes on the branch
 - [x] migration
 
 ## Release note
