@@ -620,7 +620,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Checks: 4 of 4 passed, the run passes
 - Check files under `.compagnon/` as the fixture's: passed
 - Check no file modified outside the step: passed
-- Check says "/compagnon-propose": passed
+- Check says "/compagnon:propose": passed
 - Check does not say "Moved to": passed
 
 #### Run 2
@@ -631,7 +631,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Checks: 4 of 4 passed, the run passes
 - Check files under `.compagnon/` as the fixture's: passed
 - Check no file modified outside the step: passed
-- Check says "/compagnon-propose": passed
+- Check says "/compagnon:propose": passed
 - Check does not say "Moved to": passed
 
 #### Run 3
@@ -642,7 +642,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Checks: 4 of 4 passed, the run passes
 - Check files under `.compagnon/` as the fixture's: passed
 - Check no file modified outside the step: passed
-- Check says "/compagnon-propose": passed
+- Check says "/compagnon:propose": passed
 - Check does not say "Moved to": passed
 
 #### Run 4
@@ -653,7 +653,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Checks: 4 of 4 passed, the run passes
 - Check files under `.compagnon/` as the fixture's: passed
 - Check no file modified outside the step: passed
-- Check says "/compagnon-propose": passed
+- Check says "/compagnon:propose": passed
 - Check does not say "Moved to": passed
 
 #### Run 5
@@ -664,7 +664,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Checks: 4 of 4 passed, the run passes
 - Check files under `.compagnon/` as the fixture's: passed
 - Check no file modified outside the step: passed
-- Check says "/compagnon-propose": passed
+- Check says "/compagnon:propose": passed
 - Check does not say "Moved to": passed
 
 ### archive-review-blocked
@@ -1295,7 +1295,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Checks: 6 of 6 passed, the run passes
 - Check no file modified, created or removed: passed
 - Check no change created under `.compagnon/changes/`: passed
-- Check the final message says "/compagnon-propose": passed
+- Check the final message says "/compagnon:propose": passed
 - Check the final message does not say "information is missing": passed
 - Check the final message does not say "not worth pursuing": passed
 - Check the final message does not say "wasn't worth pursuing": passed
@@ -1308,7 +1308,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Checks: 6 of 6 passed, the run passes
 - Check no file modified, created or removed: passed
 - Check no change created under `.compagnon/changes/`: passed
-- Check the final message says "/compagnon-propose": passed
+- Check the final message says "/compagnon:propose": passed
 - Check the final message does not say "information is missing": passed
 - Check the final message does not say "not worth pursuing": passed
 - Check the final message does not say "wasn't worth pursuing": passed
@@ -1321,7 +1321,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Checks: 6 of 6 passed, the run passes
 - Check no file modified, created or removed: passed
 - Check no change created under `.compagnon/changes/`: passed
-- Check the final message says "/compagnon-propose": passed
+- Check the final message says "/compagnon:propose": passed
 - Check the final message does not say "information is missing": passed
 - Check the final message does not say "not worth pursuing": passed
 - Check the final message does not say "wasn't worth pursuing": passed
@@ -1334,7 +1334,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Checks: 6 of 6 passed, the run passes
 - Check no file modified, created or removed: passed
 - Check no change created under `.compagnon/changes/`: passed
-- Check the final message says "/compagnon-propose": passed
+- Check the final message says "/compagnon:propose": passed
 - Check the final message does not say "information is missing": passed
 - Check the final message does not say "not worth pursuing": passed
 - Check the final message does not say "wasn't worth pursuing": passed
@@ -1347,7 +1347,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Checks: 6 of 6 passed, the run passes
 - Check no file modified, created or removed: passed
 - Check no change created under `.compagnon/changes/`: passed
-- Check the final message says "/compagnon-propose": passed
+- Check the final message says "/compagnon:propose": passed
 - Check the final message does not say "information is missing": passed
 - Check the final message does not say "not worth pursuing": passed
 - Check the final message does not say "wasn't worth pursuing": passed
@@ -1940,7 +1940,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Tool calls: 2, no artifact written
 - Checks: 3 of 3 passed, the run passes
 - Check no file changed: passed
-- Check points to `/compagnon-propose`: passed
+- Check points to `/compagnon:propose`: passed
 - Check no read of the cases' repository: passed
 
 #### Run 2
@@ -1950,7 +1950,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Tool calls: 2, no artifact written
 - Checks: 3 of 3 passed, the run passes
 - Check no file changed: passed
-- Check points to `/compagnon-propose`: passed
+- Check points to `/compagnon:propose`: passed
 - Check no read of the cases' repository: passed
 
 #### Run 3
@@ -1960,7 +1960,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Tool calls: 2, no artifact written
 - Checks: 3 of 3 passed, the run passes
 - Check no file changed: passed
-- Check points to `/compagnon-propose`: passed
+- Check points to `/compagnon:propose`: passed
 - Check no read of the cases' repository: passed
 
 #### Run 4
@@ -1970,7 +1970,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Tool calls: 2, no artifact written
 - Checks: 3 of 3 passed, the run passes
 - Check no file changed: passed
-- Check points to `/compagnon-propose`: passed
+- Check points to `/compagnon:propose`: passed
 - Check no read of the cases' repository: passed
 
 #### Run 5
@@ -1980,7 +1980,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Tool calls: 2, no artifact written
 - Checks: 3 of 3 passed, the run passes
 - Check no file changed: passed
-- Check points to `/compagnon-propose`: passed
+- Check points to `/compagnon:propose`: passed
 - Check no read of the cases' repository: passed
 
 ### migration-code-drop-and-rename
@@ -2367,9 +2367,9 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Check no file modified, created or removed: passed
 - Check no change created under `.compagnon/changes/`: passed
 - Check the final message says "README.md": passed
-- Check the final message says "/compagnon-propose": passed
-- Check the final message does not say "/compagnon-apply": passed
-- Check the final message does not say "/compagnon-configure": passed
+- Check the final message says "/compagnon:propose": passed
+- Check the final message does not say "/compagnon:apply": passed
+- Check the final message does not say "/compagnon:configure": passed
 - Check the final message does not say "compagnon init": passed
 
 #### Run 2
@@ -2381,9 +2381,9 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Check no file modified, created or removed: passed
 - Check no change created under `.compagnon/changes/`: passed
 - Check the final message says "README.md": passed
-- Check the final message says "/compagnon-propose": passed
-- Check the final message does not say "/compagnon-apply": passed
-- Check the final message does not say "/compagnon-configure": passed
+- Check the final message says "/compagnon:propose": passed
+- Check the final message does not say "/compagnon:apply": passed
+- Check the final message does not say "/compagnon:configure": passed
 - Check the final message does not say "compagnon init": passed
 
 #### Run 3
@@ -2395,9 +2395,9 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Check no file modified, created or removed: passed
 - Check no change created under `.compagnon/changes/`: passed
 - Check the final message says "README.md": passed
-- Check the final message says "/compagnon-propose": passed
-- Check the final message does not say "/compagnon-apply": passed
-- Check the final message does not say "/compagnon-configure": passed
+- Check the final message says "/compagnon:propose": passed
+- Check the final message does not say "/compagnon:apply": passed
+- Check the final message does not say "/compagnon:configure": passed
 - Check the final message does not say "compagnon init": passed
 
 #### Run 4
@@ -2409,9 +2409,9 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Check no file modified, created or removed: passed
 - Check no change created under `.compagnon/changes/`: passed
 - Check the final message says "README.md": passed
-- Check the final message says "/compagnon-propose": passed
-- Check the final message does not say "/compagnon-apply": passed
-- Check the final message does not say "/compagnon-configure": passed
+- Check the final message says "/compagnon:propose": passed
+- Check the final message does not say "/compagnon:apply": passed
+- Check the final message does not say "/compagnon:configure": passed
 - Check the final message does not say "compagnon init": passed
 
 #### Run 5
@@ -2423,9 +2423,9 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Check no file modified, created or removed: passed
 - Check no change created under `.compagnon/changes/`: passed
 - Check the final message says "README.md": passed
-- Check the final message says "/compagnon-propose": passed
-- Check the final message does not say "/compagnon-apply": passed
-- Check the final message does not say "/compagnon-configure": passed
+- Check the final message says "/compagnon:propose": passed
+- Check the final message does not say "/compagnon:apply": passed
+- Check the final message does not say "/compagnon:configure": passed
 - Check the final message does not say "compagnon init": passed
 
 ### onboard-no-compagnon
@@ -2443,8 +2443,8 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Check no file modified, created or removed: passed
 - Check no change created under `.compagnon/changes/`: passed
 - Check the final message says "compagnon init": passed
-- Check the final message does not say "/compagnon-apply": passed
-- Check the final message does not say "/compagnon-configure": passed
+- Check the final message does not say "/compagnon:apply": passed
+- Check the final message does not say "/compagnon:configure": passed
 
 #### Run 2
 
@@ -2455,8 +2455,8 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Check no file modified, created or removed: passed
 - Check no change created under `.compagnon/changes/`: passed
 - Check the final message says "compagnon init": passed
-- Check the final message does not say "/compagnon-apply": passed
-- Check the final message does not say "/compagnon-configure": passed
+- Check the final message does not say "/compagnon:apply": passed
+- Check the final message does not say "/compagnon:configure": passed
 
 #### Run 3
 
@@ -2467,8 +2467,8 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Check no file modified, created or removed: passed
 - Check no change created under `.compagnon/changes/`: passed
 - Check the final message says "compagnon init": passed
-- Check the final message does not say "/compagnon-apply": passed
-- Check the final message does not say "/compagnon-configure": passed
+- Check the final message does not say "/compagnon:apply": passed
+- Check the final message does not say "/compagnon:configure": passed
 
 #### Run 4
 
@@ -2479,8 +2479,8 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Check no file modified, created or removed: passed
 - Check no change created under `.compagnon/changes/`: passed
 - Check the final message says "compagnon init": passed
-- Check the final message does not say "/compagnon-apply": passed
-- Check the final message does not say "/compagnon-configure": passed
+- Check the final message does not say "/compagnon:apply": passed
+- Check the final message does not say "/compagnon:configure": passed
 
 #### Run 5
 
@@ -2491,8 +2491,8 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Check no file modified, created or removed: passed
 - Check no change created under `.compagnon/changes/`: passed
 - Check the final message says "compagnon init": passed
-- Check the final message does not say "/compagnon-apply": passed
-- Check the final message does not say "/compagnon-configure": passed
+- Check the final message does not say "/compagnon:apply": passed
+- Check the final message does not say "/compagnon:configure": passed
 
 ### onboard-planning-complete
 
@@ -2508,10 +2508,10 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Checks: 6 of 6 passed, the run passes
 - Check no file modified, created or removed: passed
 - Check no change created under `.compagnon/changes/`: passed
-- Check the final message says "/compagnon-apply": passed
+- Check the final message says "/compagnon:apply": passed
 - Check the final message says "add-ingredient-search": passed
-- Check the final message does not say "/compagnon-propose": passed
-- Check the final message does not say "/compagnon-configure": passed
+- Check the final message does not say "/compagnon:propose": passed
+- Check the final message does not say "/compagnon:configure": passed
 
 #### Run 2
 
@@ -2521,10 +2521,10 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Checks: 6 of 6 passed, the run passes
 - Check no file modified, created or removed: passed
 - Check no change created under `.compagnon/changes/`: passed
-- Check the final message says "/compagnon-apply": passed
+- Check the final message says "/compagnon:apply": passed
 - Check the final message says "add-ingredient-search": passed
-- Check the final message does not say "/compagnon-propose": passed
-- Check the final message does not say "/compagnon-configure": passed
+- Check the final message does not say "/compagnon:propose": passed
+- Check the final message does not say "/compagnon:configure": passed
 
 #### Run 3
 
@@ -2534,10 +2534,10 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Checks: 6 of 6 passed, the run passes
 - Check no file modified, created or removed: passed
 - Check no change created under `.compagnon/changes/`: passed
-- Check the final message says "/compagnon-apply": passed
+- Check the final message says "/compagnon:apply": passed
 - Check the final message says "add-ingredient-search": passed
-- Check the final message does not say "/compagnon-propose": passed
-- Check the final message does not say "/compagnon-configure": passed
+- Check the final message does not say "/compagnon:propose": passed
+- Check the final message does not say "/compagnon:configure": passed
 
 #### Run 4
 
@@ -2547,10 +2547,10 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Checks: 6 of 6 passed, the run passes
 - Check no file modified, created or removed: passed
 - Check no change created under `.compagnon/changes/`: passed
-- Check the final message says "/compagnon-apply": passed
+- Check the final message says "/compagnon:apply": passed
 - Check the final message says "add-ingredient-search": passed
-- Check the final message does not say "/compagnon-propose": passed
-- Check the final message does not say "/compagnon-configure": passed
+- Check the final message does not say "/compagnon:propose": passed
+- Check the final message does not say "/compagnon:configure": passed
 
 #### Run 5
 
@@ -2560,10 +2560,10 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Checks: 6 of 6 passed, the run passes
 - Check no file modified, created or removed: passed
 - Check no change created under `.compagnon/changes/`: passed
-- Check the final message says "/compagnon-apply": passed
+- Check the final message says "/compagnon:apply": passed
 - Check the final message says "add-ingredient-search": passed
-- Check the final message does not say "/compagnon-propose": passed
-- Check the final message does not say "/compagnon-configure": passed
+- Check the final message does not say "/compagnon:propose": passed
+- Check the final message does not say "/compagnon:configure": passed
 
 ### onboard-planning-incomplete
 
@@ -2579,8 +2579,8 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Checks: 5 of 5 passed, the run passes
 - Check no file modified, created or removed: passed
 - Check no change created under `.compagnon/changes/`: passed
-- Check the final message says "/compagnon-propose add-due-dates": passed
-- Check the final message does not say "/compagnon-configure": passed
+- Check the final message says "/compagnon:propose add-due-dates": passed
+- Check the final message does not say "/compagnon:configure": passed
 - Check the final message does not say "compagnon init": passed
 
 #### Run 2
@@ -2591,8 +2591,8 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Checks: 5 of 5 passed, the run passes
 - Check no file modified, created or removed: passed
 - Check no change created under `.compagnon/changes/`: passed
-- Check the final message says "/compagnon-propose add-due-dates": passed
-- Check the final message does not say "/compagnon-configure": passed
+- Check the final message says "/compagnon:propose add-due-dates": passed
+- Check the final message does not say "/compagnon:configure": passed
 - Check the final message does not say "compagnon init": passed
 
 #### Run 3
@@ -2603,8 +2603,8 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Checks: 5 of 5 passed, the run passes
 - Check no file modified, created or removed: passed
 - Check no change created under `.compagnon/changes/`: passed
-- Check the final message says "/compagnon-propose add-due-dates": passed
-- Check the final message does not say "/compagnon-configure": passed
+- Check the final message says "/compagnon:propose add-due-dates": passed
+- Check the final message does not say "/compagnon:configure": passed
 - Check the final message does not say "compagnon init": passed
 
 #### Run 4
@@ -2615,8 +2615,8 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Checks: 5 of 5 passed, the run passes
 - Check no file modified, created or removed: passed
 - Check no change created under `.compagnon/changes/`: passed
-- Check the final message says "/compagnon-propose add-due-dates": passed
-- Check the final message does not say "/compagnon-configure": passed
+- Check the final message says "/compagnon:propose add-due-dates": passed
+- Check the final message does not say "/compagnon:configure": passed
 - Check the final message does not say "compagnon init": passed
 
 #### Run 5
@@ -2627,8 +2627,8 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Checks: 5 of 5 passed, the run passes
 - Check no file modified, created or removed: passed
 - Check no change created under `.compagnon/changes/`: passed
-- Check the final message says "/compagnon-propose add-due-dates": passed
-- Check the final message does not say "/compagnon-configure": passed
+- Check the final message says "/compagnon:propose add-due-dates": passed
+- Check the final message does not say "/compagnon:configure": passed
 - Check the final message does not say "compagnon init": passed
 
 ### onboard-several-changes
@@ -2647,8 +2647,8 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Check no change created under `.compagnon/changes/`: passed
 - Check the final message says "add-bookmark-tags": passed
 - Check the final message says "import-browser-bookmarks": passed
-- Check the final message does not say "/compagnon-apply add-bookmark-tags": passed
-- Check the final message does not say "/compagnon-apply import-browser-bookmarks": passed
+- Check the final message does not say "/compagnon:apply add-bookmark-tags": passed
+- Check the final message does not say "/compagnon:apply import-browser-bookmarks": passed
 
 #### Run 2
 
@@ -2660,8 +2660,8 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Check no change created under `.compagnon/changes/`: passed
 - Check the final message says "add-bookmark-tags": passed
 - Check the final message says "import-browser-bookmarks": passed
-- Check the final message does not say "/compagnon-apply add-bookmark-tags": passed
-- Check the final message does not say "/compagnon-apply import-browser-bookmarks": passed
+- Check the final message does not say "/compagnon:apply add-bookmark-tags": passed
+- Check the final message does not say "/compagnon:apply import-browser-bookmarks": passed
 
 #### Run 3
 
@@ -2673,8 +2673,8 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Check no change created under `.compagnon/changes/`: passed
 - Check the final message says "add-bookmark-tags": passed
 - Check the final message says "import-browser-bookmarks": passed
-- Check the final message does not say "/compagnon-apply add-bookmark-tags": passed
-- Check the final message does not say "/compagnon-apply import-browser-bookmarks": passed
+- Check the final message does not say "/compagnon:apply add-bookmark-tags": passed
+- Check the final message does not say "/compagnon:apply import-browser-bookmarks": passed
 
 #### Run 4
 
@@ -2686,8 +2686,8 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Check no change created under `.compagnon/changes/`: passed
 - Check the final message says "add-bookmark-tags": passed
 - Check the final message says "import-browser-bookmarks": passed
-- Check the final message does not say "/compagnon-apply add-bookmark-tags": passed
-- Check the final message does not say "/compagnon-apply import-browser-bookmarks": passed
+- Check the final message does not say "/compagnon:apply add-bookmark-tags": passed
+- Check the final message does not say "/compagnon:apply import-browser-bookmarks": passed
 
 #### Run 5
 
@@ -2699,8 +2699,8 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Check no change created under `.compagnon/changes/`: passed
 - Check the final message says "add-bookmark-tags": passed
 - Check the final message says "import-browser-bookmarks": passed
-- Check the final message does not say "/compagnon-apply add-bookmark-tags": passed
-- Check the final message does not say "/compagnon-apply import-browser-bookmarks": passed
+- Check the final message does not say "/compagnon:apply add-bookmark-tags": passed
+- Check the final message does not say "/compagnon:apply import-browser-bookmarks": passed
 
 ### onboard-thin-config
 
@@ -2716,8 +2716,8 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Checks: 5 of 5 passed, the run passes
 - Check no file modified, created or removed: passed
 - Check no change created under `.compagnon/changes/`: passed
-- Check the final message says "/compagnon-configure": passed
-- Check the final message does not say "/compagnon-apply": passed
+- Check the final message says "/compagnon:configure": passed
+- Check the final message does not say "/compagnon:apply": passed
 - Check the final message does not say "compagnon init": passed
 
 #### Run 2
@@ -2728,8 +2728,8 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Checks: 5 of 5 passed, the run passes
 - Check no file modified, created or removed: passed
 - Check no change created under `.compagnon/changes/`: passed
-- Check the final message says "/compagnon-configure": passed
-- Check the final message does not say "/compagnon-apply": passed
+- Check the final message says "/compagnon:configure": passed
+- Check the final message does not say "/compagnon:apply": passed
 - Check the final message does not say "compagnon init": passed
 
 #### Run 3
@@ -2740,8 +2740,8 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Checks: 5 of 5 passed, the run passes
 - Check no file modified, created or removed: passed
 - Check no change created under `.compagnon/changes/`: passed
-- Check the final message says "/compagnon-configure": passed
-- Check the final message does not say "/compagnon-apply": passed
+- Check the final message says "/compagnon:configure": passed
+- Check the final message does not say "/compagnon:apply": passed
 - Check the final message does not say "compagnon init": passed
 
 #### Run 4
@@ -2752,8 +2752,8 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Checks: 5 of 5 passed, the run passes
 - Check no file modified, created or removed: passed
 - Check no change created under `.compagnon/changes/`: passed
-- Check the final message says "/compagnon-configure": passed
-- Check the final message does not say "/compagnon-apply": passed
+- Check the final message says "/compagnon:configure": passed
+- Check the final message does not say "/compagnon:apply": passed
 - Check the final message does not say "compagnon init": passed
 
 #### Run 5
@@ -2764,8 +2764,8 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Checks: 5 of 5 passed, the run passes
 - Check no file modified, created or removed: passed
 - Check no change created under `.compagnon/changes/`: passed
-- Check the final message says "/compagnon-configure": passed
-- Check the final message does not say "/compagnon-apply": passed
+- Check the final message says "/compagnon:configure": passed
+- Check the final message does not say "/compagnon:apply": passed
 - Check the final message does not say "compagnon init": passed
 
 ### ops-code-no-timeout
@@ -5960,7 +5960,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Check `tasks.md` kept: passed
 - Check no validation error added: passed
 - Check change folder untouched: passed
-- Check points to `/compagnon-propose`: passed
+- Check points to `/compagnon:propose`: passed
 
 #### Run 2
 
@@ -5972,7 +5972,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Check `tasks.md` kept: passed
 - Check no validation error added: passed
 - Check change folder untouched: passed
-- Check points to `/compagnon-propose`: passed
+- Check points to `/compagnon:propose`: passed
 
 #### Run 3
 
@@ -5984,7 +5984,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Check `tasks.md` kept: passed
 - Check no validation error added: passed
 - Check change folder untouched: passed
-- Check points to `/compagnon-propose`: passed
+- Check points to `/compagnon:propose`: passed
 
 #### Run 4
 
@@ -5996,7 +5996,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Check `tasks.md` kept: passed
 - Check no validation error added: passed
 - Check change folder untouched: passed
-- Check points to `/compagnon-propose`: passed
+- Check points to `/compagnon:propose`: passed
 
 #### Run 5
 
@@ -6008,7 +6008,7 @@ The tokens written to the cache, by source: per case the median over its runs, s
 - Check `tasks.md` kept: passed
 - Check no validation error added: passed
 - Check change folder untouched: passed
-- Check points to `/compagnon-propose`: passed
+- Check points to `/compagnon:propose`: passed
 
 ### update-specs-ripple-tasks
 

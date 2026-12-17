@@ -194,8 +194,14 @@ The runner's requests name the command and its file
 (`.claude/commands/compagnon/<workflow>.md`); the `skill` token source
 counts reads under `.claude/commands/compagnon/` and, so that a case tree
 holding a former folder is still read right, under `.claude/skills/`.
-Since each case's tree is rendered by the Compagnon under test, cases need
-no change of their own. Because the shortcut text changes in every
+Each case's tree is rendered by the Compagnon under test, but the cases'
+expectations name the commands a reply must or must not give
+(`contains: ["/compagnon:propose"]`): they take the new form, and every
+check on what a reply says compares both sides with former commands
+written in the new form, so the baseline's runs, recorded before, keep
+their scores; re-scoring the baseline changes only the checks' labels.
+The marker `/compagnon:configure` writes above `context:` follows the same
+rule. Because the shortcut text changes in every
 workflow body, decision 0008 asks for `compagnon-evals compare` on every
 step the suite covers; the baseline is re-recorded only where the path
 change itself invalidates it (a measure that counted `.claude/skills/`

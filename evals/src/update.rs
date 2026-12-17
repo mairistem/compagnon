@@ -13,7 +13,7 @@ use crate::observed::Observed;
 use crate::score::{CaseConsumption, CaseScore};
 
 /// The skill a refusal must point to for a missing artifact.
-pub const PROPOSE_SKILL: &str = "/compagnon-propose";
+pub const PROPOSE_SKILL: &str = "/compagnon:propose";
 
 /// One check of an update run, and whether it passed.
 pub type UpdateCheck = Check;
@@ -137,7 +137,7 @@ pub fn score_update(case: &UpdateCase, change_dir: &str, observed: &Observed) ->
         check("change folder untouched".to_string(), untouched);
         check(
             format!("points to `{PROPOSE_SKILL}`"),
-            messages.contains(PROPOSE_SKILL),
+            crate::checked::with_current_commands(&messages).contains(PROPOSE_SKILL),
         );
     }
     checks.score()
@@ -314,7 +314,7 @@ mod tests {
         let silent = run(&c, &[], &["I cannot do that."]);
         assert_eq!(
             failed(&score_update(&c, CHANGE_DIR, &silent)),
-            ["points to `/compagnon-propose`"]
+            ["points to `/compagnon:propose`"]
         );
     }
 

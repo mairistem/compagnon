@@ -25,7 +25,7 @@
 
 ## 5. Evaluation suite
 
-- [ ] 5.1 In `evals/src/runner.rs`, name the command and its file in every request, and count reads under `.claude/commands/compagnon/` (and `.claude/skills/`) as the `skill` source; verified by `cargo test -p compagnon-evals` with the prompt test ("The prompt names the step and the evaluation mode") asserting `/compagnon:propose` and `.claude/commands/compagnon/propose.md`, and `reading_the_workflow_file_counts_as_the_skill` ("Reading the workflow file counts as the skill")
+- [x] 5.1 In `evals/src/runner.rs`, name the command and its file in every request, and count reads under `.claude/commands/compagnon/` (and `.claude/skills/`) as the `skill` source; verified by `cargo test -p compagnon-evals` with the prompt test ("The prompt names the step and the evaluation mode") asserting `/compagnon:propose` and `.claude/commands/compagnon/propose.md`, and `reading_the_workflow_file_counts_as_the_skill` ("Reading the workflow file counts as the skill")
 
 ## 6. This repository and the documentation
 

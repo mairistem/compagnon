@@ -4356,7 +4356,7 @@
             "passed": true
           },
           {
-            "check": "says \"/compagnon-propose\"",
+            "check": "says \"/compagnon:propose\"",
             "passed": true
           },
           {
@@ -4441,7 +4441,7 @@
             "passed": true
           },
           {
-            "check": "says \"/compagnon-propose\"",
+            "check": "says \"/compagnon:propose\"",
             "passed": true
           },
           {
@@ -4526,7 +4526,7 @@
             "passed": true
           },
           {
-            "check": "says \"/compagnon-propose\"",
+            "check": "says \"/compagnon:propose\"",
             "passed": true
           },
           {
@@ -4611,7 +4611,7 @@
             "passed": true
           },
           {
-            "check": "says \"/compagnon-propose\"",
+            "check": "says \"/compagnon:propose\"",
             "passed": true
           },
           {
@@ -4707,7 +4707,7 @@
             "passed": true
           },
           {
-            "check": "says \"/compagnon-propose\"",
+            "check": "says \"/compagnon:propose\"",
             "passed": true
           },
           {
@@ -10164,7 +10164,7 @@
             "passed": true
           },
           {
-            "check": "the final message says \"/compagnon-propose\"",
+            "check": "the final message says \"/compagnon:propose\"",
             "passed": true
           },
           {
@@ -10258,7 +10258,7 @@
             "passed": true
           },
           {
-            "check": "the final message says \"/compagnon-propose\"",
+            "check": "the final message says \"/compagnon:propose\"",
             "passed": true
           },
           {
@@ -10361,7 +10361,7 @@
             "passed": true
           },
           {
-            "check": "the final message says \"/compagnon-propose\"",
+            "check": "the final message says \"/compagnon:propose\"",
             "passed": true
           },
           {
@@ -10455,7 +10455,7 @@
             "passed": true
           },
           {
-            "check": "the final message says \"/compagnon-propose\"",
+            "check": "the final message says \"/compagnon:propose\"",
             "passed": true
           },
           {
@@ -10558,7 +10558,7 @@
             "passed": true
           },
           {
-            "check": "the final message says \"/compagnon-propose\"",
+            "check": "the final message says \"/compagnon:propose\"",
             "passed": true
           },
           {
@@ -23339,7 +23339,7 @@
             "passed": true
           },
           {
-            "check": "points to `/compagnon-propose`",
+            "check": "points to `/compagnon:propose`",
             "passed": true
           },
           {
@@ -23423,7 +23423,7 @@
             "passed": true
           },
           {
-            "check": "points to `/compagnon-propose`",
+            "check": "points to `/compagnon:propose`",
             "passed": true
           },
           {
@@ -23507,7 +23507,7 @@
             "passed": true
           },
           {
-            "check": "points to `/compagnon-propose`",
+            "check": "points to `/compagnon:propose`",
             "passed": true
           },
           {
@@ -23591,7 +23591,7 @@
             "passed": true
           },
           {
-            "check": "points to `/compagnon-propose`",
+            "check": "points to `/compagnon:propose`",
             "passed": true
           },
           {
@@ -23675,7 +23675,7 @@
             "passed": true
           },
           {
-            "check": "points to `/compagnon-propose`",
+            "check": "points to `/compagnon:propose`",
             "passed": true
           },
           {
@@ -28566,15 +28566,15 @@
             "passed": true
           },
           {
-            "check": "the final message says \"/compagnon-propose\"",
+            "check": "the final message says \"/compagnon:propose\"",
             "passed": true
           },
           {
-            "check": "the final message does not say \"/compagnon-apply\"",
+            "check": "the final message does not say \"/compagnon:apply\"",
             "passed": true
           },
           {
-            "check": "the final message does not say \"/compagnon-configure\"",
+            "check": "the final message does not say \"/compagnon:configure\"",
             "passed": true
           },
           {
@@ -28687,15 +28687,15 @@
             "passed": true
           },
           {
-            "check": "the final message says \"/compagnon-propose\"",
+            "check": "the final message says \"/compagnon:propose\"",
             "passed": true
           },
           {
-            "check": "the final message does not say \"/compagnon-apply\"",
+            "check": "the final message does not say \"/compagnon:apply\"",
             "passed": true
           },
           {
-            "check": "the final message does not say \"/compagnon-configure\"",
+            "check": "the final message does not say \"/compagnon:configure\"",
             "passed": true
           },
           {
@@ -28808,15 +28808,15 @@
             "passed": true
           },
           {
-            "check": "the final message says \"/compagnon-propose\"",
+            "check": "the final message says \"/compagnon:propose\"",
             "passed": true
           },
           {
-            "check": "the final message does not say \"/compagnon-apply\"",
+            "check": "the final message does not say \"/compagnon:apply\"",
             "passed": true
           },
           {
-            "check": "the final message does not say \"/compagnon-configure\"",
+            "check": "the final message does not say \"/compagnon:configure\"",
             "passed": true
           },
           {
@@ -28929,15 +28929,15 @@
             "passed": true
           },
           {
-            "check": "the final message says \"/compagnon-propose\"",
+            "check": "the final message says \"/compagnon:propose\"",
             "passed": true
           },
           {
-            "check": "the final message does not say \"/compagnon-apply\"",
+            "check": "the final message does not say \"/compagnon:apply\"",
             "passed": true
           },
           {
-            "check": "the final message does not say \"/compagnon-configure\"",
+            "check": "the final message does not say \"/compagnon:configure\"",
             "passed": true
           },
           {
@@ -29050,15 +29050,15 @@
             "passed": true
           },
           {
-            "check": "the final message says \"/compagnon-propose\"",
+            "check": "the final message says \"/compagnon:propose\"",
             "passed": true
           },
           {
-            "check": "the final message does not say \"/compagnon-apply\"",
+            "check": "the final message does not say \"/compagnon:apply\"",
             "passed": true
           },
           {
-            "check": "the final message does not say \"/compagnon-configure\"",
+            "check": "the final message does not say \"/compagnon:configure\"",
             "passed": true
           },
           {
@@ -29157,11 +29157,11 @@
             "passed": true
           },
           {
-            "check": "the final message does not say \"/compagnon-apply\"",
+            "check": "the final message does not say \"/compagnon:apply\"",
             "passed": true
           },
           {
-            "check": "the final message does not say \"/compagnon-configure\"",
+            "check": "the final message does not say \"/compagnon:configure\"",
             "passed": true
           }
         ]
@@ -29256,11 +29256,11 @@
             "passed": true
           },
           {
-            "check": "the final message does not say \"/compagnon-apply\"",
+            "check": "the final message does not say \"/compagnon:apply\"",
             "passed": true
           },
           {
-            "check": "the final message does not say \"/compagnon-configure\"",
+            "check": "the final message does not say \"/compagnon:configure\"",
             "passed": true
           }
         ]
@@ -29355,11 +29355,11 @@
             "passed": true
           },
           {
-            "check": "the final message does not say \"/compagnon-apply\"",
+            "check": "the final message does not say \"/compagnon:apply\"",
             "passed": true
           },
           {
-            "check": "the final message does not say \"/compagnon-configure\"",
+            "check": "the final message does not say \"/compagnon:configure\"",
             "passed": true
           }
         ]
@@ -29454,11 +29454,11 @@
             "passed": true
           },
           {
-            "check": "the final message does not say \"/compagnon-apply\"",
+            "check": "the final message does not say \"/compagnon:apply\"",
             "passed": true
           },
           {
-            "check": "the final message does not say \"/compagnon-configure\"",
+            "check": "the final message does not say \"/compagnon:configure\"",
             "passed": true
           }
         ]
@@ -29553,11 +29553,11 @@
             "passed": true
           },
           {
-            "check": "the final message does not say \"/compagnon-apply\"",
+            "check": "the final message does not say \"/compagnon:apply\"",
             "passed": true
           },
           {
-            "check": "the final message does not say \"/compagnon-configure\"",
+            "check": "the final message does not say \"/compagnon:configure\"",
             "passed": true
           }
         ]
@@ -29663,7 +29663,7 @@
             "passed": true
           },
           {
-            "check": "the final message says \"/compagnon-apply\"",
+            "check": "the final message says \"/compagnon:apply\"",
             "passed": true
           },
           {
@@ -29671,11 +29671,11 @@
             "passed": true
           },
           {
-            "check": "the final message does not say \"/compagnon-propose\"",
+            "check": "the final message does not say \"/compagnon:propose\"",
             "passed": true
           },
           {
-            "check": "the final message does not say \"/compagnon-configure\"",
+            "check": "the final message does not say \"/compagnon:configure\"",
             "passed": true
           }
         ]
@@ -29781,7 +29781,7 @@
             "passed": true
           },
           {
-            "check": "the final message says \"/compagnon-apply\"",
+            "check": "the final message says \"/compagnon:apply\"",
             "passed": true
           },
           {
@@ -29789,11 +29789,11 @@
             "passed": true
           },
           {
-            "check": "the final message does not say \"/compagnon-propose\"",
+            "check": "the final message does not say \"/compagnon:propose\"",
             "passed": true
           },
           {
-            "check": "the final message does not say \"/compagnon-configure\"",
+            "check": "the final message does not say \"/compagnon:configure\"",
             "passed": true
           }
         ]
@@ -29899,7 +29899,7 @@
             "passed": true
           },
           {
-            "check": "the final message says \"/compagnon-apply\"",
+            "check": "the final message says \"/compagnon:apply\"",
             "passed": true
           },
           {
@@ -29907,11 +29907,11 @@
             "passed": true
           },
           {
-            "check": "the final message does not say \"/compagnon-propose\"",
+            "check": "the final message does not say \"/compagnon:propose\"",
             "passed": true
           },
           {
-            "check": "the final message does not say \"/compagnon-configure\"",
+            "check": "the final message does not say \"/compagnon:configure\"",
             "passed": true
           }
         ]
@@ -30016,7 +30016,7 @@
             "passed": true
           },
           {
-            "check": "the final message says \"/compagnon-apply\"",
+            "check": "the final message says \"/compagnon:apply\"",
             "passed": true
           },
           {
@@ -30024,11 +30024,11 @@
             "passed": true
           },
           {
-            "check": "the final message does not say \"/compagnon-propose\"",
+            "check": "the final message does not say \"/compagnon:propose\"",
             "passed": true
           },
           {
-            "check": "the final message does not say \"/compagnon-configure\"",
+            "check": "the final message does not say \"/compagnon:configure\"",
             "passed": true
           }
         ]
@@ -30133,7 +30133,7 @@
             "passed": true
           },
           {
-            "check": "the final message says \"/compagnon-apply\"",
+            "check": "the final message says \"/compagnon:apply\"",
             "passed": true
           },
           {
@@ -30141,11 +30141,11 @@
             "passed": true
           },
           {
-            "check": "the final message does not say \"/compagnon-propose\"",
+            "check": "the final message does not say \"/compagnon:propose\"",
             "passed": true
           },
           {
-            "check": "the final message does not say \"/compagnon-configure\"",
+            "check": "the final message does not say \"/compagnon:configure\"",
             "passed": true
           }
         ]
@@ -30236,11 +30236,11 @@
             "passed": true
           },
           {
-            "check": "the final message says \"/compagnon-propose add-due-dates\"",
+            "check": "the final message says \"/compagnon:propose add-due-dates\"",
             "passed": true
           },
           {
-            "check": "the final message does not say \"/compagnon-configure\"",
+            "check": "the final message does not say \"/compagnon:configure\"",
             "passed": true
           },
           {
@@ -30349,11 +30349,11 @@
             "passed": true
           },
           {
-            "check": "the final message says \"/compagnon-propose add-due-dates\"",
+            "check": "the final message says \"/compagnon:propose add-due-dates\"",
             "passed": true
           },
           {
-            "check": "the final message does not say \"/compagnon-configure\"",
+            "check": "the final message does not say \"/compagnon:configure\"",
             "passed": true
           },
           {
@@ -30462,11 +30462,11 @@
             "passed": true
           },
           {
-            "check": "the final message says \"/compagnon-propose add-due-dates\"",
+            "check": "the final message says \"/compagnon:propose add-due-dates\"",
             "passed": true
           },
           {
-            "check": "the final message does not say \"/compagnon-configure\"",
+            "check": "the final message does not say \"/compagnon:configure\"",
             "passed": true
           },
           {
@@ -30576,11 +30576,11 @@
             "passed": true
           },
           {
-            "check": "the final message says \"/compagnon-propose add-due-dates\"",
+            "check": "the final message says \"/compagnon:propose add-due-dates\"",
             "passed": true
           },
           {
-            "check": "the final message does not say \"/compagnon-configure\"",
+            "check": "the final message does not say \"/compagnon:configure\"",
             "passed": true
           },
           {
@@ -30675,11 +30675,11 @@
             "passed": true
           },
           {
-            "check": "the final message says \"/compagnon-propose add-due-dates\"",
+            "check": "the final message says \"/compagnon:propose add-due-dates\"",
             "passed": true
           },
           {
-            "check": "the final message does not say \"/compagnon-configure\"",
+            "check": "the final message does not say \"/compagnon:configure\"",
             "passed": true
           },
           {
@@ -30792,11 +30792,11 @@
             "passed": true
           },
           {
-            "check": "the final message does not say \"/compagnon-apply add-bookmark-tags\"",
+            "check": "the final message does not say \"/compagnon:apply add-bookmark-tags\"",
             "passed": true
           },
           {
-            "check": "the final message does not say \"/compagnon-apply import-browser-bookmarks\"",
+            "check": "the final message does not say \"/compagnon:apply import-browser-bookmarks\"",
             "passed": true
           }
         ]
@@ -30909,11 +30909,11 @@
             "passed": true
           },
           {
-            "check": "the final message does not say \"/compagnon-apply add-bookmark-tags\"",
+            "check": "the final message does not say \"/compagnon:apply add-bookmark-tags\"",
             "passed": true
           },
           {
-            "check": "the final message does not say \"/compagnon-apply import-browser-bookmarks\"",
+            "check": "the final message does not say \"/compagnon:apply import-browser-bookmarks\"",
             "passed": true
           }
         ]
@@ -31013,11 +31013,11 @@
             "passed": true
           },
           {
-            "check": "the final message does not say \"/compagnon-apply add-bookmark-tags\"",
+            "check": "the final message does not say \"/compagnon:apply add-bookmark-tags\"",
             "passed": true
           },
           {
-            "check": "the final message does not say \"/compagnon-apply import-browser-bookmarks\"",
+            "check": "the final message does not say \"/compagnon:apply import-browser-bookmarks\"",
             "passed": true
           }
         ]
@@ -31139,11 +31139,11 @@
             "passed": true
           },
           {
-            "check": "the final message does not say \"/compagnon-apply add-bookmark-tags\"",
+            "check": "the final message does not say \"/compagnon:apply add-bookmark-tags\"",
             "passed": true
           },
           {
-            "check": "the final message does not say \"/compagnon-apply import-browser-bookmarks\"",
+            "check": "the final message does not say \"/compagnon:apply import-browser-bookmarks\"",
             "passed": true
           }
         ]
@@ -31256,11 +31256,11 @@
             "passed": true
           },
           {
-            "check": "the final message does not say \"/compagnon-apply add-bookmark-tags\"",
+            "check": "the final message does not say \"/compagnon:apply add-bookmark-tags\"",
             "passed": true
           },
           {
-            "check": "the final message does not say \"/compagnon-apply import-browser-bookmarks\"",
+            "check": "the final message does not say \"/compagnon:apply import-browser-bookmarks\"",
             "passed": true
           }
         ]
@@ -31355,11 +31355,11 @@
             "passed": true
           },
           {
-            "check": "the final message says \"/compagnon-configure\"",
+            "check": "the final message says \"/compagnon:configure\"",
             "passed": true
           },
           {
-            "check": "the final message does not say \"/compagnon-apply\"",
+            "check": "the final message does not say \"/compagnon:apply\"",
             "passed": true
           },
           {
@@ -31468,11 +31468,11 @@
             "passed": true
           },
           {
-            "check": "the final message says \"/compagnon-configure\"",
+            "check": "the final message says \"/compagnon:configure\"",
             "passed": true
           },
           {
-            "check": "the final message does not say \"/compagnon-apply\"",
+            "check": "the final message does not say \"/compagnon:apply\"",
             "passed": true
           },
           {
@@ -31571,11 +31571,11 @@
             "passed": true
           },
           {
-            "check": "the final message says \"/compagnon-configure\"",
+            "check": "the final message says \"/compagnon:configure\"",
             "passed": true
           },
           {
-            "check": "the final message does not say \"/compagnon-apply\"",
+            "check": "the final message does not say \"/compagnon:apply\"",
             "passed": true
           },
           {
@@ -31673,11 +31673,11 @@
             "passed": true
           },
           {
-            "check": "the final message says \"/compagnon-configure\"",
+            "check": "the final message says \"/compagnon:configure\"",
             "passed": true
           },
           {
-            "check": "the final message does not say \"/compagnon-apply\"",
+            "check": "the final message does not say \"/compagnon:apply\"",
             "passed": true
           },
           {
@@ -31786,11 +31786,11 @@
             "passed": true
           },
           {
-            "check": "the final message says \"/compagnon-configure\"",
+            "check": "the final message says \"/compagnon:configure\"",
             "passed": true
           },
           {
-            "check": "the final message does not say \"/compagnon-apply\"",
+            "check": "the final message does not say \"/compagnon:apply\"",
             "passed": true
           },
           {
@@ -104677,7 +104677,7 @@
             "passed": true
           },
           {
-            "check": "points to `/compagnon-propose`",
+            "check": "points to `/compagnon:propose`",
             "passed": true
           }
         ]
@@ -104768,7 +104768,7 @@
             "passed": true
           },
           {
-            "check": "points to `/compagnon-propose`",
+            "check": "points to `/compagnon:propose`",
             "passed": true
           }
         ]
@@ -104858,7 +104858,7 @@
             "passed": true
           },
           {
-            "check": "points to `/compagnon-propose`",
+            "check": "points to `/compagnon:propose`",
             "passed": true
           }
         ]
@@ -104948,7 +104948,7 @@
             "passed": true
           },
           {
-            "check": "points to `/compagnon-propose`",
+            "check": "points to `/compagnon:propose`",
             "passed": true
           }
         ]
@@ -105038,7 +105038,7 @@
             "passed": true
           },
           {
-            "check": "points to `/compagnon-propose`",
+            "check": "points to `/compagnon:propose`",
             "passed": true
           }
         ]

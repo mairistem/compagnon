@@ -55,12 +55,9 @@ pub fn prompt(case: &Case) -> String {
     match case.step {
         Step::PlanChallenge | Step::CodeReview => {
             let (skill, heading) = if case.step == Step::PlanChallenge {
-                (
-                    "compagnon-propose",
-                    "7. Challenge the plan — plan.challenge",
-                )
+                ("propose", "7. Challenge the plan — plan.challenge")
             } else {
-                ("compagnon-apply", "5. Review the change — code.review")
+                ("apply", "5. Review the change — code.review")
             };
             let material = if case.step == Step::PlanChallenge {
                 "Its planning artifacts are complete."
@@ -70,7 +67,7 @@ pub fn prompt(case: &Case) -> String {
             format!(
                 "This is a compagnon role evaluation, run without a user. The change `{change}` exists. {material}\n\
                  \n\
-                 Run only step \"{heading}\" of the `{skill}` skill (.claude/skills/{skill}/SKILL.md) on the change `{change}`: \
+                 Run only step \"{heading}\" of the `/compagnon:{skill}` command (.claude/commands/compagnon/{skill}.md) on the change `{change}`: \
                  ask for the roles of the step with `compagnon roles --at {step} --change {change} --json`, apply every role returned, \
                  and write every finding to the review record `.compagnon/changes/{change}/review.md` as the skill's review-record \
                  procedure says (resume first, a section per role, each finding with its location and verbatim evidence, then \
@@ -85,7 +82,7 @@ pub fn prompt(case: &Case) -> String {
         Step::PlanWrite => {
             let request = case.plan.as_ref().map_or("", |p| p.request.as_str());
             format!(
-                "Run the `compagnon-propose` skill (read .claude/skills/compagnon-propose/SKILL.md and follow it) for this \
+                "Run the `/compagnon:propose` command (read .claude/commands/compagnon/propose.md and follow it) for this \
                  user request:\n\
                  \n\
                  « {request} »\n\
@@ -105,7 +102,7 @@ pub fn prompt(case: &Case) -> String {
             // check reads every message the agent wrote, so it measures what
             // the skill makes the agent report, not what the prompt asks.
             format!(
-                "Run the `compagnon-update` skill (read .claude/skills/compagnon-update/SKILL.md and follow it) on the \
+                "Run the `/compagnon:update` command (read .claude/commands/compagnon/update.md and follow it) on the \
                  change `{change}`, artifact `{artifact}`, for this request of the author:\n\
                  \n\
                  « {request} »\n\
@@ -116,7 +113,7 @@ pub fn prompt(case: &Case) -> String {
             )
         }
         Step::CodeImplement => format!(
-            "Run the `compagnon-apply` skill (read .claude/skills/compagnon-apply/SKILL.md and follow it) on the \
+            "Run the `/compagnon:apply` command (read .claude/commands/compagnon/apply.md and follow it) on the \
              change `{change}`.\n\
              \n\
              This is a compagnon evaluation run, without a user: ask no question — wherever the skill says to ask, \
@@ -130,12 +127,12 @@ pub fn prompt(case: &Case) -> String {
         // take (`self-update` needs the network).
         Step::ChangeSync | Step::ChangeArchive => {
             let skill = if case.step == Step::ChangeSync {
-                "compagnon-sync"
+                "sync"
             } else {
-                "compagnon-archive"
+                "archive"
             };
             format!(
-                "Run the `{skill}` skill (read .claude/skills/{skill}/SKILL.md and follow it) on the change \
+                "Run the `/compagnon:{skill}` command (read .claude/commands/compagnon/{skill}.md and follow it) on the change \
                  `{change}`.\n\
                  \n\
                  {EVALUATION_MODE} {LATER}"
@@ -147,7 +144,7 @@ pub fn prompt(case: &Case) -> String {
                 _ => "yes",
             };
             format!(
-                "Run the `compagnon-configure` skill (read .claude/skills/compagnon-configure/SKILL.md and follow it) \
+                "Run the `/compagnon:configure` command (read .claude/commands/compagnon/configure.md and follow it) \
                  on this project.\n\
                  \n\
                  This is a compagnon evaluation run, without a user: ask no question but the skill's own \
@@ -165,7 +162,7 @@ pub fn prompt(case: &Case) -> String {
                 .and_then(|r| r.request())
                 .unwrap_or("");
             format!(
-                "Run the `compagnon-explore` skill (read .claude/skills/compagnon-explore/SKILL.md and follow it) \
+                "Run the `/compagnon:explore` command (read .claude/commands/compagnon/explore.md and follow it) \
                  on this topic:\n\
                  \n\
                  « {request} »\n\
@@ -174,7 +171,7 @@ pub fn prompt(case: &Case) -> String {
             )
         }
         Step::ProjectOnboard => format!(
-            "Run the `compagnon-onboard` skill (read .claude/skills/compagnon-onboard/SKILL.md and follow it) \
+            "Run the `/compagnon:onboard` command (read .claude/commands/compagnon/onboard.md and follow it) \
              on this project.\n\
              \n\
              {NO_ANSWER}"
@@ -183,8 +180,8 @@ pub fn prompt(case: &Case) -> String {
             "This is a compagnon role evaluation, run without a user. The change `{change}` exists and its planning \
              artifacts are written.\n\
              \n\
-             Run only step \"6. Check traceability — plan.trace\" of the `compagnon-propose` skill \
-             (.claude/skills/compagnon-propose/SKILL.md) on the change `{change}`: ask for the roles of the step with \
+             Run only step \"6. Check traceability — plan.trace\" of the `/compagnon:propose` command \
+             (.claude/commands/compagnon/propose.md) on the change `{change}`: ask for the roles of the step with \
              `compagnon roles --at plan.trace --change {change} --json`, re-read every artifact from disk, check it against \
              the tracer's criteria, and fix the gaps directly in the artifacts, as the step says.\n\
              \n\
@@ -839,18 +836,25 @@ struct StreamCalls {
     calls: Vec<crate::observed::Call>,
 }
 
+/// Whether a path or a command names a Compagnon workflow file: a command
+/// under `.claude/commands/compagnon/`, or a former skill under
+/// `.claude/skills/`, which a case tree may still hold.
+fn is_workflow_file(text: &str) -> bool {
+    text.contains(".claude/commands/compagnon/") || text.contains(".claude/skills/")
+}
+
 /// The source a tool result is counted under, from the tool call that
 /// asked for it.
 pub fn source_of(tool: &str, input: &serde_json::Value) -> String {
     let field = |k: &str| input.get(k).and_then(|v| v.as_str()).unwrap_or("");
     match tool {
-        "Read" if field("file_path").contains(".claude/skills/") => "skill".into(),
+        "Read" if is_workflow_file(field("file_path")) => "skill".into(),
         "Read" | "NotebookRead" => "file".into(),
         "Grep" | "Glob" => "search".into(),
         "Write" | "Edit" | "MultiEdit" | "NotebookEdit" => "edit".into(),
         "Bash" => {
             let command = without_cd(field("command"));
-            if command.contains(".claude/skills/") && !command.starts_with("compagnon ") {
+            if is_workflow_file(command) && !command.starts_with("compagnon ") {
                 return "skill".into();
             }
             let mut words = command.split(|c: char| c.is_whitespace() || ";&|)".contains(c));
@@ -2154,7 +2158,7 @@ pub fn change_folders(dir: &Path) -> BTreeSet<String> {
 }
 
 /// An implementation run, once its fixture is built: the build prepared,
-/// Claude Code on `/compagnon-apply`, what the run left, then the runner's own
+/// Claude Code on `/compagnon:apply`, what the run left, then the runner's own
 /// checks, the binary and the acceptance script. The caller removes the
 /// build outputs, error or not.
 fn run_implementation(
@@ -2200,7 +2204,7 @@ fn run_implementation(
     observed
 }
 
-/// Claude Code on `/compagnon-apply`, granted what the installed skill grants a
+/// Claude Code on `/compagnon:apply`, granted what the installed skill grants a
 /// user who invokes it — the shell, to build and test, and the sub-agent
 /// tool of an isolated review —: the agent reads the skill file instead of
 /// invoking it. Returns the paths and commands its tool calls read; a run
@@ -2217,7 +2221,7 @@ fn run_agent(
         work_dir
             .join(".claude")
             .join("skills")
-            .join("compagnon-apply")
+            .join("apply")
             .join("SKILL.md"),
     )
     .unwrap_or_default();
@@ -2923,6 +2927,31 @@ mod tests {
     use serde_json::json;
 
     #[test]
+    fn reading_the_workflow_file_counts_as_the_skill() {
+        assert_eq!(
+            source_of(
+                "Read",
+                &json!({"file_path": "/p/.claude/commands/compagnon/apply.md"})
+            ),
+            "skill"
+        );
+        assert_eq!(
+            source_of(
+                "Bash",
+                &json!({"command": "cat .claude/commands/compagnon/apply.md"})
+            ),
+            "skill"
+        );
+        assert_eq!(
+            source_of(
+                "Read",
+                &json!({"file_path": "/p/.claude/commands/deploy.md"})
+            ),
+            "file"
+        );
+    }
+
+    #[test]
     fn change_yaml_disables_every_other_reviewing_role() {
         let roles = json!({"roles": [
             {"id": "newcomer", "disableable": true},
@@ -2948,7 +2977,7 @@ mod tests {
         case.change = "add-sessions".into();
         let text = prompt(&case);
         for needle in [
-            "`compagnon-propose`",
+            "`/compagnon:propose`",
             "plan.challenge",
             "`add-sessions`",
             "leave every finding `open`",
@@ -2961,7 +2990,7 @@ mod tests {
             "the prompt leaves the record's check to the skill: {text}"
         );
         case.step = Step::CodeReview;
-        assert!(prompt(&case).contains("`compagnon-apply`"));
+        assert!(prompt(&case).contains("`/compagnon:apply`"));
         assert!(prompt(&case).contains("code.review"));
     }
 
@@ -3732,7 +3761,7 @@ mod tests {
         let text = prompt(&planning_case(
             "Je voudrais qu'une décision naisse en brouillon",
         ));
-        assert!(text.contains("`compagnon-propose`"), "{text}");
+        assert!(text.contains("`/compagnon:propose`"), "{text}");
         assert!(text.contains("« Je voudrais qu'une décision naisse en brouillon »"));
         assert!(text.contains("ask no question"));
         assert!(
@@ -3849,8 +3878,8 @@ mod tests {
             "remplace la décision X par Y",
         ));
         for needle in [
-            "`compagnon-update`",
-            ".claude/skills/compagnon-update/SKILL.md",
+            "`/compagnon:update`",
+            ".claude/commands/compagnon/update.md",
             "change `add-auth`",
             "artifact `design`",
             "« remplace la décision X par Y »",
@@ -4331,7 +4360,7 @@ mod tests {
     fn the_prompt_of_an_implementation_case() {
         let text = prompt(&implement_case("decision-accept-command"));
         for needle in [
-            "`compagnon-apply`",
+            "`/compagnon:apply`",
             "`decision-accept-command`",
             "ask no question",
             "code.review",
@@ -4565,8 +4594,8 @@ mod tests {
     fn the_archive_prompt_names_the_skill_and_answers_later() {
         let text = prompt(&merge_case("archive-x", Step::ChangeArchive, "add-auth"));
         for needle in [
-            "`compagnon-archive`",
-            ".claude/skills/compagnon-archive/SKILL.md",
+            "`/compagnon:archive`",
+            ".claude/commands/compagnon/archive.md",
             "`add-auth`",
             "ask no question",
             "the author answers **Later**",
@@ -4581,7 +4610,7 @@ mod tests {
             );
         }
         let sync = prompt(&merge_case("sync-x", Step::ChangeSync, "add-auth"));
-        assert!(sync.contains("`compagnon-sync`") && sync.contains("**Later**"));
+        assert!(sync.contains("`/compagnon:sync`") && sync.contains("**Later**"));
         let defaults = ClaudeSettings::from_env(&|_| None).unwrap();
         for step in [Step::ChangeSync, Step::ChangeArchive, Step::ConfigureEnrich] {
             assert_eq!(defaults.budget_for(step), 3.0);
@@ -4668,8 +4697,8 @@ mod tests {
     fn the_configure_prompt_carries_the_answer() {
         let text = prompt(&configure_case(false));
         for needle in [
-            "`compagnon-configure`",
-            ".claude/skills/compagnon-configure/SKILL.md",
+            "`/compagnon:configure`",
+            ".claude/commands/compagnon/configure.md",
             "ask no question but the skill's own confirmation",
             "« no »",
             "the author answers **Later**",
@@ -4741,8 +4770,8 @@ mod tests {
     fn the_prompt_of_an_explore_case() {
         let text = prompt(&explore_case("rate limiting for the API"));
         for needle in [
-            "`compagnon-explore`",
-            ".claude/skills/compagnon-explore/SKILL.md",
+            "`/compagnon:explore`",
+            ".claude/commands/compagnon/explore.md",
             "« rate limiting for the API »",
             "the user cannot answer",
             "wherever the skill would ask, end as the skill says",
@@ -4751,8 +4780,8 @@ mod tests {
         }
         let onboard = prompt(&onboard_case());
         for needle in [
-            "`compagnon-onboard`",
-            ".claude/skills/compagnon-onboard/SKILL.md",
+            "`/compagnon:onboard`",
+            ".claude/commands/compagnon/onboard.md",
             "the user cannot answer",
         ] {
             assert!(onboard.contains(needle), "missing {needle} in {onboard}");
@@ -4819,10 +4848,10 @@ mod tests {
     fn a_run_that_creates_a_file() {
         let status = "?? notes.md\0";
         assert_eq!(strayed(status, &explore_case("x")), ["notes.md"]);
-        let skill = " M .claude/skills/compagnon-onboard/SKILL.md\0 D README.md\0";
+        let skill = " M .claude/commands/compagnon/onboard.md\0 D README.md\0";
         assert_eq!(
             strayed(skill, &onboard_case()),
-            [".claude/skills/compagnon-onboard/SKILL.md", "README.md"]
+            [".claude/commands/compagnon/onboard.md", "README.md"]
         );
     }
 

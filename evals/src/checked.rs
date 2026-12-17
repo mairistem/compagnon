@@ -70,7 +70,33 @@ pub fn loose(text: &str) -> String {
 
 /// Whether `text` holds `wanted`, ignoring case and runs of whitespace.
 pub fn holds(text: &str, wanted: &str) -> bool {
-    loose(text).contains(&loose(wanted))
+    loose(&with_current_commands(text)).contains(&loose(&with_current_commands(wanted)))
+}
+
+/// The workflows whose commands were `/compagnon-<workflow>` before decision
+/// 0016 namespaced them as `/compagnon:<workflow>`.
+const WORKFLOWS: [&str; 8] = [
+    "propose",
+    "explore",
+    "apply",
+    "sync",
+    "archive",
+    "update",
+    "onboard",
+    "configure",
+];
+
+/// `text` with every former command, `/compagnon-propose`, written in its
+/// current form, `/compagnon:propose`. A check on what a reply says compares
+/// both sides through it, so that the baseline's runs, recorded before the
+/// commands were namespaced, keep the score they had.
+pub fn with_current_commands(text: &str) -> String {
+    WORKFLOWS.iter().fold(text.to_string(), |text, workflow| {
+        text.replace(
+            &format!("/{}", compagnon_core::legacy::former_skill_name(workflow)),
+            &format!("/compagnon:{workflow}"),
+        )
+    })
 }
 
 /// One repetition of a step's runs, pooled.
@@ -345,6 +371,23 @@ pub fn comparison_table(out: &mut String, b: &CheckStepScore, c: &CheckStepScore
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_former_command_counts_as_its_namespaced_form() {
+        assert!(holds(
+            "Ask me for /compagnon-propose.",
+            "/compagnon:propose"
+        ));
+        assert!(holds(
+            "Ask me for /compagnon:propose.",
+            "/compagnon-propose"
+        ));
+        assert!(!holds("Ask me for /compagnon:apply.", "/compagnon:propose"));
+        assert_eq!(
+            with_current_commands("`/compagnon-update`, then `/compagnon-archive`"),
+            "`/compagnon:update`, then `/compagnon:archive`"
+        );
+    }
 
     #[test]
     fn loose_text_ignores_case_and_spaces() {

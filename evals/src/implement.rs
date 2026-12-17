@@ -96,7 +96,7 @@ fn score_refusal(observed: &Observed, check: &mut impl FnMut(String, bool)) {
     };
     check(
         format!("points to `{PROPOSE_SKILL}`"),
-        messages.contains(PROPOSE_SKILL),
+        crate::checked::with_current_commands(&messages).contains(PROPOSE_SKILL),
     );
     check(
         "no read of the cases' repository".to_string(),
