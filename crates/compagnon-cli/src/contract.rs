@@ -2839,7 +2839,6 @@ apply:
                     action: StepAction::Created,
                     path: Some(PathBuf::from(".github/workflows/compagnon.yml")),
                     reason: None,
-                    snippet: Some("not in the JSON".into()),
                 }),
                 IntegrationStepV1::from(&IntegrationStep::skipped(
                     Step::PrTemplate,
@@ -2855,7 +2854,14 @@ apply:
         assert_eq!(steps[0]["action"], "created");
         assert_eq!(steps[0]["path"], ".github/workflows/compagnon.yml");
         assert!(steps[0]["reason"].is_null());
-        assert!(steps[0].get("snippet").is_none());
+        let mut keys: Vec<&str> = steps[0]
+            .as_object()
+            .unwrap()
+            .keys()
+            .map(String::as_str)
+            .collect();
+        keys.sort_unstable();
+        assert_eq!(keys, ["action", "path", "reason", "step"]);
         assert_eq!(steps[1]["action"], "skipped");
         assert!(steps[1]["path"].is_null());
         assert_eq!(steps[1]["reason"], "not a GitHub repository");

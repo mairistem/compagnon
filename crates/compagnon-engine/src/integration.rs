@@ -94,9 +94,6 @@ pub struct IntegrationStep {
     /// Relative to the project root; `None` when no file is concerned.
     pub path: Option<PathBuf>,
     pub reason: Option<String>,
-    /// A ready-to-paste snippet for the user (the GitLab job). Human
-    /// output only.
-    pub snippet: Option<String>,
 }
 
 impl IntegrationStep {
@@ -106,7 +103,6 @@ impl IntegrationStep {
             action: StepAction::Skipped,
             path,
             reason: Some(reason.into()),
-            snippet: None,
         }
     }
 }
@@ -133,11 +129,11 @@ pub struct RepoFacts {
     pub root: PathBuf,
     /// A `.github/` folder, or a remote on GitHub.
     pub is_github: bool,
-    /// A `.gitlab-ci.yml` file, or a remote on GitLab.
-    pub is_gitlab: bool,
     /// `(relative path, content)` of each `.github/workflows/*.yml|yaml`.
     pub workflows: Vec<(String, String)>,
-    /// Content of `.gitlab-ci.yml`, when it exists.
+    /// Content of `.gitlab-ci.yml`, when it exists. Compagnon never writes
+    /// it nor offers a job for it; it is read so that `doctor` and
+    /// `migrate` see a pipeline a project already runs.
     pub gitlab_ci: Option<String>,
     /// `(relative path, content)` of the first existing pull request
     /// template.
@@ -184,7 +180,6 @@ impl RepoFacts {
         Self {
             root: root.to_path_buf(),
             is_github: fs.exists(&root.join(".github")) || remote_forge == Some(Forge::GitHub),
-            is_gitlab: gitlab_ci.is_some() || remote_forge == Some(Forge::GitLab),
             workflows,
             gitlab_ci,
             pr_template,
@@ -259,20 +254,6 @@ jobs:
     )
 }
 
-/// The GitLab CI job printed for the user to paste.
-pub fn render_gitlab_snippet(version: &str) -> String {
-    format!(
-        "compagnon:
-  image: debian:stable-slim
-  before_script:
-    - apt-get update -qq && apt-get install -y -qq curl ca-certificates
-    - curl -sSL {INSTALLER_URL} | COMPAGNON_VERSION={version} sh
-  script:
-    - ~/.local/bin/compagnon validate --strict
-"
-    )
-}
-
 /// The body of the pull request template's managed section.
 pub fn pr_template_body() -> String {
     "## compagnon\n\n\
@@ -305,7 +286,6 @@ pub fn plan_ci(facts: &RepoFacts, version: &str, mode: SpliceMode) -> Integratio
                 action,
                 path: Some(path),
                 reason: None,
-                snippet: None,
             });
         } else if mode == SpliceMode::Init {
             out.steps.push(IntegrationStep::skipped(
@@ -324,23 +304,15 @@ pub fn plan_ci(facts: &RepoFacts, version: &str, mode: SpliceMode) -> Integratio
     }
 
     if !facts.is_github {
-        let step = if facts.is_gitlab {
-            IntegrationStep {
-                snippet: Some(render_gitlab_snippet(version)),
-                ..IntegrationStep::skipped(
-                    Step::Ci,
-                    Some(PathBuf::from(".gitlab-ci.yml")),
-                    "compagnon never edits .gitlab-ci.yml — add the job below to run compagnon validate",
-                )
-            }
-        } else {
-            IntegrationStep::skipped(
-                Step::Ci,
-                None,
-                "no GitHub or GitLab repository detected — add `compagnon validate --strict` to your CI",
-            )
+        // Outside GitHub compagnon writes no CI file and offers no job: it
+        // names a pipeline that already validates, or gives the bare hint.
+        let reason = match facts.ci_files_running_validate().first() {
+            Some(file) => format!("{file} already runs compagnon validate"),
+            None => "no GitHub repository detected — add `compagnon validate --strict` to your CI"
+                .to_string(),
         };
-        out.steps.push(step);
+        out.steps
+            .push(IntegrationStep::skipped(Step::Ci, None, reason));
         return out;
     }
 
@@ -361,7 +333,6 @@ pub fn plan_ci(facts: &RepoFacts, version: &str, mode: SpliceMode) -> Integratio
         action: StepAction::Created,
         path: Some(path),
         reason: None,
-        snippet: None,
     });
     out
 }
@@ -412,7 +383,6 @@ pub fn plan_managed_markdown(
         action,
         path: Some(relative.to_path_buf()),
         reason,
-        snippet: None,
     };
     match managed::splice(existing, body, mode) {
         Splice::Write { contents, action } => {
@@ -487,17 +457,38 @@ mod tests {
     }
 
     #[test]
-    fn gitlab_project_gets_a_snippet_and_no_write() {
-        let fs = MemoryFileSystem::new().with_file("/p/.gitlab-ci.yml", "stages: [test]\n");
+    fn a_gitlab_project_gets_the_generic_hint_and_no_write() {
+        let fs = MemoryFileSystem::new()
+            .with_file("/p/.gitlab-ci.yml", "stages: [test]\n")
+            .with_file(
+                "/p/.git/config",
+                "[remote \"origin\"]\n\turl = https://gitlab.com/acme/app.git\n",
+            );
         let planned = plan_ci(&facts(&fs), VERSION, SpliceMode::Init);
         assert!(planned.plan.is_empty());
         let step = &planned.steps[0];
         assert_eq!(step.action, StepAction::Skipped);
-        let snippet = step.snippet.as_deref().unwrap();
-        assert!(snippet.contains("COMPAGNON_VERSION=0.4.0"));
-        assert!(snippet.contains("compagnon validate --strict"));
-        let parsed: serde_norway::Value = serde_norway::from_str(snippet).unwrap();
-        assert!(parsed["compagnon"]["script"].is_sequence());
+        assert_eq!(step.path, None);
+        let reason = step.reason.as_deref().unwrap();
+        assert!(reason.contains("add `compagnon validate --strict` to your CI"));
+        assert!(!reason.to_lowercase().contains("gitlab"));
+    }
+
+    #[test]
+    fn a_pipeline_outside_github_already_running_validate_is_named() {
+        let fs = MemoryFileSystem::new().with_file(
+            "/p/.gitlab-ci.yml",
+            "compagnon:\n  script:\n    - compagnon validate --strict\n",
+        );
+        let planned = plan_ci(&facts(&fs), VERSION, SpliceMode::Init);
+        assert!(planned.plan.is_empty());
+        let step = &planned.steps[0];
+        assert_eq!(step.action, StepAction::Skipped);
+        assert_eq!(step.path, None);
+        assert_eq!(
+            step.reason.as_deref(),
+            Some(".gitlab-ci.yml already runs compagnon validate")
+        );
     }
 
     #[test]

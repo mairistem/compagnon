@@ -2320,7 +2320,6 @@ fn doctor_at(ctx: &Ctx, layout: &Layout) -> Result<DoctorOutcome> {
         claude_md_section,
         ci_validating_files: repo.ci_files_running_validate(),
         is_github: repo.is_github,
-        is_gitlab: repo.is_gitlab,
         pr_template_section: repo
             .pr_template
             .as_ref()

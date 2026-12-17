@@ -190,7 +190,7 @@ pub fn setup(outcome: &SetupOutcome, initialized: bool) -> String {
 }
 
 /// One line per integration step: what happened to which file, and why
-/// when it was skipped. The GitLab job follows its line, ready to paste.
+/// when it was skipped.
 fn integration_line(out: &mut String, step: &compagnon_engine::integration::IntegrationStep) {
     use compagnon_engine::integration::{Step, StepAction};
     let label = match (&step.path, step.step) {
@@ -217,13 +217,6 @@ fn integration_line(out: &mut String, step: &compagnon_engine::integration::Inte
         None => {
             let _ = writeln!(out, "    {mark} {label:<34} {verb}");
         }
-    }
-    if let Some(snippet) = &step.snippet {
-        let _ = writeln!(out);
-        for line in snippet.lines() {
-            let _ = writeln!(out, "        {line}");
-        }
-        let _ = writeln!(out);
     }
 }
 
@@ -1789,25 +1782,26 @@ apply:
                 action: StepAction::Created,
                 path: Some("CLAUDE.md".into()),
                 reason: None,
-                snippet: None,
             },
-            IntegrationStep {
-                snippet: Some("compagnon:\n  script:\n    - compagnon validate --strict\n".into()),
-                ..IntegrationStep::skipped(
-                    Step::Ci,
-                    Some(".gitlab-ci.yml".into()),
-                    "compagnon never edits .gitlab-ci.yml",
-                )
-            },
+            IntegrationStep::skipped(
+                Step::Ci,
+                None,
+                "no GitHub repository detected — add `compagnon validate --strict` to your CI",
+            ),
             IntegrationStep::skipped(Step::PrTemplate, None, "not a GitHub repository"),
         ];
         let rendered = setup(&outcome, true);
         assert!(rendered.contains("Repository integration"));
         assert!(rendered.contains("+ CLAUDE.md"));
         assert!(rendered.contains("created"));
-        assert!(rendered.contains("- .gitlab-ci.yml"));
-        assert!(rendered.contains("skipped: compagnon never edits .gitlab-ci.yml"));
-        assert!(rendered.contains("        compagnon:\n"));
+        assert!(rendered.contains("- CI"));
+        assert!(rendered.contains(
+            "skipped: no GitHub repository detected — add `compagnon validate --strict` to your CI"
+        ));
+        assert!(
+            !rendered.contains("        compagnon:\n"),
+            "no job to paste: {rendered}"
+        );
         assert!(rendered.contains("- pull request template"));
         assert!(rendered.contains("skipped: not a GitHub repository"));
     }

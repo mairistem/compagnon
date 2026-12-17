@@ -166,7 +166,6 @@ pub struct DoctorFacts {
     /// CI files (relative paths) with a line running `compagnon validate`.
     pub ci_validating_files: Vec<String>,
     pub is_github: bool,
-    pub is_gitlab: bool,
     /// The pull request template holds the compagnon section. Only meaningful
     /// when `is_github`.
     pub pr_template_section: bool,
@@ -593,8 +592,6 @@ pub fn evaluate(facts: &DoctorFacts) -> Vec<Check> {
     } else {
         let fix = if facts.is_github {
             "compagnon init"
-        } else if facts.is_gitlab {
-            "add the job printed by `compagnon init` to .gitlab-ci.yml"
         } else {
             "add `compagnon validate --strict` to your CI pipeline"
         };
@@ -728,7 +725,6 @@ mod tests {
             claude_md_section: true,
             ci_validating_files: vec![".github/workflows/ci.yml".into()],
             is_github: true,
-            is_gitlab: false,
             pr_template_section: true,
             validate_errors: 0,
             validate_warnings: 0,
@@ -960,7 +956,7 @@ mod tests {
     }
 
     #[test]
-    fn ci_fix_depends_on_the_forge() {
+    fn ci_fix_outside_github_is_generic() {
         let base = DoctorFacts {
             ci_validating_files: Vec::new(),
             ..complete()
@@ -969,18 +965,30 @@ mod tests {
             check(&evaluate(&base), "ci").fix.as_deref(),
             Some("compagnon init")
         );
-        let gitlab = DoctorFacts {
+        let elsewhere = DoctorFacts {
             is_github: false,
-            is_gitlab: true,
-            ..base.clone()
+            ..base
         };
-        assert!(
-            check(&evaluate(&gitlab), "ci")
-                .fix
-                .as_deref()
-                .unwrap()
-                .contains(".gitlab-ci.yml")
-        );
+        let checks = evaluate(&elsewhere);
+        let ci = check(&checks, "ci");
+        assert_eq!(ci.status, CheckStatus::Missing);
+        assert_eq!(ci.code, "ci_validate_missing");
+        let fix = ci.fix.as_deref().unwrap();
+        assert_eq!(fix, "add `compagnon validate --strict` to your CI pipeline");
+        assert!(!fix.contains("compagnon init"));
+    }
+
+    #[test]
+    fn a_pipeline_outside_github_satisfies_ci() {
+        let facts = DoctorFacts {
+            is_github: false,
+            ci_validating_files: vec![".gitlab-ci.yml".into()],
+            ..complete()
+        };
+        let checks = evaluate(&facts);
+        let ci = check(&checks, "ci");
+        assert_eq!(ci.status, CheckStatus::Ok);
+        assert!(ci.message.contains(".gitlab-ci.yml"), "{}", ci.message);
     }
 
     #[test]
