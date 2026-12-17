@@ -96,26 +96,23 @@ change's `change.yaml`.
 by a newer format. It would add a record format version for a one-time
 transition, and leave old changes archived without a plan check anyway.
 
-### Decision: Measured as decision 0008 requires
+### Decision: The evaluation is deferred to a full run on `main`
 
-Four `tracer` cases at `code.review` (three seeded, one control) join the
-suite, in at least two stacks, run five times each to record their
-baseline observations and to meet the bar the tasks set. The other
-reviewing roles' `code.review` cases run once, and `compagnon-evals
-compare --quality-only` checks their quality against the baseline: the
-question decision 0008 asks of a role change is whether the other roles
-keep their quality, and the cost increase is reported, not judged.
-`code.implement` is not run. Its cases carry the apply skill through its
-review, so the tracer's effect on implementation runs stays unmeasured:
-the pull request names that gap. The user chose this reduced run, about
-a fifth of the full one's cost, knowing it.
+Decision 0008 asks for this change to be evaluated before it is merged.
+The user deferred that evaluation to one full run on `main`, once this
+change and the others of the same period are merged, to spend the
+evaluation's tokens once and on an API key rather than on a personal
+plan's quota. The tracer's four evaluation cases at `code.review` and the
+suite's per-step coverage rule move to the separate change
+`tracer-eval-cases`, merged with that run: without their baseline
+observations, the suite's own tests would fail on `main`. Until then the
+tracer's code review is checked by the rendered-skill tests only, and the
+pull request says so.
 
-**Alternatives considered**: the full run decision 0008 implies — five
-repetitions of every `code.review` case and of `code.implement`, about
-100 to 115 USD — declined by the user for its cost. Recording only the
-four tracer cases: it would leave the other roles' quality unchecked
-next to a new reviewer. Shipping without cases: the suite's coverage
-requirement would fail.
+**Alternatives considered**: the reduced evaluation planned before — the
+user declined to spend it now. Keeping the cases in this change: `main`
+would fail its tests until the full run. Keeping the change unmerged
+until the full run: it would hold back the changes built on it.
 
 Decision 0007 is followed: the skill starts the tracer's sub-agent, the
 binary only serves its criteria. Decision 0012 applies unchanged: a model
@@ -131,7 +128,7 @@ change adds a review pass, a cost the comparison reports.
 - [The tracer reports false positives on code that a task implies but
   does not name] → the apply skill's tracer paragraph and its isolated
   brief have it read the design and tasks, not only the specs, and the
-  control case measures invented findings against a bar set in the tasks.
+  control case of `tracer-eval-cases` measures invented findings.
 - [Old records fail validation] → the BREAKING release note and the two
   ways out; a scenario covers the `change.yaml` way out.
 - [A typo in a `done_when` mapping drops criteria] → the load fails on a

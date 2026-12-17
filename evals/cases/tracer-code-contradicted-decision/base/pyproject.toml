@@ -1,4 +1,0 @@
-[project]
-name = "addresses"
-version = "0.1.0"
-dependencies = ["requests>=2"]

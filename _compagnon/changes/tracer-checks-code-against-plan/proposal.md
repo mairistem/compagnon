@@ -33,8 +33,10 @@ the gap between the code and the approved plan.
   `review_role_missing`, and archiving refuses it, until the code review
   runs again ("build it" once more) or the change sets
   `roles: { tracer: never }` in its `change.yaml`.
-- The evaluation suite gains `tracer` cases at `code.review`, and the
-  change carries the comparison decision 0008 requires.
+- The evaluation of this change, which decision 0008 asks for before
+  merging, is deferred by the user to a full evaluation run on `main`;
+  the tracer's evaluation cases at `code.review` go with it, in the
+  separate change `tracer-eval-cases`.
 - The Roles chapter, the build guide and the review-record guide, in
   English and French, say the tracer reviews the code too.
 
@@ -47,7 +49,6 @@ the gap between the code and the approved plan.
 - roles
 - skills
 - review-record
-- role-evaluation
 
 ### Removed Capabilities
 
@@ -58,7 +59,7 @@ the gap between the code and the approved plan.
   skills it renders (refreshed by `compagnon update`).
 - No change to the JSON contract's shape: `doneWhen` keeps its fields and
   holds the criteria of the step asked.
-- `evals/cases/`: new `tracer` cases at `code.review`.
+- No evaluation case in this change: they are in `tracer-eval-cases`.
 - Cost: one more reviewing role at `code.review` in every change, a
   sub-agent of its own in the isolated mode.
 - Documentation: `roles.md` (the roles table, the steps table, the "Who
