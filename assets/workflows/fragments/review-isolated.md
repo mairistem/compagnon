@@ -1,8 +1,12 @@
-**Review mode.** Read `review.mode` in
-`compagnon roles --at <step> --change "<name>" --json`. `inline`:
-apply every role yourself, in this conversation, as described here.
-`isolated`: each role reviews alone, as a sub-agent, then you hold the
-meeting.
+**Review mode.** In `compagnon roles --at <step> --change "<name>"
+--json`, read the step's `review.mode` and each role's `reviewMode`. A
+role whose `reviewMode` is `inline` you review yourself, in this
+conversation, as described here. A role whose `reviewMode` is
+`isolated` reviews alone, as a sub-agent, then you hold the meeting.
+When a step mixes both, start the sub-agents first, then review the
+inline roles yourself before reading what any sub-agent returns, so
+that their findings do not steer yours; then hold the meeting over
+every role's findings.
 
 i. **One brief per role.** Build each brief only from Compagnon's outputs
    and the files — never from this conversation, never with your own
@@ -70,8 +74,11 @@ v. **The meeting.** Gather every section returned, then:
    - **Rank** them by severity, then confidence, then role order: the
      summary's caps apply to that order, as in inline mode.
    - **Record how the step ran**: right under the step's heading, the
-     line `Mode: isolated.`, then one line `Summarized: <path> — <why>.`
-     per file summarized in step ii.
+     line `Mode: <review.mode>.`, then one line `Summarized: <path> —
+     <why>.` per file summarized in step ii; under each role that ran in
+     another mode than the step's, the line `Reviewed: <mode it ran
+     in>.` A role set to `isolated` that fell back inline in an inline
+     step writes its `Fallback:` line and no `Reviewed:` line.
 
    Then write the record and run the answer loop below as in inline
    mode: the author answers, each finding's own role re-checks — in

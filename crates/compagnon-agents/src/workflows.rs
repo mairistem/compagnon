@@ -1231,9 +1231,11 @@ mod tests {
             let body = flat(&rendered(id));
             let review = section(&body, step.0, step.1);
             for keyword in [
-                "Read `review.mode`",
-                "`inline`: apply every role yourself",
-                "`isolated`: each role reviews alone, as a sub-agent",
+                "read the step's `review.mode` and each role's `reviewMode`",
+                "A role whose `reviewMode` is `inline` you review yourself, in this conversation",
+                "A role whose `reviewMode` is `isolated` reviews alone, as a sub-agent",
+                // A step that mixes both modes.
+                "When a step mixes both, start the sub-agents first, then review the inline roles yourself before reading what any sub-agent returns",
                 "One brief per role",
                 "`review.material`",
                 "marked `full`",
@@ -1252,8 +1254,10 @@ mod tests {
                 "Findings at the same place that need different fixes stay separate",
                 "**Rank** them by severity, then confidence, then role order",
                 "the summary's caps apply to that order",
-                "`Mode: isolated.`",
+                "`Mode: <review.mode>.`",
                 "`Summarized: <path> — <why>.`",
+                "the line `Reviewed: <mode it ran in>.`",
+                "A role set to `isolated` that fell back inline in an inline step writes its `Fallback:` line and no `Reviewed:` line",
                 "each finding's own role re-checks",
             ] {
                 assert!(review.contains(keyword), "{id} lacks `{keyword}`");
@@ -1303,7 +1307,7 @@ mod tests {
         let propose = flat(&rendered("propose"));
         let trace = section(&propose, "### 6. Check traceability", "### 7.");
         for keyword in [
-            "When `review.mode` is `isolated`, the tracer checks alone",
+            "When the tracer's `reviewMode` is `isolated`, it checks alone",
             "step 7's **Review mode**",
             "steps i to iv",
             "fix each gap it returns in the artifacts yourself",

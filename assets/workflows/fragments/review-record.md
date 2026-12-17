@@ -18,7 +18,8 @@ b. **Write a section per role.** Under `## <step>` (create the file with
    `# Review record: <name>` and `<!-- compagnon-review: 1 -->` if it does not
    exist) — first the line `Mode: inline.` or `Mode: isolated.` and any
    `Summarized:` lines — one `### <role-id>` per role returned, holding
-   its `Fallback:` line if it fell back, then its findings, or
+   its `Reviewed:` line if it ran in another mode than the step's, its
+   `Fallback:` line if it fell back, then its findings, or
    the line `No finding.` when it found nothing. For each role listed under
    `disabled` by the same `compagnon roles --at <step> --change "<name>"
    --json` call that returned the active roles, write `Disabled by

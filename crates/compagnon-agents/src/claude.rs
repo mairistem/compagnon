@@ -977,7 +977,7 @@ mod tests {
             );
             if matches!(workflow.id, "propose" | "apply") {
                 assert!(
-                    rendered.contains("`isolated`: each role reviews alone"),
+                    rendered.contains("`isolated` reviews alone, as a sub-agent"),
                     "the body still describes the isolated review: {}",
                     workflow.id
                 );
